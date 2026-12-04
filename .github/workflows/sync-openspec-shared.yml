@@ -1,0 +1,19 @@
+name: Sync openspec-shared submodule
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The reusable workflow authenticates with a GitHub App token (secrets below)
+# and opens an auto-merging PR instead of pushing to protected main.
+# See dougis-org/cicd-tooling#2.
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    uses: dougis-org/cicd-tooling/.github/workflows/sync-openspec-shared.yml@main
+    secrets:
+      app-id: ${{ secrets.SYNC_APP_ID }}
+      app-private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
