@@ -11,7 +11,6 @@ module.exports = {
   ],
   testPathIgnorePatterns: [
     "/node_modules/",
-    "/.verity/",
     // Anchored to <rootDir> (the checkout jest.config.js actually lives in) so this
     // only excludes *nested* worktrees under the main checkout — e.g. .worktrees/foo —
     // and never matches when jest is invoked from inside one of those worktrees
