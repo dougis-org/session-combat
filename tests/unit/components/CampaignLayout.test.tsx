@@ -5,9 +5,15 @@ import CampaignLayout from '@/app/campaigns/[id]/layout';
 
 // Dynamic mock for next/navigation
 let mockPathname = '/campaigns/test-id';
+let mockIsDM = false;
 jest.mock('next/navigation', () => ({
   useParams: () => ({ id: 'test-id' }),
   usePathname: () => mockPathname,
+}));
+
+jest.mock('@/lib/hooks/useIsDM', () => ({
+  CampaignRoleProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  useIsDM: () => ({ isDM: mockIsDM, loading: false, error: null }),
 }));
 
 // Mock CampaignChat to capture every prop CampaignLayout wires it with, so
@@ -48,6 +54,7 @@ describe('CampaignLayout', () => {
     capturedCampaignChatProps = {};
     capturedSessionControlProps = {};
     mockPathname = '/campaigns/test-id';
+    mockIsDM = false;
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -274,6 +281,28 @@ describe('CampaignLayout', () => {
       const header = screen.getByRole('heading', { level: 1 }).closest('header');
       expect(header).toContainElement(screen.getByTestId('session-control'));
     });
+  });
+
+  test('T5.2: Guide tab renders with active pill when isDM is true and is hidden when isDM is false', async () => {
+    mockIsDM = false;
+    const { rerender } = render(
+      <CampaignLayout>
+        <div>Children content</div>
+      </CampaignLayout>
+    );
+    await waitFor(() => screen.getByRole('heading'));
+    expect(screen.queryByRole('link', { name: 'Guide' })).not.toBeInTheDocument();
+
+    mockIsDM = true;
+    mockPathname = '/campaigns/test-id/guide';
+    rerender(
+      <CampaignLayout>
+        <div>Children content</div>
+      </CampaignLayout>
+    );
+    const guideTab = screen.getByRole('link', { name: 'Guide' });
+    expect(guideTab).toHaveAttribute('href', '/campaigns/test-id/guide');
+    expect(guideTab).toHaveClass('bg-blue-600');
   });
 
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '@/lib/hooks/useAuth';
 import type { MemberRole, MemberStatus } from '@/lib/types';
 
@@ -9,7 +9,19 @@ interface CurrentMember {
   status: MemberStatus;
 }
 
-export function useIsDM(campaignId: string): { isDM: boolean; loading: boolean; error: Error | null } {
+export interface DMStatus {
+  isDM: boolean;
+  loading: boolean;
+  error: Error | null;
+}
+
+interface CampaignRoleContextValue extends DMStatus {
+  campaignId: string;
+}
+
+export const CampaignRoleContext = createContext<CampaignRoleContextValue | null>(null);
+
+function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.userId ?? null;
   const [isDM, setIsDM] = useState(false);
@@ -18,6 +30,8 @@ export function useIsDM(campaignId: string): { isDM: boolean; loading: boolean; 
   const fetchedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
     let cancelled = false;
 
     // Wait for auth to settle before fetching members: avoids an initial fetch
@@ -86,7 +100,34 @@ export function useIsDM(campaignId: string): { isDM: boolean; loading: boolean; 
         fetchedKeyRef.current = null;
       }
     };
-  }, [campaignId, userId, authLoading]);
+  }, [campaignId, userId, authLoading, enabled]);
 
   return { isDM, loading: authLoading || loading, error };
+}
+
+export function CampaignRoleProvider({
+  campaignId,
+  children,
+}: {
+  campaignId: string;
+  children?: React.ReactNode;
+}) {
+  const status = useFetchIsDM(campaignId, Boolean(campaignId));
+  const value = useMemo<CampaignRoleContextValue>(
+    () => ({ campaignId, isDM: status.isDM, loading: status.loading, error: status.error }),
+    [campaignId, status.isDM, status.loading, status.error],
+  );
+  return React.createElement(CampaignRoleContext.Provider, { value }, children);
+}
+
+export function useIsDM(campaignId: string): DMStatus {
+  const context = useContext(CampaignRoleContext);
+  const hasMatchingContext = context !== null && context.campaignId === campaignId;
+  const standalone = useFetchIsDM(campaignId, !hasMatchingContext);
+
+  if (hasMatchingContext) {
+    return { isDM: context.isDM, loading: context.loading, error: context.error };
+  }
+
+  return standalone;
 }

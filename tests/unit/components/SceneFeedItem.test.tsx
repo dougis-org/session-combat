@@ -80,3 +80,11 @@ it('image onError: shows placeholder; caption still visible if present', () => {
   expect(screen.getByText('Image unavailable')).toBeInTheDocument()
   expect(screen.getByText('Caption here')).toBeInTheDocument()
 })
+
+// T4.4
+it('preserves paragraph breaks on caption with whitespace-pre-wrap', () => {
+  renderItem(makeMsg({ text: 'First paragraph\n\nSecond paragraph' }))
+  const caption = screen.getByText(/First paragraph/)
+  expect(caption.tagName).toBe('P')
+  expect(caption).toHaveClass('whitespace-pre-wrap')
+})

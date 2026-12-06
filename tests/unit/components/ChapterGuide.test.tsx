@@ -1,0 +1,566 @@
+import React from "react";
+import { render, screen, waitFor, act, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ChapterGuide } from "@/lib/components/ChapterGuide/ChapterGuide";
+import { GuideSectionBlock } from "@/lib/components/ChapterGuide/GuideSectionBlock";
+import GuidePage from "@/app/campaigns/[id]/guide/page";
+import type { Campaign, CampaignGuideChapter } from "@/lib/types";
+
+const mockReplace = jest.fn();
+let mockParams: { id: string } = { id: "camp-1" };
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mockReplace }),
+  useParams: () => mockParams,
+}));
+
+jest.mock("@/lib/components/ProtectedRoute", () => ({
+  ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+let mockDMState = { isDM: true, loading: false, error: null as Error | null };
+jest.mock("@/lib/hooks/useIsDM", () => ({
+  useIsDM: () => mockDMState,
+}));
+
+const CAMPAIGN_ID = "camp-1";
+
+const SAMPLE_CAMPAIGN: Campaign = {
+  id: CAMPAIGN_ID,
+  userId: "u-dm",
+  name: "Mist Valley",
+  moduleName: "Synthetic Module",
+  chapters: [
+    {
+      id: "ch-2",
+      title: "The Watchtower",
+      order: 1,
+      levelRange: "2-3",
+      location: "Northern Ridge",
+      description: "A ruined stone tower overlooks the pass.",
+    },
+    {
+      id: "ch-1",
+      title: "Road to the Inn",
+      order: 0,
+      levelRange: "1-2",
+      location: "Old Trade Road",
+      description: "Travelers gather as dusk falls.",
+    },
+    {
+      id: "ch-3",
+      title: "Quiet Epilogue",
+      order: 2,
+      description: "No guide sections authored here.",
+    },
+  ],
+  currentChapterId: "ch-2",
+  partyIds: [],
+  status: "active",
+  notes: "",
+  createdAt: new Date("2026-01-01"),
+  updatedAt: new Date("2026-01-01"),
+};
+
+const SAMPLE_GUIDE_CHAPTERS: CampaignGuideChapter[] = [
+  {
+    chapterId: "ch-1",
+    sections: [
+      {
+        kind: "read-aloud",
+        title: "At the Crossroads",
+        text: "Rain taps against the lantern.\n\nA hooded rider approaches.",
+      },
+      {
+        kind: "dm-notes",
+        title: "Secret Motive",
+        text: "The rider works for the local guild.",
+      },
+      {
+        kind: "handout",
+        title: "Crumpled Note",
+        text: "Bring the key before midnight.",
+      },
+    ],
+  },
+  {
+    chapterId: "ch-2",
+    sections: [
+      {
+        kind: "read-aloud",
+        title: "Tower Approach",
+        text: "Wind whistles through broken shutters.",
+      },
+    ],
+  },
+];
+
+let originalFetch: typeof global.fetch;
+
+function mockApiFetch(options?: {
+  campaign?: Campaign;
+  campaignOk?: boolean;
+  campaignStatus?: number;
+  guideChapters?: CampaignGuideChapter[];
+  guideStatus?: number;
+  patchOk?: boolean;
+  patchError?: string;
+  messagesOk?: boolean;
+  messagesError?: string;
+  messagesDelay?: () => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+}) {
+  const {
+    campaign = SAMPLE_CAMPAIGN,
+    campaignOk = true,
+    campaignStatus = 200,
+    guideChapters = SAMPLE_GUIDE_CHAPTERS,
+    guideStatus = 200,
+    patchOk = true,
+    patchError = "Update failed",
+    messagesOk = true,
+    messagesError = "Failed to push scene",
+    messagesDelay,
+  } = options ?? {};
+
+  const fetchMock = jest.fn((url: string, init?: RequestInit) => {
+    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}/guide`)) {
+      return Promise.resolve({
+        ok: guideStatus >= 200 && guideStatus < 300,
+        status: guideStatus,
+        json: async () =>
+          guideStatus === 404
+            ? { error: "Campaign not found" }
+            : { chapters: guideChapters },
+      });
+    }
+    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}/messages`)) {
+      if (messagesDelay) return messagesDelay();
+      return Promise.resolve({
+        ok: messagesOk,
+        status: messagesOk ? 201 : 500,
+        json: async () =>
+          messagesOk
+            ? { id: "msg-1", kind: "scene", text: "ok" }
+            : { error: messagesError },
+      });
+    }
+    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}`) && init?.method === "PATCH") {
+      const parsed = JSON.parse((init.body as string) || "{}");
+      return Promise.resolve({
+        ok: patchOk,
+        status: patchOk ? 200 : 500,
+        json: async () =>
+          patchOk
+            ? { ...campaign, currentChapterId: parsed.currentChapterId }
+            : { error: patchError },
+      });
+    }
+    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}`)) {
+      return Promise.resolve({
+        ok: campaignOk,
+        status: campaignStatus,
+        json: async () => campaign,
+      });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  });
+
+  global.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
+
+beforeEach(() => {
+  originalFetch = global.fetch;
+  jest.clearAllMocks();
+  mockParams = { id: CAMPAIGN_ID };
+  mockDMState = { isDM: true, loading: false, error: null };
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
+  jest.useRealTimers();
+});
+
+describe("ChapterGuide", () => {
+  it("T5.4 & T5.7: opens on currentChapterId and displays title, levelRange, location, and description", async () => {
+    mockApiFetch();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/2-3/)).toBeInTheDocument();
+    expect(screen.getByText(/Northern Ridge/)).toBeInTheDocument();
+    expect(screen.getByText("A ruined stone tower overlooks the pass.")).toBeInTheDocument();
+    expect(screen.getByText("Current chapter")).toBeInTheDocument();
+  });
+
+  it("T5.5: falls back to the first chapter (by order) when currentChapterId is missing or unknown", async () => {
+    mockApiFetch({
+      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "unknown-id" },
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Road to the Inn" })).toBeInTheDocument(),
+    );
+  });
+
+  it("T5.6: navigates all chapters with Previous/Next (disabled at bounds) and Chapter select", async () => {
+    mockApiFetch();
+    const user = userEvent.setup();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument(),
+    );
+
+    const prevBtn = screen.getByRole("button", { name: "Previous chapter" });
+    const nextBtn = screen.getByRole("button", { name: "Next chapter" });
+    const select = screen.getByLabelText("Chapter") as HTMLSelectElement;
+
+    expect(prevBtn).toBeEnabled();
+    expect(nextBtn).toBeEnabled();
+
+    await user.click(prevBtn);
+    expect(screen.getByRole("heading", { name: "Road to the Inn" })).toBeInTheDocument();
+    expect(prevBtn).toBeDisabled();
+
+    await user.click(nextBtn);
+    expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument();
+
+    await user.selectOptions(select, "ch-3");
+    expect(screen.getByRole("heading", { name: "Quiet Epilogue" })).toBeInTheDocument();
+    expect(nextBtn).toBeDisabled();
+
+    await user.click(prevBtn);
+    expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument();
+  });
+
+  it("T5.8: shows Current chapter badge on active chapter and PATCHes on Make current chapter click (plus error handling)", async () => {
+    const fetchMock = mockApiFetch();
+    const user = userEvent.setup();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByText("Current chapter")).toBeInTheDocument(),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Previous chapter" }));
+    const makeBtn = screen.getByRole("button", { name: "Make current chapter" });
+    await user.click(makeBtn);
+
+    await waitFor(() =>
+      expect(screen.getByText("Current chapter")).toBeInTheDocument(),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(`/api/campaigns/${CAMPAIGN_ID}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentChapterId: "ch-1" }),
+    });
+  });
+
+  it("shows alert when Make current chapter PATCH fails or rejects", async () => {
+    mockApiFetch({ patchOk: false, patchError: "Could not update chapter" });
+    const user = userEvent.setup();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole("button", { name: "Previous chapter" }));
+    await user.click(screen.getByRole("button", { name: "Make current chapter" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Could not update chapter"),
+    );
+
+    global.fetch = jest.fn(() => Promise.reject(new Error("network down"))) as unknown as typeof fetch;
+    await user.click(screen.getByRole("button", { name: "Make current chapter" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Failed to update current chapter."),
+    );
+  });
+
+  it("T5.9 & T5.10: renders read-aloud, handout, and dm-notes with data-testid, data-kind, whitespace-pre-wrap, and appropriate buttons", async () => {
+    mockApiFetch({
+      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" },
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId("guide-section")).toHaveLength(3),
+    );
+
+    const blocks = screen.getAllByTestId("guide-section");
+    expect(blocks[0]).toHaveAttribute("data-kind", "read-aloud");
+    expect(blocks[1]).toHaveAttribute("data-kind", "dm-notes");
+    expect(blocks[2]).toHaveAttribute("data-kind", "handout");
+
+    // Push buttons on read-aloud and handout only
+    const pushButtons = screen.getAllByRole("button", { name: "Push to players" });
+    expect(pushButtons).toHaveLength(2);
+    expect(blocks[1]).toHaveTextContent("DM only");
+    expect(blocks[1].querySelector("button")).toBeNull();
+
+    // Preserved paragraph breaks
+    const bodyText = screen.getByText(/Rain taps against the lantern\./);
+    expect(bodyText).toHaveClass("whitespace-pre-wrap");
+  });
+
+  it("T5.11: renders chapter header and empty-state note when chapter has no sections or guide is empty", async () => {
+    mockApiFetch({
+      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-3" },
+      guideChapters: [],
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Quiet Epilogue" })).toBeInTheDocument(),
+    );
+    expect(screen.getByText("No guide sections authored here.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/no guide content is available for this chapter/i),
+    ).toBeInTheDocument();
+  });
+
+  it("shows Guide not available when campaign has no chapters", async () => {
+    mockApiFetch({
+      campaign: { ...SAMPLE_CAMPAIGN, chapters: [], currentChapterId: undefined },
+      guideChapters: [],
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByText("Guide not available.")).toBeInTheDocument(),
+    );
+  });
+
+  it("T5.12: clicking Push to players on read-aloud and handout posts group scene messages", async () => {
+    const fetchMock = mockApiFetch({
+      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" },
+    });
+    const user = userEvent.setup();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: "Push to players" })).toHaveLength(2),
+    );
+
+    const [readAloudBtn, handoutBtn] = screen.getAllByRole("button", {
+      name: "Push to players",
+    });
+    await user.click(readAloudBtn);
+    await user.click(handoutBtn);
+
+    const messageCalls = fetchMock.mock.calls.filter(([url]) =>
+      (url as string).endsWith(`/api/campaigns/${CAMPAIGN_ID}/messages`),
+    );
+    expect(messageCalls).toHaveLength(2);
+    expect(JSON.parse(messageCalls[0][1]!.body as string)).toEqual({
+      kind: "scene",
+      text: "Rain taps against the lantern.\n\nA hooded rider approaches.",
+      visibility: { scope: "group" },
+    });
+    expect(JSON.parse(messageCalls[1][1]!.body as string)).toEqual({
+      kind: "scene",
+      text: "Bring the key before midnight.",
+      visibility: { scope: "group" },
+    });
+  });
+
+  it("T5.16: redirects to /campaigns/[id] without rendering guide sections when guide returns 404", async () => {
+    mockApiFetch({ guideStatus: 404 });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`),
+    );
+    expect(screen.queryByTestId("guide-section")).not.toBeInTheDocument();
+  });
+
+  it("redirects non-DM visitors immediately when useIsDM resolves false", async () => {
+    mockDMState = { isDM: false, loading: false, error: null };
+    const fetchMock = mockApiFetch();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("guide-section")).not.toBeInTheDocument();
+  });
+
+  it("waits without fetching while dmLoading is true", () => {
+    mockDMState = { isDM: false, loading: true, error: null };
+    const fetchMock = mockApiFetch();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByText(/Loading chapter guide/i)).toBeInTheDocument();
+  });
+
+  it("shows error alert on non-404 fetch failure and network rejection", async () => {
+    mockApiFetch({ guideStatus: 500 });
+    const { unmount } = render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Failed to load chapter guide."),
+    );
+    unmount();
+
+    global.fetch = jest.fn(() => Promise.reject(new Error("offline"))) as unknown as typeof fetch;
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Failed to load chapter guide."),
+    );
+  });
+
+  it("GuidePage renders ChapterGuide with route param id", async () => {
+    mockApiFetch();
+    render(<GuidePage />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument(),
+    );
+  });
+});
+
+describe("GuideSectionBlock push state machine", () => {
+  it("T5.13: transitions Push to players -> Sending… (disabled) -> Sent ✓ (disabled cooldown) -> Resend (enabled) and supports resending", async () => {
+    jest.useFakeTimers();
+    let resolvePost!: (v: unknown) => void;
+    const fetchMock = mockApiFetch({
+      messagesDelay: () =>
+        new Promise((resolve) => {
+          resolvePost = resolve as (v: unknown) => void;
+        }),
+    });
+
+    render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{ kind: "read-aloud", title: "Hall", text: "Echoes ring out." }}
+        resendCooldownMs={2000}
+      />,
+    );
+
+    const btn = screen.getByRole("button", { name: "Push to players" });
+    expect(btn).toBeEnabled();
+
+    fireEvent.click(btn);
+    expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
+
+    await act(async () => {
+      resolvePost({
+        ok: true,
+        status: 201,
+        json: async () => ({ id: "msg-1", kind: "scene", text: "Echoes ring out." }),
+      });
+    });
+
+    const sentBtn = screen.getByRole("button", { name: "Sent ✓" });
+    expect(sentBtn).toBeDisabled();
+
+    act(() => {
+      jest.advanceTimersByTime(1999);
+    });
+    expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    const resendBtn = screen.getByRole("button", { name: "Resend" });
+    expect(resendBtn).toBeEnabled();
+
+    fireEvent.click(resendBtn);
+    expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
+    await act(async () => {
+      resolvePost({
+        ok: true,
+        status: 201,
+        json: async () => ({ id: "msg-2", kind: "scene", text: "Echoes ring out." }),
+      });
+    });
+
+    expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("T5.14: shows role=alert error message and working Retry button on failure", async () => {
+    mockApiFetch({ messagesOk: false, messagesError: "Chat unavailable" });
+    const user = userEvent.setup();
+
+    render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{ kind: "handout", text: "Map fragment" }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Push to players" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Chat unavailable"),
+    );
+    const retryBtn = screen.getByRole("button", { name: "Retry" });
+    expect(retryBtn).toBeEnabled();
+
+    // Retry succeeds
+    mockApiFetch({ messagesOk: true });
+    await user.click(retryBtn);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled(),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows fallback error and Retry when fetch rejects unexpectedly", async () => {
+    global.fetch = jest.fn(() => Promise.reject(new Error("network down"))) as unknown as typeof fetch;
+    const user = userEvent.setup();
+
+    render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{ kind: "read-aloud", text: "Thunder rolls." }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Push to players" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Failed to post scene. Please try again."),
+    );
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+  });
+
+  it("T5.15: unmounting during resend cooldown clears timeout cleanly with no console errors", async () => {
+    jest.useFakeTimers();
+    const errorSpy = jest.spyOn(console, "error").mockImplementation();
+    mockApiFetch({ messagesOk: true });
+
+    const { unmount } = render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{ kind: "read-aloud", text: "Soft footsteps." }}
+        resendCooldownMs={2000}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Push to players" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
+    unmount();
+
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+});

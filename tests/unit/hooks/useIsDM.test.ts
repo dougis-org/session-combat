@@ -1,7 +1,7 @@
 import React from 'react';
 import { act } from 'react';
 import { createReactRoot, unmountReactRoot } from '../helpers/reactRoot';
-import { useIsDM } from '@/lib/hooks/useIsDM';
+import { useIsDM, CampaignRoleProvider } from '@/lib/hooks/useIsDM';
 
 const useAuthMock = jest.fn();
 jest.mock('@/lib/hooks/useAuth', () => ({
@@ -230,6 +230,74 @@ describe('useIsDM', () => {
     await act(async () => {});
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
+    unmountReactRoot(container, root);
+  });
+
+  test('T5.1: CampaignRoleProvider deduplicates /members/me fetch across multiple useIsDM children', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ role: 'dm', status: 'active' }),
+    });
+
+    const { container, root } = createReactRoot();
+    const results: Record<string, HookResult> = {};
+
+    function Child({ id, campaignId }: { id: string; campaignId: string }) {
+      const res = useIsDM(campaignId);
+      React.useEffect(() => { results[id] = res; }, [id, res]);
+      return null;
+    }
+
+    act(() => {
+      root.render(
+        React.createElement(
+          CampaignRoleProvider,
+          { campaignId: 'camp-1' },
+          React.createElement(Child, { id: 'a', campaignId: 'camp-1' }),
+          React.createElement(Child, { id: 'b', campaignId: 'camp-1' }),
+        ),
+      );
+    });
+    await act(async () => {});
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch).toHaveBeenCalledWith('/api/campaigns/camp-1/members/me');
+    expect(results.a).toEqual({ isDM: true, loading: false, error: null });
+    expect(results.b).toEqual({ isDM: true, loading: false, error: null });
+    unmountReactRoot(container, root);
+  });
+
+  test('useIsDM falls back to standalone fetch when campaignId does not match provider', async () => {
+    (global.fetch as jest.Mock).mockImplementation(async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url.includes('camp-2')
+          ? { role: 'player', status: 'active' }
+          : { role: 'dm', status: 'active' },
+    }));
+
+    const { container, root } = createReactRoot();
+    const otherRef: { current: HookResult | null } = { current: null };
+
+    function OtherChild() {
+      const res = useIsDM('camp-2');
+      React.useEffect(() => { otherRef.current = res; }, [res]);
+      return null;
+    }
+
+    act(() => {
+      root.render(
+        React.createElement(
+          CampaignRoleProvider,
+          { campaignId: 'camp-1' },
+          React.createElement(OtherChild),
+        ),
+      );
+    });
+    await act(async () => {});
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(otherRef.current).toEqual({ isDM: false, loading: false, error: null });
     unmountReactRoot(container, root);
   });
 });

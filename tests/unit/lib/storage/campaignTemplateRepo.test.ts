@@ -20,9 +20,14 @@ const TEMPLATE = { id: "t1", userId: "u1", name: "A" } as never;
 
 describe("campaignTemplateRepo", () => {
   describe("loadGlobalCampaignTemplates", () => {
-    it("returns sorted templates with collation applied; empty logs not_found", async () => {
-      const col = mockCollection({ findResult: [{ id: "t1", name: "A" }] });
-      expect((await repo.loadGlobalCampaignTemplates()).map((t) => t.id)).toEqual(["t1"]);
+    it("returns sorted templates with collation and omits chapters.sections via projection; empty logs not_found", async () => {
+      const col = mockCollection({ findResult: [{ id: "t1", name: "A", chapters: [{ id: "c1", title: "Ch 1", order: 0 }] }] });
+      const results = await repo.loadGlobalCampaignTemplates();
+      expect(results.map((t) => t.id)).toEqual(["t1"]);
+      expect(col.find).toHaveBeenCalledWith(
+        { userId: "GLOBAL" },
+        { projection: { "chapters.sections": 0 } },
+      );
       expect(col._cursor.sort).toHaveBeenCalledWith({ name: 1 });
       expect(col._cursor.collation).toHaveBeenCalledWith({ locale: "en", strength: 2 });
 
@@ -40,9 +45,21 @@ describe("campaignTemplateRepo", () => {
       expect(col.findOne).not.toHaveBeenCalled();
     });
 
-    it("returns the doc, or null (logged not_found) when absent", async () => {
-      mockCollection({ findOne: { id: "t1", name: "A" } });
-      await expect(repo.loadGlobalCampaignTemplateById("t1")).resolves.toMatchObject({ id: "t1" });
+    it("returns the doc with chapter sections intact and without projection, or null (logged not_found) when absent", async () => {
+      const sections = [{ kind: "read-aloud", text: "Enter the hall." }];
+      const col = mockCollection({
+        findOne: {
+          id: "t1",
+          name: "A",
+          chapters: [{ id: "c1", title: "Ch 1", order: 0, sections }],
+        },
+      });
+      const loaded = await repo.loadGlobalCampaignTemplateById("t1");
+      expect(loaded).toMatchObject({
+        id: "t1",
+        chapters: [{ id: "c1", title: "Ch 1", order: 0, sections }],
+      });
+      expect(col.findOne).toHaveBeenCalledWith({ id: "t1", userId: "GLOBAL" });
 
       mockCollection({ findOne: null });
       await expect(repo.loadGlobalCampaignTemplateById("missing")).resolves.toBeNull();

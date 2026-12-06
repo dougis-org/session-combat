@@ -3,6 +3,12 @@ import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 
 let mockPathname = '/campaigns/campaign-123';
+let mockIsDM = false;
+
+jest.mock('@/lib/hooks/useIsDM', () => ({
+  CampaignRoleProvider: ({ children }: { children: React.ReactNode }) => children,
+  useIsDM: () => ({ isDM: mockIsDM, loading: false, error: null }),
+}));
 
 jest.mock('next/link', () => ({
   __esModule: true,
@@ -31,6 +37,7 @@ let root: Root;
 let originalFetch: typeof global.fetch;
 
 beforeEach(() => {
+  mockIsDM = false;
   container = document.createElement('div');
   document.body.appendChild(container);
   originalFetch = global.fetch;
@@ -97,5 +104,26 @@ describe('CampaignLayout nav', () => {
 
     expect(combatLink?.getAttribute('aria-current')).toBe('page');
     expect(encountersLink?.getAttribute('aria-current')).toBeFalsy();
+  });
+
+  it('T5.2: shows Guide tab only for DMs and marks it active on /campaigns/[id]/guide', async () => {
+    mockIsDM = false;
+    mockPathname = '/campaigns/campaign-123';
+    await render();
+    expect(
+      Array.from(container.querySelectorAll('a')).find(a => a.textContent?.trim() === 'Guide'),
+    ).toBeUndefined();
+
+    act(() => { root.unmount(); });
+
+    mockIsDM = true;
+    mockPathname = '/campaigns/campaign-123/guide';
+    await render();
+    const guideLink = Array.from(container.querySelectorAll('a')).find(
+      a => a.textContent?.trim() === 'Guide',
+    );
+    expect(guideLink).toBeTruthy();
+    expect(guideLink?.getAttribute('href')).toBe('/campaigns/campaign-123/guide');
+    expect(guideLink?.getAttribute('aria-current')).toBe('page');
   });
 });

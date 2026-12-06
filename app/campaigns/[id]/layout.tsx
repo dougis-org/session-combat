@@ -4,11 +4,18 @@ import { useState, useEffect } from 'react'
 import { useParams, usePathname } from 'next/navigation'
 import { CampaignChat } from '@/lib/components/CampaignChat'
 import { SessionControl } from '@/lib/components/SessionControl'
+import { CampaignRoleProvider, useIsDM } from '@/lib/hooks/useIsDM'
 import Link from 'next/link'
 
-export default function CampaignLayout({ children }: { children: React.ReactNode }) {
-  const { id } = useParams<{ id: string }>()
+function CampaignLayoutShell({
+  id,
+  children,
+}: {
+  id: string
+  children: React.ReactNode
+}) {
   const pathname = usePathname()
+  const { isDM } = useIsDM(id)
   const [campaignName, setCampaignName] = useState<string | null>(null)
   const [isChatLarge, setIsChatLarge] = useState(false)
 
@@ -33,16 +40,19 @@ export default function CampaignLayout({ children }: { children: React.ReactNode
     </header>
   )
 
+  const tabs = [
+    { label: 'Members', href: `/campaigns/${id}` },
+    { label: 'Sessions', href: `/campaigns/${id}/sessions` },
+    { label: 'Prompts', href: `/campaigns/${id}/prompts` },
+    { label: 'Library', href: `/campaigns/${id}/library` },
+    { label: 'Encounters', href: `/campaigns/${id}/encounters` },
+    { label: 'Combat', href: `/campaigns/${id}/combat` },
+    ...(isDM ? [{ label: 'Guide', href: `/campaigns/${id}/guide` }] : []),
+  ]
+
   const nav = (
     <nav className="flex gap-4 mb-6">
-      {[
-        { label: 'Members', href: `/campaigns/${id}` },
-        { label: 'Sessions', href: `/campaigns/${id}/sessions` },
-        { label: 'Prompts', href: `/campaigns/${id}/prompts` },
-        { label: 'Library', href: `/campaigns/${id}/library` },
-        { label: 'Encounters', href: `/campaigns/${id}/encounters` },
-        { label: 'Combat', href: `/campaigns/${id}/combat` },
-      ].map(tab => {
+      {tabs.map(tab => {
         const isActive = pathname
           ? (tab.href === `/campaigns/${id}` ? pathname === tab.href : pathname.startsWith(tab.href))
           : false;
@@ -88,5 +98,15 @@ export default function CampaignLayout({ children }: { children: React.ReactNode
       {children}
       {chat}
     </div>
+  )
+}
+
+export default function CampaignLayout({ children }: { children: React.ReactNode }) {
+  const { id } = useParams<{ id: string }>()
+
+  return (
+    <CampaignRoleProvider campaignId={id}>
+      <CampaignLayoutShell id={id}>{children}</CampaignLayoutShell>
+    </CampaignRoleProvider>
   )
 }
