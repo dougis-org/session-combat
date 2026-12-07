@@ -201,56 +201,35 @@ describe("POST /api/campaigns/global/[id]/copy — chapter guide section split",
     expect(res.status).toBe(201);
     const data = await res.json();
 
-    // T2.5: Campaign.chapters never carry sections in response or persisted campaign
-    for (const ch of data.chapters) {
-      expect(ch).not.toHaveProperty("sections");
-    }
+    expect("sections" in data.chapters[0]).toBe(false);
+    expect("sections" in data.chapters[1]).toBe(false);
+    expect("sections" in data.chapters[2]).toBe(false);
     const savedCampaign = mockedCampaignRepo.saveCampaign.mock.calls[0][0];
-    for (const ch of savedCampaign.chapters) {
-      expect(ch).not.toHaveProperty("sections");
-    }
+    expect("sections" in savedCampaign.chapters[0]).toBe(false);
+    expect("sections" in savedCampaign.chapters[1]).toBe(false);
+    expect("sections" in savedCampaign.chapters[2]).toBe(false);
 
-    // T2.4 & T2.6: saveCampaignGuide called once with only Chapter 1 keyed by its new UUID
     expect(mockedCampaignGuideRepo.saveCampaignGuide).toHaveBeenCalledTimes(1);
     const savedGuide = mockedCampaignGuideRepo.saveCampaignGuide.mock.calls[0][0];
     expect(savedGuide.campaignId).toBe(data.id);
-    expect(savedGuide.chapters).toEqual([
-      {
-        chapterId: data.chapters[0].id,
-        sections,
-      },
-    ]);
+    expect(savedGuide.chapters).toEqual([{ chapterId: data.chapters[0].id, sections }]);
     expect(savedGuide.chapters[0].chapterId).not.toBe("orig-ch-1");
-  });
 
-  it.each<[string, Array<Record<string, unknown>>]>([
-    [
-      "omitted sections",
-      [
-        { id: "orig-ch-1", title: "Chapter 1", order: 0 },
-        { id: "orig-ch-2", title: "Chapter 2", order: 1 },
-      ],
-    ],
-    [
-      "only empty sections arrays",
-      [
-        { id: "orig-ch-1", title: "Chapter 1", order: 0, sections: [] },
-        { id: "orig-ch-2", title: "Chapter 2", order: 1, sections: [] },
-      ],
-    ],
-  ])("T2.7: skips saveCampaignGuide and returns 201 when chapters have %s", async (_label, chapters) => {
-    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValue({
+    mockedCampaignGuideRepo.saveCampaignGuide.mockClear();
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
       ...MOCK_TEMPLATE,
-      chapters,
+      chapters: [{ id: "orig-ch-1", title: "Chapter 1", order: 0 }],
     } as any);
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(201);
 
-    const res = await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS });
-    expect(res.status).toBe(201);
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
+      ...MOCK_TEMPLATE,
+      chapters: [{ id: "orig-ch-1", title: "Chapter 1", order: 0, sections: [] }],
+    } as any);
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(201);
     expect(mockedCampaignGuideRepo.saveCampaignGuide).not.toHaveBeenCalled();
-  });
 
-  it("T2.8: rolls back campaign via deleteCampaign and returns 500 when saveCampaignGuide rejects", async () => {
-    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValue({
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
       ...MOCK_TEMPLATE,
       chapters: [
         {
@@ -261,12 +240,9 @@ describe("POST /api/campaigns/global/[id]/copy — chapter guide section split",
         },
       ],
     } as any);
-    mockedCampaignGuideRepo.saveCampaignGuide.mockRejectedValue(
-      new Error("guide write failed"),
-    );
+    mockedCampaignGuideRepo.saveCampaignGuide.mockRejectedValueOnce(new Error("guide write failed"));
 
-    const res = await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS });
-    expect(res.status).toBe(500);
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(500);
     expect(mockedCampaignRepo.deleteCampaign).toHaveBeenCalledTimes(1);
   });
 });

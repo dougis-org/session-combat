@@ -11,35 +11,33 @@ import type { Campaign, CampaignGuide } from "@/lib/types";
 describe("campaignGuides storage integration", () => {
   const createdCampaignIds: string[] = [];
 
-  beforeAll(async () => {
-    await connectToDatabase();
-  }, 60000);
+  beforeAll(connectToDatabase, 60000);
+  afterAll(closeDatabase);
 
   afterEach(async () => {
     const db = await getDatabase();
-    await db
-      .collection("campaignGuides")
-      .deleteMany({ campaignId: { $in: createdCampaignIds } });
-    await db
-      .collection("campaigns")
-      .deleteMany({ id: { $in: createdCampaignIds } });
+    await db.collection("campaignGuides").deleteMany({ campaignId: { $in: createdCampaignIds } });
+    await db.collection("campaigns").deleteMany({ id: { $in: createdCampaignIds } });
     createdCampaignIds.length = 0;
   });
 
-  afterAll(async () => {
-    await closeDatabase();
-  });
+  it("T1.1–T1.4 & T1.7: round-trips, upserts uniquely, cascades delete, and rejects invalid guides pre-write", async () => {
+    expect(await loadCampaignGuide(randomUUID())).toBeNull();
 
-  function makeGuide(campaignId: string, text = "Fog blankets the valley."): CampaignGuide {
+    const campaignId = randomUUID();
+    const userId = randomUUID();
+    const chapterId = randomUUID();
+    createdCampaignIds.push(campaignId);
     const now = new Date();
-    return {
+
+    const first: CampaignGuide = {
       id: randomUUID(),
       campaignId,
       chapters: [
         {
-          chapterId: randomUUID(),
+          chapterId,
           sections: [
-            { id: "s-1", kind: "read-aloud", title: "Opening", text },
+            { id: "s-1", kind: "read-aloud", title: "Opening", text: "First version." },
             { id: "s-2", kind: "dm-notes", text: "Keep track of torches." },
             { id: "s-3", kind: "handout", title: "Sealed Letter", text: "Meet at dawn." },
           ],
@@ -48,13 +46,6 @@ describe("campaignGuides storage integration", () => {
       createdAt: now,
       updatedAt: now,
     };
-  }
-
-  it("T1.1 & T1.3: round-trips guide by campaignId and upserts idempotently with unique index", async () => {
-    const campaignId = randomUUID();
-    createdCampaignIds.push(campaignId);
-
-    const first = makeGuide(campaignId, "First version.");
     await saveCampaignGuide(first);
 
     const loadedFirst = await loadCampaignGuide(campaignId);
@@ -63,36 +54,18 @@ describe("campaignGuides storage integration", () => {
 
     const second: CampaignGuide = {
       ...loadedFirst!,
-      chapters: [
-        {
-          chapterId: first.chapters[0].chapterId,
-          sections: [{ id: "s-updated", kind: "read-aloud", text: "Updated version." }],
-        },
-      ],
+      chapters: [{ chapterId, sections: [{ id: "s-updated", kind: "read-aloud", text: "Updated version." }] }],
       updatedAt: new Date(),
     };
     await saveCampaignGuide(second);
-
-    const loadedSecond = await loadCampaignGuide(campaignId);
-    expect(loadedSecond?.chapters).toEqual(second.chapters);
+    expect((await loadCampaignGuide(campaignId))?.chapters).toEqual(second.chapters);
 
     const db = await getDatabase();
     expect(await db.collection("campaignGuides").countDocuments({ campaignId })).toBe(1);
+    expect(await db.collection("campaignGuides").indexes()).toContainEqual(
+      expect.objectContaining({ key: { campaignId: 1 }, unique: true }),
+    );
 
-    const indexes = await db.collection("campaignGuides").indexes();
-    expect(indexes.some((idx) => idx.key?.campaignId === 1 && idx.unique === true)).toBe(true);
-  });
-
-  it("T1.2: returns null when no guide exists for campaignId", async () => {
-    expect(await loadCampaignGuide(randomUUID())).toBeNull();
-  });
-
-  it("T1.4: deleteCampaign cascades to campaignGuides", async () => {
-    const campaignId = randomUUID();
-    const userId = randomUUID();
-    createdCampaignIds.push(campaignId);
-
-    const now = new Date();
     const campaign: Campaign = {
       id: campaignId,
       userId,
@@ -105,26 +78,20 @@ describe("campaignGuides storage integration", () => {
       createdAt: now,
       updatedAt: now,
     };
-
     await saveCampaign(campaign);
-    await saveCampaignGuide(makeGuide(campaignId));
-    expect(await loadCampaignGuide(campaignId)).not.toBeNull();
-
     await deleteCampaign(campaignId, userId);
-
     expect(await loadCampaignGuide(campaignId)).toBeNull();
-  });
 
-  it("T1.7: rejects invalid/oversized sections without writing to campaignGuides", async () => {
-    const campaignId = randomUUID();
-    createdCampaignIds.push(campaignId);
-
-    const invalidGuide = makeGuide(campaignId, "x".repeat(5001));
-    await expect(saveCampaignGuide(invalidGuide)).rejects.toThrow(
-      CampaignGuideValidationError,
-    );
-
-    const db = await getDatabase();
-    expect(await db.collection("campaignGuides").countDocuments({ campaignId })).toBe(0);
+    const badId = randomUUID();
+    createdCampaignIds.push(badId);
+    await expect(
+      saveCampaignGuide({
+        ...first,
+        id: randomUUID(),
+        campaignId: badId,
+        chapters: [{ chapterId, sections: [{ id: "s-bad", kind: "read-aloud", text: "x".repeat(5001) }] }],
+      }),
+    ).rejects.toThrow(CampaignGuideValidationError);
+    expect(await db.collection("campaignGuides").countDocuments({ campaignId: badId })).toBe(0);
   });
 });

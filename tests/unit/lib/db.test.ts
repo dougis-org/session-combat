@@ -72,11 +72,10 @@ describe("connectToDatabase", () => {
 
   test("logs warning when campaignGuides index creation fails with non-existing-index error", async () => {
     const warnSpy = jest.spyOn(console, "warn").mockImplementation();
-    const okIndex = jest.fn().mockResolvedValue({});
-    const failingIndex = jest.fn().mockRejectedValue(new Error("permission denied"));
-    mockCollection.mockImplementation((name: string) => ({
-      createIndex: name === "campaignGuides" ? failingIndex : okIndex,
-    }));
+    const ok = { createIndex: jest.fn().mockResolvedValue({}) };
+    const fail = { createIndex: jest.fn().mockRejectedValue(new Error("permission denied")) };
+    const byName = new Map([["campaignGuides", fail]]);
+    mockCollection.mockImplementation((name: string) => byName.get(name) ?? ok);
 
     const { connectToDatabase } = require("@/lib/db");
     await connectToDatabase();

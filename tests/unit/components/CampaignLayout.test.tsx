@@ -2,19 +2,21 @@
 import { render, screen, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CampaignLayout from '@/app/campaigns/[id]/layout';
+import { useIsDM } from '@/lib/hooks/useIsDM';
 
 // Dynamic mock for next/navigation
 let mockPathname = '/campaigns/test-id';
-let mockIsDM = false;
 jest.mock('next/navigation', () => ({
   useParams: () => ({ id: 'test-id' }),
   usePathname: () => mockPathname,
 }));
 
 jest.mock('@/lib/hooks/useIsDM', () => ({
-  CampaignRoleProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useIsDM: () => ({ isDM: mockIsDM, loading: false, error: null }),
+  CampaignRoleProvider: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+  useIsDM: jest.fn(),
 }));
+
+const mockUseIsDM = jest.mocked(useIsDM);
 
 // Mock CampaignChat to capture every prop CampaignLayout wires it with, so
 // we can assert no session-related prop is passed (the coupling this change
@@ -54,7 +56,7 @@ describe('CampaignLayout', () => {
     capturedCampaignChatProps = {};
     capturedSessionControlProps = {};
     mockPathname = '/campaigns/test-id';
-    mockIsDM = false;
+    mockUseIsDM.mockReturnValue({ isDM: false, loading: false, error: null });
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -284,16 +286,16 @@ describe('CampaignLayout', () => {
   });
 
   test('T5.2: Guide tab renders with active pill when isDM is true and is hidden when isDM is false', async () => {
-    mockIsDM = false;
+    mockUseIsDM.mockReturnValue({ isDM: false, loading: false, error: null });
     const { rerender } = render(
       <CampaignLayout>
         <div>Children content</div>
       </CampaignLayout>
     );
-    await waitFor(() => screen.getByRole('heading'));
+    await screen.findByRole('heading');
     expect(screen.queryByRole('link', { name: 'Guide' })).not.toBeInTheDocument();
 
-    mockIsDM = true;
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
     mockPathname = '/campaigns/test-id/guide';
     rerender(
       <CampaignLayout>

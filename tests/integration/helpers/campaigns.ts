@@ -1,17 +1,20 @@
 import { getDatabase } from "@/lib/db";
 import type { Campaign, MemberStatus } from "@/lib/types";
 
-const CAMPAIGN_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ALLOWED_TEST_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const ALLOWED_ORIGINS_RE = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
 function resolveTestOrigin(baseUrl: string): string {
-  const parsed = new URL(baseUrl);
-  const validProtocol = parsed.protocol === "http:" || parsed.protocol === "https:";
-  if (!validProtocol || !ALLOWED_TEST_HOSTS.has(parsed.hostname)) {
-    throw new Error(`Disallowed test baseUrl origin: ${parsed.origin}`);
+  const { origin } = new URL(baseUrl);
+  if (!ALLOWED_ORIGINS_RE.test(origin)) {
+    throw new Error(`Disallowed test baseUrl origin: ${origin}`);
   }
-  return parsed.origin;
+  return origin;
+}
+
+async function assertCreated(res: Response, action: string): Promise<void> {
+  if (res.status !== 201) {
+    throw new Error(`Failed to ${action} (${res.status}): ${await res.text()}`);
+  }
 }
 
 export async function createTestCampaign(
@@ -25,14 +28,8 @@ export async function createTestCampaign(
     headers: { "Content-Type": "application/json", Cookie: cookie },
     body: JSON.stringify(body),
   });
-  if (res.status !== 201) {
-    throw new Error(`Failed to create test campaign (${res.status}): ${await res.text()}`);
-  }
-  const campaign = (await res.json()) as Campaign;
-  if (!CAMPAIGN_ID_RE.test(campaign.id)) {
-    throw new Error(`Unexpected campaign id: ${campaign.id}`);
-  }
-  return campaign;
+  await assertCreated(res, "create test campaign");
+  return (await res.json()) as Campaign;
 }
 
 export async function addCampaignMemberWithStatus(
@@ -51,9 +48,7 @@ export async function addCampaignMemberWithStatus(
       body: JSON.stringify({ userId }),
     },
   );
-  if (inviteRes.status !== 201) {
-    throw new Error(`Failed to invite campaign member (${inviteRes.status}): ${await inviteRes.text()}`);
-  }
+  await assertCreated(inviteRes, "invite campaign member");
   if (status !== "invited") {
     const db = await getDatabase();
     await db

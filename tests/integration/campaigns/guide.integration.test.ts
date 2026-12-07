@@ -19,9 +19,8 @@ interface UserCtx {
   username: string;
 }
 
-const baseUrl = () => process.env.TEST_BASE_URL!;
 const guideUrl = (campaignId: string) =>
-  `${baseUrl()}/api/campaigns/${encodeURIComponent(campaignId)}/guide`;
+  `${process.env.TEST_BASE_URL}/api/campaigns/${encodeURIComponent(campaignId)}/guide`;
 
 describe("GET /api/campaigns/[id]/guide integration", () => {
   const users: Record<string, UserCtx> = {};
@@ -32,16 +31,19 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
 
   beforeAll(async () => {
     await connectToDatabase();
+    const base = process.env.TEST_BASE_URL!;
 
-    const roles = ["dm", "player", "invited", "declined", "removed", "outsider"];
-    const registered = await Promise.all(
-      roles.map((r) => registerTestUser(baseUrl(), `guide-${r}`)),
-    );
-    roles.forEach((r, idx) => {
-      users[r] = registered[idx];
-    });
+    const [dm, player, invited, declined, removed, outsider] = await Promise.all([
+      registerTestUser(base, "guide-dm"),
+      registerTestUser(base, "guide-player"),
+      registerTestUser(base, "guide-invited"),
+      registerTestUser(base, "guide-declined"),
+      registerTestUser(base, "guide-removed"),
+      registerTestUser(base, "guide-outsider"),
+    ]);
+    Object.assign(users, { dm, player, invited, declined, removed, outsider });
 
-    campaignWithGuide = await createTestCampaign(baseUrl(), users.dm.cookie, {
+    campaignWithGuide = await createTestCampaign(base, dm.cookie, {
       name: "Guide Access Campaign",
       chapters: [
         { id: "ch-a", title: "Chapter A", order: 0 },
@@ -50,10 +52,10 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
     });
 
     await Promise.all([
-      addCampaignMemberWithStatus(baseUrl(), campaignWithGuide.id, users.dm.cookie, users.player.userId, "active"),
-      addCampaignMemberWithStatus(baseUrl(), campaignWithGuide.id, users.dm.cookie, users.invited.userId, "invited"),
-      addCampaignMemberWithStatus(baseUrl(), campaignWithGuide.id, users.dm.cookie, users.declined.userId, "declined"),
-      addCampaignMemberWithStatus(baseUrl(), campaignWithGuide.id, users.dm.cookie, users.removed.userId, "removed"),
+      addCampaignMemberWithStatus(base, campaignWithGuide.id, dm.cookie, player.userId, "active"),
+      addCampaignMemberWithStatus(base, campaignWithGuide.id, dm.cookie, invited.userId, "invited"),
+      addCampaignMemberWithStatus(base, campaignWithGuide.id, dm.cookie, declined.userId, "declined"),
+      addCampaignMemberWithStatus(base, campaignWithGuide.id, dm.cookie, removed.userId, "removed"),
     ]);
 
     const now = new Date();
@@ -70,31 +72,22 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
         },
         {
           chapterId: campaignWithGuide.chapters[1].id,
-          sections: [
-            { id: "sec-3", kind: "handout", title: "Note", text: "Follow the river." },
-          ],
+          sections: [{ id: "sec-3", kind: "handout", title: "Note", text: "Follow the river." }],
         },
       ],
       createdAt: now,
       updatedAt: now,
     });
 
-    campaignWithoutGuide = await createTestCampaign(baseUrl(), users.dm.cookie, {
+    campaignWithoutGuide = await createTestCampaign(base, dm.cookie, {
       name: "Campaign Without Guide",
     });
   }, 60000);
 
   afterAll(async () => {
     const db = await getDatabase();
-    await db
-      .collection("campaignTemplates")
-      .deleteMany({ id: { $in: seededTemplateIds } });
+    await db.collection("campaignTemplates").deleteMany({ id: { $in: seededTemplateIds } });
     await closeDatabase();
-  });
-
-  it("T3.1: rejects unauthenticated callers with 401", async () => {
-    const res = await fetch(guideUrl(campaignWithGuide.id));
-    expect(res.status).toBe(401);
   });
 
   it.each(["outsider", "invited", "declined", "removed", "player"])(
@@ -110,12 +103,12 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
     },
   );
 
-  it("T3.3: returns guide chapters and sections in stored order for active DM", async () => {
-    const res = await fetch(guideUrl(campaignWithGuide.id), {
-      headers: { Cookie: users.dm.cookie },
-    });
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as { chapters: CampaignGuideChapter[] };
+  it("T3.1, T3.3, T3.4: rejects unauthenticated with 401, returns ordered sections for DM, and [] when absent", async () => {
+    expect((await fetch(guideUrl(campaignWithGuide.id))).status).toBe(401);
+
+    const dmRes = await fetch(guideUrl(campaignWithGuide.id), { headers: { Cookie: users.dm.cookie } });
+    expect(dmRes.status).toBe(200);
+    const body = (await dmRes.json()) as { chapters: CampaignGuideChapter[] };
     expect(body.chapters).toEqual([
       {
         chapterId: campaignWithGuide.chapters[0].id,
@@ -126,23 +119,18 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
       },
       {
         chapterId: campaignWithGuide.chapters[1].id,
-        sections: [
-          { id: "sec-3", kind: "handout", title: "Note", text: "Follow the river." },
-        ],
+        sections: [{ id: "sec-3", kind: "handout", title: "Note", text: "Follow the river." }],
       },
     ]);
-  });
 
-  it("T3.4: returns 200 { chapters: [] } when no guide exists", async () => {
-    const res = await fetch(guideUrl(campaignWithoutGuide.id), {
-      headers: { Cookie: users.dm.cookie },
-    });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ chapters: [] });
+    const emptyRes = await fetch(guideUrl(campaignWithoutGuide.id), { headers: { Cookie: users.dm.cookie } });
+    expect(emptyRes.status).toBe(200);
+    expect(await emptyRes.json()).toEqual({ chapters: [] });
   });
 
   it("T3.5: omits orphaned guide entries after a chapter is deleted via PATCH", async () => {
-    const campaign = await createTestCampaign(baseUrl(), users.dm.cookie, {
+    const base = process.env.TEST_BASE_URL!;
+    const campaign = await createTestCampaign(base, users.dm.cookie, {
       name: "Orphan Filter Campaign",
       chapters: [
         { id: "keep-1", title: "Keep", order: 0 },
@@ -164,7 +152,7 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
       updatedAt: now,
     });
 
-    const patchRes = await fetch(`${baseUrl()}/api/campaigns/${encodeURIComponent(campaign.id)}`, {
+    const patchRes = await fetch(`${base}/api/campaigns/${encodeURIComponent(campaign.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Cookie: users.dm.cookie },
       body: JSON.stringify({ chapters: [campaign.chapters[0]] }),
@@ -176,17 +164,12 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
     });
     expect(guideRes.status).toBe(200);
     expect(await guideRes.json()).toEqual({
-      chapters: [
-        { chapterId: keepId, sections: [{ id: "s-keep", kind: "read-aloud", text: "Still here." }] },
-      ],
+      chapters: [{ chapterId: keepId, sections: [{ id: "s-keep", kind: "read-aloud", text: "Still here." }] }],
     });
-  });
 
-  it("T2.3 & T3.6: global list omits sections, copy splits them into campaignGuides, and campaign GET/list never contain sections", async () => {
     const templateId = randomUUID();
     seededTemplateIds.push(templateId);
 
-    const now = new Date();
     const template: CampaignTemplate = {
       id: templateId,
       userId: GLOBAL_USER_ID,
@@ -203,50 +186,46 @@ describe("GET /api/campaigns/[id]/guide integration", () => {
             { id: "s-guard", kind: "dm-notes", text: "Two guards watch from above." },
           ],
         },
-        {
-          id: "tpl-ch-2",
-          title: "Quiet Road",
-          order: 1,
-        },
+        { id: "tpl-ch-2", title: "Quiet Road", order: 1 },
       ],
       createdAt: now,
       updatedAt: now,
     };
     await saveCampaignTemplate(template);
 
-    const globalListRes = await fetch(`${baseUrl()}/api/campaigns/global`, {
+    const globalListRes = await fetch(`${base}/api/campaigns/global`, {
       headers: { Cookie: users.dm.cookie },
     });
     expect(globalListRes.status).toBe(200);
     const globalList = (await globalListRes.json()) as CampaignTemplate[];
-    const listedTemplate = globalList.find((t) => t.id === templateId)!;
-    expect(listedTemplate.chapters.every((ch) => !("sections" in ch))).toBe(true);
+    const listed = globalList.find((t) => t.id === templateId)!;
+    expect("sections" in listed.chapters[0]).toBe(false);
+    expect("sections" in listed.chapters[1]).toBe(false);
 
-    const copyRes = await fetch(
-      `${baseUrl()}/api/campaigns/global/${encodeURIComponent(templateId)}/copy`,
-      { method: "POST", headers: { Cookie: users.dm.cookie } },
-    );
+    const copyRes = await fetch(`${base}/api/campaigns/global/${encodeURIComponent(templateId)}/copy`, {
+      method: "POST",
+      headers: { Cookie: users.dm.cookie },
+    });
     expect(copyRes.status).toBe(201);
     const copied = (await copyRes.json()) as Campaign;
 
-    const getOneRes = await fetch(
-      `${baseUrl()}/api/campaigns/${encodeURIComponent(copied.id)}`,
-      { headers: { Cookie: users.dm.cookie } },
-    );
+    const getOneRes = await fetch(`${base}/api/campaigns/${encodeURIComponent(copied.id)}`, {
+      headers: { Cookie: users.dm.cookie },
+    });
     expect(getOneRes.status).toBe(200);
     expect(await getOneRes.text()).not.toContain('"sections"');
 
-    const listRes = await fetch(`${baseUrl()}/api/campaigns`, {
+    const listRes = await fetch(`${base}/api/campaigns`, {
       headers: { Cookie: users.dm.cookie },
     });
     expect(listRes.status).toBe(200);
     expect(await listRes.text()).not.toContain('"sections"');
 
-    const guideRes = await fetch(guideUrl(copied.id), {
+    const copiedGuideRes = await fetch(guideUrl(copied.id), {
       headers: { Cookie: users.dm.cookie },
     });
-    expect(guideRes.status).toBe(200);
-    expect(await guideRes.json()).toEqual({
+    expect(copiedGuideRes.status).toBe(200);
+    expect(await copiedGuideRes.json()).toEqual({
       chapters: [
         {
           chapterId: copied.chapters[0].id,

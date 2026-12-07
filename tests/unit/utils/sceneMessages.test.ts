@@ -20,66 +20,32 @@ describe("postSceneMessage", () => {
     jest.restoreAllMocks();
   });
 
-  it("T4.1: posts group-visible scene message without attachmentId when null", async () => {
-    const fetchMock = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => MOCK_MSG,
-    });
+  it("T4.1–T4.3: posts scene messages with/without attachmentId and handles error/fallback responses", async () => {
+    const fetchMock = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: jest.fn().mockResolvedValue(MOCK_MSG) })
+      .mockResolvedValueOnce({ ok: true, json: jest.fn().mockResolvedValue({ ...MOCK_MSG, attachmentId: "att-1" }) })
+      .mockResolvedValueOnce({ ok: false, json: jest.fn().mockResolvedValue({ error: "Only DMs can post scenes" }) })
+      .mockResolvedValueOnce({ ok: false, json: jest.fn().mockRejectedValue(new Error("not json")) });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const result = await postSceneMessage("camp/1", null, "Line 1\n\nLine 2");
-
-    expect(result).toEqual({ message: MOCK_MSG });
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/campaigns/camp%2F1/messages",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "scene",
-          text: "Line 1\n\nLine 2",
-          visibility: { scope: "group" },
-        }),
-      },
-    );
-  });
-
-  it("T4.2: includes attachmentId when provided", async () => {
-    const fetchMock = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ ...MOCK_MSG, attachmentId: "att-1" }),
+    expect(await postSceneMessage("camp/1", null, "Line 1\n\nLine 2")).toEqual({ message: MOCK_MSG });
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/campaigns/camp%2F1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "scene", text: "Line 1\n\nLine 2", visibility: { scope: "group" } }),
     });
-    global.fetch = fetchMock as unknown as typeof fetch;
 
-    const result = await postSceneMessage("camp-1", "att-1", "Caption");
-
-    expect(result).toEqual({ message: { ...MOCK_MSG, attachmentId: "att-1" } });
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-    expect(body).toEqual({
+    expect(await postSceneMessage("camp-1", "att-1", "Caption")).toEqual({
+      message: { ...MOCK_MSG, attachmentId: "att-1" },
+    });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body as string)).toEqual({
       kind: "scene",
       attachmentId: "att-1",
       text: "Caption",
       visibility: { scope: "group" },
     });
-  });
 
-  it("T4.3: returns server error message on non-OK response and fallback when body has no error or invalid JSON", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ error: "Only DMs can post scenes" }),
-    }) as unknown as typeof fetch;
-
-    await expect(postSceneMessage("camp-1", null, "Hi")).resolves.toEqual({
-      error: "Only DMs can post scenes",
-    });
-
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      json: async () => {
-        throw new Error("not json");
-      },
-    }) as unknown as typeof fetch;
-
+    await expect(postSceneMessage("camp-1", null, "Hi")).resolves.toEqual({ error: "Only DMs can post scenes" });
     await expect(postSceneMessage("camp-1", null, "Hi")).resolves.toEqual({
       error: "Failed to post scene. Please try again.",
     });

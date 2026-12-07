@@ -46,6 +46,8 @@ const BUTTON_LABELS: Record<PushState, string> = {
   error: 'Retry',
 };
 
+const DISABLED_STATES: ReadonlySet<PushState> = new Set(['sending', 'sent-cooldown']);
+
 export function GuideSectionBlock({
   campaignId,
   section,
@@ -53,39 +55,33 @@ export function GuideSectionBlock({
 }: GuideSectionBlockProps) {
   const [pushState, setPushState] = useState<PushState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      clearTimeout(cooldownTimerRef.current ?? undefined);
+      clearTimeout(cooldownTimerRef.current);
     };
   }, []);
 
   const style = KIND_STYLES[section.kind];
-  const isDisabled = pushState === 'sending' || pushState === 'sent-cooldown';
 
   async function handlePush() {
     setPushState('sending');
     setErrorMessage(null);
-
     const result = await postSceneMessage(campaignId, null, section.text).catch(() => ({
       error: 'Failed to post scene. Please try again.',
     }));
     if (!isMountedRef.current) return;
-
     if ('error' in result) {
       setErrorMessage(result.error);
       setPushState('error');
       return;
     }
-
     setPushState('sent-cooldown');
-    cooldownTimerRef.current = setTimeout(() => {
-      setPushState('sent-ready');
-    }, resendCooldownMs);
+    cooldownTimerRef.current = setTimeout(setPushState, resendCooldownMs, 'sent-ready');
   }
 
   return (
@@ -96,20 +92,16 @@ export function GuideSectionBlock({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className={`text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded ${style.badge}`}
-          >
+          <span className={`text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded ${style.badge}`}>
             {style.label}
           </span>
-          {section.title && (
-            <h3 className="text-base font-semibold text-white">{section.title}</h3>
-          )}
+          {section.title && <h3 className="text-base font-semibold text-white">{section.title}</h3>}
         </div>
         {style.pushable && (
           <button
             type="button"
             onClick={handlePush}
-            disabled={isDisabled}
+            disabled={DISABLED_STATES.has(pushState)}
             className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
           >
             {BUTTON_LABELS[pushState]}
@@ -117,15 +109,8 @@ export function GuideSectionBlock({
         )}
       </div>
 
-      <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap">
-        {section.text}
-      </p>
-
-      {errorMessage && (
-        <p className="text-xs text-red-400" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap">{section.text}</p>
+      {errorMessage && <p className="text-xs text-red-400" role="alert">{errorMessage}</p>}
     </section>
   );
 }

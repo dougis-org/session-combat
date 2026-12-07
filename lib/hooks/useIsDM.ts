@@ -38,7 +38,7 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
     // Wait for auth to settle before fetching members: avoids an initial fetch
     // with no user followed by a second fetch once the user id becomes known.
     if (authLoading) {
-      if (fetchedKeyRef.current === null) setSettledKey(null);
+      setSettledKey(fetchedKeyRef.current);
       return;
     }
 
@@ -103,14 +103,14 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
     };
   }, [campaignId, userId, authLoading, enabled]);
 
-  const expectedKey = enabled && !authLoading && userId ? `${campaignId}:${userId}` : null;
-  const isPendingKey = expectedKey !== null && settledKey !== expectedKey;
+  const isPendingKey =
+    Boolean(enabled && !authLoading && userId) && settledKey !== `${campaignId}:${userId}`;
 
-  return {
-    isDM: isPendingKey ? false : isDM,
-    loading: authLoading || loading || isPendingKey,
-    error: isPendingKey ? null : error,
-  };
+  if (isPendingKey) {
+    return { isDM: false, loading: true, error: null };
+  }
+
+  return { isDM, loading: authLoading || loading, error };
 }
 
 export function CampaignRoleProvider({

@@ -105,18 +105,20 @@ const jsonResponse = (body: unknown, status = 200) =>
   Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => body });
 
 function mockApiFetch(overrides: Record<string, RouteHandler> = {}) {
-  const routes: Record<string, RouteHandler> = {
-    [`GET /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
-    [`PATCH /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
-    [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () =>
-      jsonResponse({ chapters: SAMPLE_GUIDE_CHAPTERS }),
-    [`POST /api/campaigns/${CAMPAIGN_ID}/messages`]: () =>
-      jsonResponse({ id: "msg-1", kind: "scene", text: "ok" }, 201),
-    ...overrides,
-  };
+  const routes = new Map<string, RouteHandler>(
+    Object.entries({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
+      [`PATCH /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () =>
+        jsonResponse({ chapters: SAMPLE_GUIDE_CHAPTERS }),
+      [`POST /api/campaigns/${CAMPAIGN_ID}/messages`]: () =>
+        jsonResponse({ id: "msg-1", kind: "scene", text: "ok" }, 201),
+      ...overrides,
+    }),
+  );
   const fetchMock = jest.fn((url: string, init?: RequestInit) => {
-    const key = `${init?.method ?? "GET"} ${url}`;
-    return routes[key]();
+    const handler = routes.get(`${init?.method ?? "GET"} ${url}`)!;
+    return handler();
   });
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;

@@ -3,11 +3,10 @@ import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 
 let mockPathname = '/campaigns/campaign-123';
-let mockIsDM = false;
 
 jest.mock('@/lib/hooks/useIsDM', () => ({
-  CampaignRoleProvider: ({ children }: { children: React.ReactNode }) => children,
-  useIsDM: () => ({ isDM: mockIsDM, loading: false, error: null }),
+  CampaignRoleProvider: ({ children }: { children?: React.ReactNode }) => children,
+  useIsDM: jest.fn(),
 }));
 
 jest.mock('next/link', () => ({
@@ -31,13 +30,16 @@ jest.mock('@/lib/components/SessionControl', () => ({
 
 // Import after mocks
 import CampaignLayout from '@/app/campaigns/[id]/layout';
+import { useIsDM } from '@/lib/hooks/useIsDM';
+
+const mockUseIsDM = jest.mocked(useIsDM);
 
 let container: HTMLDivElement;
 let root: Root;
 let originalFetch: typeof global.fetch;
 
 beforeEach(() => {
-  mockIsDM = false;
+  mockUseIsDM.mockReturnValue({ isDM: false, loading: false, error: null });
   container = document.createElement('div');
   document.body.appendChild(container);
   originalFetch = global.fetch;
@@ -107,14 +109,14 @@ describe('CampaignLayout nav', () => {
   });
 
   it('T5.2: shows Guide tab only for DMs and marks it active on /campaigns/[id]/guide', async () => {
-    mockIsDM = false;
+    mockUseIsDM.mockReturnValue({ isDM: false, loading: false, error: null });
     mockPathname = '/campaigns/campaign-123';
     await render();
     expect(container.querySelector('a[href="/campaigns/campaign-123/guide"]')).toBeNull();
 
-    act(() => { root.unmount(); });
+    act(root.unmount.bind(root));
 
-    mockIsDM = true;
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
     mockPathname = '/campaigns/campaign-123/guide';
     await render();
     const guideLink = container.querySelector('a[href="/campaigns/campaign-123/guide"]');
