@@ -4,17 +4,19 @@
 
 let mockConnect: jest.Mock;
 let mockCreateCollection: jest.Mock;
+let mockCollection: jest.Mock;
 
 beforeEach(() => {
   mockConnect = jest.fn().mockResolvedValue(undefined);
   mockCreateCollection = jest.fn().mockResolvedValue({});
+  const mockCreateIndex = jest.fn().mockResolvedValue({});
+  mockCollection = jest.fn().mockReturnValue({ createIndex: mockCreateIndex });
 
   jest.resetModules();
 
-  const mockCreateIndex = jest.fn().mockResolvedValue({});
   const mockDb = {
     admin: jest.fn().mockReturnValue({ ping: jest.fn().mockResolvedValue({}) }),
-    collection: jest.fn().mockReturnValue({ createIndex: mockCreateIndex }),
+    collection: mockCollection,
     createCollection: mockCreateCollection,
     listCollections: jest
       .fn()
@@ -66,5 +68,23 @@ describe("connectToDatabase", () => {
     const result = await connectToDatabase();
     expect(result).toBeDefined();
     expect(mockConnect).toHaveBeenCalledTimes(2);
+  });
+
+  test("logs warning when campaignGuides index creation fails with non-existing-index error", async () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation();
+    const okIndex = jest.fn().mockResolvedValue({});
+    const failingIndex = jest.fn().mockRejectedValue(new Error("permission denied"));
+    mockCollection.mockImplementation((name: string) => ({
+      createIndex: name === "campaignGuides" ? failingIndex : okIndex,
+    }));
+
+    const { connectToDatabase } = require("@/lib/db");
+    await connectToDatabase();
+
+    expect(warnSpy).toHaveBeenCalledWith(
+      "Warning creating campaignGuides.campaignId index:",
+      "permission denied",
+    );
+    warnSpy.mockRestore();
   });
 });

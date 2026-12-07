@@ -22,11 +22,12 @@ interface CampaignRoleContextValue extends DMStatus {
 export const CampaignRoleContext = createContext<CampaignRoleContextValue | null>(null);
 
 function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth({ enabled });
   const userId = user?.userId ?? null;
   const [isDM, setIsDM] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<Error | null>(null);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
   const fetchedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -36,11 +37,16 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
 
     // Wait for auth to settle before fetching members: avoids an initial fetch
     // with no user followed by a second fetch once the user id becomes known.
-    if (authLoading) return;
+    if (authLoading) {
+      if (fetchedKeyRef.current === null) setSettledKey(null);
+      return;
+    }
 
     if (!userId) {
       setIsDM(false);
       setLoading(false);
+      setError(null);
+      setSettledKey(null);
       fetchedKeyRef.current = null;
       return;
     }
@@ -54,17 +60,13 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
 
     async function load() {
       setLoading(true);
+      setIsDM(false);
       setError(null);
       try {
-        // Use the current-member endpoint (not the full /members list) so this
-        // hook doesn't duplicate CampaignChat's full-roster fetch just to learn
-        // the caller's own role/status.
         const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/members/me`);
         if (!res.ok) {
           if (res.status !== 404) {
             console.error(`useIsDM: /members/me returned ${res.status} for campaign ${campaignId}`);
-            // Transient failure (not "not a member") — allow a retry on the next
-            // auth re-check instead of getting stuck on this fetch key.
             fetchedKeyRef.current = null;
             if (!cancelled) setError(new Error(`Network error: ${res.status}`));
           }
@@ -77,7 +79,6 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
         }
       } catch (err) {
         console.error(`useIsDM: failed to fetch/parse current member for campaign ${campaignId}`, err);
-        // Network error or bad JSON — allow a retry on the next auth re-check.
         fetchedKeyRef.current = null;
         if (!cancelled) {
           setIsDM(false);
@@ -85,7 +86,10 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
         }
       } finally {
         settled = true;
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setSettledKey(key);
+          setLoading(false);
+        }
       }
     }
 
@@ -93,16 +97,20 @@ function useFetchIsDM(campaignId: string, enabled: boolean): DMStatus {
 
     return () => {
       cancelled = true;
-      // If the effect was cleaned up (e.g. authLoading toggled again) before the
-      // fetch settled, clear the cache key so a later run with the same key can
-      // retry — otherwise `loading` would be stuck true with no fetch pending.
       if (!settled && fetchedKeyRef.current === key) {
         fetchedKeyRef.current = null;
       }
     };
   }, [campaignId, userId, authLoading, enabled]);
 
-  return { isDM, loading: authLoading || loading, error };
+  const expectedKey = enabled && !authLoading && userId ? `${campaignId}:${userId}` : null;
+  const isPendingKey = expectedKey !== null && settledKey !== expectedKey;
+
+  return {
+    isDM: isPendingKey ? false : isDM,
+    loading: authLoading || loading || isPendingKey,
+    error: isPendingKey ? null : error,
+  };
 }
 
 export function CampaignRoleProvider({
@@ -125,9 +133,7 @@ export function useIsDM(campaignId: string): DMStatus {
   const hasMatchingContext = context !== null && context.campaignId === campaignId;
   const standalone = useFetchIsDM(campaignId, !hasMatchingContext);
 
-  if (hasMatchingContext) {
-    return { isDM: context.isDM, loading: context.loading, error: context.error };
-  }
-
-  return standalone;
+  return hasMatchingContext
+    ? { isDM: context.isDM, loading: context.loading, error: context.error }
+    : standalone;
 }

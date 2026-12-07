@@ -46,7 +46,7 @@ describe("campaignTemplateRepo", () => {
     });
 
     it("returns the doc with chapter sections intact and without projection, or null (logged not_found) when absent", async () => {
-      const sections = [{ kind: "read-aloud", text: "Enter the hall." }];
+      const sections = [{ id: "sec-1", kind: "read-aloud", text: "Enter the hall." }];
       const col = mockCollection({
         findOne: {
           id: "t1",

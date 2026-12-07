@@ -38,20 +38,13 @@ const KIND_STYLES: Record<
   },
 };
 
-function getButtonLabel(state: PushState): string {
-  switch (state) {
-    case 'sending':
-      return 'Sending…';
-    case 'sent-cooldown':
-      return 'Sent ✓';
-    case 'sent-ready':
-      return 'Resend';
-    case 'error':
-      return 'Retry';
-    default:
-      return 'Push to players';
-  }
-}
+const BUTTON_LABELS: Record<PushState, string> = {
+  idle: 'Push to players',
+  sending: 'Sending…',
+  'sent-cooldown': 'Sent ✓',
+  'sent-ready': 'Resend',
+  error: 'Retry',
+};
 
 export function GuideSectionBlock({
   campaignId,
@@ -67,46 +60,33 @@ export function GuideSectionBlock({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      if (cooldownTimerRef.current !== null) {
-        clearTimeout(cooldownTimerRef.current);
-        cooldownTimerRef.current = null;
-      }
+      clearTimeout(cooldownTimerRef.current ?? undefined);
     };
   }, []);
 
   const style = KIND_STYLES[section.kind];
+  const isDisabled = pushState === 'sending' || pushState === 'sent-cooldown';
 
   async function handlePush() {
-    if (pushState === 'sending' || pushState === 'sent-cooldown') return;
-
     setPushState('sending');
     setErrorMessage(null);
 
-    try {
-      const result = await postSceneMessage(campaignId, null, section.text);
-      if (!isMountedRef.current) return;
+    const result = await postSceneMessage(campaignId, null, section.text).catch(() => ({
+      error: 'Failed to post scene. Please try again.',
+    }));
+    if (!isMountedRef.current) return;
 
-      if ('error' in result) {
-        setErrorMessage(result.error);
-        setPushState('error');
-        return;
-      }
-
-      setPushState('sent-cooldown');
-      cooldownTimerRef.current = setTimeout(() => {
-        cooldownTimerRef.current = null;
-        if (isMountedRef.current) {
-          setPushState('sent-ready');
-        }
-      }, resendCooldownMs);
-    } catch {
-      if (!isMountedRef.current) return;
-      setErrorMessage('Failed to post scene. Please try again.');
+    if ('error' in result) {
+      setErrorMessage(result.error);
       setPushState('error');
+      return;
     }
-  }
 
-  const isDisabled = pushState === 'sending' || pushState === 'sent-cooldown';
+    setPushState('sent-cooldown');
+    cooldownTimerRef.current = setTimeout(() => {
+      setPushState('sent-ready');
+    }, resendCooldownMs);
+  }
 
   return (
     <section
@@ -132,7 +112,7 @@ export function GuideSectionBlock({
             disabled={isDisabled}
             className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
           >
-            {getButtonLabel(pushState)}
+            {BUTTON_LABELS[pushState]}
           </button>
         )}
       </div>

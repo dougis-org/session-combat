@@ -99,15 +99,15 @@ describe("GET /api/campaigns/[id]/guide", () => {
       chapters: [
         {
           chapterId: "ch-2",
-          sections: [{ kind: "read-aloud", text: "Chapter 2 intro." }],
+          sections: [{ id: "sec-2", kind: "read-aloud", text: "Chapter 2 intro." }],
         },
         {
           chapterId: "ch-deleted",
-          sections: [{ kind: "dm-notes", text: "Orphaned note." }],
+          sections: [{ id: "sec-del", kind: "dm-notes", text: "Orphaned note." }],
         },
         {
           chapterId: "ch-1",
-          sections: [{ kind: "handout", title: "Map", text: "North road." }],
+          sections: [{ id: "sec-1", kind: "handout", title: "Map", text: "North road." }],
         },
       ],
       createdAt: new Date("2026-01-01"),
@@ -120,11 +120,11 @@ describe("GET /api/campaigns/[id]/guide", () => {
       chapters: [
         {
           chapterId: "ch-2",
-          sections: [{ kind: "read-aloud", text: "Chapter 2 intro." }],
+          sections: [{ id: "sec-2", kind: "read-aloud", text: "Chapter 2 intro." }],
         },
         {
           chapterId: "ch-1",
-          sections: [{ kind: "handout", title: "Map", text: "North road." }],
+          sections: [{ id: "sec-1", kind: "handout", title: "Map", text: "North road." }],
         },
       ],
     });

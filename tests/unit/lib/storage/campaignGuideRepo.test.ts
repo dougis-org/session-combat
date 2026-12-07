@@ -23,7 +23,7 @@ const SAMPLE_GUIDE: CampaignGuide = {
   chapters: [
     {
       chapterId: "ch-1",
-      sections: [{ kind: "read-aloud", title: "Arrival", text: "Mist rolls in." }],
+      sections: [{ id: "sec-1", kind: "read-aloud", title: "Arrival", text: "Mist rolls in." }],
     },
   ],
   createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -73,7 +73,7 @@ describe("campaignGuideRepo", () => {
         chapters: [
           {
             chapterId: "ch-1",
-            sections: [{ kind: "invalid" as never, text: "Bad" }],
+            sections: [{ id: "sec-bad", kind: "invalid" as never, text: "Bad" }],
           },
         ],
       };

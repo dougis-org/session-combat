@@ -10,101 +10,107 @@ interface ChapterGuideProps {
   campaignId: string;
 }
 
-function getSortedChapters(chapters: CampaignChapter[]): CampaignChapter[] {
+type LoadStatus = 'loading' | 'redirecting' | 'error' | 'ready';
+
+function sortChapters(chapters: CampaignChapter[]): CampaignChapter[] {
   return [...chapters].sort((a, b) => a.order - b.order);
 }
 
 function resolveInitialChapterId(
-  sortedChapters: CampaignChapter[],
+  chapters: CampaignChapter[],
   currentChapterId?: string,
 ): string | null {
-  if (sortedChapters.length === 0) return null;
-  if (currentChapterId && sortedChapters.some((ch) => ch.id === currentChapterId)) {
-    return currentChapterId;
+  const match = chapters.find((ch) => ch.id === currentChapterId);
+  return match?.id ?? chapters[0]?.id ?? null;
+}
+
+async function fetchGuidePayload(campaignId: string): Promise<
+  | { status: 'not-found' }
+  | { status: 'error' }
+  | { status: 'ok'; campaign: Campaign; guideChapters: CampaignGuideChapter[] }
+> {
+  const encodedId = encodeURIComponent(campaignId);
+  try {
+    const [campaignRes, guideRes] = await Promise.all([
+      fetch(`/api/campaigns/${encodedId}`), // nosemgrep
+      fetch(`/api/campaigns/${encodedId}/guide`), // nosemgrep
+    ]);
+    if (guideRes.status === 404 || campaignRes.status === 404) {
+      return { status: 'not-found' };
+    }
+    if (!campaignRes.ok || !guideRes.ok) {
+      return { status: 'error' };
+    }
+    const [campaign, guideData] = (await Promise.all([
+      campaignRes.json(),
+      guideRes.json(),
+    ])) as [Campaign, { chapters: CampaignGuideChapter[] }];
+    return { status: 'ok', campaign, guideChapters: guideData.chapters };
+  } catch {
+    return { status: 'error' };
   }
-  return sortedChapters[0].id;
 }
 
 export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
-  const { isDM, loading: dmLoading } = useIsDM(campaignId);
+  const { isDM, loading: dmLoading, error: dmError } = useIsDM(campaignId);
 
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  const [errorText, setErrorText] = useState<string | null>(null);
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [guideChapters, setGuideChapters] = useState<CampaignGuideChapter[]>([]);
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [redirecting, setRedirecting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [updatingCurrent, setUpdatingCurrent] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (!campaignId || dmLoading) return;
 
-    if (!isDM) {
-      setRedirecting(true);
+    if (dmError && retryCount === 0) {
+      setErrorText('Failed to verify permissions. Please try again.');
+      setStatus('error');
+      return;
+    }
+
+    if (!dmError && !isDM) {
+      setStatus('redirecting');
       routerRef.current.replace(`/campaigns/${encodeURIComponent(campaignId)}`);
       return;
     }
 
     let cancelled = false;
+    setStatus('loading');
+    setErrorText(null);
 
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const encodedId = encodeURIComponent(campaignId);
-        const [campaignRes, guideRes] = await Promise.all([
-          fetch(`/api/campaigns/${encodedId}`), // nosemgrep
-          fetch(`/api/campaigns/${encodedId}/guide`), // nosemgrep
-        ]);
-
-        if (cancelled) return;
-
-        if (guideRes.status === 404 || campaignRes.status === 404) {
-          setRedirecting(true);
-          routerRef.current.replace(`/campaigns/${encodedId}`);
-          return;
-        }
-
-        if (!campaignRes.ok || !guideRes.ok) {
-          setError('Failed to load chapter guide.');
-          return;
-        }
-
-        const [campaignData, guideData] = (await Promise.all([
-          campaignRes.json(),
-          guideRes.json(),
-        ])) as [Campaign, { chapters?: CampaignGuideChapter[] }];
-
-        if (cancelled) return;
-
-        const sorted = getSortedChapters(campaignData.chapters ?? []);
-        setCampaign(campaignData);
-        setGuideChapters(Array.isArray(guideData.chapters) ? guideData.chapters : []);
-        setSelectedChapterId(resolveInitialChapterId(sorted, campaignData.currentChapterId));
-      } catch {
-        if (!cancelled) {
-          setError('Failed to load chapter guide.');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+    void fetchGuidePayload(campaignId).then((result) => {
+      if (cancelled) return;
+      if (result.status === 'not-found') {
+        setStatus('redirecting');
+        routerRef.current.replace(`/campaigns/${encodeURIComponent(campaignId)}`);
+        return;
       }
-    }
-
-    void load();
+      if (result.status === 'error') {
+        setErrorText('Failed to load chapter guide.');
+        setStatus('error');
+        return;
+      }
+      const sorted = sortChapters(result.campaign.chapters);
+      setCampaign(result.campaign);
+      setGuideChapters(result.guideChapters);
+      setSelectedChapterId(resolveInitialChapterId(sorted, result.campaign.currentChapterId));
+      setStatus('ready');
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [campaignId, dmLoading, isDM]);
+  }, [campaignId, dmLoading, isDM, dmError, retryCount]);
 
   const sortedChapters = useMemo(
-    () => getSortedChapters(campaign?.chapters ?? []),
+    () => sortChapters(campaign?.chapters ?? []),
     [campaign],
   );
 
@@ -113,11 +119,9 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
     [guideChapters],
   );
 
-  if (redirecting) {
-    return null;
-  }
+  if (status === 'redirecting') return null;
 
-  if (loading) {
+  if (status === 'loading') {
     return (
       <div className="container mx-auto px-4 py-8 text-gray-400">
         Loading chapter guide…
@@ -125,17 +129,26 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
     );
   }
 
-  if (error) {
+  if (status === 'error') {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 space-y-3">
         <p className="text-red-400 text-sm" role="alert">
-          {error}
+          {errorText}
         </p>
+        <button
+          type="button"
+          onClick={() => setRetryCount((n) => n + 1)}
+          className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded"
+        >
+          Retry
+        </button>
       </div>
     );
   }
 
-  if (!campaign || sortedChapters.length === 0) {
+  const currentIndex = sortedChapters.findIndex((ch) => ch.id === selectedChapterId);
+  const selectedChapter = sortedChapters[currentIndex];
+  if (!campaign || !selectedChapter) {
     return (
       <div className="container mx-auto px-4 py-8 text-gray-400">
         <p>Guide not available.</p>
@@ -143,16 +156,19 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
     );
   }
 
-  const currentIndex = Math.max(
-    0,
-    sortedChapters.findIndex((ch) => ch.id === selectedChapterId),
-  );
-  const selectedChapter = sortedChapters[currentIndex];
   const sections = guideByChapterId.get(selectedChapter.id) ?? [];
   const isCurrentChapter = campaign.currentChapterId === selectedChapter.id;
+  const metaFields = [
+    { label: 'Levels:', value: selectedChapter.levelRange },
+    { label: 'Location:', value: selectedChapter.location },
+  ].filter((field) => Boolean(field.value));
+
+  const selectChapter = (chapterId: string) => {
+    setUpdateError(null);
+    setSelectedChapterId(chapterId);
+  };
 
   async function handleMakeCurrentChapter() {
-    if (!campaign || !selectedChapter || updatingCurrent) return;
     setUpdatingCurrent(true);
     setUpdateError(null);
     try {
@@ -166,9 +182,8 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         setUpdateError(data.error ?? 'Failed to update current chapter.');
         return;
       }
-      const updated = (await res.json()) as Campaign;
       setCampaign((prev) =>
-        prev ? { ...prev, currentChapterId: updated.currentChapterId ?? selectedChapter.id } : prev,
+        prev ? { ...prev, currentChapterId: selectedChapter.id } : prev,
       );
     } catch {
       setUpdateError('Failed to update current chapter.');
@@ -183,10 +198,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
-            onClick={() => {
-              setUpdateError(null);
-              setSelectedChapterId(sortedChapters[currentIndex - 1].id);
-            }}
+            onClick={() => selectChapter(sortedChapters[currentIndex - 1].id)}
             disabled={currentIndex <= 0}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
@@ -196,10 +208,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
           <select
             aria-label="Chapter"
             value={selectedChapter.id}
-            onChange={(e) => {
-              setUpdateError(null);
-              setSelectedChapterId(e.target.value);
-            }}
+            onChange={(e) => selectChapter(e.target.value)}
             className="bg-gray-900 border border-gray-600 text-white text-sm rounded px-3 py-1.5"
           >
             {sortedChapters.map((ch) => (
@@ -211,10 +220,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
 
           <button
             type="button"
-            onClick={() => {
-              setUpdateError(null);
-              setSelectedChapterId(sortedChapters[currentIndex + 1].id);
-            }}
+            onClick={() => selectChapter(sortedChapters[currentIndex + 1].id)}
             disabled={currentIndex >= sortedChapters.length - 1}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
@@ -248,20 +254,14 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
 
       <header className="bg-gray-800/60 border border-gray-700 rounded-lg p-5 space-y-2">
         <h2 className="text-2xl font-bold text-white">{selectedChapter.title}</h2>
-        {(selectedChapter.levelRange || selectedChapter.location) && (
+        {metaFields.length > 0 && (
           <div className="flex flex-wrap gap-4 text-sm text-gray-300">
-            {selectedChapter.levelRange && (
-              <span>
-                <strong className="text-gray-400 font-medium">Levels:</strong>{' '}
-                {selectedChapter.levelRange}
+            {metaFields.map((field) => (
+              <span key={field.label}>
+                <strong className="text-gray-400 font-medium">{field.label}</strong>{' '}
+                {field.value}
               </span>
-            )}
-            {selectedChapter.location && (
-              <span>
-                <strong className="text-gray-400 font-medium">Location:</strong>{' '}
-                {selectedChapter.location}
-              </span>
-            )}
+            ))}
           </div>
         )}
         {selectedChapter.description && (
@@ -277,9 +277,9 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         </div>
       ) : (
         <div className="space-y-4">
-          {sections.map((section, index) => (
+          {sections.map((section) => (
             <GuideSectionBlock
-              key={`${selectedChapter.id}-${index}`}
+              key={`${selectedChapter.id}-${section.id}`}
               campaignId={campaignId}
               section={section}
             />

@@ -624,6 +624,7 @@ export const CHAPTER_SECTION_KINDS = ['read-aloud', 'dm-notes', 'handout'] as co
 export type ChapterSectionKind = (typeof CHAPTER_SECTION_KINDS)[number];
 
 export interface ChapterSection {
+  id: string;
   kind: ChapterSectionKind;
   title?: string;
   text: string;

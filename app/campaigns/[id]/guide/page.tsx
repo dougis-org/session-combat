@@ -9,7 +9,7 @@ export default function CampaignGuidePage() {
 
   return (
     <ProtectedRoute>
-      <ChapterGuide campaignId={campaignId} />
+      <ChapterGuide key={campaignId} campaignId={campaignId} />
     </ProtectedRoute>
   );
 }

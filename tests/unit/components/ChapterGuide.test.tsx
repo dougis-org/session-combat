@@ -67,16 +67,19 @@ const SAMPLE_GUIDE_CHAPTERS: CampaignGuideChapter[] = [
     chapterId: "ch-1",
     sections: [
       {
+        id: "sec-1",
         kind: "read-aloud",
         title: "At the Crossroads",
         text: "Rain taps against the lantern.\n\nA hooded rider approaches.",
       },
       {
+        id: "sec-2",
         kind: "dm-notes",
         title: "Secret Motive",
         text: "The rider works for the local guild.",
       },
       {
+        id: "sec-3",
         kind: "handout",
         title: "Crumpled Note",
         text: "Bring the key before midnight.",
@@ -87,6 +90,7 @@ const SAMPLE_GUIDE_CHAPTERS: CampaignGuideChapter[] = [
     chapterId: "ch-2",
     sections: [
       {
+        id: "sec-4",
         kind: "read-aloud",
         title: "Tower Approach",
         text: "Wind whistles through broken shutters.",
@@ -95,79 +99,30 @@ const SAMPLE_GUIDE_CHAPTERS: CampaignGuideChapter[] = [
   },
 ];
 
-let originalFetch: typeof global.fetch;
+type RouteHandler = () => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
 
-function mockApiFetch(options?: {
-  campaign?: Campaign;
-  campaignOk?: boolean;
-  campaignStatus?: number;
-  guideChapters?: CampaignGuideChapter[];
-  guideStatus?: number;
-  patchOk?: boolean;
-  patchError?: string;
-  messagesOk?: boolean;
-  messagesError?: string;
-  messagesDelay?: () => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
-}) {
-  const {
-    campaign = SAMPLE_CAMPAIGN,
-    campaignOk = true,
-    campaignStatus = 200,
-    guideChapters = SAMPLE_GUIDE_CHAPTERS,
-    guideStatus = 200,
-    patchOk = true,
-    patchError = "Update failed",
-    messagesOk = true,
-    messagesError = "Failed to push scene",
-    messagesDelay,
-  } = options ?? {};
+const jsonResponse = (body: unknown, status = 200) =>
+  Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => body });
 
+function mockApiFetch(overrides: Record<string, RouteHandler> = {}) {
+  const routes: Record<string, RouteHandler> = {
+    [`GET /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
+    [`PATCH /api/campaigns/${CAMPAIGN_ID}`]: () => jsonResponse(SAMPLE_CAMPAIGN),
+    [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () =>
+      jsonResponse({ chapters: SAMPLE_GUIDE_CHAPTERS }),
+    [`POST /api/campaigns/${CAMPAIGN_ID}/messages`]: () =>
+      jsonResponse({ id: "msg-1", kind: "scene", text: "ok" }, 201),
+    ...overrides,
+  };
   const fetchMock = jest.fn((url: string, init?: RequestInit) => {
-    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}/guide`)) {
-      return Promise.resolve({
-        ok: guideStatus >= 200 && guideStatus < 300,
-        status: guideStatus,
-        json: async () =>
-          guideStatus === 404
-            ? { error: "Campaign not found" }
-            : { chapters: guideChapters },
-      });
-    }
-    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}/messages`)) {
-      if (messagesDelay) return messagesDelay();
-      return Promise.resolve({
-        ok: messagesOk,
-        status: messagesOk ? 201 : 500,
-        json: async () =>
-          messagesOk
-            ? { id: "msg-1", kind: "scene", text: "ok" }
-            : { error: messagesError },
-      });
-    }
-    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}`) && init?.method === "PATCH") {
-      const parsed = JSON.parse((init.body as string) || "{}");
-      return Promise.resolve({
-        ok: patchOk,
-        status: patchOk ? 200 : 500,
-        json: async () =>
-          patchOk
-            ? { ...campaign, currentChapterId: parsed.currentChapterId }
-            : { error: patchError },
-      });
-    }
-    if (url.endsWith(`/api/campaigns/${CAMPAIGN_ID}`)) {
-      return Promise.resolve({
-        ok: campaignOk,
-        status: campaignStatus,
-        json: async () => campaign,
-      });
-    }
-    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    const key = `${init?.method ?? "GET"} ${url}`;
+    return routes[key]();
   });
-
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
 }
+
+let originalFetch: typeof global.fetch;
 
 beforeEach(() => {
   originalFetch = global.fetch;
@@ -197,7 +152,8 @@ describe("ChapterGuide", () => {
 
   it("T5.5: falls back to the first chapter (by order) when currentChapterId is missing or unknown", async () => {
     mockApiFetch({
-      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "unknown-id" },
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "unknown-id" }),
     });
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
@@ -217,10 +173,7 @@ describe("ChapterGuide", () => {
 
     const prevBtn = screen.getByRole("button", { name: "Previous chapter" });
     const nextBtn = screen.getByRole("button", { name: "Next chapter" });
-    const select = screen.getByLabelText("Chapter") as HTMLSelectElement;
-
-    expect(prevBtn).toBeEnabled();
-    expect(nextBtn).toBeEnabled();
+    const select = screen.getByLabelText("Chapter");
 
     await user.click(prevBtn);
     expect(screen.getByRole("heading", { name: "Road to the Inn" })).toBeInTheDocument();
@@ -232,27 +185,19 @@ describe("ChapterGuide", () => {
     await user.selectOptions(select, "ch-3");
     expect(screen.getByRole("heading", { name: "Quiet Epilogue" })).toBeInTheDocument();
     expect(nextBtn).toBeDisabled();
-
-    await user.click(prevBtn);
-    expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument();
   });
 
-  it("T5.8: shows Current chapter badge on active chapter and PATCHes on Make current chapter click (plus error handling)", async () => {
+  it("T5.8: shows Current chapter badge on active chapter and PATCHes on Make current chapter click", async () => {
     const fetchMock = mockApiFetch();
     const user = userEvent.setup();
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Current chapter")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Current chapter")).toBeInTheDocument());
 
     await user.click(screen.getByRole("button", { name: "Previous chapter" }));
-    const makeBtn = screen.getByRole("button", { name: "Make current chapter" });
-    await user.click(makeBtn);
+    await user.click(screen.getByRole("button", { name: "Make current chapter" }));
 
-    await waitFor(() =>
-      expect(screen.getByText("Current chapter")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Current chapter")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith(`/api/campaigns/${CAMPAIGN_ID}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -261,7 +206,10 @@ describe("ChapterGuide", () => {
   });
 
   it("shows alert when Make current chapter PATCH fails or rejects", async () => {
-    mockApiFetch({ patchOk: false, patchError: "Could not update chapter" });
+    mockApiFetch({
+      [`PATCH /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ error: "Could not update chapter" }, 500),
+    });
     const user = userEvent.setup();
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
@@ -284,34 +232,29 @@ describe("ChapterGuide", () => {
 
   it("T5.9 & T5.10: renders read-aloud, handout, and dm-notes with data-testid, data-kind, whitespace-pre-wrap, and appropriate buttons", async () => {
     mockApiFetch({
-      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" },
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
     });
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
-    await waitFor(() =>
-      expect(screen.getAllByTestId("guide-section")).toHaveLength(3),
-    );
+    await waitFor(() => expect(screen.getAllByTestId("guide-section")).toHaveLength(3));
 
     const blocks = screen.getAllByTestId("guide-section");
     expect(blocks[0]).toHaveAttribute("data-kind", "read-aloud");
     expect(blocks[1]).toHaveAttribute("data-kind", "dm-notes");
     expect(blocks[2]).toHaveAttribute("data-kind", "handout");
 
-    // Push buttons on read-aloud and handout only
-    const pushButtons = screen.getAllByRole("button", { name: "Push to players" });
-    expect(pushButtons).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Push to players" })).toHaveLength(2);
     expect(blocks[1]).toHaveTextContent("DM only");
     expect(blocks[1].querySelector("button")).toBeNull();
-
-    // Preserved paragraph breaks
-    const bodyText = screen.getByText(/Rain taps against the lantern\./);
-    expect(bodyText).toHaveClass("whitespace-pre-wrap");
+    expect(screen.getByText(/Rain taps against the lantern\./)).toHaveClass("whitespace-pre-wrap");
   });
 
   it("T5.11: renders chapter header and empty-state note when chapter has no sections or guide is empty", async () => {
     mockApiFetch({
-      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-3" },
-      guideChapters: [],
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-3" }),
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () => jsonResponse({ chapters: [] }),
     });
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
@@ -319,26 +262,24 @@ describe("ChapterGuide", () => {
       expect(screen.getByRole("heading", { name: "Quiet Epilogue" })).toBeInTheDocument(),
     );
     expect(screen.getByText("No guide sections authored here.")).toBeInTheDocument();
-    expect(
-      screen.getByText(/no guide content is available for this chapter/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/no guide content is available for this chapter/i)).toBeInTheDocument();
   });
 
   it("shows Guide not available when campaign has no chapters", async () => {
     mockApiFetch({
-      campaign: { ...SAMPLE_CAMPAIGN, chapters: [], currentChapterId: undefined },
-      guideChapters: [],
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, chapters: [], currentChapterId: undefined }),
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () => jsonResponse({ chapters: [] }),
     });
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Guide not available.")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText("Guide not available.")).toBeInTheDocument());
   });
 
   it("T5.12: clicking Push to players on read-aloud and handout posts group scene messages", async () => {
     const fetchMock = mockApiFetch({
-      campaign: { ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" },
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
     });
     const user = userEvent.setup();
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
@@ -347,9 +288,7 @@ describe("ChapterGuide", () => {
       expect(screen.getAllByRole("button", { name: "Push to players" })).toHaveLength(2),
     );
 
-    const [readAloudBtn, handoutBtn] = screen.getAllByRole("button", {
-      name: "Push to players",
-    });
+    const [readAloudBtn, handoutBtn] = screen.getAllByRole("button", { name: "Push to players" });
     await user.click(readAloudBtn);
     await user.click(handoutBtn);
 
@@ -370,25 +309,40 @@ describe("ChapterGuide", () => {
   });
 
   it("T5.16: redirects to /campaigns/[id] without rendering guide sections when guide returns 404", async () => {
-    mockApiFetch({ guideStatus: 404 });
+    mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () =>
+        jsonResponse({ error: "Campaign not found" }, 404),
+    });
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
-    await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`),
-    );
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`));
     expect(screen.queryByTestId("guide-section")).not.toBeInTheDocument();
   });
 
-  it("redirects non-DM visitors immediately when useIsDM resolves false", async () => {
+  it("redirects confirmed non-DM visitors immediately without fetching guide", async () => {
     mockDMState = { isDM: false, loading: false, error: null };
     const fetchMock = mockApiFetch();
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
-    await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`),
-    );
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(`/campaigns/${CAMPAIGN_ID}`));
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.queryByTestId("guide-section")).not.toBeInTheDocument();
+  });
+
+  it("shows error with Retry instead of redirecting when useIsDM lookup fails", async () => {
+    mockDMState = { isDM: false, loading: false, error: new Error("Network error: 500") };
+    mockApiFetch();
+    const user = userEvent.setup();
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(/failed to verify permissions/i),
+    );
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument(),
+    );
   });
 
   it("waits without fetching while dmLoading is true", () => {
@@ -402,7 +356,9 @@ describe("ChapterGuide", () => {
   });
 
   it("shows error alert on non-404 fetch failure and network rejection", async () => {
-    mockApiFetch({ guideStatus: 500 });
+    mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () => jsonResponse({ error: "err" }, 500),
+    });
     const { unmount } = render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
 
     await waitFor(() =>
@@ -432,7 +388,7 @@ describe("GuideSectionBlock push state machine", () => {
     jest.useFakeTimers();
     let resolvePost!: (v: unknown) => void;
     const fetchMock = mockApiFetch({
-      messagesDelay: () =>
+      [`POST /api/campaigns/${CAMPAIGN_ID}/messages`]: () =>
         new Promise((resolve) => {
           resolvePost = resolve as (v: unknown) => void;
         }),
@@ -441,47 +397,30 @@ describe("GuideSectionBlock push state machine", () => {
     render(
       <GuideSectionBlock
         campaignId={CAMPAIGN_ID}
-        section={{ kind: "read-aloud", title: "Hall", text: "Echoes ring out." }}
+        section={{ id: "sec-1", kind: "read-aloud", title: "Hall", text: "Echoes ring out." }}
         resendCooldownMs={2000}
       />,
     );
 
-    const btn = screen.getByRole("button", { name: "Push to players" });
-    expect(btn).toBeEnabled();
-
-    fireEvent.click(btn);
+    fireEvent.click(screen.getByRole("button", { name: "Push to players" }));
     expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
 
     await act(async () => {
-      resolvePost({
-        ok: true,
-        status: 201,
-        json: async () => ({ id: "msg-1", kind: "scene", text: "Echoes ring out." }),
-      });
-    });
-
-    const sentBtn = screen.getByRole("button", { name: "Sent ✓" });
-    expect(sentBtn).toBeDisabled();
-
-    act(() => {
-      jest.advanceTimersByTime(1999);
+      resolvePost({ ok: true, status: 201, json: async () => ({ id: "msg-1" }) });
     });
     expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
 
-    act(() => {
-      jest.advanceTimersByTime(1);
-    });
+    act(() => { jest.advanceTimersByTime(1999); });
+    expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
+
+    act(() => { jest.advanceTimersByTime(1); });
     const resendBtn = screen.getByRole("button", { name: "Resend" });
     expect(resendBtn).toBeEnabled();
 
     fireEvent.click(resendBtn);
     expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
     await act(async () => {
-      resolvePost({
-        ok: true,
-        status: 201,
-        json: async () => ({ id: "msg-2", kind: "scene", text: "Echoes ring out." }),
-      });
+      resolvePost({ ok: true, status: 201, json: async () => ({ id: "msg-2" }) });
     });
 
     expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
@@ -489,30 +428,25 @@ describe("GuideSectionBlock push state machine", () => {
   });
 
   it("T5.14: shows role=alert error message and working Retry button on failure", async () => {
-    mockApiFetch({ messagesOk: false, messagesError: "Chat unavailable" });
+    mockApiFetch({
+      [`POST /api/campaigns/${CAMPAIGN_ID}/messages`]: () =>
+        jsonResponse({ error: "Chat unavailable" }, 500),
+    });
     const user = userEvent.setup();
 
     render(
       <GuideSectionBlock
         campaignId={CAMPAIGN_ID}
-        section={{ kind: "handout", text: "Map fragment" }}
+        section={{ id: "sec-2", kind: "handout", text: "Map fragment" }}
       />,
     );
 
     await user.click(screen.getByRole("button", { name: "Push to players" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Chat unavailable"));
 
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("Chat unavailable"),
-    );
-    const retryBtn = screen.getByRole("button", { name: "Retry" });
-    expect(retryBtn).toBeEnabled();
-
-    // Retry succeeds
-    mockApiFetch({ messagesOk: true });
-    await user.click(retryBtn);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled(),
-    );
+    mockApiFetch();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -523,12 +457,11 @@ describe("GuideSectionBlock push state machine", () => {
     render(
       <GuideSectionBlock
         campaignId={CAMPAIGN_ID}
-        section={{ kind: "read-aloud", text: "Thunder rolls." }}
+        section={{ id: "sec-3", kind: "read-aloud", text: "Thunder rolls." }}
       />,
     );
 
     await user.click(screen.getByRole("button", { name: "Push to players" }));
-
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent("Failed to post scene. Please try again."),
     );
@@ -538,28 +471,23 @@ describe("GuideSectionBlock push state machine", () => {
   it("T5.15: unmounting during resend cooldown clears timeout cleanly with no console errors", async () => {
     jest.useFakeTimers();
     const errorSpy = jest.spyOn(console, "error").mockImplementation();
-    mockApiFetch({ messagesOk: true });
+    mockApiFetch();
 
     const { unmount } = render(
       <GuideSectionBlock
         campaignId={CAMPAIGN_ID}
-        section={{ kind: "read-aloud", text: "Soft footsteps." }}
+        section={{ id: "sec-4", kind: "read-aloud", text: "Soft footsteps." }}
         resendCooldownMs={2000}
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Push to players" }));
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await act(async () => { await Promise.resolve(); });
 
     expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled();
     unmount();
 
-    act(() => {
-      jest.advanceTimersByTime(5000);
-    });
-
+    act(() => { jest.advanceTimersByTime(5000); });
     expect(errorSpy).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });

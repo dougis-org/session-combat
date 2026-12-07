@@ -12,21 +12,18 @@ describe("campaignGuides storage integration", () => {
   const createdCampaignIds: string[] = [];
 
   beforeAll(async () => {
-    if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI not set");
     await connectToDatabase();
   }, 60000);
 
   afterEach(async () => {
     const db = await getDatabase();
-    if (createdCampaignIds.length > 0) {
-      await db
-        .collection("campaignGuides")
-        .deleteMany({ campaignId: { $in: createdCampaignIds } });
-      await db
-        .collection("campaigns")
-        .deleteMany({ id: { $in: createdCampaignIds } });
-      createdCampaignIds.length = 0;
-    }
+    await db
+      .collection("campaignGuides")
+      .deleteMany({ campaignId: { $in: createdCampaignIds } });
+    await db
+      .collection("campaigns")
+      .deleteMany({ id: { $in: createdCampaignIds } });
+    createdCampaignIds.length = 0;
   });
 
   afterAll(async () => {
@@ -42,9 +39,9 @@ describe("campaignGuides storage integration", () => {
         {
           chapterId: randomUUID(),
           sections: [
-            { kind: "read-aloud", title: "Opening", text },
-            { kind: "dm-notes", text: "Keep track of torches." },
-            { kind: "handout", title: "Sealed Letter", text: "Meet at dawn." },
+            { id: "s-1", kind: "read-aloud", title: "Opening", text },
+            { id: "s-2", kind: "dm-notes", text: "Keep track of torches." },
+            { id: "s-3", kind: "handout", title: "Sealed Letter", text: "Meet at dawn." },
           ],
         },
       ],
@@ -61,7 +58,6 @@ describe("campaignGuides storage integration", () => {
     await saveCampaignGuide(first);
 
     const loadedFirst = await loadCampaignGuide(campaignId);
-    expect(loadedFirst).not.toBeNull();
     expect(loadedFirst?.campaignId).toBe(campaignId);
     expect(loadedFirst?.chapters).toEqual(first.chapters);
 
@@ -70,7 +66,7 @@ describe("campaignGuides storage integration", () => {
       chapters: [
         {
           chapterId: first.chapters[0].chapterId,
-          sections: [{ kind: "read-aloud", text: "Updated version." }],
+          sections: [{ id: "s-updated", kind: "read-aloud", text: "Updated version." }],
         },
       ],
       updatedAt: new Date(),
@@ -81,20 +77,14 @@ describe("campaignGuides storage integration", () => {
     expect(loadedSecond?.chapters).toEqual(second.chapters);
 
     const db = await getDatabase();
-    const count = await db
-      .collection("campaignGuides")
-      .countDocuments({ campaignId });
-    expect(count).toBe(1);
+    expect(await db.collection("campaignGuides").countDocuments({ campaignId })).toBe(1);
 
     const indexes = await db.collection("campaignGuides").indexes();
-    expect(
-      indexes.some((idx) => idx.key?.campaignId === 1 && idx.unique === true),
-    ).toBe(true);
+    expect(indexes.some((idx) => idx.key?.campaignId === 1 && idx.unique === true)).toBe(true);
   });
 
   it("T1.2: returns null when no guide exists for campaignId", async () => {
-    const result = await loadCampaignGuide(randomUUID());
-    expect(result).toBeNull();
+    expect(await loadCampaignGuide(randomUUID())).toBeNull();
   });
 
   it("T1.4: deleteCampaign cascades to campaignGuides", async () => {
@@ -135,9 +125,6 @@ describe("campaignGuides storage integration", () => {
     );
 
     const db = await getDatabase();
-    const count = await db
-      .collection("campaignGuides")
-      .countDocuments({ campaignId });
-    expect(count).toBe(0);
+    expect(await db.collection("campaignGuides").countDocuments({ campaignId })).toBe(0);
   });
 });

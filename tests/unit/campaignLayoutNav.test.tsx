@@ -110,20 +110,15 @@ describe('CampaignLayout nav', () => {
     mockIsDM = false;
     mockPathname = '/campaigns/campaign-123';
     await render();
-    expect(
-      Array.from(container.querySelectorAll('a')).find(a => a.textContent?.trim() === 'Guide'),
-    ).toBeUndefined();
+    expect(container.querySelector('a[href="/campaigns/campaign-123/guide"]')).toBeNull();
 
     act(() => { root.unmount(); });
 
     mockIsDM = true;
     mockPathname = '/campaigns/campaign-123/guide';
     await render();
-    const guideLink = Array.from(container.querySelectorAll('a')).find(
-      a => a.textContent?.trim() === 'Guide',
-    );
-    expect(guideLink).toBeTruthy();
-    expect(guideLink?.getAttribute('href')).toBe('/campaigns/campaign-123/guide');
+    const guideLink = container.querySelector('a[href="/campaigns/campaign-123/guide"]');
+    expect(guideLink?.textContent).toBe('Guide');
     expect(guideLink?.getAttribute('aria-current')).toBe('page');
   });
 });

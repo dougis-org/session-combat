@@ -185,8 +185,8 @@ describe("POST /api/campaigns/global/[id]/copy — error handling", () => {
 describe("POST /api/campaigns/global/[id]/copy — chapter guide section split", () => {
   it("T2.4, T2.5, T2.6: strips sections from copied chapters and saves guide keyed by new chapter UUIDs omitting sectionless chapters", async () => {
     const sections = [
-      { kind: "read-aloud", title: "Entry", text: "The door creaks open." },
-      { kind: "dm-notes", text: "DC 12 Perception to spot the latch." },
+      { id: "sec-1", kind: "read-aloud", title: "Entry", text: "The door creaks open." },
+      { id: "sec-2", kind: "dm-notes", text: "DC 12 Perception to spot the latch." },
     ];
     mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValue({
       ...MOCK_TEMPLATE,
@@ -257,7 +257,7 @@ describe("POST /api/campaigns/global/[id]/copy — chapter guide section split",
           id: "orig-ch-1",
           title: "Chapter 1",
           order: 0,
-          sections: [{ kind: "read-aloud", text: "Storm gathers." }],
+          sections: [{ id: "sec-1", kind: "read-aloud", text: "Storm gathers." }],
         },
       ],
     } as any);

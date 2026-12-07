@@ -5,7 +5,7 @@ import { useIsDM, CampaignRoleProvider } from '@/lib/hooks/useIsDM';
 
 const useAuthMock = jest.fn();
 jest.mock('@/lib/hooks/useAuth', () => ({
-  useAuth: () => useAuthMock(),
+  useAuth: (options?: { enabled?: boolean }) => useAuthMock(options),
 }));
 
 type HookResult = ReturnType<typeof useIsDM>;
@@ -262,18 +262,21 @@ describe('useIsDM', () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
     expect(global.fetch).toHaveBeenCalledWith('/api/campaigns/camp-1/members/me');
+    expect(useAuthMock).toHaveBeenCalledWith({ enabled: true });
+    expect(useAuthMock).toHaveBeenCalledWith({ enabled: false });
     expect(results.a).toEqual({ isDM: true, loading: false, error: null });
     expect(results.b).toEqual({ isDM: true, loading: false, error: null });
     unmountReactRoot(container, root);
   });
 
   test('useIsDM falls back to standalone fetch when campaignId does not match provider', async () => {
+    const responses: Record<string, { role: string; status: string }> = {
+      '/api/campaigns/camp-1/members/me': { role: 'dm', status: 'active' },
+      '/api/campaigns/camp-2/members/me': { role: 'player', status: 'active' },
+    };
     (global.fetch as jest.Mock).mockImplementation(async (url: string) => ({
       ok: true,
-      json: async () =>
-        url.includes('camp-2')
-          ? { role: 'player', status: 'active' }
-          : { role: 'dm', status: 'active' },
+      json: async () => responses[url],
     }));
 
     const { container, root } = createReactRoot();
@@ -298,6 +301,68 @@ describe('useIsDM', () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(otherRef.current).toEqual({ isDM: false, loading: false, error: null });
+    unmountReactRoot(container, root);
+  });
+
+  test('switching campaignId reports loading: true and isDM: false before new campaign resolves', async () => {
+    let resolveSecond!: (v: unknown) => void;
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ role: 'dm', status: 'active' }) })
+      .mockReturnValueOnce(new Promise((r) => { resolveSecond = r; }));
+
+    const { container, root } = createReactRoot();
+    const observed: HookResult[] = [];
+
+    function Probe({ campaignId }: { campaignId: string }) {
+      observed.push(useIsDM(campaignId));
+      return null;
+    }
+
+    act(() => { root.render(React.createElement(Probe, { campaignId: 'camp-1' })); });
+    await act(async () => {});
+    expect(observed[observed.length - 1]).toEqual({ isDM: true, loading: false, error: null });
+
+    observed.length = 0;
+    act(() => { root.render(React.createElement(Probe, { campaignId: 'camp-2' })); });
+    expect(observed[0]).toEqual({ isDM: false, loading: true, error: null });
+
+    await act(async () => {
+      resolveSecond({ ok: true, json: async () => ({ role: 'player', status: 'active' }) });
+    });
+    expect(observed[observed.length - 1]).toEqual({ isDM: false, loading: false, error: null });
+    unmountReactRoot(container, root);
+  });
+
+  test('transient error retry keeps loading: true when authLoading flips back to false', async () => {
+    let resolveRetry!: (v: unknown) => void;
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: false, status: 500 })
+      .mockReturnValueOnce(new Promise((r) => { resolveRetry = r; }));
+
+    const { container, root } = createReactRoot();
+    const observed: HookResult[] = [];
+
+    function Probe() {
+      observed.push(useIsDM('camp-1'));
+      return null;
+    }
+
+    act(() => { root.render(React.createElement(Probe)); });
+    await act(async () => {});
+
+    useAuthMock.mockReturnValue({ user: { userId: 'user-1' }, loading: true });
+    act(() => { root.render(React.createElement(Probe)); });
+
+    observed.length = 0;
+    useAuthMock.mockReturnValue({ user: { userId: 'user-1' }, loading: false });
+    act(() => { root.render(React.createElement(Probe)); });
+
+    expect(observed[0]).toEqual({ isDM: false, loading: true, error: null });
+
+    await act(async () => {
+      resolveRetry({ ok: true, json: async () => ({ role: 'dm', status: 'active' }) });
+    });
+    expect(observed[observed.length - 1]).toEqual({ isDM: true, loading: false, error: null });
     unmountReactRoot(container, root);
   });
 });
