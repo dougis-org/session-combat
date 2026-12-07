@@ -86,3 +86,10 @@ regression-test-output.txt
 # A stale `/public/assets/` dir may linger from the previously used
 # @3d-dice/dice-box postinstall copier; it is not served and is ignored here.
 /public/assets/
+
+# Verity — machine-local state. Everything in .verity/ is ignored. The Standard
+# is held by the Verity service (verity standard pull writes it here), and the
+# knowledge graph under .verity/memory/ is rebuilt from it. Committing either
+# puts generated files in every diff and pull request.
+.verity/*
+.claude/settings.local.json
