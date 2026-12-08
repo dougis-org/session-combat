@@ -85,5 +85,5 @@ Blocking resolution flow:
 - [x] Confirm archive exists and original is gone
 - [x] Create `doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`, push, open PR titled `docs: archive fix-campaign-route-validation-auth (YYYY-MM-DD)` — never push directly to `main`
 - [x] Enable auto-merge on the doc PR: `gh pr merge <DOC-PR-URL> --auto --squash`
-- [x] Monitor the doc PR until merged
-- [x] Remove the worktree (`git worktree remove --force .worktrees/fix-campaign-route-validation-auth`, needed because of the submodule) and prune: `git fetch --prune`, `git branch -D fix-campaign-route-validation-auth doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`
+- [ ] Monitor the doc PR until merged
+- [ ] Remove the worktree (`git worktree remove --force .worktrees/fix-campaign-route-validation-auth`, needed because of the submodule) and prune: `git fetch --prune`, `git branch -D fix-campaign-route-validation-auth doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`
