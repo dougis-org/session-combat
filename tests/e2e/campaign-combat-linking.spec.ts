@@ -79,9 +79,9 @@ test.describe("Campaign Encounters tab — link/unlink reflected in combat-setup
 
     // Unlink it from the campaign
     await page.goto(`/campaigns/${campaignId}/encounters`);
-    page.once("dialog", (dialog) => dialog.accept());
     const linkedCard = page.getByRole("heading", { name: encounterName }).locator("../..");
     await linkedCard.getByRole("button", { name: "Unlink" }).click();
+    await page.getByTestId("confirm-dialog-confirm").click();
     await expect(page.getByText(encounterName)).not.toBeVisible({ timeout: 15000 });
 
     // Confirm it no longer appears in the combat-setup picker (page must have actually rendered first)

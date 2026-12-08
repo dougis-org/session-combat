@@ -8,28 +8,28 @@ Ownership metadata:
 
 ## Preparation
 
-- [ ] **Step 1 — Sync default branch:** from the primary checkout, `git fetch origin`
-- [ ] **Step 2 — Dependency gate:** confirm `confirm-dialog-hook-and-focus-order` is merged to `origin/main` (`git log origin/main --oneline | head`; `ls lib/hooks/useConfirmDialog.tsx` after rebase). If not merged, STOP — do not begin implementation.
-- [ ] **Step 3 — Rebase working branch:** in `.worktrees/migrate-native-confirm-sites`, `git rebase origin/main`, then `git push --force-with-lease -u origin migrate-native-confirm-sites` (branch already published during propose)
-- [ ] **Step 4 — Submodule schema:** if `openspec` can't find `sdd-with-feedback-loop` in the worktree, `cd .github/openspec-shared && git fetch origin && git checkout -f <sha from primary checkout>`
+- [x] **Step 1 — Sync default branch:** from the primary checkout, `git fetch origin`
+- [x] **Step 2 — Dependency gate:** confirm `confirm-dialog-hook-and-focus-order` is merged to `origin/main` (`git log origin/main --oneline | head`; `ls lib/hooks/useConfirmDialog.tsx` after rebase). If not merged, STOP — do not begin implementation.
+- [x] **Step 3 — Rebase working branch:** in `.worktrees/migrate-native-confirm-sites`, `git rebase origin/main`, then `git push --force-with-lease -u origin migrate-native-confirm-sites` (branch already published during propose)
+- [x] **Step 4 — Submodule schema:** if `openspec` can't find `sdd-with-feedback-loop` in the worktree, `cd .github/openspec-shared && git fetch origin && git checkout -f <sha from primary checkout>`
 
 ## Preflight
 
-- [ ] **Verify `pr-review-toolkit:review-pr` is available** — check the available skills list. If not listed, halt, tell the user the plugin is required with installation guidance, and do not proceed until they confirm it is installed.
+- [x] **Verify `pr-review-toolkit:review-pr` is available** — check the available skills list. If not listed, halt, tell the user the plugin is required with installation guidance, and do not proceed until they confirm it is installed.
 
 ## Execution
 
-- [ ] **Confirm worktree:** confirm `.worktrees/migrate-native-confirm-sites` exists and `cd` into it (never switch branches in the primary checkout)
-- [ ] **Confirm branch is pushed:** `git push -u origin migrate-native-confirm-sites` if not already on remote
-- [ ] **Issue lifecycle: mark in-progress:** `gh issue edit 821 --add-label "in-progress"` (skip if already set by part 1); discover the GitHub Project (`gh project list --owner dougis-org --format json`), resolve "In Progress" via `gh project field-list <project-number> --owner dougis-org --format json`, move via `gh project item-edit`. Warn and skip if no item or token lacks `project` scope (`gh auth refresh -s project`).
-- [ ] **TDD gate:** for each site group, write the tests in `tests.md` and observe them failing BEFORE migrating that group
-- [ ] **1. Characters** (tests T1–T4): migrate `app/characters/page.tsx`, `app/characters/[id]/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
-- [ ] **2. Monsters** (tests T5–T6): migrate `app/monsters/useMonsterTemplates.ts` + `app/monsters/page.tsx` (hook returns `deleteDialog`; may be skipped per proposal if awkward) to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
-- [ ] **3. Campaigns** (tests T7–T12): migrate `app/campaigns/page.tsx`, `app/campaigns/[id]/page.tsx` (remove member), `app/campaigns/[id]/encounters/page.tsx` (unlink; keep `unlinkConfirmMessage`), `app/campaigns/[id]/sessions/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
-- [ ] **4. Parties and encounters** (tests T13–T16): migrate `app/parties/page.tsx`, `app/encounters/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
-- [ ] **5. Test cleanup** (tests T17–T18): remove every `window.confirm`/`global.confirm` mock listed in the proposal (including stale mock in `tests/unit/hooks/useCombat.test.ts`); update any E2E that handles native dialogs for these flows
-- [ ] **6. Final grep:** `rg "\bconfirm\(" app lib` shows no native call sites; `rg "window.confirm|global.confirm" tests` is empty
-- [ ] Look for existing helpers to reuse before writing new logic; confirm acceptance criteria in `specs/` are covered
+- [x] **Confirm worktree:** confirm `.worktrees/migrate-native-confirm-sites` exists and `cd` into it (never switch branches in the primary checkout)
+- [x] **Confirm branch is pushed:** `git push -u origin migrate-native-confirm-sites` if not already on remote
+- [x] **Issue lifecycle: mark in-progress:** `gh issue edit 821 --add-label "in-progress"` (skip if already set by part 1); discover the GitHub Project (`gh project list --owner dougis-org --format json`), resolve "In Progress" via `gh project field-list <project-number> --owner dougis-org --format json`, move via `gh project item-edit`. Warn and skip if no item or token lacks `project` scope (`gh auth refresh -s project`).
+- [x] **TDD gate:** for each site group, write the tests in `tests.md` and observe them failing BEFORE migrating that group
+- [x] **1. Characters** (tests T1–T4): migrate `app/characters/page.tsx`, `app/characters/[id]/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
+- [x] **2. Monsters** (tests T5–T6): migrate `app/monsters/useMonsterTemplates.ts` + `app/monsters/page.tsx` (hook returns `deleteDialog`; may be skipped per proposal if awkward) to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
+- [x] **3. Campaigns** (tests T7–T12): migrate `app/campaigns/page.tsx`, `app/campaigns/[id]/page.tsx` (remove member), `app/campaigns/[id]/encounters/page.tsx` (unlink; keep `unlinkConfirmMessage`), `app/campaigns/[id]/sessions/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
+- [x] **4. Parties and encounters** (tests T13–T16): migrate `app/parties/page.tsx`, `app/encounters/page.tsx` to `useConfirmDialog` with `variant: 'danger'`, labels per design Decision 2; render `{dialog}` once
+- [x] **5. Test cleanup** (tests T17–T18): remove every `window.confirm`/`global.confirm` mock listed in the proposal (including stale mock in `tests/unit/hooks/useCombat.test.ts`); update any E2E that handles native dialogs for these flows
+- [x] **6. Final grep:** `rg "\bconfirm\(" app lib` shows no native call sites; `rg "window.confirm|global.confirm" tests` is empty
+- [x] Look for existing helpers to reuse before writing new logic; confirm acceptance criteria in `specs/` are covered
 
 ## Pre-Commit Code Review
 
@@ -37,11 +37,11 @@ Ownership metadata:
 
 ## Validation
 
-- [ ] `npm run test:unit` (all green)
-- [ ] `npm run test:ci` (integration)
+- [x] `npm run test:unit` (all green)
+- [x] `npm run test:ci` (integration)
 - [ ] `npm run test:regression` / `npm run test:e2e` — use a free port, not 3000 (other threads occupy it)
-- [ ] `npm run lint` and `npx tsc --noEmit`
-- [ ] `npm run build`
+- [x] `npm run lint` and `npx tsc --noEmit`
+- [x] `npm run build`
 - [ ] Run security/code quality checks required by project standards (Verity gate, Codacy)
 - [ ] All completed tasks marked `- [x]`
 - [ ] All steps in [Remote push validation]

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
 jest.mock('next/link', () => ({
   __esModule: true,
@@ -179,5 +179,36 @@ describe('PartiesPage — party card member display', () => {
 
     expect(await screen.findByText('Unknown')).toBeInTheDocument();
     expect(screen.getByLabelText('Member section: Player Characters')).toBeInTheDocument();
+  });
+});
+
+describe('PartiesPage — delete confirmation', () => {
+  const deleteCalls = () =>
+    (global.fetch as jest.Mock).mock.calls.filter(([, init]) => init?.method === 'DELETE');
+
+  test('T13: confirming the dialog deletes the clicked party once', async () => {
+    await renderWithData([PC], [PARTY_PC_ONLY, PARTY_EMPTY]);
+    await screen.findByText('Empty Party');
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^delete$/i })[1]);
+    expect(screen.getByText('Delete party?')).toBeInTheDocument();
+    expect(screen.getByText('Are you sure you want to delete this party?')).toBeInTheDocument();
+    expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Keep');
+    expect(deleteCalls()).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    await waitFor(() => expect(deleteCalls()).toHaveLength(1));
+    expect(deleteCalls()[0][0]).toBe('/api/parties/p3');
+  });
+
+  test('T14: cancelling the dialog sends no DELETE', async () => {
+    await renderWithData([PC], [PARTY_PC_ONLY]);
+    await screen.findByText('PC Party');
+
+    fireEvent.click(screen.getByRole('button', { name: /^delete$/i }));
+    fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
+
+    expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
+    expect(deleteCalls()).toHaveLength(0);
   });
 });

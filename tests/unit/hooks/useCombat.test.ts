@@ -232,7 +232,6 @@ async function testHook(
 describe('useCombat', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    global.confirm = jest.fn();
     global.alert = jest.fn();
     global.crypto = { randomUUID: () => 'uuid-1' } as Crypto;
   });
@@ -395,7 +394,6 @@ describe('useCombat', () => {
         await result.current.endCombat();
       });
 
-      expect(global.confirm).not.toHaveBeenCalled();
       expect(result.current.combatState).toBeNull();
       expect(result.current.setupCombatants).toEqual([]);
       expect(clearCombatHistoryMock).toHaveBeenCalledWith('combat-1');

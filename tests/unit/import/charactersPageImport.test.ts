@@ -40,11 +40,9 @@ describe("Characters page import UI", () => {
   let container: HTMLDivElement;
   let root: Root;
   let originalFetch: typeof global.fetch;
-  let confirmSpy: jest.SpiedFunction<typeof window.confirm>;
 
   beforeEach(() => {
     originalFetch = global.fetch;
-    confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -82,7 +80,6 @@ describe("Characters page import UI", () => {
     });
     container.remove();
     global.fetch = originalFetch;
-    confirmSpy.mockRestore();
     jest.restoreAllMocks();
   });
 

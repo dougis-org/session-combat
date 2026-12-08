@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { CharacterCard } from '@/lib/components/CharacterCard';
 import { CharacterEditor } from '@/lib/components/CharacterEditor';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import {
   Character,
   CharacterType,
@@ -28,6 +29,7 @@ interface ImportResponseBody {
 }
 
 export function CharactersContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [characters, setCharacters] = useState<Character[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,8 +111,7 @@ export function CharactersContent() {
     }
   };
 
-  const deleteCharacter = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this character?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       setImportWarnings([]);
@@ -121,6 +122,16 @@ export function CharactersContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete character');
     }
   };
+
+  const deleteCharacter = (id: string) =>
+    confirm({
+      title: 'Delete character?',
+      message: 'Are you sure you want to delete this character?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAdding(false);
@@ -362,6 +373,7 @@ export function CharactersContent() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

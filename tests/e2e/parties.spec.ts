@@ -151,7 +151,6 @@ test.describe("Party deletion", () => {
 
     await createParty(page, { name: partyName, memberNames: [] });
 
-    page.once("dialog", (dialog) => void dialog.accept());
     const deleteResponse = page.waitForResponse(
       (response) =>
         response.request().method() === "DELETE" &&
@@ -169,6 +168,7 @@ test.describe("Party deletion", () => {
       .locator("div", { has: page.getByRole("heading", { name: partyName }) })
       .getByRole("button", { name: "Delete" })
       .click();
+    await page.getByTestId("confirm-dialog-confirm").click();
     const response = await deleteResponse;
     expect(response.ok()).toBeTruthy();
 
