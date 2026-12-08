@@ -50,6 +50,7 @@ describe("campaignGuideRepo", () => {
       { campaignId: "camp-1" },
       {
         $set: expect.not.objectContaining({ _id: expect.anything() }),
+        $max: { updatedAt: expect.any(Date) },
         $setOnInsert: expect.any(Object),
       },
       { upsert: true },
@@ -100,14 +101,15 @@ describe("campaignGuideRepo", () => {
       expect(opts).toEqual({ upsert: true });
       expect(update.$set).not.toHaveProperty("createdAt");
       expect(update.$set).not.toHaveProperty("_id");
-      expect(update.$set.updatedAt).toEqual(NOW);
+      expect(update.$max).toEqual({ updatedAt: NOW });
+      expect(update.$set).not.toHaveProperty("updatedAt");
       expect(update.$setOnInsert).toEqual({ createdAt: NOW });
       expect(update.$set.chapters).toEqual(SAMPLE_GUIDE.chapters);
 
       jest.setSystemTime(new Date("2026-06-02T00:00:00Z"));
       await repo.saveCampaignGuide(SAMPLE_GUIDE);
       const second = (col.updateOne.mock.calls[1] as unknown as unknown[])[1] as Record<string, Record<string, unknown>>;
-      expect(second.$set.updatedAt).toEqual(new Date("2026-06-02T00:00:00Z"));
+      expect(second.$max).toEqual({ updatedAt: new Date("2026-06-02T00:00:00Z") });
       expect(second.$setOnInsert.createdAt).toEqual(new Date("2026-06-02T00:00:00Z"));
     });
 
@@ -118,7 +120,7 @@ describe("campaignGuideRepo", () => {
       expect(col.updateOne).toHaveBeenCalledTimes(1);
       expect(col.updateOne).toHaveBeenCalledWith(
         { campaignId: "camp-1" },
-        { $pull: { chapters: { chapterId: "ch-1" } }, $set: { updatedAt: NOW } },
+        { $pull: { chapters: { chapterId: "ch-1" } }, $max: { updatedAt: NOW } },
       );
     });
 
@@ -137,7 +139,7 @@ describe("campaignGuideRepo", () => {
       expect(col.updateOne).toHaveBeenCalledTimes(1);
       expect(col.updateOne).toHaveBeenCalledWith(
         { campaignId: "camp-1", "chapters.chapterId": "ch-1" },
-        { $set: { "chapters.$.sections": SECTIONS, updatedAt: NOW } },
+        { $set: { "chapters.$.sections": SECTIONS }, $max: { updatedAt: NOW } },
       );
     });
 
@@ -157,7 +159,8 @@ describe("campaignGuideRepo", () => {
       expect(filter).toEqual({ campaignId: "camp-1", "chapters.chapterId": { $ne: "ch-2" } });
       expect(opts).toEqual({ upsert: true });
       expect(update.$push).toEqual({ chapters: { chapterId: "ch-2", sections: SECTIONS } });
-      expect(update.$set).toEqual({ updatedAt: NOW });
+      expect(update.$max).toEqual({ updatedAt: NOW });
+      expect(update.$set).toBeUndefined();
       expect(update.$setOnInsert).toEqual({
         id: expect.any(String),
         campaignId: "camp-1",
@@ -172,7 +175,7 @@ describe("campaignGuideRepo", () => {
       expect(col.updateOne).toHaveBeenCalledTimes(1);
       expect(col.updateOne).toHaveBeenCalledWith(
         { campaignId: "camp-1" },
-        { $pull: { chapters: { chapterId: "ch-1" } }, $set: { updatedAt: NOW } },
+        { $pull: { chapters: { chapterId: "ch-1" } }, $max: { updatedAt: NOW } },
       );
     });
 

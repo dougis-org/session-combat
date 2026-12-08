@@ -36,14 +36,19 @@ export async function saveCampaignGuide(guide: CampaignGuide): Promise<void> {
     { name: "saveCampaignGuide", collection: "campaignGuides" },
     async () => {
       const db = await getDatabase();
-      // Timestamps are repo-owned: caller values are never persisted.
+      // Timestamps are repo-owned: caller values are never persisted. `$max` keeps
+      // updatedAt monotonic so a slower concurrent write cannot move it behind createdAt.
       const { _id, createdAt: _createdAt, updatedAt: _updatedAt, ...guideData } = guide;
       const now = new Date();
       await db
         .collection<CampaignGuide>("campaignGuides")
         .updateOne(
           { campaignId: guide.campaignId },
-          { $set: { ...guideData, updatedAt: now }, $setOnInsert: { createdAt: now } },
+          {
+            $set: guideData,
+            $max: { updatedAt: now },
+            $setOnInsert: { createdAt: now },
+          },
           { upsert: true },
         );
     },
@@ -63,7 +68,7 @@ export async function clearGuideChapter(
         .collection<CampaignGuide>("campaignGuides")
         .updateOne(
           { campaignId },
-          { $pull: { chapters: { chapterId } }, $set: { updatedAt: new Date() } },
+          { $pull: { chapters: { chapterId } }, $max: { updatedAt: new Date() } },
         );
     },
   );
@@ -90,14 +95,14 @@ export async function saveGuideChapter(
         try {
           const replaced = await col.updateOne(
             { campaignId, "chapters.chapterId": chapterId },
-            { $set: { "chapters.$.sections": sections, updatedAt: now } },
+            { $set: { "chapters.$.sections": sections }, $max: { updatedAt: now } },
           );
           if (replaced.matchedCount > 0) return;
           await col.updateOne(
             { campaignId, "chapters.chapterId": { $ne: chapterId } },
             {
               $push: { chapters: { chapterId, sections } },
-              $set: { updatedAt: now },
+              $max: { updatedAt: now },
               $setOnInsert: { id: randomUUID(), campaignId, createdAt: now },
             },
             { upsert: true },
