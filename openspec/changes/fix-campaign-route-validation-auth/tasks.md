@@ -8,41 +8,41 @@ Ownership metadata:
 
 ## Preparation
 
-- [ ] **Step 1 — Confirm worktree:** `.worktrees/fix-campaign-route-validation-auth` exists; `cd` into it
-- [ ] **Step 2 — Confirm branch published:** `git push -u origin fix-campaign-route-validation-auth` if not already on remote
+- [x] **Step 1 — Confirm worktree:** `.worktrees/fix-campaign-route-validation-auth` exists; `cd` into it
+- [x] **Step 2 — Confirm branch published:** `git push -u origin fix-campaign-route-validation-auth` if not already on remote
 
 ## Preflight
 
-- [ ] **Verify `pr-review-toolkit:review-pr` is available** — check the skills list; if absent, halt and tell the user the plugin is required
+- [x] **Verify `pr-review-toolkit:review-pr` is available** — check the skills list; if absent, halt and tell the user the plugin is required
 
 ## Execution
 
-- [ ] **Issue lifecycle: mark in-progress:** `gh issue edit 829 --add-label "in-progress"`; move the project item to "In Progress" via `gh project item-edit` (warn and skip if not found; if token lacks `project` scope, tell user to run `gh auth refresh -s project`)
-- [ ] 1.1 Add failing tests per `tests.md`; run `npx jest tests/unit/api/campaigns` and confirm they fail for the right reason
-- [ ] 2.1 Wrap `GET` in `app/api/campaigns/global/route.ts` with `withAuth`; verify the 401 test and existing global tests pass
-- [ ] 2.2 In `app/api/campaigns/global/[id]/route.ts`, call `validateEntityId` after `requireAdmin`, before storage; verify 400 test passes and storage is not called
-- [ ] 3.1 Update `tests/unit/api/campaigns/global.route.test.ts` for authenticated GET; verify suite green
-- [ ] 4.1 In `app/api/campaigns/[id]/characters/route.ts`, validate campaign id in POST and GET; verify 400 tests pass
-- [ ] 4.2 In `app/api/campaigns/[id]/characters/[cid]/route.ts`, validate `id` and `cid`; verify 400 tests pass
-- [ ] 5.1 In `app/api/campaigns/global/[id]/copy/route.ts`, replace `validateString` with `validateEntityId`; verify over-length test passes
-- [ ] 6.1 Confirm `app/campaigns/page.tsx` still loads the catalog for a logged-in user (existing tests/e2e); no code change expected
-- [ ] Look for reuse of existing helpers before adding code (`validateEntityId` only; no new helpers)
-- [ ] Confirm acceptance criteria in `specs/**` are covered
+- [x] **Issue lifecycle: mark in-progress:** `gh issue edit 829 --add-label "in-progress"`; move the project item to "In Progress" via `gh project item-edit` (warn and skip if not found; if token lacks `project` scope, tell user to run `gh auth refresh -s project`)
+- [x] 1.1 Add failing tests per `tests.md`; run `npx jest tests/unit/api/campaigns` and confirm they fail for the right reason
+- [x] 2.1 Wrap `GET` in `app/api/campaigns/global/route.ts` with `withAuth`; verify the 401 test and existing global tests pass
+- [x] 2.2 In `app/api/campaigns/global/[id]/route.ts`, call `validateEntityId` after `requireAdmin`, before storage; verify 400 test passes and storage is not called
+- [x] 3.1 Update `tests/unit/api/campaigns/global.route.test.ts` for authenticated GET; verify suite green
+- [x] 4.1 In `app/api/campaigns/[id]/characters/route.ts`, validate campaign id in POST and GET; verify 400 tests pass
+- [x] 4.2 In `app/api/campaigns/[id]/characters/[cid]/route.ts`, validate `id` and `cid`; verify 400 tests pass
+- [x] 5.1 In `app/api/campaigns/global/[id]/copy/route.ts`, replace `validateString` with `validateEntityId`; verify over-length test passes
+- [x] 6.1 Confirm `app/campaigns/page.tsx` still loads the catalog for a logged-in user (existing tests/e2e); no code change expected
+- [x] Look for reuse of existing helpers before adding code (`validateEntityId` only; no new helpers)
+- [x] Confirm acceptance criteria in `specs/**` are covered
 
 ## Pre-Commit Code Review
 
-- [ ] **Before every commit**, spawn a sub-agent to run the `openspec-review-code` skill; automatically apply all clearly-correct findings without asking, re-run tests, then commit
+- [x] **Before every commit**, spawn a sub-agent to run the `openspec-review-code` skill; automatically apply all clearly-correct findings without asking, re-run tests, then commit
 
 ## Validation
 
-- [ ] Run unit tests (`npm test`)
-- [ ] Run integration tests
-- [ ] Run E2E tests on a free port (not 3000)
-- [ ] Run type check (`npx tsc --noEmit`)
-- [ ] Run build (`npm run build`)
+- [x] Run unit tests (`npm test`)
+- [x] Run integration tests
+- [x] Run E2E tests on a free port (not 3000)
+- [x] Run type check (`npx tsc --noEmit`)
+- [x] Run build (`npm run build`)
 - [ ] Run Verity/Codacy checks; do not waive without explicit human acceptance
-- [ ] All completed tasks marked as complete
-- [ ] All steps in [Remote push validation]
+- [x] All completed tasks marked as complete
+- [x] All steps in [Remote push validation]
 
 ## Remote push validation
 
@@ -56,7 +56,7 @@ If any required step fails, fix it before pushing.
 
 ## PR and Merge
 
-- [ ] Ensure the `openspec-review-code` sub-agent ran and findings were addressed before the final commit
+- [x] Ensure the `openspec-review-code` sub-agent ran and findings were addressed before the final commit
 - [ ] Commit and push to the working branch
 - [ ] Open PR to `main`; body MUST include `Closes #829`
 - [ ] **Issue lifecycle: mark in-review:** `gh issue edit 829 --add-label "in-review" --remove-label "in-progress"`; move project item to "In Review"

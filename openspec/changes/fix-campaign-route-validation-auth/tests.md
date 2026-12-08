@@ -21,13 +21,13 @@ For each task in `tasks.md`:
 
 Invalid-id cases use: empty string, 201-character string, whitespace-only string. Each asserts status `400` and that the relevant storage/membership mocks were **not called**.
 
-- [ ] T1 (task 2.1, spec: authenticated list) `global.route.test.ts`: GET without auth → 401, `loadGlobalCampaignTemplates` not called
-- [ ] T2 (task 2.1/3.1, spec: authenticated list) `global.route.test.ts`: GET with auth → 200 array; empty catalog → `[]`
-- [ ] T3 (task 2.2, spec: invalid template id) `global.id.route.test.ts`: admin DELETE with invalid id → 400, `deleteCampaignTemplate` not called
-- [ ] T4 (task 2.2, spec: admin precedence) `global.id.route.test.ts`: non-admin DELETE with invalid id → 403 (not 400); unauthenticated → 401
-- [ ] T5 (task 2.2, regression) `global.id.route.test.ts`: valid id → 200 / 404 unchanged
-- [ ] T6 (task 4.1, spec: invalid campaign id) new `characters/route.validation.test.ts` or existing characters route test: POST and GET with invalid campaign id → 400, `getMember` not called
-- [ ] T7 (task 4.2, spec: invalid ids on unshare) `[id]/characters/[cid]` route test: invalid `id` or invalid `cid` → 400, `getMember`/`removeShare` not called
-- [ ] T8 (task 4.1/4.2, regression) valid ids → existing 201/200/204/403/404 behavior unchanged
-- [ ] T9 (task 5.1, spec: over-long template id) `global.id.copy.route.test.ts`: 201-char id → 400, `loadGlobalCampaignTemplateById` not called
-- [ ] T10 (task 6.1) E2E/page test: logged-in `/campaigns` still renders the template catalog
+- [x] T1 (task 2.1, spec: authenticated list) `global.route.test.ts`: GET without auth → 401, `loadGlobalCampaignTemplates` not called
+- [x] T2 (task 2.1/3.1, spec: authenticated list) `global.route.test.ts`: GET with auth → 200 array; empty catalog → `[]`
+- [x] T3 (task 2.2, spec: invalid template id) `global.id.route.test.ts`: admin DELETE with invalid id → 400, `deleteCampaignTemplate` not called
+- [x] T4 (task 2.2, spec: admin precedence) `global.id.route.test.ts`: non-admin DELETE with invalid id → 403 (not 400); unauthenticated → 401
+- [x] T5 (task 2.2, regression) `global.id.route.test.ts`: valid id → 200 / 404 unchanged
+- [x] T6 (task 4.1, spec: invalid campaign id) new `characters/route.validation.test.ts` or existing characters route test: POST and GET with invalid campaign id → 400, `getMember` not called
+- [x] T7 (task 4.2, spec: invalid ids on unshare) `[id]/characters/[cid]` route test: invalid `id` or invalid `cid` → 400, `getMember`/`removeShare` not called
+- [x] T8 (task 4.1/4.2, regression) valid ids → existing 201/200/204/403/404 behavior unchanged
+- [x] T9 (task 5.1, spec: over-long template id) `global.id.copy.route.test.ts`: 201-char id → 400, `loadGlobalCampaignTemplateById` not called
+- [x] T10 (task 6.1) E2E/page test: logged-in `/campaigns` still renders the template catalog
