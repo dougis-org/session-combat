@@ -35,7 +35,7 @@ can currently be dashboarded or alerted on.
 
 ## 2. Accepted design decisions
 
-Recorded in this repo's knowledge base (`.verity/memory/decisions/`):
+Recorded design decisions:
 
 - **Decompose storage by domain behind a stable facade** — storage domains may
   be split into focused per-domain modules, but the public `storage` object

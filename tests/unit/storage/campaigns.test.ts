@@ -146,6 +146,7 @@ describe("Campaign storage functions", () => {
     let campaignCharacterSharesMock: ReturnType<typeof makeMockCollection>;
     let savedContentMock: ReturnType<typeof makeMockCollection>;
     let campaignMessagesMock: ReturnType<typeof makeMockCollection>;
+    let campaignGuidesMock: ReturnType<typeof makeMockCollection>;
 
     beforeEach(() => {
       campaignsMock.findOne.mockResolvedValue(baseCampaign as never);
@@ -157,6 +158,7 @@ describe("Campaign storage functions", () => {
       campaignCharacterSharesMock = makeMockCollection();
       savedContentMock = makeMockCollection();
       campaignMessagesMock = makeMockCollection();
+      campaignGuidesMock = makeMockCollection();
 
       const mocks: Record<string, any> = {
         campaigns: campaignsMock,
@@ -167,6 +169,7 @@ describe("Campaign storage functions", () => {
         campaignCharacterShares: campaignCharacterSharesMock,
         savedContent: savedContentMock,
         campaignMessages: campaignMessagesMock,
+        campaignGuides: campaignGuidesMock,
       };
 
       mockDb.collection = jest.fn((name: string) => mocks[name] || makeMockCollection());
@@ -208,6 +211,9 @@ describe("Campaign storage functions", () => {
 
       expect(mockDb.collection).toHaveBeenCalledWith("campaignMessages");
       expect(campaignMessagesMock.deleteMany).toHaveBeenCalledWith({ campaignId: "campaign-1" });
+
+      expect(mockDb.collection).toHaveBeenCalledWith("campaignGuides");
+      expect(campaignGuidesMock.deleteMany).toHaveBeenCalledWith({ campaignId: "campaign-1" });
     });
 
     test("deletes children first, then campaign document last (ordering check)", async () => {
@@ -218,18 +224,20 @@ describe("Campaign storage functions", () => {
       campaignCharacterSharesMock.deleteMany.mockImplementation(async () => { callSequence.push("campaignCharacterShares"); return { deletedCount: 0 }; });
       savedContentMock.deleteMany.mockImplementation(async () => { callSequence.push("savedContent"); return { deletedCount: 0 }; });
       campaignMessagesMock.deleteMany.mockImplementation(async () => { callSequence.push("campaignMessages"); return { deletedCount: 0 }; });
+      campaignGuidesMock.deleteMany.mockImplementation(async () => { callSequence.push("campaignGuides"); return { deletedCount: 0 }; });
       campaignsMock.deleteOne.mockImplementation(async () => { callSequence.push("campaigns"); return { deletedCount: 1 }; });
 
       await campaignRepo.deleteCampaign("campaign-1", "user-1");
 
-      expect(callSequence).toHaveLength(7);
-      expect(callSequence[6]).toBe("campaigns");
-      expect(callSequence.slice(0, 6)).toContain("campaignMembers");
-      expect(callSequence.slice(0, 6)).toContain("sessionLogs");
-      expect(callSequence.slice(0, 6)).toContain("campaignRolls");
-      expect(callSequence.slice(0, 6)).toContain("campaignCharacterShares");
-      expect(callSequence.slice(0, 6)).toContain("savedContent");
-      expect(callSequence.slice(0, 6)).toContain("campaignMessages");
+      expect(callSequence).toHaveLength(8);
+      expect(callSequence[7]).toBe("campaigns");
+      expect(callSequence.slice(0, 7)).toContain("campaignMembers");
+      expect(callSequence.slice(0, 7)).toContain("sessionLogs");
+      expect(callSequence.slice(0, 7)).toContain("campaignRolls");
+      expect(callSequence.slice(0, 7)).toContain("campaignCharacterShares");
+      expect(callSequence.slice(0, 7)).toContain("savedContent");
+      expect(callSequence.slice(0, 7)).toContain("campaignMessages");
+      expect(callSequence.slice(0, 7)).toContain("campaignGuides");
     });
 
     test("does not cascade delete if campaign does not exist or does not belong to user", async () => {
@@ -302,7 +310,10 @@ describe("Campaign template storage functions", () => {
       const result = await storage.loadGlobalCampaignTemplates();
 
       expect(mockDb.collection).toHaveBeenCalledWith("campaignTemplates");
-      expect(templatesMock.find).toHaveBeenCalledWith({ userId: "GLOBAL" });
+      expect(templatesMock.find).toHaveBeenCalledWith(
+        { userId: "GLOBAL" },
+        { projection: { "chapters.sections": 0 } },
+      );
       expect(result).toHaveLength(1);
       expect(result[0].name).toBe("Test Template");
     });

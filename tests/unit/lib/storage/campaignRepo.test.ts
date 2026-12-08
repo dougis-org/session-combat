@@ -93,11 +93,14 @@ describe("campaignRepo", () => {
       expect(col.deleteMany).not.toHaveBeenCalled();
     });
 
-    it("cascades children then deletes the parent on a hit", async () => {
+    it("cascades children (including campaignGuides) then deletes the parent on a hit", async () => {
       const col = mockCollection({ findOne: { id: "c1" } });
       await repo.deleteCampaign("c1", "u1");
       expect(col.deleteMany).toHaveBeenCalled();
       expect(col.deleteOne).toHaveBeenCalledWith({ id: "c1", userId: "u1" });
+      const { getDatabase } = await import("@/lib/db");
+      const db = await jest.mocked(getDatabase).mock.results[0].value;
+      expect(db.collection).toHaveBeenCalledWith("campaignGuides");
     });
   });
 

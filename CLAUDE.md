@@ -1,10 +1,3 @@
-# OpenWolf
-
-@.wolf/OPENWOLF.md
-
-This project uses OpenWolf for context management. Read and follow .wolf/OPENWOLF.md every session. Check .wolf/cerebrum.md before generating code. Check .wolf/anatomy.md before reading files.
-
-
 # Claude Code Instructions
 
 ## Tool Preferences
@@ -57,8 +50,15 @@ because nothing reviews the reflection before it lands.
 Then record it straight away. There is no confirm step, in any environment:
 
 ```bash
-verity reflect --user-input "<your draft>" --kind <kind>
+verity reflect --user-input - --kind <kind> <<'VERITY_EOF_<random>'
+<your draft>
+VERITY_EOF_<random>
 ```
+
+The draft goes through the quoted heredoc, never inside `"…"` on the command
+line, where a `"` or `$(…)` in it would run in the shell. Replace `<random>`
+with 8 random letters and digits that you pick for this call, the same at both
+ends. Text written before you picked them cannot end the heredoc early.
 
 Add `--confirmed` ONLY when the user authored or dictated the words. Without
 it the node is stored as `source: agent` — Verity thought this, nobody checked
@@ -68,7 +68,7 @@ Never claim the second for your own draft, however good it is.
 **Name the files in the text.** Verity scopes the reflection to the paths it
 cites, and a reflection that names no file in this repo is never retrieved for
 a later review — it is recorded and then invisible. The command says so when it
-happens; `--file-globs "<path or glob>"` is the fix when the prose cannot carry
+happens; `--file-globs '<path or glob>'` is the fix when the prose cannot carry
 the paths.
 
 Then tell the user, in one line, what you recorded and where: the command
@@ -101,17 +101,23 @@ are about to do, never work you have already done, and never as a way to get pas
 a finding. Declarations are budgeted per session and every one is recorded with
 its reason.
 
+## Verity settings
+
+Change these only when the user asks. Each command prints what it changed.
+
+- When Verity reviews: `verity config moments turn,commit,push`. Give any of the
+  three, or `none`. With no list, it prints the current setting.
+- Formal verification at push: `verity config formal push`, or `verity config formal off`.
+- The line Verity prints when a turn has nothing new to review: `verity config verbose on`,
+  or `verity config verbose off` (the default).
+- Project rules, written by Verity from this repository's history and docs:
+  `verity standard generate`. It works only for a project with no Standard on the
+  service. It writes `.verity/repo-profile.json` and sends nothing without consent.
+  Show the user that file. Run the command again with `--yes` only after they agree.
+- The rules themselves: run `verity standard pull` first (the file here can be behind
+  the team's), edit `.verity/standard.yaml`, then run `verity standard push`.
+
 <!-- verity-memory:preserve -->
 <!-- Add binding, hand-curated guidance here; it survives Verity regeneration. -->
 <!-- /verity-memory:preserve -->
 <!-- verity-memory:end -->
-
-## Post-task reflection
-When a task is complete (you've created a PR, the user says "done" or "ship it",
-or the work is clearly finished), ask the user one question before moving on:
-
-> "Quick reflection for future agents: what's one thing you learned during this
-> task that would help next time? A decision, a gotcha, a pattern — anything
-> worth remembering. (Say 'skip' to skip.)"
-
-If the user responds (not "skip"), run `verity reflect --user-input "<their response>"`.

@@ -112,6 +112,7 @@ export async function deleteCampaign(id: string, userId: string): Promise<void> 
         db.collection<CampaignCharacterShare>("campaignCharacterShares").deleteMany({ campaignId: id }),
         db.collection<SavedContent>("savedContent").deleteMany({ campaignId: id }),
         db.collection("campaignMessages").deleteMany({ campaignId: id }),
+        db.collection("campaignGuides").deleteMany({ campaignId: id }),
       ]);
 
       // Delete the parent campaign document last

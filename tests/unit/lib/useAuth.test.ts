@@ -22,14 +22,14 @@ jest.mock("@/lib/clientStorage", () => ({
 
 type HookResult = ReturnType<typeof useAuth>;
 
-function renderHook(): { result: { current: HookResult }; unmount: () => void } {
+function renderHook(options?: { enabled?: boolean }): { result: { current: HookResult }; unmount: () => void } {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   const resultRef: { current: HookResult } = { current: undefined as any };
 
   function Probe() {
-    const auth = useAuth();
+    const auth = useAuth(options);
 
     React.useEffect(() => {
       resultRef.current = auth;
@@ -187,6 +187,19 @@ describe("useAuth", () => {
 
     expect(result.current.user).toBeNull();
     expect(mockRouterReplace).toHaveBeenCalledWith("/login");
+    unmount();
+  });
+
+  it("skips /api/auth/me fetch when enabled is false", async () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result, unmount } = renderHook({ enabled: false });
+    await act(async () => {});
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.loading).toBe(false);
+    expect(result.current.user).toBeNull();
     unmount();
   });
 });

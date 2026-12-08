@@ -135,6 +135,17 @@ async function initializeDatabase(db: Db): Promise<void> {
       }
     }
 
+    try {
+      await db
+        .collection("campaignGuides")
+        .createIndex({ campaignId: 1 }, { unique: true });
+      console.log("Created index on campaignGuides.campaignId");
+    } catch (indexError) {
+      if (indexError instanceof Error && !indexError.message.includes("already exists")) {
+        console.warn("Warning creating campaignGuides.campaignId index:", indexError.message);
+      }
+    }
+
     // Check if characters_active already exists as a view.
     // We use collMod to update it instead of dropping it to prevent race
     // conditions when multiple processes (e.g. test workers) initialize the DB concurrently.

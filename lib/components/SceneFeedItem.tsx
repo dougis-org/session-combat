@@ -44,7 +44,7 @@ export function SceneFeedItem({ message, campaignId }: SceneFeedItemProps) {
         )
       )}
       {message.text && (
-        <p className="text-sm text-gray-200">{message.text}</p>
+        <p className="text-sm text-gray-200 whitespace-pre-wrap">{message.text}</p>
       )}
       {message.attachmentId && (
         <dialog

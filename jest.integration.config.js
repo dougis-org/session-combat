@@ -8,7 +8,7 @@ module.exports = {
   // only excludes *nested* worktrees under the main checkout and never matches when
   // jest runs from inside one of those worktrees itself — see jest.config.js for the
   // same reasoning.
-  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/.worktrees/", "/.verity/"],
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/.worktrees/", "<rootDir>/.verity/"],
   testTimeout: 120000,
   globalSetup: "./tests/integration/global.setup.ts",
   globalTeardown: "./tests/integration/global.teardown.ts",

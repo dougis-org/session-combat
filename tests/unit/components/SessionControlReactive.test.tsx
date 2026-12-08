@@ -21,6 +21,7 @@ jest.mock('next/link', () => {
 
 // Real SessionControl is used (not mocked); gate it open via useIsDM.
 jest.mock('@/lib/hooks/useIsDM', () => ({
+  CampaignRoleProvider: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   useIsDM: () => ({ isDM: true, loading: false }),
 }));
 

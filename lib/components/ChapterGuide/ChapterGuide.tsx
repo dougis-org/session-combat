@@ -1,0 +1,235 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Campaign, CampaignGuideChapter } from '@/lib/types';
+import { useIsDM } from '@/lib/hooks/useIsDM';
+import { GuideSectionBlock } from './GuideSectionBlock';
+
+interface ChapterGuideProps {
+  campaignId: string;
+}
+
+type LoadStatus = 'loading' | 'redirecting' | 'error' | 'empty' | 'ready';
+
+export function ChapterGuide({ campaignId }: ChapterGuideProps) {
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
+  const { isDM, loading: dmLoading, error: dmError } = useIsDM(campaignId);
+
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  const [errorText, setErrorText] = useState('');
+  const [campaign, setCampaign] = useState<Campaign | null>(null);
+  const [guideMap, setGuideMap] = useState<Map<string, CampaignGuideChapter['sections']>>(new Map());
+  const [selectedChapterId, setSelectedChapterId] = useState('');
+  const [updatingCurrent, setUpdatingCurrent] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    if (!campaignId || dmLoading) return;
+    const encodedId = encodeURIComponent(campaignId);
+
+    if (dmError) {
+      if (retryCount === 0) {
+        setErrorText('Failed to verify permissions. Please try again.');
+        setStatus('error');
+        return;
+      }
+    } else if (!isDM) {
+      setStatus('redirecting');
+      routerRef.current.replace(`/campaigns/${encodedId}`);
+      return;
+    }
+
+    const controller = new AbortController();
+    setStatus('loading');
+
+    async function load() {
+      try {
+        const [campaignRes, guideRes] = await Promise.all([
+          fetch(`/api/campaigns/${encodedId}`, { signal: controller.signal }), // nosemgrep
+          fetch(`/api/campaigns/${encodedId}/guide`, { signal: controller.signal }), // nosemgrep
+        ]);
+        if (controller.signal.aborted) return;
+        if (guideRes.status === 404 || campaignRes.status === 404) {
+          setStatus('redirecting');
+          routerRef.current.replace(`/campaigns/${encodedId}`);
+          return;
+        }
+        if (!campaignRes.ok || !guideRes.ok) {
+          throw new Error('load failed');
+        }
+        const [rawCampaign, guideData] = (await Promise.all([
+          campaignRes.json(),
+          guideRes.json(),
+        ])) as [Campaign, { chapters: CampaignGuideChapter[] }];
+        if (controller.signal.aborted) return;
+
+        const chapters = [...rawCampaign.chapters].sort((a, b) => a.order - b.order);
+        if (chapters.length === 0) {
+          setStatus('empty');
+          return;
+        }
+        const match = chapters.find((ch) => ch.id === rawCampaign.currentChapterId);
+
+        setCampaign({ ...rawCampaign, chapters });
+        setGuideMap(new Map(guideData.chapters.map((e) => [e.chapterId, e.sections])));
+        setSelectedChapterId((match ?? chapters[0]).id);
+        setStatus('ready');
+      } catch {
+        if (!controller.signal.aborted) {
+          setErrorText('Failed to load chapter guide.');
+          setStatus('error');
+        }
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [campaignId, dmLoading, isDM, dmError, retryCount]);
+
+  if (status !== 'ready') {
+    const views: Record<Exclude<LoadStatus, 'ready'>, React.ReactNode> = {
+      redirecting: null,
+      loading: <div className="container mx-auto px-4 py-8 text-gray-400">Loading chapter guide…</div>,
+      empty: <div className="container mx-auto px-4 py-8 text-gray-400"><p>Guide not available.</p></div>,
+      error: (
+        <div className="container mx-auto px-4 py-8 space-y-3">
+          <p className="text-red-400 text-sm" role="alert">{errorText}</p>
+          <button
+            type="button"
+            onClick={() => setRetryCount((n) => n + 1)}
+            className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded"
+          >
+            Retry
+          </button>
+        </div>
+      ),
+    };
+    return views[status];
+  }
+
+  const chapters = campaign!.chapters;
+  const currentIndex = chapters.findIndex((ch) => ch.id === selectedChapterId);
+  const selectedChapter = chapters[currentIndex];
+  const sections = guideMap.get(selectedChapter.id) ?? [];
+  const isCurrentChapter = campaign!.currentChapterId === selectedChapter.id;
+
+  function selectChapter(chapterId: string) {
+    setUpdateError(null);
+    setSelectedChapterId(chapterId);
+  }
+
+  async function handleMakeCurrentChapter() {
+    setUpdatingCurrent(true);
+    setUpdateError(null);
+    try {
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}`, { // nosemgrep
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentChapterId: selectedChapter.id }),
+      });
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        setUpdateError(data.error ?? 'Failed to update current chapter.');
+        return;
+      }
+      setCampaign((prev) => ({ ...prev!, currentChapterId: selectedChapter.id }));
+    } catch {
+      setUpdateError('Failed to update current chapter.');
+    } finally {
+      setUpdatingCurrent(false);
+    }
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-6 max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-gray-800/80 border border-gray-700 rounded-lg p-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => selectChapter(chapters[currentIndex - 1].id)}
+            disabled={currentIndex <= 0}
+            className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
+          >
+            Previous chapter
+          </button>
+
+          <select
+            aria-label="Chapter"
+            value={selectedChapter.id}
+            onChange={(e) => selectChapter(e.target.value)}
+            className="bg-gray-900 border border-gray-600 text-white text-sm rounded px-3 py-1.5"
+          >
+            {chapters.map((ch) => (
+              <option key={ch.id} value={ch.id}>{ch.title}</option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => selectChapter(chapters[currentIndex + 1].id)}
+            disabled={currentIndex >= chapters.length - 1}
+            className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
+          >
+            Next chapter
+          </button>
+        </div>
+
+        <div>
+          {isCurrentChapter ? (
+            <span className="inline-block bg-green-800/70 text-green-200 text-xs font-semibold px-3 py-1 rounded">
+              Current chapter
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={handleMakeCurrentChapter}
+              disabled={updatingCurrent}
+              className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
+            >
+              {updatingCurrent ? 'Updating…' : 'Make current chapter'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {updateError && <p className="text-sm text-red-400" role="alert">{updateError}</p>}
+
+      <header className="bg-gray-800/60 border border-gray-700 rounded-lg p-5 space-y-2">
+        <h2 className="text-2xl font-bold text-white">{selectedChapter.title}</h2>
+        {(selectedChapter.levelRange || selectedChapter.location) && (
+          <div className="flex flex-wrap gap-4 text-sm text-gray-300">
+            {selectedChapter.levelRange && (
+              <span><strong className="text-gray-400 font-medium">Levels:</strong> {selectedChapter.levelRange}</span>
+            )}
+            {selectedChapter.location && (
+              <span><strong className="text-gray-400 font-medium">Location:</strong> {selectedChapter.location}</span>
+            )}
+          </div>
+        )}
+        {selectedChapter.description && (
+          <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">{selectedChapter.description}</p>
+        )}
+      </header>
+
+      {sections.length === 0 ? (
+        <div className="bg-gray-800/40 border border-gray-700 rounded-lg p-6 text-center text-gray-400 text-sm">
+          No guide content is available for this chapter.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {sections.map((section) => (
+            <GuideSectionBlock
+              key={`${selectedChapter.id}-${section.id}`}
+              campaignId={campaignId}
+              section={section}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
