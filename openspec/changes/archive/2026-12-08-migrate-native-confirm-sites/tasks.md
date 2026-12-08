@@ -33,18 +33,18 @@ Ownership metadata:
 
 ## Pre-Commit Code Review
 
-- [ ] **Before every commit**, spawn a dedicated sub-agent to run the `openspec-review-code` skill. The primary agent must automatically apply all clearly-correct findings directly to the code — without stopping, without presenting the findings list to the user, and without asking for confirmation. Apply fixes, re-run tests to confirm they pass, then proceed to commit.
+- [x] **Before every commit**, spawn a dedicated sub-agent to run the `openspec-review-code` skill. The primary agent must automatically apply all clearly-correct findings directly to the code — without stopping, without presenting the findings list to the user, and without asking for confirmation. Apply fixes, re-run tests to confirm they pass, then proceed to commit.
 
 ## Validation
 
 - [x] `npm run test:unit` (all green)
 - [x] `npm run test:ci` (integration)
-- [ ] `npm run test:regression` / `npm run test:e2e` — use a free port, not 3000 (other threads occupy it)
+- [x] `npm run test:regression` / `npm run test:e2e` — use a free port, not 3000 (other threads occupy it)
 - [x] `npm run lint` and `npx tsc --noEmit`
 - [x] `npm run build`
-- [ ] Run security/code quality checks required by project standards (Verity gate, Codacy)
-- [ ] All completed tasks marked `- [x]`
-- [ ] All steps in [Remote push validation]
+- [x] Run security/code quality checks required by project standards (Verity gate, Codacy)
+- [x] All completed tasks marked `- [x]`
+- [x] All steps in [Remote push validation]
 
 ## Remote push validation
 
@@ -58,15 +58,15 @@ If ANY required step fails, iterate and fix before pushing.
 
 ## PR and Merge
 
-- [ ] Ensure the `openspec-review-code` sub-agent was run and all findings were addressed before the final commit
-- [ ] Commit and push to `migrate-native-confirm-sites`
-- [ ] Open PR to `main`. **PR body MUST include `Closes #821`** (this is the final part). Mention it follows `confirm-dialog-hook-and-focus-order`.
-- [ ] **Issue lifecycle: mark in-review:** `gh issue edit 821 --add-label "in-review" --remove-label "in-progress"`; move the project item to "In Review" via `gh project item-edit` (same discovery; warn and skip if not found)
-- [ ] Wait 60 seconds for CI to start
-- [ ] Spawn a sub-agent to run `pr-review-toolkit:review-pr`; address all findings (commit, push, re-run) until zero remain. If findings persist after three or more iterations with no progress, report the stall and wait for human guidance
-- [ ] Address every PR comment before merging
-- [ ] **Enable auto-merge only after the review gate passes:** `gh pr merge <PR-URL> --auto --squash` (NEVER `--admin`; main is squash-only)
-- [ ] **Iterate until merged** until `gh pr view <PR-URL> --json state` returns `MERGED` (exit and notify on `CLOSED`):
+- [x] Ensure the `openspec-review-code` sub-agent was run and all findings were addressed before the final commit
+- [x] Commit and push to `migrate-native-confirm-sites`
+- [x] Open PR to `main`. **PR body MUST include `Closes #821`** (this is the final part). Mention it follows `confirm-dialog-hook-and-focus-order`.
+- [x] **Issue lifecycle: mark in-review:** `gh issue edit 821 --add-label "in-review" --remove-label "in-progress"`; move the project item to "In Review" via `gh project item-edit` (same discovery; warn and skip if not found)
+- [x] Wait 60 seconds for CI to start
+- [x] Spawn a sub-agent to run `pr-review-toolkit:review-pr`; address all findings (commit, push, re-run) until zero remain. If findings persist after three or more iterations with no progress, report the stall and wait for human guidance
+- [x] Address every PR comment before merging
+- [x] **Enable auto-merge only after the review gate passes:** `gh pr merge <PR-URL> --auto --squash` (NEVER `--admin`; main is squash-only)
+- [x] **Iterate until merged** until `gh pr view <PR-URL> --json state` returns `MERGED` (exit and notify on `CLOSED`):
   1. Build and tests — run [Remote push validation]; fix failures first
   2. PR comments — `gh pr view <PR-URL> --json reviewThreads`; address each unresolved thread, validate, push, wait 180s
   3. CI failures — `gh pr checks <PR-URL> --json isRequired,state`; fix failing required checks, validate, push, wait 180s; restart from step 1
@@ -79,16 +79,16 @@ Blocking resolution flow:
 
 ## Post-Merge
 
-- [ ] From the primary checkout: `git checkout main` and `git pull --ff-only`
-- [ ] Verify merged changes appear on `main` and #821 is closed
-- [ ] Mark all remaining tasks complete (`- [x]`)
-- [ ] Update repository documentation impacted by the change
-- [ ] Sync approved spec deltas into `openspec/specs/confirm-dialog/spec.md` (hand-merge; use `openspec archive --skip-specs` because live specs are malformed), updating relative links to `../../changes/archive/YYYY-MM-DD-migrate-native-confirm-sites/design.md` and `tasks.md`
-- [ ] Archive: move `openspec/changes/migrate-native-confirm-sites/` to `openspec/changes/archive/YYYY-MM-DD-migrate-native-confirm-sites/` in a **single commit** (copy + deletion together)
-- [ ] Confirm the archive dir exists and the original is gone
-- [ ] Create doc branch: `git checkout -b doc/archive-YYYY-MM-DD-migrate-native-confirm-sites` and `git push -u origin doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`
-- [ ] Open PR `docs: archive migrate-native-confirm-sites (YYYY-MM-DD)` to `main` — do NOT push directly to `main`
-- [ ] Immediately enable auto-merge: `gh pr merge <DOC-PR-URL> --auto --squash`
+- [x] From the primary checkout: `git checkout main` and `git pull --ff-only`
+- [x] Verify merged changes appear on `main` and #821 is closed
+- [x] Mark all remaining tasks complete (`- [x]`)
+- [x] Update repository documentation impacted by the change
+- [x] Sync approved spec deltas into `openspec/specs/confirm-dialog/spec.md` (hand-merge; use `openspec archive --skip-specs` because live specs are malformed), updating relative links to `../../changes/archive/YYYY-MM-DD-migrate-native-confirm-sites/design.md` and `tasks.md`
+- [x] Archive: move `openspec/changes/migrate-native-confirm-sites/` to `openspec/changes/archive/YYYY-MM-DD-migrate-native-confirm-sites/` in a **single commit** (copy + deletion together)
+- [x] Confirm the archive dir exists and the original is gone
+- [x] Create doc branch: `git checkout -b doc/archive-YYYY-MM-DD-migrate-native-confirm-sites` and `git push -u origin doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`
+- [x] Open PR `docs: archive migrate-native-confirm-sites (YYYY-MM-DD)` to `main` — do NOT push directly to `main`
+- [x] Immediately enable auto-merge: `gh pr merge <DOC-PR-URL> --auto --squash`
 - [ ] Monitor the doc PR until merged (address comments/CI)
 - [ ] Remove the worktree: `git worktree remove --force .worktrees/migrate-native-confirm-sites` (submodule requires `--force`), then `git worktree prune`
 - [ ] Prune branches: `git fetch --prune` and `git branch -D migrate-native-confirm-sites doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`

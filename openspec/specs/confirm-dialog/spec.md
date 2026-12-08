@@ -1,6 +1,6 @@
 ## Purpose
 
-Define the shared `ConfirmDialog` component (built on `Modal`, with a caller-supplied `titleId`), its use for End Combat in the active combat view, and the removal of the native `confirm()` prompt from `useCombat.endCombat`. Introduced by `shared-confirm-dialog-end-combat` (#811, 2026-10-01); design rationale in [`design.md`](../../changes/archive/2026-10-01-shared-confirm-dialog-end-combat/design.md). Extended by `confirm-dialog-hook-and-focus-order` (#821 part 1, 2026-10-05): confirm-first order and focus, `variant`, and the `useConfirmDialog()` hook (`const { confirm, dialog } = useConfirmDialog()` — render `dialog` once, call `confirm({ title, message, confirmLabel, cancelLabel, variant?, onConfirm })` to open it); rationale in [`design.md`](../../changes/archive/2026-10-05-confirm-dialog-hook-and-focus-order/design.md).
+Define the shared `ConfirmDialog` component (built on `Modal`, with a caller-supplied `titleId`), its use for End Combat in the active combat view, and the removal of the native `confirm()` prompt from `useCombat.endCombat`. Introduced by `shared-confirm-dialog-end-combat` (#811, 2026-10-01); design rationale in [`design.md`](../../changes/archive/2026-10-01-shared-confirm-dialog-end-combat/design.md). Extended by `confirm-dialog-hook-and-focus-order` (#821 part 1, 2026-10-05): confirm-first order and focus, `variant`, and the `useConfirmDialog()` hook (`const { confirm, dialog } = useConfirmDialog()` — render `dialog` once, call `confirm({ title, message, confirmLabel, cancelLabel, variant?, onConfirm })` to open it); rationale in [`design.md`](../../changes/archive/2026-10-05-confirm-dialog-hook-and-focus-order/design.md). Extended by `migrate-native-confirm-sites` (#821 part 2, 2026-12-08): all remaining native `confirm()` call sites migrated to the hook; rationale in [`design.md`](../../changes/archive/2026-12-08-migrate-native-confirm-sites/design.md).
 
 ## Requirements
 
@@ -171,6 +171,44 @@ An open `ConfirmDialog` SHALL expose dialog semantics (`role="dialog"`, `aria-mo
 - **Given** an open `ConfirmDialog`
 - **When** queried by role `dialog`
 - **Then** it has `aria-modal="true"` and an accessible name equal to the dialog title
+
+### Requirement: Destructive actions use ConfirmDialog
+
+The system SHALL gate each of the following actions behind a `ConfirmDialog` (via `useConfirmDialog`, `variant: 'danger'`) instead of a native `confirm()`, and SHALL perform the action only when the dialog is confirmed: delete character (list and detail pages), delete monster template, delete campaign, remove campaign member, unlink campaign encounter, delete session log, delete party, delete encounter.
+
+#### Scenario: Confirm performs the action once
+
+- **Given** a page showing an item with a delete/remove/unlink control
+- **When** the user clicks the control and then the dialog's confirm button
+- **Then** the corresponding DELETE request is sent exactly once for that item and the list refreshes
+
+#### Scenario: Cancel performs nothing
+
+- **Given** the confirmation dialog is open for an item
+- **When** the user clicks cancel, "×", presses Escape, or clicks the overlay
+- **Then** no DELETE request is sent and the item remains
+
+#### Scenario: Correct row targeted
+
+- **Given** a list with several items
+- **When** the user starts deleting the second item and confirms
+- **Then** the DELETE request URL contains the second item's id
+
+#### Scenario: Labels name the action
+
+- **Given** the delete-character dialog is open
+- **When** it renders
+- **Then** the confirm button reads "Delete" and the cancel button reads "Keep"; for unlink the confirm reads "Unlink" with the existing unlink message
+
+### Requirement: No native confirm in app code
+
+The system SHALL NOT call `window.confirm`/`confirm` in `app/` or `lib/` (`alert()` is out of scope).
+
+#### Scenario: No native confirm remains
+
+- **Given** the merged change
+- **When** a search for native `confirm(` calls in `app/` and `lib/` runs (excluding the dialog hook's own `confirm` function)
+- **Then** there are no native-dialog call sites
 
 ### Requirement: Reliability
 
