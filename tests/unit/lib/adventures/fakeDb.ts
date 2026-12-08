@@ -37,10 +37,14 @@ export class FakeCollection {
     if (existing) {
       Object.assign(existing, structuredClone(update.$set ?? {}));
       for (const k of Object.keys(update.$unset ?? {})) delete existing[k];
-    } else if (opts?.upsert) {
-      this.docs.push({ ...filter, ...structuredClone(update.$set ?? {}), ...structuredClone(update.$setOnInsert ?? {}) });
+      return { acknowledged: true, matchedCount: 1, upsertedCount: 0 };
     }
-    return { acknowledged: true };
+    if (!opts?.upsert) return { acknowledged: true, matchedCount: 0, upsertedCount: 0 };
+    const equality = Object.fromEntries(
+      Object.entries(filter).filter(([, v]) => !(v && typeof v === "object")),
+    );
+    this.docs.push({ ...equality, ...structuredClone(update.$set ?? {}), ...structuredClone(update.$setOnInsert ?? {}) });
+    return { acknowledged: true, matchedCount: 0, upsertedCount: 1 };
   }
 }
 

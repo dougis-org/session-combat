@@ -62,7 +62,7 @@ describe("planAdventure", () => {
       "adv-example-adventure-start-s2",
     ]);
     expect(monsters.map((m) => m.id)).toEqual(["cm-example-adventure-test-ogre"]);
-    expect(template.encounters![0].id).toBe("adv-example-adventure-e1");
+    expect(template.encounters![0].id).toBe("adv-example-adventure-e-ambush");
   });
 
   it("PLN-2: SRD preferred over custom of same name, case-insensitive", () => {
@@ -104,10 +104,10 @@ describe("planAdventure", () => {
     if (!r.ok) throw new Error(r.errors.join("; "));
     const ms = r.plan.template.encounters![0].monsters;
     expect(ms.map((m) => m.id)).toEqual([
-      "adv-example-adventure-e1-m1",
-      "adv-example-adventure-e1-m2",
-      "adv-example-adventure-e1-m3",
-      "adv-example-adventure-e1-m4",
+      "adv-example-adventure-e-ambush-m1",
+      "adv-example-adventure-e-ambush-m2",
+      "adv-example-adventure-e-ambush-m3",
+      "adv-example-adventure-e-ambush-m4",
     ]);
     expect(ms[0].templateId).toBe("cm-example-adventure-test-ogre");
     for (const m of ms) {
@@ -141,6 +141,7 @@ describe("planAdventure", () => {
   it("PLN-9: total encounter expansion is bounded before allocation", () => {
     const b = makeBundle();
     b.encounters = Array.from({ length: 11 }, (_, i) => ({
+      key: `e${i}`,
       name: `E${i}`,
       monsters: [{ new: "test-ogre", count: 50 }],
     })) as typeof b.encounters;
@@ -149,6 +150,20 @@ describe("planAdventure", () => {
     const r = planAdventure(parsed.bundle, [], NOW);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.join("\n")).toMatch(/exceeds the limit of 500/);
+  });
+
+  it("PLN-10: encounter ids follow keys, so reordering keeps identity", () => {
+    const b = makeBundle();
+    b.encounters.push({ key: "second", name: "Second", monsters: [{ library: "Goblin", count: 1 }] } as any);
+    const parsed = parseBundle(JSON.stringify(b));
+    if (!parsed.ok) throw new Error(parsed.errors.join("; "));
+    const flipped = { ...parsed.bundle, encounters: [...parsed.bundle.encounters].reverse() };
+    const ids = (bundle: typeof parsed.bundle) => {
+      const r = planAdventure(bundle, [lib({ id: "srd-goblin", name: "Goblin" })], NOW);
+      if (!r.ok) throw new Error(r.errors.join("; "));
+      return Object.fromEntries(r.plan.template.encounters!.map((e) => [e.name, e.id]));
+    };
+    expect(ids(flipped)).toEqual(ids(parsed.bundle));
   });
 
   it("PLN-8: deterministic and free of I/O", () => {

@@ -16,22 +16,22 @@ export interface DiffEntry {
 export interface PlanDiff {
   entries: DiffEntry[];
   collisions: { id: string; name: string }[];
-  /** Planned monster ids already stored by a different adventure (or not by this importer). */
-  foreignMonsters: string[];
+  /** Planned documents (`collection:id`) already stored by another adventure or not by this importer. */
+  foreignDocs: string[];
   orphans: string[];
 }
 
 export class CollisionError extends Error {
   constructor(
     public collisions: { id: string; name: string }[],
-    public foreignMonsters: string[] = [],
+    public foreignDocs: string[] = [],
   ) {
     const parts = [
       ...(collisions.length
         ? [`Template name collides with existing global template(s) under another id: ${collisions.map((c) => `${c.id} ("${c.name}")`).join(", ")}`]
         : []),
-      ...(foreignMonsters.length
-        ? [`Monster id(s) already owned by another adventure: ${foreignMonsters.join(", ")}`]
+      ...(foreignDocs.length
+        ? [`Document id(s) already owned by another adventure: ${foreignDocs.join(", ")}`]
         : []),
     ];
     super(`${parts.join("; ")}. Nothing was written.`);
@@ -84,16 +84,19 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   const storedMonsters = monsterIds.length
     ? await monstersCol.find({ userId: GLOBAL_USER_ID, id: { $in: monsterIds } }).toArray()
     : [];
-  const foreignMonsters: string[] = [];
+  const foreignDocs: string[] = [];
   for (const m of plan.monsters) {
     const stored = storedMonsters.find((s: any) => s.id === m.id) ?? null;
-    if (stored && stored.importedFrom !== (m as any).importedFrom) foreignMonsters.push(m.id);
+    if (stored && stored.importedFrom !== (m as any).importedFrom) foreignDocs.push(`monsterTemplates:${m.id}`);
     entries.push({ collection: "monsterTemplates", id: m.id, name: m.name, ...compare(m, stored) });
   }
 
   const { template } = plan;
   const globals = await templatesCol.find({ userId: GLOBAL_USER_ID }).toArray();
   const storedTemplate = globals.find((t: any) => t.id === template.id) ?? null;
+  if (storedTemplate && storedTemplate.importedFrom !== (template as any).importedFrom) {
+    foreignDocs.push(`campaignTemplates:${template.id}`);
+  }
   entries.push({
     collection: "campaignTemplates",
     id: template.id,
@@ -112,7 +115,7 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   const planned = new Set(monsterIds);
   const orphans = prefixed.map((m: any) => m.id as string).filter((id: string) => !planned.has(id));
 
-  return { entries, collisions, foreignMonsters, orphans };
+  return { entries, collisions, foreignDocs, orphans };
 }
 
 export async function applyPlan(
@@ -121,8 +124,8 @@ export async function applyPlan(
   diff: PlanDiff,
   now: Date,
 ): Promise<{ written: string[] }> {
-  if (diff.collisions.length > 0 || diff.foreignMonsters.length > 0) {
-    throw new CollisionError(diff.collisions, diff.foreignMonsters);
+  if (diff.collisions.length > 0 || diff.foreignDocs.length > 0) {
+    throw new CollisionError(diff.collisions, diff.foreignDocs);
   }
 
   const written: string[] = [];
@@ -138,16 +141,27 @@ export async function applyPlan(
       // JSON-clean payload: the driver would store `undefined` as null, which
       // would then never compare equal to the plan on the next run.
       const rest = normalize(doc);
-      const unset = (entry.fields ?? []).filter((f) => !(f in rest));
-      await db.collection<any>(collection).updateOne(
-        { id, userId: GLOBAL_USER_ID },
-        {
-          $set: { ...rest, updatedAt: now },
-          $setOnInsert: { createdAt: now },
-          ...(unset.length > 0 && { $unset: Object.fromEntries(unset.map((f) => [f, ""])) }),
-        },
-        { upsert: true },
-      );
+      const col = db.collection<any>(collection);
+      if (entry.action === "create") {
+        // Insert-only: if a document appeared since the diff, it is not overwritten.
+        const res = await col.updateOne(
+          { id, userId: GLOBAL_USER_ID },
+          { $setOnInsert: { ...rest, createdAt: now, updatedAt: now } },
+          { upsert: true },
+        );
+        if (res.upsertedCount !== 1) throw new Error(`${collection}:${id} appeared concurrently; left untouched`);
+      } else {
+        // Ownership is part of the write filter, so a document taken over since the diff never matches.
+        const unset = (entry.fields ?? []).filter((f) => !(f in rest));
+        const res = await col.updateOne(
+          { id, userId: GLOBAL_USER_ID, importedFrom: (doc as { importedFrom?: string }).importedFrom },
+          {
+            $set: { ...rest, updatedAt: now },
+            ...(unset.length > 0 && { $unset: Object.fromEntries(unset.map((f) => [f, ""])) }),
+          },
+        );
+        if (res.matchedCount !== 1) throw new Error(`${collection}:${id} ownership changed; left untouched`);
+      }
       written.push(`${collection}:${id}`);
     }
   } catch (error) {

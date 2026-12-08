@@ -133,7 +133,7 @@ export function planAdventure(
   }
 
   const encounters: EncounterTemplate[] = bundle.encounters.map((enc, i) => {
-    const encId = `adv-${slug}-e${i + 1}`;
+    const encId = `adv-${slug}-e-${enc.key}`;
     const out: Monster[] = [];
     enc.monsters.forEach((entry, j) => {
       const at = `encounters[${i}].monsters[${j}]`;
@@ -156,8 +156,9 @@ export function planAdventure(
 
   if (errors.length > 0) return { ok: false, errors };
 
-  const template: CampaignTemplate = {
+  const template: CampaignTemplate & { importedFrom: string } = {
     id: `adv-${slug}`,
+    importedFrom: slug,
     userId: GLOBAL_USER_ID,
     isGlobal: true,
     name: bundle.name,

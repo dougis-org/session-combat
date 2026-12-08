@@ -79,9 +79,8 @@ describe("diffPlan / applyPlan", () => {
     for (const col of db.cols.values()) {
       for (const w of col.writes) {
         expect(w.filter.userId).toBe("GLOBAL");
-        expect(w.update.$setOnInsert).toEqual({ createdAt: T0 });
-        expect(w.update.$set).not.toHaveProperty("createdAt");
-        expect(w.update.$set).not.toHaveProperty("_id");
+        expect(w.update.$setOnInsert).toMatchObject({ createdAt: T0 });
+        expect(w.update.$setOnInsert).not.toHaveProperty("_id");
       }
     }
     expect(db.collection("campaignTemplates").docs.find((d) => d.id === "other")).toEqual({
@@ -151,10 +150,43 @@ describe("diffPlan / applyPlan", () => {
     });
     expect(other.monsters[0].id).toBe(a.monsters[0].id);
     const diff = await diffPlan(other, asDb(db));
-    expect(diff.foreignMonsters).toEqual([a.monsters[0].id]);
+    expect(diff.foreignDocs).toEqual([`monsterTemplates:${a.monsters[0].id}`]);
     const before = db.totalWrites;
     await expect(applyPlan(other, asDb(db), diff, T1)).rejects.toBeInstanceOf(CollisionError);
     expect(db.totalWrites).toBe(before);
+  });
+
+  it("APL-11: a template id owned by another adventure aborts with no writes", async () => {
+    const db = new FakeDb();
+    db.collection("campaignTemplates").docs.push({
+      id: "adv-example-adventure", userId: "GLOBAL", name: "Unrelated", importedFrom: "other",
+    });
+    const plan = makePlan();
+    const diff = await diffPlan(plan, asDb(db));
+    expect(diff.foreignDocs).toEqual(["campaignTemplates:adv-example-adventure"]);
+    await expect(applyPlan(plan, asDb(db), diff, T1)).rejects.toBeInstanceOf(CollisionError);
+    expect(db.totalWrites).toBe(0);
+  });
+
+  it("APL-12: write-time ownership: a doc created or taken over after the diff is never overwritten", async () => {
+    const plan = makePlan();
+    // created concurrently after the diff said "create"
+    const raced = new FakeDb();
+    const diff = await diffPlan(plan, asDb(raced));
+    raced.collection("monsterTemplates").docs.push({ id: plan.monsters[0].id, userId: "GLOBAL", importedFrom: "other", name: "Theirs" });
+    const err = await applyPlan(plan, asDb(raced), diff, T1).catch((e) => e);
+    expect(err).toBeInstanceOf(ApplyError);
+    expect(raced.collection("monsterTemplates").docs[0].name).toBe("Theirs");
+
+    // taken over after the diff said "update"
+    const taken = new FakeDb();
+    await applyPlan(plan, asDb(taken), await diffPlan(plan, asDb(taken)), T0);
+    const changed = makePlan((b) => (b.monsters[0].ac = 25));
+    const diff2 = await diffPlan(changed, asDb(taken));
+    taken.collection("monsterTemplates").docs[0].importedFrom = "other";
+    const err2 = await applyPlan(changed, asDb(taken), diff2, T1).catch((e) => e);
+    expect(err2).toBeInstanceOf(ApplyError);
+    expect(taken.collection("monsterTemplates").docs[0].ac).not.toBe(25);
   });
 
   it("APL-8: template chapters/encounters arrays are replaced on update", async () => {
