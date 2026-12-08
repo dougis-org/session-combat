@@ -1,11 +1,11 @@
 import React from 'react';
 import { act } from 'react';
 import { createReactRoot, unmountReactRoot } from '../helpers/reactRoot';
-import { useIsDM } from '@/lib/hooks/useIsDM';
+import { useIsDM, CampaignRoleProvider } from '@/lib/hooks/useIsDM';
 
 const useAuthMock = jest.fn();
 jest.mock('@/lib/hooks/useAuth', () => ({
-  useAuth: () => useAuthMock(),
+  useAuth: (options?: { enabled?: boolean }) => useAuthMock(options),
 }));
 
 type HookResult = ReturnType<typeof useIsDM>;
@@ -230,6 +230,80 @@ describe('useIsDM', () => {
     await act(async () => {});
 
     expect(global.fetch).toHaveBeenCalledTimes(2);
+    unmountReactRoot(container, root);
+  });
+
+  test('T5.1: CampaignRoleProvider deduplicates /members/me fetch, skips redundant useAuth, falls back on mismatch, and prevents stale state on transitions', async () => {
+    const dmRes = { ok: true, json: jest.fn().mockResolvedValue({ role: 'dm', status: 'active' }) };
+    const playerRes = { ok: true, json: jest.fn().mockResolvedValue({ role: 'player', status: 'active' }) };
+    const responses = new Map([
+      ['/api/campaigns/camp-1/members/me', dmRes],
+      ['/api/campaigns/camp-2/members/me', playerRes],
+    ]);
+    (global.fetch as jest.Mock).mockImplementation((url: string) => Promise.resolve(responses.get(url)));
+
+    const { container, root } = createReactRoot();
+    const renderAsync = (el: React.ReactElement) => act(async () => { root.render(el); });
+    const seen = new Map<string, HookResult>();
+    const Capture = ({ slot, cid }: { slot: string; cid: string }) => {
+      seen.set(slot, useIsDM(cid));
+      return null;
+    };
+
+    await renderAsync(
+      React.createElement(
+        CampaignRoleProvider,
+        { campaignId: 'camp-1' },
+        React.createElement(Capture, { slot: 'a', cid: 'camp-1' }),
+        React.createElement(Capture, { slot: 'b', cid: 'camp-1' }),
+        React.createElement(Capture, { slot: 'other', cid: 'camp-2' }),
+      ),
+    );
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(useAuthMock).toHaveBeenCalledWith({ enabled: true });
+    expect(useAuthMock).toHaveBeenCalledWith({ enabled: false });
+    expect(seen.get('a')).toEqual({ isDM: true, loading: false, error: null });
+    expect(seen.get('b')).toEqual({ isDM: true, loading: false, error: null });
+    expect(seen.get('other')).toEqual({ isDM: false, loading: false, error: null });
+
+    let release!: (v: unknown) => void;
+    const deferred = () => new Promise((r) => { release = r; });
+    (global.fetch as jest.Mock)
+      .mockReset()
+      .mockResolvedValueOnce(dmRes)
+      .mockImplementationOnce(deferred)
+      .mockResolvedValueOnce({ ok: false, status: 500 })
+      .mockImplementationOnce(deferred);
+
+    const observed: HookResult[] = [];
+    const Probe = ({ cid }: { cid: string }) => {
+      observed.push(useIsDM(cid));
+      return null;
+    };
+    const releaseAsync = (res: unknown) => act(async () => { release(res); });
+
+    await renderAsync(React.createElement(Probe, { cid: 'camp-1' }));
+    expect(observed.at(-1)).toEqual({ isDM: true, loading: false, error: null });
+
+    observed.length = 0;
+    await renderAsync(React.createElement(Probe, { cid: 'camp-2' }));
+    expect(observed[0]).toEqual({ isDM: false, loading: true, error: null });
+
+    await releaseAsync(playerRes);
+    expect(observed.at(-1)).toEqual({ isDM: false, loading: false, error: null });
+
+    await renderAsync(React.createElement(Probe, { cid: 'camp-3' }));
+    useAuthMock.mockReturnValue({ user: { userId: 'user-1' }, loading: true });
+    await renderAsync(React.createElement(Probe, { cid: 'camp-3' }));
+
+    observed.length = 0;
+    useAuthMock.mockReturnValue({ user: { userId: 'user-1' }, loading: false });
+    await renderAsync(React.createElement(Probe, { cid: 'camp-3' }));
+    expect(observed[0]).toEqual({ isDM: false, loading: true, error: null });
+
+    await releaseAsync(dmRes);
+    expect(observed.at(-1)).toEqual({ isDM: true, loading: false, error: null });
     unmountReactRoot(container, root);
   });
 });

@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { POST } from "@/app/api/campaigns/global/[id]/copy/route";
-import { storage } from "@/lib/storage";
+import * as campaignTemplateRepo from "@/lib/storage/campaignTemplateRepo";
 import { addMember } from "@/lib/storage/membershipRepo";
 import {
   MOCK_AUTH,
@@ -11,10 +11,8 @@ import {
 } from "@/tests/unit/helpers/route.test.helpers";
 
 jest.mock("@/lib/middleware", () => require("@/tests/unit/helpers/route.test.helpers").createMockMiddleware());
-jest.mock("@/lib/storage", () => ({
-  storage: {
-    loadGlobalCampaignTemplateById: jest.fn(),
-  },
+jest.mock("@/lib/storage/campaignTemplateRepo", () => ({
+  loadGlobalCampaignTemplateById: jest.fn(),
 }));
 
 jest.mock("@/lib/storage/membershipRepo", () => ({
@@ -26,7 +24,12 @@ jest.mock("@/lib/storage/campaignRepo", () => ({
   deleteCampaign: jest.fn(),
 }));
 
+jest.mock("@/lib/storage/campaignGuideRepo", () => ({
+  saveCampaignGuide: jest.fn(),
+}));
+
 import * as campaignRepo from "@/lib/storage/campaignRepo";
+import * as campaignGuideRepo from "@/lib/storage/campaignGuideRepo";
 
 let uuidCounter = 0;
 jest.mock("crypto", () => ({
@@ -34,10 +37,11 @@ jest.mock("crypto", () => ({
 }));
 
 const mockedStorage = {
-  loadGlobalCampaignTemplateById: jest.mocked(storage).loadGlobalCampaignTemplateById,
+  loadGlobalCampaignTemplateById: jest.mocked(campaignTemplateRepo).loadGlobalCampaignTemplateById,
   addMember: jest.mocked(addMember),
 };
 const mockedCampaignRepo = jest.mocked(campaignRepo);
+const mockedCampaignGuideRepo = jest.mocked(campaignGuideRepo);
 
 const TEMPLATE_ID = "tpl-1";
 const BASE_URL = `http://localhost/api/campaigns/global/${TEMPLATE_ID}/copy`;
@@ -64,6 +68,7 @@ beforeEach(() => {
   mockedCampaignRepo.saveCampaign.mockResolvedValue(undefined as any);
   mockedStorage.addMember.mockResolvedValue(undefined as any);
   mockedCampaignRepo.deleteCampaign.mockResolvedValue(undefined as any);
+  mockedCampaignGuideRepo.saveCampaignGuide.mockResolvedValue(undefined as any);
 });
 
 describe("POST /api/campaigns/global/[id]/copy — auth", () => {
@@ -174,5 +179,70 @@ describe("POST /api/campaigns/global/[id]/copy — error handling", () => {
     const res = await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS });
     expect(res.status).toBe(500);
     expect(mockedCampaignRepo.deleteCampaign).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/campaigns/global/[id]/copy — chapter guide section split", () => {
+  it("T2.4, T2.5, T2.6: strips sections from copied chapters and saves guide keyed by new chapter UUIDs omitting sectionless chapters", async () => {
+    const sections = [
+      { id: "sec-1", kind: "read-aloud", title: "Entry", text: "The door creaks open." },
+      { id: "sec-2", kind: "dm-notes", text: "DC 12 Perception to spot the latch." },
+    ];
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValue({
+      ...MOCK_TEMPLATE,
+      chapters: [
+        { id: "orig-ch-1", title: "Chapter 1", order: 0, sections },
+        { id: "orig-ch-2", title: "Chapter 2", order: 1 },
+        { id: "orig-ch-3", title: "Chapter 3", order: 2, sections: [] },
+      ],
+    } as any);
+
+    const res = await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS });
+    expect(res.status).toBe(201);
+    const data = await res.json();
+
+    expect("sections" in data.chapters[0]).toBe(false);
+    expect("sections" in data.chapters[1]).toBe(false);
+    expect("sections" in data.chapters[2]).toBe(false);
+    const savedCampaign = mockedCampaignRepo.saveCampaign.mock.calls[0][0];
+    expect("sections" in savedCampaign.chapters[0]).toBe(false);
+    expect("sections" in savedCampaign.chapters[1]).toBe(false);
+    expect("sections" in savedCampaign.chapters[2]).toBe(false);
+
+    expect(mockedCampaignGuideRepo.saveCampaignGuide).toHaveBeenCalledTimes(1);
+    const savedGuide = mockedCampaignGuideRepo.saveCampaignGuide.mock.calls[0][0];
+    expect(savedGuide.campaignId).toBe(data.id);
+    expect(savedGuide.chapters).toEqual([{ chapterId: data.chapters[0].id, sections }]);
+    expect(savedGuide.chapters[0].chapterId).not.toBe("orig-ch-1");
+
+    mockedCampaignGuideRepo.saveCampaignGuide.mockClear();
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
+      ...MOCK_TEMPLATE,
+      chapters: [{ id: "orig-ch-1", title: "Chapter 1", order: 0 }],
+    } as any);
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(201);
+
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
+      ...MOCK_TEMPLATE,
+      chapters: [{ id: "orig-ch-1", title: "Chapter 1", order: 0, sections: [] }],
+    } as any);
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(201);
+    expect(mockedCampaignGuideRepo.saveCampaignGuide).not.toHaveBeenCalled();
+
+    mockedStorage.loadGlobalCampaignTemplateById.mockResolvedValueOnce({
+      ...MOCK_TEMPLATE,
+      chapters: [
+        {
+          id: "orig-ch-1",
+          title: "Chapter 1",
+          order: 0,
+          sections: [{ id: "sec-1", kind: "read-aloud", text: "Storm gathers." }],
+        },
+      ],
+    } as any);
+    mockedCampaignGuideRepo.saveCampaignGuide.mockRejectedValueOnce(new Error("guide write failed"));
+
+    expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(500);
+    expect(mockedCampaignRepo.deleteCampaign).toHaveBeenCalledTimes(1);
   });
 });

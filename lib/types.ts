@@ -620,6 +620,34 @@ export interface CampaignChapter {
   location?: string;
 }
 
+export const CHAPTER_SECTION_KINDS = ['read-aloud', 'dm-notes', 'handout'] as const;
+export type ChapterSectionKind = (typeof CHAPTER_SECTION_KINDS)[number];
+
+export interface ChapterSection {
+  id: string;
+  kind: ChapterSectionKind;
+  title?: string;
+  text: string;
+}
+
+export interface TemplateChapter extends CampaignChapter {
+  sections?: ChapterSection[];
+}
+
+export interface CampaignGuideChapter {
+  chapterId: string;
+  sections: ChapterSection[];
+}
+
+export interface CampaignGuide {
+  _id?: string;
+  id: string;
+  campaignId: string;
+  chapters: CampaignGuideChapter[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface CampaignTemplate {
   _id?: string;
   id: string;
@@ -628,7 +656,7 @@ export interface CampaignTemplate {
   name: string;
   moduleName: string;
   description?: string;
-  chapters: CampaignChapter[];
+  chapters: TemplateChapter[];
   encounters?: EncounterTemplate[];
   createdAt: Date;
   updatedAt: Date;

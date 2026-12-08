@@ -2,28 +2,38 @@
 
 > This project uses [Verity](https://verity.md) to enforce quality and security standards on AI-generated code.
 
-**URL:** https://ofcamwrjwrkazqvdchko.supabase.co/functions/v1
+**URL:** https://server.verity.md/functions/v1
 **Project:** b3d688e1-0b2e-4ac4-b33f-7a9bccfe9988
-**Standard:** v1
+**Standard:** v1 (adopted from the service, created by claude-code)
 
 ## Quality Dimensions
-- Comprehensibility (file length, complexity, naming)
-- Modularity (separation of concerns, shallow abstractions)
-- Type Safety (strict types, explicit returns)
-- Test Adequacy (coverage, test quality)
+- comprehensibility
+- modularity
+- type\_safety
+- test\_adequacy
 
 ## Security Patterns
-- No hardcoded secrets (CWE-798)
-- Input sanitization (CWE-20)
-- Parameterized queries (CWE-89)
-- Dependency verification (CWE-1395)
-- No unsafe deserialization (CWE-502)
-- Access control checks (CWE-639)
-- Config file integrity (CWE-15)
+- no-hardcoded-secrets
+- input-sanitization
+- parameterized-queries
+- dependency-verification
+- no-unsafe-deserialization
+- access-control-checks
+- config-file-integrity
+
+## Project Patterns
+- api-auth-required
+- validation-before-db
+- no-direct-db-in-routes
+- password-hash-required
 
 ## How It Works
 Every time the coding agent stops, the Verity hook:
 1. Runs static analysis via @codacy/analysis-cli
 2. Sends results + code to the Verity service
-3. Gemini independently reviews the code
+3. An independent model reviews the code
 4. Returns PASS / WARN / FAIL with actionable findings
+
+_This Standard came from the service — the team's shared version. To change it,
+edit `.verity/standard.yaml` and run `verity standard push`, or re-synthesize
+from the codebase with `verity standard synthesize --force`._

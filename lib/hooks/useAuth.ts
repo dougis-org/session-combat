@@ -12,9 +12,11 @@ export interface AuthUser {
   username?: string;
 }
 
-export function useAuth() {
+export function useAuth(options?: { enabled?: boolean }) {
+  const enabled = options?.enabled ?? true;
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
+  const [hasChecked, setHasChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -42,6 +44,7 @@ export function useAuth() {
       setUser(null);
       setError("Failed to check authentication");
     } finally {
+      setHasChecked(true);
       setLoading(false);
     }
   }, []);
@@ -49,8 +52,9 @@ export function useAuth() {
   // Check auth on mount and on route changes so shared layout components (e.g. NavBar)
   // see updated auth state after client-side login/register navigation.
   useEffect(() => {
+    if (!enabled) return;
     checkAuth();
-  }, [checkAuth, pathname]);
+  }, [checkAuth, pathname, enabled]);
 
   // Register function
   const register = useCallback(async (email: string, password: string, username: string) => {
@@ -78,6 +82,7 @@ export function useAuth() {
       setError(message);
       return false;
     } finally {
+      setHasChecked(true);
       setLoading(false);
     }
   }, []);
@@ -106,6 +111,7 @@ export function useAuth() {
       setError(message);
       return false;
     } finally {
+      setHasChecked(true);
       setLoading(false);
     }
   }, []);
@@ -144,7 +150,7 @@ export function useAuth() {
 
   return {
     user,
-    loading,
+    loading: enabled && (!hasChecked || loading),
     error,
     register,
     login,

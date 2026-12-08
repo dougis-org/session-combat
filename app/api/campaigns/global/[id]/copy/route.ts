@@ -1,11 +1,12 @@
 /* istanbul ignore file */
 import { NextRequest, NextResponse } from 'next/server';
-import { storage } from '@/lib/storage';
+import * as campaignTemplateRepo from '@/lib/storage/campaignTemplateRepo';
 import { addMember } from '@/lib/storage/membershipRepo';
 import * as campaignRepo from '@/lib/storage/campaignRepo';
+import * as campaignGuideRepo from '@/lib/storage/campaignGuideRepo';
 import { saveEncounter } from '@/lib/storage/encounterRepo';
 import { withAuthAndParams } from '@/lib/middleware';
-import { Campaign, CampaignChapter } from '@/lib/types';
+import { Campaign, CampaignChapter, CampaignGuideChapter } from '@/lib/types';
 import { randomUUID } from 'crypto';
 import { validateString } from '@/lib/validation/core';
 
@@ -16,17 +17,30 @@ export const POST = withAuthAndParams<{ id: string }>(async (request, auth, { id
       return NextResponse.json({ error: idResult.error.message }, { status: 400 });
     }
 
-    const template = await storage.loadGlobalCampaignTemplateById(idResult.value);
+    const template = await campaignTemplateRepo.loadGlobalCampaignTemplateById(idResult.value);
 
     if (!template) {
       return NextResponse.json({ error: 'Campaign template not found' }, { status: 404 });
     }
 
-    const copiedChapters: CampaignChapter[] = template.chapters.map((ch) => ({
-      ...ch,
-      id: randomUUID(),
-    }));
+    const copiedChapters: CampaignChapter[] = [];
+    const guideChapters: CampaignGuideChapter[] = [];
+    for (const ch of template.chapters) {
+      const { sections, ...chapterFields } = ch;
+      const newChapterId = randomUUID();
+      copiedChapters.push({
+        ...chapterFields,
+        id: newChapterId,
+      });
+      if (Array.isArray(sections) && sections.length > 0) {
+        guideChapters.push({
+          chapterId: newChapterId,
+          sections,
+        });
+      }
+    }
 
+    const now = new Date();
     const campaign: Campaign = {
       id: randomUUID(),
       userId: auth.userId,
@@ -38,8 +52,8 @@ export const POST = withAuthAndParams<{ id: string }>(async (request, auth, { id
       partyIds: [],
       status: 'planning',
       notes: '',
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: now,
+      updatedAt: now,
     };
 
     await campaignRepo.saveCampaign(campaign);
@@ -51,8 +65,18 @@ export const POST = withAuthAndParams<{ id: string }>(async (request, auth, { id
         userId: auth.userId,
         role: 'dm',
         status: 'active',
-        history: [{ action: 'active' as const, by: auth.userId, at: new Date() }],
+        history: [{ action: 'active' as const, by: auth.userId, at: now }],
       });
+
+      if (guideChapters.length > 0) {
+        await campaignGuideRepo.saveCampaignGuide({
+          id: randomUUID(),
+          campaignId: campaign.id,
+          chapters: guideChapters,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
 
       if (template.encounters && template.encounters.length > 0) {
         const encounterIds = await Promise.all(

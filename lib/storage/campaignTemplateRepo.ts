@@ -15,7 +15,10 @@ export async function loadGlobalCampaignTemplates(): Promise<CampaignTemplate[]>
       const db = await getDatabase();
       const templates = await db
         .collection<CampaignTemplate>("campaignTemplates")
-        .find({ userId: GLOBAL_USER_ID })
+        .find(
+          { userId: GLOBAL_USER_ID },
+          { projection: { "chapters.sections": 0 } },
+        )
         .sort({ name: 1 })
         .collation({ locale: "en", strength: 2 })
         .toArray();

@@ -57,4 +57,4 @@
 
 ## 8. Pull Request Review
 
-- [ ] 8.1 Perform a PR review, address comments/feedback, ensure required checks pass.
+- [x] 8.1 Perform a PR review, address comments/feedback, ensure required checks pass.
