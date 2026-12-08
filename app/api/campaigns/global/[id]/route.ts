@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as campaignTemplateRepo from '@/lib/storage/campaignTemplateRepo';
 import { requireAdmin } from '@/lib/api-helpers';
+import { validateEntityId } from '@/lib/validation/core';
 
 export async function DELETE(
   request: NextRequest,
@@ -13,8 +14,13 @@ export async function DELETE(
     return errorResponse;
   }
 
+  const idResult = validateEntityId(id, 'id');
+  if (!idResult.valid) {
+    return NextResponse.json({ error: idResult.error.message }, { status: 400 });
+  }
+
   try {
-    const deleted = await campaignTemplateRepo.deleteCampaignTemplate(id);
+    const deleted = await campaignTemplateRepo.deleteCampaignTemplate(idResult.value);
 
     if (!deleted) {
       return NextResponse.json({ error: 'Campaign template not found' }, { status: 404 });

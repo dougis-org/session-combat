@@ -4,8 +4,9 @@ import { CampaignTemplate } from '@/lib/types';
 import { GLOBAL_USER_ID } from '@/lib/constants';
 import { randomUUID } from 'crypto';
 import { requireAdmin } from '@/lib/api-helpers';
+import { withAuth } from '@/lib/middleware';
 
-export async function GET(_request: NextRequest) {
+export const GET = withAuth(async () => {
   try {
     const templates = await campaignTemplateRepo.loadGlobalCampaignTemplates();
     return NextResponse.json(templates);
@@ -13,7 +14,7 @@ export async function GET(_request: NextRequest) {
     console.error('Error fetching global campaign templates:', error);
     return NextResponse.json({ error: 'Failed to fetch global campaign templates' }, { status: 500 });
   }
-}
+});
 
 export async function POST(request: NextRequest) {
   const errorResponse = await requireAdmin(request);

@@ -144,3 +144,29 @@ describe("DELETE /api/campaigns/[id]/characters/[cid]", () => {
     expect(response.status).toBe(204);
   });
 });
+
+describe("DELETE /api/campaigns/[id]/characters/[cid] — id validation", () => {
+  const INVALID_IDS: Array<[string, string]> = [
+    ["empty", ""],
+    ["201 chars", "a".repeat(201)],
+    ["whitespace-only", "   "],
+  ];
+
+  it.each(INVALID_IDS)("returns 400 for %s campaign id without touching storage", async (_l, id) => {
+    const response = await DELETE(makeDeleteRequest(), {
+      params: Promise.resolve({ id, cid: CHARACTER_ID }),
+    });
+    expect(response.status).toBe(400);
+    expect(mockedStorage.getMember).not.toHaveBeenCalled();
+    expect(mockedStorage.removeShare).not.toHaveBeenCalled();
+  });
+
+  it.each(INVALID_IDS)("returns 400 for %s character id without touching storage", async (_l, cid) => {
+    const response = await DELETE(makeDeleteRequest(), {
+      params: Promise.resolve({ id: CAMPAIGN_ID, cid }),
+    });
+    expect(response.status).toBe(400);
+    expect(mockedStorage.getMember).not.toHaveBeenCalled();
+    expect(mockedStorage.removeShare).not.toHaveBeenCalled();
+  });
+});

@@ -8,11 +8,11 @@ import { saveEncounter } from '@/lib/storage/encounterRepo';
 import { withAuthAndParams } from '@/lib/middleware';
 import { Campaign, CampaignChapter, CampaignGuideChapter } from '@/lib/types';
 import { randomUUID } from 'crypto';
-import { validateString } from '@/lib/validation/core';
+import { validateEntityId } from '@/lib/validation/core';
 
 export const POST = withAuthAndParams<{ id: string }>(async (request, auth, { id }) => {
   try {
-    const idResult = validateString(id, 'id', { required: true, minLength: 1 });
+    const idResult = validateEntityId(id, 'id');
     if (!idResult.valid) {
       return NextResponse.json({ error: idResult.error.message }, { status: 400 });
     }

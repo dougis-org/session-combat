@@ -5,9 +5,16 @@ import { GET, POST, PUT } from "@/app/api/campaigns/global/route";
 import { requireAdmin } from "@/lib/api-helpers";
 import * as campaignTemplateRepo from "@/lib/storage/campaignTemplateRepo";
 import {
+  MOCK_AUTH,
   makeRouteRequest,
   mockAdminDenied,
+  mockAuthState,
+  itReturns401,
 } from "@/tests/unit/helpers/route.test.helpers";
+
+jest.mock("@/lib/middleware", () =>
+  require("@/tests/unit/helpers/route.test.helpers").createMockMiddleware()
+);
 
 jest.mock("@/lib/api-helpers", () => ({ requireAdmin: jest.fn() }));
 jest.mock("@/lib/storage/campaignTemplateRepo", () => ({
@@ -34,12 +41,21 @@ const MOCK_TEMPLATE = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockAuthState.payload = MOCK_AUTH;
   mockedRequireAdmin.mockResolvedValue(null);
 });
 
 // ─── GET /api/campaigns/global ────────────────────────────────────────────────
 
 describe("GET /api/campaigns/global", () => {
+  itReturns401(GET as any, () => makeRouteRequest(BASE_URL, "GET"));
+
+  it("does not load templates when unauthenticated", async () => {
+    mockAuthState.payload = null;
+    await GET(makeRouteRequest(BASE_URL, "GET"));
+    expect(mockedTemplateRepo.loadGlobalCampaignTemplates).not.toHaveBeenCalled();
+  });
+
   it("returns 200 with templates array", async () => {
     mockedTemplateRepo.loadGlobalCampaignTemplates.mockResolvedValue([MOCK_TEMPLATE] as any);
     const res = await GET(makeRouteRequest(BASE_URL, "GET"));
