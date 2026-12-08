@@ -108,6 +108,21 @@ describe("bundle schema", () => {
     expect(errorsOf(b).join("\n")).toMatch(/encounters\[0\]\.monsters\[0\]/);
   });
 
+  it("BUN-10: unknown properties are rejected so typos cannot silently drop data", () => {
+    const top: any = makeBundle();
+    top.encouters = [];
+    expect(errorsOf(top).join("\n")).toMatch(/encouters/);
+    const nested: any = makeBundle();
+    nested.chapters[0].sections[0].txt = "x";
+    expect(errorsOf(nested).join("\n")).toMatch(/chapters\[0\]\.sections\[0\]/);
+  });
+
+  it("BUN-11: an encounter entry with both new and id fails at the id path", () => {
+    const b = makeBundle();
+    b.encounters[0].monsters[0] = { new: "test-ogre", id: "x", count: 1 } as any;
+    expect(errorsOf(b).join("\n")).toMatch(/encounters\[0\]\.monsters\[0\]\.id: "id" is only valid with "library"/);
+  });
+
   it("BUN-9: encounters need a unique valid key", () => {
     const b = makeBundle();
     b.encounters.push({ ...b.encounters[0] });

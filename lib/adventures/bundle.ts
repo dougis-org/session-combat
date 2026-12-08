@@ -15,7 +15,7 @@ const keyString = (label: string) =>
     .max(40, `${label} must be at most 40 characters`)
     .regex(KEY_PATTERN, `${label} must be lowercase letters, digits and single hyphens`);
 
-const sectionSchema = z.object({
+const sectionSchema = z.strictObject({
   kind: z.enum(CHAPTER_SECTION_KINDS, {
     error: `invalid section kind; expected one of ${CHAPTER_SECTION_KINDS.join(", ")}`,
   }),
@@ -35,7 +35,7 @@ const sectionSchema = z.object({
     .refine((v) => v.trim().length > 0, { message: "text must be a non-empty string" }),
 });
 
-const chapterSchema = z.object({
+const chapterSchema = z.strictObject({
   key: keyString("key"),
   title: z.string().trim().min(1).max(200),
   description: z.string().max(5000).optional(),
@@ -67,7 +67,7 @@ const monsterSchema = z
   });
 
 const encounterEntrySchema = z
-  .object({
+  .strictObject({
     new: keyString("new").optional(),
     library: z.string().trim().min(1).max(200).optional(),
     id: z.string().trim().min(1).max(100).optional(),
@@ -85,7 +85,7 @@ const encounterEntrySchema = z
     }
   });
 
-const encounterSchema = z.object({
+const encounterSchema = z.strictObject({
   key: keyString("key"),
   name: z.string().trim().min(1).max(200),
   description: z.string().max(5000).default(""),
@@ -93,7 +93,7 @@ const encounterSchema = z.object({
 });
 
 export const bundleSchema = z
-  .object({
+  .strictObject({
     schemaVersion: z.literal(1, { error: "schemaVersion must be 1" }),
     slug: keyString("slug"),
     name: z.string().trim().min(1).max(200),
@@ -183,9 +183,15 @@ export async function readBundleFile(filePath: string): Promise<BundleResult> {
     // Bounded read on one handle: the file can grow after any size check, so
     // read at most one byte past the limit and reject if that byte arrives.
     const buffer = Buffer.alloc(BUNDLE_MAX_BYTES + 1);
-    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
-    if (bytesRead > BUNDLE_MAX_BYTES) return { ok: false, errors: [SIZE_MESSAGE] };
-    return parseBundle(buffer.toString("utf8", 0, bytesRead));
+    let total = 0;
+    while (total < buffer.length) {
+      // A single read may be short; keep going until EOF or the extra byte arrives.
+      const { bytesRead } = await handle.read(buffer, total, buffer.length - total, total);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+    }
+    if (total > BUNDLE_MAX_BYTES) return { ok: false, errors: [SIZE_MESSAGE] };
+    return parseBundle(buffer.toString("utf8", 0, total));
   } catch {
     return { ok: false, errors: [`cannot read bundle file: ${filePath}`] };
   } finally {
