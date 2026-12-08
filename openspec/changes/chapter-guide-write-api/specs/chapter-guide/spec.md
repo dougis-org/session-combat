@@ -146,9 +146,3 @@ The system SHALL resolve parallel saves of the same chapter to exactly one of th
 - **Given** two parallel PUTs of the same chapter
 - **When** both complete
 - **Then** the stored chapter equals one of the two payloads (last-writer-wins)
-
-## Traceability
-
-- Proposal element -> Requirement: DM endpoints -> DM-only write API / PUT / DELETE; no clobber -> Per-chapter concurrency; timestamps -> persistence (MODIFIED); orphans -> Orphaned entries inert.
-- Design decision -> Requirement: D1 -> DM-only write API, PUT, DELETE; D2 -> Concurrency; D3 -> persistence; D4 -> Orphans.
-- Requirement -> Task(s): see `tasks.md` tasks 1-6.
