@@ -48,7 +48,10 @@ describe("campaignGuideRepo", () => {
     await repo.saveCampaignGuide({ ...SAMPLE_GUIDE, _id: "mongo-id-1" });
     expect(col.updateOne).toHaveBeenCalledWith(
       { campaignId: "camp-1" },
-      { $set: expect.not.objectContaining({ _id: expect.anything() }) },
+      {
+        $set: expect.not.objectContaining({ _id: expect.anything() }),
+        $setOnInsert: expect.any(Object),
+      },
       { upsert: true },
     );
 
@@ -64,6 +67,149 @@ describe("campaignGuideRepo", () => {
     await expectStorageError(repo.saveCampaignGuide(SAMPLE_GUIDE), {
       op: "saveCampaignGuide",
       collection: "campaignGuides",
+    });
+  });
+
+  describe("repo-owned timestamps and per-chapter writes", () => {
+    const NOW = new Date("2026-06-01T12:00:00Z");
+    const SECTIONS = [{ id: "s1", kind: "read-aloud" as const, text: "Hello" }];
+    const dupKey = () => Object.assign(new Error("E11000 duplicate key"), { code: 11000 });
+
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(NOW);
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    // T1, T2, T3
+    it("saveCampaignGuide stamps server timestamps and ignores caller values", async () => {
+      const col = mockCollection();
+      await repo.saveCampaignGuide({
+        ...SAMPLE_GUIDE,
+        _id: "mongo-id",
+        createdAt: new Date("2000-01-01"),
+        updatedAt: new Date("2000-01-02"),
+      });
+      const [filter, update, opts] = col.updateOne.mock.calls[0] as unknown as [
+        unknown,
+        Record<string, Record<string, unknown>>,
+        unknown,
+      ];
+      expect(filter).toEqual({ campaignId: "camp-1" });
+      expect(opts).toEqual({ upsert: true });
+      expect(update.$set).not.toHaveProperty("createdAt");
+      expect(update.$set).not.toHaveProperty("_id");
+      expect(update.$set.updatedAt).toEqual(NOW);
+      expect(update.$setOnInsert).toEqual({ createdAt: NOW });
+      expect(update.$set.chapters).toEqual(SAMPLE_GUIDE.chapters);
+
+      jest.setSystemTime(new Date("2026-06-02T00:00:00Z"));
+      await repo.saveCampaignGuide(SAMPLE_GUIDE);
+      const second = (col.updateOne.mock.calls[1] as unknown as unknown[])[1] as Record<string, Record<string, unknown>>;
+      expect(second.$set.updatedAt).toEqual(new Date("2026-06-02T00:00:00Z"));
+      expect(second.$setOnInsert.createdAt).toEqual(new Date("2026-06-02T00:00:00Z"));
+    });
+
+    // T4
+    it("clearGuideChapter pulls the chapter and bumps updatedAt without upserting", async () => {
+      const col = mockCollection();
+      await repo.clearGuideChapter("camp-1", "ch-1");
+      expect(col.updateOne).toHaveBeenCalledTimes(1);
+      expect(col.updateOne).toHaveBeenCalledWith(
+        { campaignId: "camp-1" },
+        { $pull: { chapters: { chapterId: "ch-1" } }, $set: { updatedAt: NOW } },
+      );
+    });
+
+    // T5
+    it("clearGuideChapter never inserts when no doc exists", async () => {
+      const col = mockCollection({ updateOne: { matchedCount: 0, modifiedCount: 0 } });
+      await expect(repo.clearGuideChapter("camp-x", "ch-1")).resolves.toBeUndefined();
+      expect(col.updateOne.mock.calls[0]).toHaveLength(2);
+      expect(col.insertOne).not.toHaveBeenCalled();
+    });
+
+    // T6
+    it("saveGuideChapter replaces an existing chapter's sections via positional $set", async () => {
+      const col = mockCollection();
+      await repo.saveGuideChapter("camp-1", "ch-1", SECTIONS);
+      expect(col.updateOne).toHaveBeenCalledTimes(1);
+      expect(col.updateOne).toHaveBeenCalledWith(
+        { campaignId: "camp-1", "chapters.chapterId": "ch-1" },
+        { $set: { "chapters.$.sections": SECTIONS, updatedAt: NOW } },
+      );
+    });
+
+    // T7
+    it("saveGuideChapter appends via guarded upsert when the chapter is absent", async () => {
+      const col = mockCollection();
+      col.updateOne
+        .mockResolvedValueOnce({ matchedCount: 0, modifiedCount: 0 } as never)
+        .mockResolvedValueOnce({ matchedCount: 0, upsertedCount: 1 } as never);
+      await repo.saveGuideChapter("camp-1", "ch-2", SECTIONS);
+      expect(col.updateOne).toHaveBeenCalledTimes(2);
+      const [filter, update, opts] = col.updateOne.mock.calls[1] as unknown as [
+        unknown,
+        Record<string, Record<string, unknown>>,
+        unknown,
+      ];
+      expect(filter).toEqual({ campaignId: "camp-1", "chapters.chapterId": { $ne: "ch-2" } });
+      expect(opts).toEqual({ upsert: true });
+      expect(update.$push).toEqual({ chapters: { chapterId: "ch-2", sections: SECTIONS } });
+      expect(update.$set).toEqual({ updatedAt: NOW });
+      expect(update.$setOnInsert).toEqual({
+        id: expect.any(String),
+        campaignId: "camp-1",
+        createdAt: NOW,
+      });
+    });
+
+    // T8
+    it("saveGuideChapter with no sections delegates to clearGuideChapter", async () => {
+      const col = mockCollection();
+      await repo.saveGuideChapter("camp-1", "ch-1", []);
+      expect(col.updateOne).toHaveBeenCalledTimes(1);
+      expect(col.updateOne).toHaveBeenCalledWith(
+        { campaignId: "camp-1" },
+        { $pull: { chapters: { chapterId: "ch-1" } }, $set: { updatedAt: NOW } },
+      );
+    });
+
+    // T9
+    it("saveGuideChapter retries E11000 and gives up after 3 attempts", async () => {
+      let col = mockCollection();
+      col.updateOne
+        .mockResolvedValueOnce({ matchedCount: 0 } as never)
+        .mockRejectedValueOnce(dupKey() as never)
+        .mockResolvedValueOnce({ matchedCount: 1 } as never);
+      await expect(repo.saveGuideChapter("camp-1", "ch-2", SECTIONS)).resolves.toBeUndefined();
+      expect(col.updateOne).toHaveBeenCalledTimes(3);
+
+      col = mockCollection();
+      col.updateOne.mockImplementation(((filter: Record<string, unknown>) =>
+        typeof filter["chapters.chapterId"] === "object"
+          ? Promise.reject(dupKey())
+          : Promise.resolve({ matchedCount: 0 })) as never);
+      await expectStorageError(repo.saveGuideChapter("camp-1", "ch-2", SECTIONS), {
+        op: "saveGuideChapter",
+        collection: "campaignGuides",
+      });
+      expect(col.updateOne).toHaveBeenCalledTimes(6);
+    });
+
+    it("saveGuideChapter validates sections before touching the database", async () => {
+      jest.mocked(getDatabase).mockClear();
+      await expect(
+        repo.saveGuideChapter("camp-1", "ch-1", [{ id: "s", kind: "bad" as never, text: "x" }]),
+      ).rejects.toThrow(CampaignGuideValidationError);
+      expect(getDatabase).not.toHaveBeenCalled();
+    });
+
+    it("saveGuideChapter does not retry non-duplicate errors", async () => {
+      const col = mockCollection({ updateOne: new Error("db down") });
+      await expectStorageError(repo.saveGuideChapter("camp-1", "ch-1", SECTIONS));
+      expect(col.updateOne).toHaveBeenCalledTimes(1);
     });
   });
 });

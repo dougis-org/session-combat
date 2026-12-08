@@ -1,8 +1,15 @@
+import { randomUUID } from "crypto";
 import { getDatabase } from "@/lib/db";
 import { runStorageOp } from "@/lib/storage/runOp";
 import { normalizeStoredEntityId } from "@/lib/storage/helpers";
-import { validateGuideChapters } from "@/lib/utils/campaignGuide";
-import type { CampaignGuide } from "@/lib/types";
+import { validateChapterSections, validateGuideChapters } from "@/lib/utils/campaignGuide";
+import type { CampaignGuide, ChapterSection } from "@/lib/types";
+
+const MAX_SAVE_ATTEMPTS = 3;
+const DUPLICATE_KEY_CODE = 11000;
+
+const isDuplicateKeyError = (error: unknown): boolean =>
+  typeof error === "object" && error !== null && (error as { code?: unknown }).code === DUPLICATE_KEY_CODE;
 
 export async function loadCampaignGuide(
   campaignId: string,
@@ -29,14 +36,77 @@ export async function saveCampaignGuide(guide: CampaignGuide): Promise<void> {
     { name: "saveCampaignGuide", collection: "campaignGuides" },
     async () => {
       const db = await getDatabase();
-      const { _id, ...guideData } = guide;
+      // Timestamps are repo-owned: caller values are never persisted.
+      const { _id, createdAt: _createdAt, updatedAt: _updatedAt, ...guideData } = guide;
+      const now = new Date();
       await db
         .collection<CampaignGuide>("campaignGuides")
         .updateOne(
           { campaignId: guide.campaignId },
-          { $set: guideData },
+          { $set: { ...guideData, updatedAt: now }, $setOnInsert: { createdAt: now } },
           { upsert: true },
         );
+    },
+  );
+}
+
+/** Removes one chapter's entry; never creates a guide document. */
+export async function clearGuideChapter(
+  campaignId: string,
+  chapterId: string,
+): Promise<void> {
+  return runStorageOp(
+    { name: "clearGuideChapter", collection: "campaignGuides" },
+    async () => {
+      const db = await getDatabase();
+      await db
+        .collection<CampaignGuide>("campaignGuides")
+        .updateOne(
+          { campaignId },
+          { $pull: { chapters: { chapterId } }, $set: { updatedAt: new Date() } },
+        );
+    },
+  );
+}
+
+/**
+ * Replaces one chapter's sections with atomic per-chapter updates (no
+ * whole-document read-modify-write). An empty array clears the chapter.
+ */
+export async function saveGuideChapter(
+  campaignId: string,
+  chapterId: string,
+  sections: ChapterSection[],
+): Promise<void> {
+  validateChapterSections(sections, "sections");
+  if (sections.length === 0) return clearGuideChapter(campaignId, chapterId);
+  return runStorageOp(
+    { name: "saveGuideChapter", collection: "campaignGuides" },
+    async () => {
+      const db = await getDatabase();
+      const col = db.collection<CampaignGuide>("campaignGuides");
+      for (let attempt = 1; ; attempt++) {
+        const now = new Date();
+        try {
+          const replaced = await col.updateOne(
+            { campaignId, "chapters.chapterId": chapterId },
+            { $set: { "chapters.$.sections": sections, updatedAt: now } },
+          );
+          if (replaced.matchedCount > 0) return;
+          await col.updateOne(
+            { campaignId, "chapters.chapterId": { $ne: chapterId } },
+            {
+              $push: { chapters: { chapterId, sections } },
+              $set: { updatedAt: now },
+              $setOnInsert: { id: randomUUID(), campaignId, createdAt: now },
+            },
+            { upsert: true },
+          );
+          return;
+        } catch (error) {
+          if (!isDuplicateKeyError(error) || attempt >= MAX_SAVE_ATTEMPTS) throw error;
+        }
+      }
     },
   );
 }
