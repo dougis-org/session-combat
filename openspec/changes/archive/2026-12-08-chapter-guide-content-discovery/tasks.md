@@ -35,14 +35,14 @@ Reuse existing project metadata (`docs/research/*.md`, `lib/utils/campaignGuide.
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #856`
-- [ ] Mark issue `#856` in-review
-- [ ] Run the apply skill's PR triage loop (review sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
-- [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --merge`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
-- [ ] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures; never waive, lower, skip, or disable a check.
+- [x] Commit, push, open PR to `main`; body includes `Closes #856`
+- [x] Mark issue `#856` in-review
+- [x] Run the apply skill's PR triage loop (review sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
+- [x] Enable auto-merge (`gh pr merge <PR-URL> --auto --merge`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
+- [x] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures; never waive, lower, skip, or disable a check.
 
 Blocking: CI failure, security/content-hygiene finding, or unresolved review comment → fix → validate locally → push → re-check.
 
 ## Post-Merge
 
-- [ ] Run `/opsx:archive` (no spec deltas due to `skip_specs: true`; single-commit archive via doc-branch PR with auto-merge, worktree removal, branch prune)
+- [x] Run `/opsx:archive` (no spec deltas due to `skip_specs: true`; single-commit archive via doc-branch PR with auto-merge, worktree removal, branch prune)
