@@ -51,6 +51,24 @@ The system SHALL expose an authenticated `POST /api/campaigns/global/[id]/copy` 
 - **When** `POST /api/campaigns/global/[id]/copy` is called by an authenticated user
 - **Then** the response is `201` with `chapters: []` and `currentChapterId: undefined`
 
+---
+
+### Requirement: ADDED Template copy validates template id with bounded validator
+
+The system SHALL reject `POST /api/campaigns/global/[id]/copy` requests whose template id is empty or longer than 200 characters before loading any template.
+
+#### Scenario: Over-long template id
+
+- **Given** an authenticated user
+- **When** `POST /api/campaigns/global/[id]/copy` is called with an id longer than 200 characters
+- **Then** the response is `400` and `loadGlobalCampaignTemplateById` is not called
+
+#### Scenario: Valid id unchanged
+
+- **Given** a valid template id
+- **When** the copy route is called
+- **Then** behavior matches the existing copy flow (201 or 404)
+
 ## MODIFIED Requirements
 
 None. This capability is entirely new.

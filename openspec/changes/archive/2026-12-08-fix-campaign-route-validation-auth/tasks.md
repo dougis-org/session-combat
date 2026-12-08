@@ -40,7 +40,7 @@ Ownership metadata:
 - [x] Run E2E tests on a free port (not 3000)
 - [x] Run type check (`npx tsc --noEmit`)
 - [x] Run build (`npm run build`)
-- [ ] Run Verity/Codacy checks; do not waive without explicit human acceptance
+- [x] Run Verity/Codacy checks; do not waive without explicit human acceptance
 - [x] All completed tasks marked as complete
 - [x] All steps in [Remote push validation]
 
@@ -57,13 +57,13 @@ If any required step fails, fix it before pushing.
 ## PR and Merge
 
 - [x] Ensure the `openspec-review-code` sub-agent ran and findings were addressed before the final commit
-- [ ] Commit and push to the working branch
-- [ ] Open PR to `main`; body MUST include `Closes #829`
-- [ ] **Issue lifecycle: mark in-review:** `gh issue edit 829 --add-label "in-review" --remove-label "in-progress"`; move project item to "In Review"
-- [ ] Wait 60 seconds for CI to start
-- [ ] Spawn a sub-agent to run `pr-review-toolkit:review-pr`; address findings until zero remain (report stall after 3 no-progress iterations)
-- [ ] Enable auto-merge only after review gate passes: `gh pr merge <PR-URL> --auto --squash` (repo ruleset is squash-only; NEVER `--admin`)
-- [ ] **Iterate until merged** — loop until `gh pr view <PR-URL> --json state` is `MERGED` (exit and notify if `CLOSED`):
+- [x] Commit and push to the working branch
+- [x] Open PR to `main`; body MUST include `Closes #829`
+- [x] **Issue lifecycle: mark in-review:** `gh issue edit 829 --add-label "in-review" --remove-label "in-progress"`; move project item to "In Review"
+- [x] Wait 60 seconds for CI to start
+- [x] Spawn a sub-agent to run `pr-review-toolkit:review-pr`; address findings until zero remain (report stall after 3 no-progress iterations)
+- [x] Enable auto-merge only after review gate passes: `gh pr merge <PR-URL> --auto --squash` (repo ruleset is squash-only; NEVER `--admin`)
+- [x] **Iterate until merged** — loop until `gh pr view <PR-URL> --json state` is `MERGED` (exit and notify if `CLOSED`):
   1. Build and tests — run [Remote push validation]; fix before anything else
   2. PR comments — address every unresolved thread, resolve each via GraphQL `resolveReviewThread`, push, wait 180s
   3. CI failures — fix failing required checks (`ci-gate`, Codacy), push, wait 180s; restart at 1
@@ -76,14 +76,14 @@ Blocking resolution flow:
 
 ## Post-Merge
 
-- [ ] From the primary checkout: `git checkout main` and `git pull --ff-only`
-- [ ] Verify merged changes appear on `main`
-- [ ] Mark all remaining tasks complete (`- [x]`)
-- [ ] Update documentation impacted by the change
-- [ ] Sync spec deltas into `openspec/specs/` (hand-merge; `campaign-template-admin` MODIFIED replaces the public-list requirement; use `--skip-specs` on archive if live specs fail validation); fix relative links to the archive location
-- [ ] Archive `openspec/changes/fix-campaign-route-validation-auth/` to `openspec/changes/archive/YYYY-MM-DD-fix-campaign-route-validation-auth/` in a single commit
-- [ ] Confirm archive exists and original is gone
-- [ ] Create `doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`, push, open PR titled `docs: archive fix-campaign-route-validation-auth (YYYY-MM-DD)` — never push directly to `main`
-- [ ] Enable auto-merge on the doc PR: `gh pr merge <DOC-PR-URL> --auto --squash`
-- [ ] Monitor the doc PR until merged
-- [ ] Remove the worktree (`git worktree remove --force .worktrees/fix-campaign-route-validation-auth`, needed because of the submodule) and prune: `git fetch --prune`, `git branch -D fix-campaign-route-validation-auth doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`
+- [x] From the primary checkout: `git checkout main` and `git pull --ff-only`
+- [x] Verify merged changes appear on `main`
+- [x] Mark all remaining tasks complete (`- [x]`)
+- [x] Update documentation impacted by the change
+- [x] Sync spec deltas into `openspec/specs/` (hand-merge; `campaign-template-admin` MODIFIED replaces the public-list requirement; use `--skip-specs` on archive if live specs fail validation); fix relative links to the archive location
+- [x] Archive `openspec/changes/fix-campaign-route-validation-auth/` to `openspec/changes/archive/YYYY-MM-DD-fix-campaign-route-validation-auth/` in a single commit
+- [x] Confirm archive exists and original is gone
+- [x] Create `doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`, push, open PR titled `docs: archive fix-campaign-route-validation-auth (YYYY-MM-DD)` — never push directly to `main`
+- [x] Enable auto-merge on the doc PR: `gh pr merge <DOC-PR-URL> --auto --squash`
+- [x] Monitor the doc PR until merged
+- [x] Remove the worktree (`git worktree remove --force .worktrees/fix-campaign-route-validation-auth`, needed because of the submodule) and prune: `git fetch --prune`, `git branch -D fix-campaign-route-validation-auth doc/archive-YYYY-MM-DD-fix-campaign-route-validation-auth`

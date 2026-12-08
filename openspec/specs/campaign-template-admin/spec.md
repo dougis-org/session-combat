@@ -2,22 +2,27 @@
 
 This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
 
-### Requirement: ADDED GET /api/campaigns/global — public list
+### Requirement: MODIFIED GET /api/campaigns/global — authenticated list
 
-The system SHALL expose a public `GET /api/campaigns/global` endpoint that returns all global campaign templates without requiring authentication.
+The system SHALL expose `GET /api/campaigns/global`, which returns all global campaign templates only to authenticated users.
 
-#### Scenario: Unauthenticated user fetches templates
+#### Scenario: Authenticated user fetches templates
 
-- **Given** no session cookie is present
+- **Given** a valid session cookie is present
 - **When** `GET /api/campaigns/global` is called
 - **Then** the response is `200` with a JSON array of `CampaignTemplate` objects (may be empty)
 
+#### Scenario: Unauthenticated request rejected
+
+- **Given** no session cookie is present
+- **When** `GET /api/campaigns/global` is called
+- **Then** the response is `401` and storage is not queried
+
 #### Scenario: Empty catalog returns empty array
 
-- **Given** no global campaign templates exist in the database
+- **Given** the requester is authenticated and no global templates exist
 - **When** `GET /api/campaigns/global` is called
 - **Then** the response is `200` with `[]`
-
 ---
 
 ### Requirement: ADDED POST /api/campaigns/global — admin creates template
@@ -50,9 +55,9 @@ The system SHALL expose an admin-only `POST /api/campaigns/global` endpoint that
 
 ---
 
-### Requirement: ADDED DELETE /api/campaigns/global/[id] — admin deletes template
+### Requirement: MODIFIED DELETE /api/campaigns/global/[id] — admin deletes template
 
-The system SHALL expose an admin-only `DELETE /api/campaigns/global/[id]` endpoint.
+The system SHALL expose an admin-only `DELETE /api/campaigns/global/[id]` endpoint that validates the template id before any storage access.
 
 #### Scenario: Admin deletes an existing template
 
@@ -72,6 +77,11 @@ The system SHALL expose an admin-only `DELETE /api/campaigns/global/[id]` endpoi
 - **When** `DELETE /api/campaigns/global/[id]` is called by an admin
 - **Then** the response is `404 Not Found`
 
+#### Scenario: Invalid template id rejected
+
+- **Given** the requester is an admin
+- **When** `DELETE /api/campaigns/global/[id]` is called with an empty id or an id longer than 200 characters
+- **Then** the response is `400` and `deleteCampaignTemplate` is not called
 ---
 
 ### Requirement: ADDED PUT /api/campaigns/global — seed stub
