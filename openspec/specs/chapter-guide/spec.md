@@ -274,7 +274,7 @@ The system SHALL, on PUT, validate `{ sections }` with `validateChapterSections`
 #### Scenario: Round trip, creation and replacement
 
 - **Given** a campaign with no guide doc, then a chapter with 3 stored sections
-- **When** the DM PUTs sections, GETs the guide, then PUTs 2 different sections
+- **When** the DM PUTs sections, GETs the guide, PUTs 2 different sections, then GETs the guide again
 - **Then** the doc is created and GET returns exactly the last 2 sections in sent order
 
 #### Scenario: Unknown chapter
