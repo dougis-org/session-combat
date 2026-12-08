@@ -164,11 +164,9 @@ export function parseBundle(text: string): BundleResult {
   let json: unknown;
   try {
     json = JSON.parse(text);
-  } catch (error) {
-    return {
-      ok: false,
-      errors: [`bundle is not valid JSON: ${error instanceof Error ? error.message : "parse error"}`],
-    };
+  } catch {
+    // Parser messages can quote an excerpt of the input, which may be adventure text.
+    return { ok: false, errors: ["bundle is not valid JSON"] };
   }
   const result = bundleSchema.safeParse(json);
   if (!result.success) return { ok: false, errors: formatIssues(result.error.issues) };

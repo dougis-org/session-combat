@@ -36,6 +36,7 @@ export class FakeCollection {
     const existing = this.docs.find((x) => matches(x, filter));
     if (existing) {
       Object.assign(existing, structuredClone(update.$set ?? {}));
+      for (const k of Object.keys(update.$unset ?? {})) delete existing[k];
     } else if (opts?.upsert) {
       this.docs.push({ ...filter, ...structuredClone(update.$set ?? {}), ...structuredClone(update.$setOnInsert ?? {}) });
     }

@@ -69,6 +69,20 @@ describe("cliCommon", () => {
       expect(redactMongoUri("mongodb://u:p@a:1,b:2/db")).toBe("a:1,b:2");
     });
 
+    it("never leaks credential fragments, even with unescaped delimiters in the password", () => {
+      for (const uri of [
+        "mongodb://user:pa/ss@db.example.com/app",
+        "mongodb://user:pa?ss@db.example.com/app",
+        "mongodb://user:pa#ss@db.example.com/app",
+        "mongodb://user:pa@ss@db.example.com/app",
+      ]) {
+        const out = redactMongoUri(uri);
+        expect(out).toBe("db.example.com");
+      }
+      expect(redactMongoUri("mongodb://user:secret")).not.toContain("secret");
+      expect(redactMongoUri("mongodb://user:se/cret")).not.toContain("secret");
+    });
+
     it("returns a placeholder for garbage", () => {
       expect(redactMongoUri("not a uri")).toBe("<unparseable uri>");
       expect(redactMongoUri("")).toBe("<unparseable uri>");

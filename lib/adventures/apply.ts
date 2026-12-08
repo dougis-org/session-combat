@@ -16,16 +16,25 @@ export interface DiffEntry {
 export interface PlanDiff {
   entries: DiffEntry[];
   collisions: { id: string; name: string }[];
+  /** Planned monster ids already stored by a different adventure (or not by this importer). */
+  foreignMonsters: string[];
   orphans: string[];
 }
 
 export class CollisionError extends Error {
-  constructor(public collisions: { id: string; name: string }[]) {
-    super(
-      `Template name collides with existing global template(s) under another id: ${collisions
-        .map((c) => `${c.id} ("${c.name}")`)
-        .join(", ")}. Nothing was written.`,
-    );
+  constructor(
+    public collisions: { id: string; name: string }[],
+    public foreignMonsters: string[] = [],
+  ) {
+    const parts = [
+      ...(collisions.length
+        ? [`Template name collides with existing global template(s) under another id: ${collisions.map((c) => `${c.id} ("${c.name}")`).join(", ")}`]
+        : []),
+      ...(foreignMonsters.length
+        ? [`Monster id(s) already owned by another adventure: ${foreignMonsters.join(", ")}`]
+        : []),
+    ];
+    super(`${parts.join("; ")}. Nothing was written.`);
     this.name = "CollisionError";
   }
 }
@@ -75,8 +84,10 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   const storedMonsters = monsterIds.length
     ? await monstersCol.find({ userId: GLOBAL_USER_ID, id: { $in: monsterIds } }).toArray()
     : [];
+  const foreignMonsters: string[] = [];
   for (const m of plan.monsters) {
     const stored = storedMonsters.find((s: any) => s.id === m.id) ?? null;
+    if (stored && stored.importedFrom !== (m as any).importedFrom) foreignMonsters.push(m.id);
     entries.push({ collection: "monsterTemplates", id: m.id, name: m.name, ...compare(m, stored) });
   }
 
@@ -101,7 +112,7 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   const planned = new Set(monsterIds);
   const orphans = prefixed.map((m: any) => m.id as string).filter((id: string) => !planned.has(id));
 
-  return { entries, collisions, orphans };
+  return { entries, collisions, foreignMonsters, orphans };
 }
 
 export async function applyPlan(
@@ -110,7 +121,9 @@ export async function applyPlan(
   diff: PlanDiff,
   now: Date,
 ): Promise<{ written: string[] }> {
-  if (diff.collisions.length > 0) throw new CollisionError(diff.collisions);
+  if (diff.collisions.length > 0 || diff.foreignMonsters.length > 0) {
+    throw new CollisionError(diff.collisions, diff.foreignMonsters);
+  }
 
   const written: string[] = [];
   const docs: Array<{ collection: DiffEntry["collection"]; id: string; doc: object }> = [

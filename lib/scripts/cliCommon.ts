@@ -26,11 +26,13 @@ const UNPARSEABLE = "<unparseable uri>";
  * query are never returned.
  */
 export function redactMongoUri(uri: string): string {
-  const match = /^mongodb(?:\+srv)?:\/\/([^/?#]*)/.exec(uri ?? "");
+  const match = /^mongodb(?:\+srv)?:\/\/([\s\S]*)$/.exec(uri ?? "");
   if (!match) return UNPARSEABLE;
-  const authority = match[1];
-  const hosts = authority.slice(authority.lastIndexOf("@") + 1);
-  return hosts.length > 0 ? hosts : UNPARSEABLE;
+  // Credentials may contain unescaped "/", "?" or "#", so cut at the last "@" first.
+  const rest = match[1];
+  const hosts = rest.slice(rest.lastIndexOf("@") + 1).split(/[/?#]/)[0];
+  const valid = hosts.split(",").every((h) => /^(?:[A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/.test(h));
+  return valid ? hosts : UNPARSEABLE;
 }
 
 export function requireMongoEnv(env: Record<string, string | undefined>): {

@@ -65,6 +65,26 @@ describe("runCli", () => {
     }
   });
 
+  it("passes the injected env (not the process env) to the db layer", async () => {
+    const saved = { u: process.env.MONGODB_URI, d: process.env.MONGODB_DB };
+    process.env.MONGODB_URI = "mongodb://other.example.com";
+    process.env.MONGODB_DB = "otherdb";
+    let seen: { u?: string; d?: string } = {};
+    getDatabase.mockImplementationOnce(async () => {
+      seen = { u: process.env.MONGODB_URI, d: process.env.MONGODB_DB };
+      return fakeDb;
+    });
+    try {
+      expect(await runCli([file], ENV, io().io)).toBe(0);
+      expect(seen).toEqual({ u: ENV.MONGODB_URI, d: ENV.MONGODB_DB });
+    } finally {
+      process.env.MONGODB_URI = saved.u;
+      process.env.MONGODB_DB = saved.d;
+      if (saved.u === undefined) delete process.env.MONGODB_URI;
+      if (saved.d === undefined) delete process.env.MONGODB_DB;
+    }
+  });
+
   it("CLI-10: missing env exits 1 and never calls getDatabase", async () => {
     const o = io();
     expect(await runCli([file], {}, o.io)).toBe(1);

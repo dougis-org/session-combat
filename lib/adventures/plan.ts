@@ -20,6 +20,11 @@ export type PlanResult =
   | { ok: true; plan: AdventurePlan }
   | { ok: false; errors: string[] };
 
+/** Total embedded encounter monsters per bundle. */
+export const MAX_ENCOUNTER_MONSTERS = 500;
+/** Well under MongoDB's 16 MB document limit. */
+export const MAX_TEMPLATE_BYTES = 12 * 1024 * 1024;
+
 const XP_BY_CR: Record<string, number> = {
   "0": 10, "0.125": 25, "0.25": 50, "0.5": 100,
   "1": 200, "2": 450, "3": 700, "4": 1100, "5": 1800, "6": 2300, "7": 2900,
@@ -67,7 +72,9 @@ function resolveLibrary(
 
 type StatBlock = Omit<MonsterTemplate, "createdAt" | "updatedAt">;
 function asStatBlock(m: MonsterTemplate): StatBlock {
-  const { _id: _i, createdAt: _c, updatedAt: _u, ...rest } = m;
+  const { _id: _i, createdAt: _c, updatedAt: _u, importedFrom: _f, ...rest } = m as MonsterTemplate & {
+    importedFrom?: string;
+  };
   return rest;
 }
 
@@ -85,6 +92,8 @@ export function planAdventure(
       ...base,
       id: `cm-${slug}-${key}`,
       source: bundle.name,
+      // Ownership marker: "cm-<slug>-<key>" is ambiguous across slugs ("a-b"+"c" vs "a"+"b-c").
+      importedFrom: slug,
       experiencePoints: experienceFor(raw.challengeRating),
       createdAt: now,
       updatedAt: now,
@@ -111,6 +120,17 @@ export function planAdventure(
     validateChapterSections(chapter.sections, `chapters[${i}]`);
     return chapter;
   });
+
+  const totalMonsters = bundle.encounters.reduce(
+    (n, enc) => n + enc.monsters.reduce((k, e) => k + e.count, 0),
+    0,
+  );
+  if (totalMonsters > MAX_ENCOUNTER_MONSTERS) {
+    return {
+      ok: false,
+      errors: [`encounters: ${totalMonsters} monsters in total exceeds the limit of ${MAX_ENCOUNTER_MONSTERS}`],
+    };
+  }
 
   const encounters: EncounterTemplate[] = bundle.encounters.map((enc, i) => {
     const encId = `adv-${slug}-e${i + 1}`;
@@ -148,5 +168,9 @@ export function planAdventure(
     createdAt: now,
     updatedAt: now,
   };
+  const size = Buffer.byteLength(JSON.stringify(template), "utf8");
+  if (size > MAX_TEMPLATE_BYTES) {
+    return { ok: false, errors: [`template is ${size} bytes, over the ${MAX_TEMPLATE_BYTES} byte limit`] };
+  }
   return { ok: true, plan: { template, monsters } };
 }

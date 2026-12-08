@@ -121,6 +121,42 @@ describe("diffPlan / applyPlan", () => {
     expect(err.message).toContain("simulated write failure");
   });
 
+  it("APL-9: update removes a stale top-level field absent from the plan", async () => {
+    const db = new FakeDb();
+    const plan = makePlan();
+    await applyPlan(plan, asDb(db), await diffPlan(plan, asDb(db)), T0);
+    db.collection("campaignTemplates").docs[0].staleField = "old";
+    const diff = await diffPlan(plan, asDb(db));
+    expect(diff.entries.find((e) => e.collection === "campaignTemplates")).toMatchObject({
+      action: "update",
+      fields: ["staleField"],
+    });
+    await applyPlan(plan, asDb(db), diff, T1);
+    expect(db.collection("campaignTemplates").docs[0]).not.toHaveProperty("staleField");
+  });
+
+  it("APL-10: monster ids that collide across slug/key splits abort with no writes", async () => {
+    const db = new FakeDb();
+    const a = makePlan((b) => {
+      b.slug = "a-b";
+      b.monsters[0].key = "c";
+      b.encounters[0].monsters[0] = { new: "c", count: 1 };
+    });
+    await applyPlan(a, asDb(db), await diffPlan(a, asDb(db)), T0);
+    const other = makePlan((b) => {
+      b.slug = "a";
+      b.name = "Other Adventure";
+      b.monsters[0].key = "b-c";
+      b.encounters[0].monsters[0] = { new: "b-c", count: 1 };
+    });
+    expect(other.monsters[0].id).toBe(a.monsters[0].id);
+    const diff = await diffPlan(other, asDb(db));
+    expect(diff.foreignMonsters).toEqual([a.monsters[0].id]);
+    const before = db.totalWrites;
+    await expect(applyPlan(other, asDb(db), diff, T1)).rejects.toBeInstanceOf(CollisionError);
+    expect(db.totalWrites).toBe(before);
+  });
+
   it("APL-8: template chapters/encounters arrays are replaced on update", async () => {
     const db = new FakeDb();
     const plan = makePlan();

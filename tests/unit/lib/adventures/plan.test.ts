@@ -138,6 +138,19 @@ describe("planAdventure", () => {
     }
   });
 
+  it("PLN-9: total encounter expansion is bounded before allocation", () => {
+    const b = makeBundle();
+    b.encounters = Array.from({ length: 11 }, (_, i) => ({
+      name: `E${i}`,
+      monsters: [{ new: "test-ogre", count: 50 }],
+    })) as typeof b.encounters;
+    const parsed = parseBundle(JSON.stringify(b));
+    if (!parsed.ok) throw new Error(parsed.errors.join("; "));
+    const r = planAdventure(parsed.bundle, [], NOW);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.join("\n")).toMatch(/exceeds the limit of 500/);
+  });
+
   it("PLN-8: deterministic and free of I/O", () => {
     const a = plan();
     const b = plan();

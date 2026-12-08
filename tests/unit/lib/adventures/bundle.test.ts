@@ -116,6 +116,10 @@ describe("bundle schema", () => {
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.errors).toHaveLength(1);
 
+    const leaky = parseBundle('{"chapters": "SECRET-PROSE-TEXT" oops}');
+    expect(leaky.ok).toBe(false);
+    if (!leaky.ok) expect(JSON.stringify(leaky.errors)).not.toContain("SECRET-PROSE-TEXT");
+
     const missing = await readBundleFile("/definitely/not/here.json");
     expect(missing.ok).toBe(false);
     if (!missing.ok) expect(missing.errors).toHaveLength(1);

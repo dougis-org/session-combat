@@ -23,6 +23,7 @@ test("E2E-1: imported adventure copies into a DM-only guide", async ({ page }, t
   const dbName = process.env.MONGODB_DB!;
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "e2e-adv-"));
   const client = new MongoClient(uri);
+  let campaignId: string | undefined;
   try {
     const bundle = makeBundle();
     bundle.slug = SLUG;
@@ -49,6 +50,7 @@ test("E2E-1: imported adventure copies into a DM-only guide", async ({ page }, t
     await expect.poll(async () => (await listCampaigns()).some((c) => c.name === NAME)).toBe(true);
     const campaign = (await listCampaigns()).find((c) => c.name === NAME);
     expect(campaign).toBeDefined();
+    campaignId = campaign!.id;
 
     await page.goto(`/campaigns/${campaign!.id}/guide`);
     await expect(page.getByText(READ_ALOUD)).toBeVisible();
@@ -68,6 +70,10 @@ test("E2E-1: imported adventure copies into a DM-only guide", async ({ page }, t
     const db = client.db(dbName);
     await db.collection("campaignTemplates").deleteMany({ id: { $regex: `^adv-${SLUG}` } });
     await db.collection("monsterTemplates").deleteMany({ id: { $regex: `^cm-${SLUG}-` } });
+    if (campaignId) {
+      await db.collection("campaignGuides").deleteMany({ campaignId });
+      await db.collection("campaigns").deleteMany({ id: campaignId });
+    }
     await client.close();
     await fs.rm(dir, { recursive: true, force: true });
   }

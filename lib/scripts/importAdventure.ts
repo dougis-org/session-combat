@@ -124,6 +124,9 @@ export async function runCli(
   }
   printTarget(io, mongo.uri, mongo.db);
 
+  // lib/db reads these at import time; make the validated values the ones it sees.
+  process.env.MONGODB_URI = mongo.uri;
+  process.env.MONGODB_DB = mongo.db;
   const { getDatabase } = await import("../db");
   const { loadGlobalMonsterTemplates } = await import("../storage/monsterTemplateRepo");
   const db = (await getDatabase()) as Db;
@@ -138,8 +141,8 @@ export async function runCli(
   const diff = await diffPlan(planned.plan, db);
   report(diff, io);
 
-  if (diff.collisions.length > 0) {
-    io.err(new CollisionError(diff.collisions).message);
+  if (diff.collisions.length > 0 || diff.foreignMonsters.length > 0) {
+    io.err(new CollisionError(diff.collisions, diff.foreignMonsters).message);
     return 1;
   }
   if (!args.apply) {
