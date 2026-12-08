@@ -1,6 +1,6 @@
 # Chapter Guide Content Discovery (Research)
 
-> **Status:** Updated per maintainer directive (`2026-12-08`) to decouple **template ingestion** from **allow-copy licensing**; awaiting maintainer sign-off on `NM-00` (allow-copy gate design) and remaining `NM-01`–`NM-12` items via PR approval before `#847` ingestion or `#853`/`#854` authoring starts.
+> **Status:** Updated per maintainer directives (`2026-12-08`): single-user beta — Stage 1 data ingestion proceeds without blocking on the Stage 2 allow-copy gate (tracked as a follow-up issue before multi-user launch); awaiting PR approval for remaining `NM-01` and `NM-06`–`NM-12` items.
 > **Issue:** `#856` (refs `#846`, PR `#851`, `#847`, `#853`, `#854`, `#855`).
 > **Disclaimer:** This document records sourced license terms, ingestion/parsing feasibility, structural shape estimates, and legal risk levels for engineering planning; it is not formal legal advice. No adventure prose, boxed text, screenshots, or bundle payloads were downloaded, scraped, quoted, or committed.
 
@@ -12,17 +12,17 @@
 
 Per maintainer direction (`2026-12-08`), Chapter Guide population is split into two explicit stages:
 
-1. **Stage 1 — Ingest all parseable sources (`#847` owner-run CLI):** Parse every available, legally obtained local source (owner-supplied Markdown, HTML, text-layer PDF, or OCR'd scan PDF) into local, gitignored bundles under `content/adventures/*` and load them into `campaignTemplates` (`chapters.sections`). Never commit copyrighted source files or bundle JSON to git, and never bypass logins, paywalls, or ToS-forbidden scraping blocks.
-2. **Stage 2 — Control licensing at the Allow-Copy stage (prerequisite gate `NM-00`):** Enforce license and entitlement rules when a user copies a global template via `POST /api/campaigns/global/[id]/copy`. Each template carries a primary-source license classification and an **Allow-Copy Gate Tier**:
+1. **Stage 1 — Ingest all parseable sources (`#847` owner-run CLI, current priority):** Parse every available, legally obtained local source (owner-supplied Markdown, HTML, text-layer PDF, or OCR'd scan PDF) into local, gitignored bundles under `content/adventures/*` and load them into `campaignTemplates` (`chapters.sections`). Never commit copyrighted source files or bundle JSON to git, and never bypass logins, paywalls, or ToS-forbidden scraping blocks.
+2. **Stage 2 — Control licensing at the Allow-Copy stage (follow-up before multi-user launch, `NM-00`):** Enforce license and entitlement rules when a user copies a global template via `POST /api/campaigns/global/[id]/copy`. Each template carries a primary-source license classification and an **Allow-Copy Gate Tier** so the follow-up gate has exact metadata ready when multi-user access opens:
    - `open-copy`: Freely licensed (`cc-by`, `public-domain`, `publisher-granted` open text) — any authenticated user may copy `chapters.sections` (with attribution notice where required).
-   - `gated-copy`: Commercial or mixed-rights (`proprietary`, `unclear` — **all 49 existing catalog modules**) — **must be gated at copy time** (e.g., owner-only, entitlement allowlist, or stripping `chapters.sections` for un-entitled users who then use `#853`/`#854` BYO manual entry).
+   - `gated-copy`: Commercial or mixed-rights (`proprietary`, `unclear` — **all 49 existing catalog modules**) — gated at copy time in the Stage 2 follow-up before opening the app beyond the current single-user beta.
 
-> **Critical prerequisite (`NM-00`):** Today, `POST /api/campaigns/global/[id]/copy` (`openspec/specs/chapter-guide/spec.md`) copies `chapters.sections` for *any authenticated user* without checking template licensing. Only `open-copy` templates (Pilot 1) may be loaded into a shared/multi-user database until the Stage 2 allow-copy gate is implemented.
+> **Single-user beta scope (`2026-12-08`):** Because this app is currently a single-user beta, the Stage 2 allow-copy gate (`NM-00`) is **not** a blocker for Stage 1 data ingestion and is deferred to a follow-up issue before multi-user access opens. All 49 modules keep their primary-source `gated-copy` classification here so the follow-up gate can enforce them cleanly.
 
 ### Catalog Ingestion Readiness (49 Modules in `docs/research/*.md`)
 
 - **0 of 49** catalog modules qualify as `open-copy` (23 verified commercial WotC `proprietary`; 26 `unclear` due to mixed OGL/ORC + Product Identity, edition/reprint splits, metadata errors, or legacy scan-only distribution).
-- **34 of 49** catalog modules are recommended as `global-template` (`gated-copy` — ingest via `#847` from legally owned local sources once `NM-00` ships): **22** 5e-compatible modules with strong structural fit (ranks 1–6 and 8–23) plus **12** parseable mega-dungeon/3e/3.5e/PF1e/OSR/5e-remaster modules requiring heavier splitting or edition conversion (ranks 24–35).
+- **34 of 49** catalog modules are recommended as `global-template` (`gated-copy` — ingest via `#847` from legally owned local sources now for single-user beta; Stage 2 copy gate follows before multi-user launch): **22** 5e-compatible modules with strong structural fit (ranks 1–6 and 8–23) plus **12** parseable mega-dungeon/3e/3.5e/PF1e/OSR/5e-remaster modules requiring heavier splitting or edition conversion (ranks 24–35).
 - **2 of 49** catalog modules (`dragon-of-icespire-peak` as our active `#853`/`#854` BYO pilot, plus `turn-of-fortunes-wheel` pending its `docs/research/` metadata fix) are recommended as `byo-only` initially (both can graduate to `gated-copy` ingestion later).
 - **13 of 49** catalog modules are recommended as `skip` for initial ingestion (10 scan-only/out-of-print 1e/2e/4e/*Dungeon* magazine sources with high OCR + conversion cost, 1 broken-attribution entry `empire-of-the-ghouls`, 1 non-module setting philosophy `points-of-light`, and 1 low-confidence reprint `courts-of-the-shadow-fey` until metadata is fixed).
 
@@ -30,11 +30,11 @@ Per maintainer direction (`2026-12-08`), Chapter Guide population is split into 
 
 | # | Pilot Candidate | Source Origin | License Category | Allow-Copy Tier | Recommendation | Exercises |
 |---|---|---|---|---|---|---|
-| 1 | **SRD 5.1/5.2 + Lazy GM CC-BY Starter Adventure** *(owner-authored on CC BY 4.0 base)* | External free-license source | `cc-by` (CC BY 4.0) | `open-copy` | `global-template` | `#847` Task 13 immediate first bundle (no `NM-00` blocker), `#846`/`#851` split-on-copy, `#855` backport |
+| 1 | **SRD 5.1/5.2 + Lazy GM CC-BY Starter Adventure** *(owner-authored on CC BY 4.0 base)* | External free-license source | `cc-by` (CC BY 4.0) | `open-copy` | `global-template` | `#847` Task 13 first open-license bundle, `#846`/`#851` split-on-copy, `#855` backport |
 | 2 | **BF1: Morgansfort (*The Western Lands Campaign*)** (`basicfantasy.org`) | External free-license source | `cc-by` (CC BY-SA 4.0; see `NM-01`) | `open-copy` *(after `NM-01`)* | `skip` *(default until `NM-01`; `global-template` if approved)* | `#847` external text-layer PDF/ODT parser pipeline + attribution notice |
-| 3 | **Lost Mine of Phandelver** (`lost-mine-of-phandelver`) | Existing catalog (`docs/research/`) | `proprietary` | `gated-copy` *(blocked on `NM-00`)* | `global-template` *(gated-copy)* | `#847` commercial 5e local-source ingest, 1:1 4-part fit, Part 3 sandbox splitting + allow-copy gate |
-| 4 | **Dungeons of Drakkenheim** (`drakkenheim`) | Existing catalog (`docs/research/`) | `unclear` (`NM-04`) | `gated-copy` *(blocked on `NM-00`)* | `global-template` *(gated-copy)* | `#847` third-party 5e text-layer PDF parser pipeline + allow-copy gate |
-| 5 | **Dragon of Icespire Peak** (`dragon-of-icespire-peak`) | Existing catalog (`docs/research/`) | `proprietary` | `gated-copy` | `byo-only` *(pilot role; eligible for `gated-copy` later)* | `#853`/`#854` per-DM manual entry of `handout` quest cards + `read-aloud` push-to-players (un-entitled DM path) |
+| 3 | **Lost Mine of Phandelver** (`lost-mine-of-phandelver`) | Existing catalog (`docs/research/`) | `proprietary` | `gated-copy` *(follow-up `NM-00`)* | `global-template` | `#847` commercial 5e local-source ingest, 1:1 4-part fit, Part 3 sandbox splitting |
+| 4 | **Dungeons of Drakkenheim** (`drakkenheim`) | Existing catalog (`docs/research/`) | `unclear` (`NM-04`) | `gated-copy` *(follow-up `NM-00`)* | `global-template` | `#847` third-party 5e text-layer PDF parser pipeline |
+| 5 | **Dragon of Icespire Peak** (`dragon-of-icespire-peak`) | Existing catalog (`docs/research/`) | `proprietary` | `gated-copy` | `byo-only` *(pilot role; eligible for `gated-copy` ingest too)* | `#853`/`#854` per-DM manual entry of original `handout` quest cards + `read-aloud` push-to-players |
 
 ---
 
@@ -87,7 +87,7 @@ Ranked by **ingestion feasibility and chapter-guide fit** (easiest, cleanest 5e 
 - **Shape column:** `Ch` = catalog chapter count from `docs/research/*.md`; `est./ch` = structural estimate of sections per chapter (`read-aloud` + `dm-notes` + `handout`); `needs splitting` = chapters likely to approach/exceed `5000` chars/section or `60` sections/chapter.
 - **Format / Parser column:** Publicly known distribution formats and the local parsing path required when an owner provides a legally obtained copy (never scraped from paywalled web portals).
 - **Effort column:** Estimated local-source parsing & section-splitting effort (`low` / `medium` / `high`).
-- **Legal risk (all rows):** `High` if copied without an allow-copy gate (`NM-00` is a mandatory blocker before loading any `gated-copy` row into a multi-user DB); `Low` for original DM-authored session notes/summaries via `#853`/`#854` (reproducing or pushing verbatim publisher prose/handouts to players carries separate copyright risk and is escalated in `NM-00`).
+- **Legal risk (all rows):** `High` if exposed to multiple users without the Stage 2 allow-copy gate (`NM-00` follow-up required before multi-user launch); `Low` for single-user beta local ingestion from legally owned copies or original DM-authored session notes/summaries via `#853`/`#854` (reproducing or pushing verbatim publisher prose/handouts to other players carries separate copyright risk and is tracked in `NM-00`).
 
 | Rank | Adventure (`slug`) | Publisher / Edition | License Category / Tier (Ref) | Shape (Ch, est./ch, Split Flags) | Format / Parser | Effort | Recommendation |
 |---|---|---|---|---|---|---|---|
@@ -145,17 +145,17 @@ Ranked by **ingestion feasibility and chapter-guide fit** (easiest, cleanest 5e 
 
 ## 5. Pilot Candidates (5 Pilots)
 
-These 5 pilots cover all three ingestion/authoring paths under the two-stage strategy:
-- **1 active `open-copy` `global-template` pilot** ready immediately for `#847` Task 13 (zero gate dependency);
-- **1 conditional `open-copy` third-party PDF parser pilot** (`skip` default until `NM-01` ShareAlike attribution is decided);
-- **2 `gated-copy` `global-template` ingestion pilots** (1 WotC 5e + 1 third-party 5e text-layer PDF, both blocked on `NM-00` allow-copy gate before multi-user DB load);
-- **1 `byo-only` pilot** exercising `#853`/`#854` manual DM entry (and validating the fallback experience for un-entitled DMs).
+These 5 pilots cover all three ingestion/authoring paths under the two-stage strategy (with Stage 1 data ingestion unblocked for the single-user beta and Stage 2 allow-copy gating deferred to follow-up `NM-00`):
+- **1 active `open-copy` `global-template` pilot** (`CC BY 4.0` baseline for `#847` Task 13);
+- **1 conditional `open-copy` third-party PDF parser pilot** (*BF1: Morgansfort*, `skip` default until `NM-01` ShareAlike attribution is decided);
+- **2 `gated-copy` `global-template` ingestion pilots** (1 WotC 5e + 1 third-party 5e text-layer PDF — unblocked for single-user beta Stage 1 ingestion; Stage 2 copy gate follows in `NM-00` before multi-user launch);
+- **1 `byo-only` pilot** exercising `#853`/`#854` manual DM entry.
 
 ### Pilot 1 — Original 5e Starter Adventure on SRD 5.1/5.2 + Lazy GM Resource Document (`global-template`, `open-copy`)
 - **License category & evidence:** `cc-by` (**CC BY 4.0**, non-ShareAlike; `open-copy`).
   - Wizards of the Coast, *Systems Reference Document 5.1 & 5.2 / 5.2.1*: https://www.dndbeyond.com/srd (checked `2026-12-07`), licensed under https://creativecommons.org/licenses/by/4.0/ (`L-WOTC-SRD`, `L-CCBY4`).
   - Michael E. Shea (Sly Flourish), *The Lazy GM's Resource Document*: https://slyflourish.com/lazy_gm_resource_document.html (checked `2026-12-07`), licensed under CC BY 4.0 (`L-SLY-CCBY`).
-- **Why chosen:** Unblocks `#847` Task 13 immediately before the `NM-00` allow-copy gate is built; 100% 5e-native, zero ShareAlike complexity, only requires an attribution notice.
+- **Why chosen:** Clean `open-copy` 5e-native baseline for `#847` Task 13; zero ShareAlike complexity, only requires an attribution notice, and remains freely copyable even after the Stage 2 allow-copy follow-up (`NM-00`) ships.
 - **Shape & split plan:** Target 3–4 chapters (levels 1–3), 8–14 sections per chapter (`read-aloud`, `dm-notes`, `handout`), 400–1,800 chars/section — comfortably within `CHAPTER_SECTION_LIMITS` (`title <= 200`, `text <= 5000`, `<= 60` sections/chapter).
 - **Conversion path & effort:** Owner authors structured Markdown/JSON directly into gitignored `content/adventures/<slug>/` (`low` effort).
 - **Exercises covered:** `#847` CLI bundle importer (Task 13), `#846`/`#851` template copy split & DM-only guide UI, `#855` backport, and `open-copy` path verification.
@@ -163,30 +163,30 @@ These 5 pilots cover all three ingestion/authoring paths under the two-stage str
 ### Pilot 2 — BF1: Morgansfort (*The Western Lands Campaign*) (`skip` default; `global-template` / `open-copy` if `NM-01` approved)
 - **License category & evidence:** `cc-by` (**CC BY-SA 4.0** on current 2nd Edition / 4e-era releases; earlier legacy releases used OGL 1.0a; `open-copy` once `NM-01` attribution/ShareAlike handling is decided).
   - Basic Fantasy Project (Chris Gonnerman), *BF1: Morgansfort (The Western Lands Campaign)* listed on https://www.basicfantasy.org/downloads (checked `2026-12-07` / `2026-12-08`), distributed under https://creativecommons.org/licenses/by-sa/4.0/ (`L-BFRPG-CCBYSA`, `L-CCBYSA4`). Interior artist artwork is excluded from CC BY-SA 4.0 (irrelevant for plain-text Chapter Guides); importer must verify the CC BY-SA 4.0 license header on the downloaded release file before import.
-- **Why chosen:** Names a concrete, pre-written starter campaign module distributed in clean text-layer PDF/ODT formats to validate an automated document-to-section-JSON parser without waiting for `NM-00` (only needs `NM-01` attribution decision). *(Note: Cairn's core rules text at https://cairnrpg.com is also CC BY-SA 4.0, `L-CAIRN-CCBYSA`, but any third-party or standalone Cairn adventure requires its own per-module license verification and is not selected here.)*
+- **Why chosen:** Names a concrete, pre-written starter campaign module distributed in clean text-layer PDF/ODT formats to validate an automated document-to-section-JSON parser for `open-copy` content (pending `NM-01` attribution decision). *(Note: Cairn's core rules text at https://cairnrpg.com is also CC BY-SA 4.0, `L-CAIRN-CCBYSA`, but any third-party or standalone Cairn adventure requires its own per-module license verification and is not selected here.)*
 - **Shape & split plan:** Compact borderland keep + starter dungeon module (~30–40 pages; exact page/section counts verified at import time) maps cleanly to 3–4 chapters (base keep/rumors + 2–3 dungeon/wilderness areas) at an estimated 15–30 sections/chapter. Any room key >3,500 chars splits into separate `read-aloud` and tactical `dm-notes` blocks so every section stays under `5000` chars and `60` sections/chapter.
 - **Conversion path & effort:** Parse owner-downloaded text-layer PDF/ODT of *BF1: Morgansfort* locally (confirming CC BY-SA 4.0 header and stripping artwork), map SRD 5e monster IDs, emit gitignored `#847` JSON bundle (`medium` effort).
 - **Exercises covered:** `#847` automated PDF/ODT-to-bundle parser, attribution notice rendering, `#855` backport.
 
-### Pilot 3 — Lost Mine of Phandelver (`lost-mine-of-phandelver`, `global-template` / `gated-copy`, blocked on `NM-00`)
-- **License category & evidence:** `proprietary` (Wizards of the Coast, *D&D 5e Starter Set*, 2014; `gated-copy`). WotC Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, checked `2026-12-07`, `L-WOTC-FCP`) forbids open redistribution; copy access must be enforced by Stage 2 allow-copy gating (`NM-00`).
-- **Why chosen:** Cleanest commercial WotC 5e module in the 49-module catalog: 64 pages, exact 1:1 4-part chapter match with `seedCampaignTemplates.ts`, levels 1–5, and 100% SRD inline monsters. Ideal first **gated-copy** ingestion target once `NM-00` ships.
+### Pilot 3 — Lost Mine of Phandelver (`lost-mine-of-phandelver`, `global-template` / `gated-copy`)
+- **License category & evidence:** `proprietary` (Wizards of the Coast, *D&D 5e Starter Set*, 2014; `gated-copy`). WotC Fan Content Policy (https://company.wizards.com/en/legal/fancontentpolicy, checked `2026-12-07`, `L-WOTC-FCP`) forbids open redistribution; copy access will be enforced by the Stage 2 allow-copy gate follow-up (`NM-00`) before multi-user launch.
+- **Why chosen:** Cleanest commercial WotC 5e module in the 49-module catalog: 64 pages, exact 1:1 4-part chapter match with `seedCampaignTemplates.ts`, levels 1–5, and 100% SRD inline monsters. Ideal first commercial 5e Stage 1 ingestion pilot.
 - **Shape & split plan:** 4 chapters (`Part 1: Goblin Arrows` through `Part 4: Wave Echo Cave`). Parts 1, 2, and 4 estimate 12–25 sections/chapter. **Part 3: The Spider's Web** covers 6 frontier side-locations (`needs splitting` watch): split per site (1 `read-aloud` arrival + 2–4 `dm-notes` encounter/NPC cards = ~25–35 sections total, safely under `60`).
-- **Conversion path & effort:** Parse owner-supplied local source into gitignored `content/adventures/lost-mine-of-phandelver/` JSON bundle (`low` effort for 64 pp), import via `#847` with `guideCopyPolicy: 'owner-only'`, and verify copy-gate enforcement (`NM-00`).
-- **Exercises covered:** Stage 2 allow-copy gate (`NM-00`), `#847` commercial bundle ingest, `#855` backport to existing template-based campaigns, sandbox `needs splitting` parser rules.
+- **Conversion path & effort:** Parse owner-supplied local source into gitignored `content/adventures/lost-mine-of-phandelver/` JSON bundle (`low` effort for 64 pp), import via `#847` for single-user beta, and tag `gated-copy` for the Stage 2 allow-copy follow-up (`NM-00`).
+- **Exercises covered:** `#847` commercial bundle ingest, `#855` backport to existing template-based campaigns, sandbox `needs splitting` parser rules.
 
-### Pilot 4 — Dungeons of Drakkenheim (`drakkenheim`, `global-template` / `gated-copy`, blocked on `NM-00`)
+### Pilot 4 — Dungeons of Drakkenheim (`drakkenheim`, `global-template` / `gated-copy`)
 - **License category & evidence:** `unclear` / `gated-copy` (`NM-04`; Ghostfire Gaming / Dungeon Dudes, commercial 5e book using OGL mechanics with proprietary setting/prose; https://ghostfiregaming.com and http://opengamingfoundation.org/ogl.html, checked `2026-12-07`).
-- **Why chosen:** Represents the large tier of modern third-party 5e campaigns distributed as official **text-layer PDFs** (alongside Kobold Press's `scarlet-citadel` and Paizo's `kingmaker` 5e HC). Proves the reusable PDF-to-section-JSON parser works cleanly across commercial third-party layouts under `gated-copy` protection.
+- **Why chosen:** Represents the large tier of modern third-party 5e campaigns distributed as official **text-layer PDFs** (alongside Kobold Press's `scarlet-citadel` and Paizo's `kingmaker` 5e HC). Proves the reusable PDF-to-section-JSON parser works cleanly across commercial third-party layouts.
 - **Shape & split plan:** 7 chapters (`Arrival in Drakkenheim` through `The Hollow Sovereign`), 20–45 est. sections/chapter; Ch 2 (`The City Streets`), Ch 4 (`The Factions War`), and Ch 7 (`The Hollow Sovereign`) are `needs splitting` watches — group city sites and faction hooks into concise `dm-notes` + `read-aloud` blocks to stay under `60` sections/chapter and `5000` chars/section.
-- **Conversion path & effort:** Run local text-layer PDF parser on owner's purchased PDF into gitignored `content/adventures/drakkenheim/` (`low` effort), import via `#847` with `gated-copy` policy (`NM-00`).
-- **Exercises covered:** Reusable local text-layer PDF parser, multi-chapter faction campaign splitting, Stage 2 allow-copy gate (`NM-00`).
+- **Conversion path & effort:** Run local text-layer PDF parser on owner's purchased PDF into gitignored `content/adventures/drakkenheim/` (`low` effort), import via `#847` for single-user beta, and tag `gated-copy` for the Stage 2 follow-up (`NM-00`).
+- **Exercises covered:** Reusable local text-layer PDF parser, multi-chapter faction campaign splitting, `#847` ingestion of third-party 5e campaigns.
 
 ### Pilot 5 — Dragon of Icespire Peak (`dragon-of-icespire-peak`, `byo-only` pilot role; eligible for `gated-copy` later)
 - **License category & evidence:** `proprietary` (Wizards of the Coast, *D&D 5e Essentials Kit*, 2019; https://company.wizards.com/en/legal/fancontentpolicy, checked `2026-12-07`, `L-WOTC-FCP`).
 - **Why chosen:** Exercises `#853`/`#854` per-DM manual authoring of **original DM-written** quest summaries, session notes, and custom player handouts — specifically validating the un-entitled DM experience when a `gated-copy` template copies chapter headers without sections — across 15 modular job-board quests in 4 clean tier chapters.
 - **Shape & split plan:** 4 chapters (`Phandalin Job Board`, `Mid-Range Quests`, `Advanced Quests`, `Icespire Hold`), ~15–35 sections/chapter (1 original `handout` summary + 1 `read-aloud` intro + 2–3 `dm-notes` per quest). `Ch 3: Advanced Quests` (6 quests) is a `needs splitting` watch if keyed room-by-room.
-- **Conversion path & effort:** Per-DM authoring of original notes/summaries via `#853`/`#854` (`low` effort per quest; reproducing or pushing verbatim publisher text/handouts to players is escalated in `NM-00` and is not claimed risk-free); can also be ingested later as a `gated-copy` bundle once `NM-00` ships.
+- **Conversion path & effort:** Per-DM authoring of original notes/summaries via `#853`/`#854` (`low` effort per quest; reproducing or pushing verbatim publisher text/handouts to players is tracked in `NM-00` and is not claimed risk-free); can also be ingested as a `gated-copy` bundle for single-user beta.
 - **Exercises covered:** `#853` guide write API, `#854` DM editing UI, `handout` Push-to-Players scene workflow (with original DM text), and BYO fallback UX for gated templates.
 
 ---
@@ -195,17 +195,17 @@ These 5 pilots cover all three ingestion/authoring paths under the two-stage str
 
 Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, catalog policy records, metadata bugs, and legacy OCR scope). Every entry includes all six required fields `(a)`–`(f)` plus `Decision:`.
 
-### NM-00 — Allow-Copy License Gate & Publisher-Text Sharing Policy (Hard Blocker Before Ingesting Any `gated-copy` Template)
+### NM-00 — Allow-Copy License Gate & Publisher-Text Sharing Policy (Follow-Up Before Multi-User Launch)
 - **(a) Item:** All 49 catalog modules (`gated-copy` tier, including Pilots 3 & 4), `POST /api/campaigns/global/[id]/copy`, and `Push to players` sharing of publisher-sourced text/handouts — **Triggers #1, #6, #10** (legal/access-control boundary at copy time and player distribution).
-- **(b) What is unclear:** Currently `POST /api/campaigns/global/[id]/copy` (`openspec/specs/chapter-guide/spec.md`) copies `chapters.sections` into `campaignGuides` for *any authenticated user* with no license/entitlement check. In addition, storing or pushing verbatim commercial publisher prose or handouts to other players via `Push to players` is legally distinct from a DM authoring original private notes. Before any `proprietary` or `unclear` bundle is loaded into a shared or production database, the exact Stage 2 allow-copy enforcement and player-push policy must be decided and shipped.
+- **(b) What is unclear:** Currently `POST /api/campaigns/global/[id]/copy` (`openspec/specs/chapter-guide/spec.md`) copies `chapters.sections` into `campaignGuides` for *any authenticated user* with no license/entitlement check, and pushing verbatim commercial publisher prose/handouts to other players is legally distinct from original private DM notes. This is acceptable during single-user beta ingestion, but must be resolved via a follow-up allow-copy gate before opening the app to additional users.
 - **(c) Evidence:** `openspec/specs/chapter-guide/spec.md` (template copy requirement); https://company.wizards.com/en/legal/fancontentpolicy , https://paizo.com/communityuse , http://opengamingfoundation.org/ogl.html (checked `2026-12-07`).
 - **(d) Options:**
   1. **Owner/admin-only sections on copy (strictest):** `CampaignTemplate` stores `guideCopyPolicy: 'open' | 'owner-only' | 'allowlist'`; un-entitled users still copy chapter metadata (`title`, `order`, `description`, `levelRange`, `location`) but `sections` are omitted so they use `#853`/`#854` BYO entry.
   2. **Per-user entitlement allowlist:** Owner grants specific user IDs/roles copy access to a `gated-copy` template's sections (plus Option 1 fallback for everyone else).
-  3. **Single-tenant / private-instance mode:** Restrict app registration/access to the owner's private group and gate `gated-copy` templates via an environment flag (`ALLOW_GATED_GUIDE_COPY=false` by default).
-- **(e) Recommended default:** Option (1) + Option (2) combined (`guideCopyPolicy: 'open' | 'owner-only' | 'allowlist'`, defaulting non-open templates to `'owner-only'`, stripping `sections` on copy for un-entitled callers) — **never** default `proprietary`/`unclear` templates to `'open'`.
-- **(f) Maintainer action:** Reply on PR `#858` choosing Option 1, 2, or 3 (or `"approve NM-00 default"`) so a prerequisite follow-up OpenSpec issue can be opened before any `gated-copy` bundle is imported.
-- **Decision:** *(pending maintainer reply)*
+  3. **Single-tenant / private-instance mode:** Keep app access restricted to the owner during beta and gate `gated-copy` templates via an environment flag (`ALLOW_GATED_GUIDE_COPY=false` by default) when expanding.
+- **(e) Recommended default:** Defer implementation to a follow-up issue before multi-user launch (recommended design for that follow-up: `guideCopyPolicy: 'open' | 'owner-only' | 'allowlist'`, defaulting non-open templates to `'owner-only'`, stripping `sections` on copy for un-entitled callers — never defaulting `proprietary`/`unclear` templates to `'open'`).
+- **(f) Maintainer action:** No further action required for this research PR; open the follow-up allow-copy gate issue before enabling multi-user access.
+- **Decision:** Deferred to follow-up work; not part of `#856` or Stage 1 ingestion because this is currently a single-user beta (`2026-12-08`).
 
 ### NM-01 — ShareAlike (`CC BY-SA 4.0`) Attribution & Notice Handling for Pilot 2 (*BF1: Morgansfort*)
 - **(a) Item:** *BF1: Morgansfort (The Western Lands Campaign)* (`basicfantasy.org`, current CC BY-SA 4.0 release) — **Trigger #6** (legal judgment call: ShareAlike attribution/notice display on adapted guide data).
@@ -218,39 +218,39 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 
 ### NM-02 — Commercial WotC 5e & 3e/3.5e Catalog Modules (23 modules) — Ingest Under `gated-copy`
 - **(a) Item:** 23 verified commercial Wizards of the Coast modules (`lost-mine-of-phandelver`, `dragon-of-icespire-peak`, `wild-beyond-witchlight`, `waterdeep-dragon-heist`, `curse-of-strahd`, `tomb-of-annihilation`, `descent-into-avernus`, `rime-of-the-frostmaiden`, `shattered-obelisk`, `ghosts-of-saltmarsh`, `yawning-portal`, `golden-vault`, `candlekeep-mysteries`, `radiant-citadel`, `dragonlance-shadow-of-the-dragon-queen`, `spelljammer-light-of-xaryxis`, `princes-of-the-apocalypse`, `storm-kings-thunder`, `out-of-the-abyss`, `tyranny-of-dragons`, `mad-mage`, `red-hand-of-doom`, `return-to-temple-of-elemental-evil`) — **Triggers #3, #10** (purchased/paywalled commercial sources; copy-stage gating required).
-- **(b) What is unclear:** Commercial WotC modules cannot be `open-copy` and require legally owned local sources (no D&D Beyond automated scraping or login bypasses). Under the 2026-12-08 policy, they target `global-template` (`gated-copy`) once `NM-00` ships (with `dragon-of-icespire-peak` held as the `#853`/`#854` BYO pilot first).
+- **(b) What is unclear:** Commercial WotC modules cannot be `open-copy` and require legally owned local sources (no D&D Beyond automated scraping or login bypasses). Under the 2026-12-08 policy, they target `global-template` ingestion now for the single-user beta (tagged `gated-copy` for the `NM-00` follow-up, with `dragon-of-icespire-peak` held as the `#853`/`#854` BYO pilot first).
 - **(c) Evidence:** https://company.wizards.com/en/legal/fancontentpolicy and https://www.dndbeyond.com/srd (checked `2026-12-07`).
-- **(d) Options:** (1) Ingest from owner-supplied local sources under `gated-copy` after `NM-00` ships (22 `global-template` + 1 `byo-only` pilot); (2) Keep all 23 `byo-only` without `#847` ingestion.
-- **(e) Recommended default:** Option (1) — `gated-copy` after `NM-00` ships (never `open-copy`; source files remain local & gitignored).
-- **(f) Maintainer action:** Confirm `"NM-02 confirmed (gated-copy after NM-00)"` on PR `#858`.
-- **Decision:** Ingest all parseable sources into templates; control licensing at allow-copy stage (`2026-12-08`, gated on `NM-00`).
+- **(d) Options:** (1) Ingest from owner-supplied local sources for single-user beta and tag `gated-copy` for follow-up `NM-00` (22 `global-template` + 1 `byo-only` pilot); (2) Keep all 23 `byo-only` without `#847` ingestion.
+- **(e) Recommended default:** Option (1) — ingest for single-user beta and tag `gated-copy` (never `open-copy`; source files remain local & gitignored).
+- **(f) Maintainer action:** Resolved by 2026-12-08 directive; no further action needed for this PR.
+- **Decision:** Ingest all parseable sources into templates for single-user beta; Stage 2 allow-copy gate deferred to follow-up before multi-user launch (`2026-12-08`).
 
 ### NM-03 — Paizo Pathfinder Adventure Paths (5 modules) — Mixed OGL/ORC vs Product Identity
 - **(a) Item:** `kingmaker`, `rise-of-the-runelords`, `crimson-throne`, `hells-rebels`, `wrath-of-the-righteous` — **Triggers #2, #6, #9, #10** (edition splits on `kingmaker` PF1e/5e and `crimson-throne` 3.5e/PF1e; mixed OGL 1.0a mechanics + Paizo Product Identity prose; CUP non-commercial limits).
-- **(b) What is unclear:** Each Paizo AP's OGL 1.0a / ORC declaration designates specific Open Game Content while reserving adventure prose and Golarion lore as Product Identity / Reserved Material (per-book OGC declarations are inside paywalled volumes and not inspected here); official Paizo PDFs have clean text layers suitable for local parsing under `gated-copy` once `NM-00` ships (`kingmaker` 2022 5e HC requires no rules conversion; the other 4 require PF1e-to-5e mapping).
+- **(b) What is unclear:** Each Paizo AP's OGL 1.0a / ORC declaration designates specific Open Game Content while reserving adventure prose and Golarion lore as Product Identity / Reserved Material (per-book OGC declarations are inside paywalled volumes and not inspected here); official Paizo PDFs have clean text layers suitable for local parsing for single-user beta (`kingmaker` 2022 5e HC requires no rules conversion; the other 4 require PF1e-to-5e mapping), tagged `gated-copy` for the `NM-00` follow-up.
 - **(c) Evidence:** https://paizo.com/communityuse , https://paizo.com/licenses , https://paizo.com/orclicense , http://opengamingfoundation.org/ogl.html (checked `2026-12-07`).
-- **(d) Options:** (1) Ingest from owner-purchased Paizo text-layer PDFs under `gated-copy` after `NM-00` ships (prioritizing `kingmaker` 5e HC first); (2) Keep `byo-only` or `skip`.
-- **(e) Recommended default:** Option (1) — `gated-copy` after `NM-00` ships (never `open-copy`).
-- **(f) Maintainer action:** Confirm `"NM-03 confirmed (gated-copy after NM-00)"` on PR `#858`.
-- **Decision:** Ingest all parseable sources into templates; control licensing at allow-copy stage (`2026-12-08`, gated on `NM-00`).
+- **(d) Options:** (1) Ingest from owner-purchased Paizo text-layer PDFs for single-user beta tagged `gated-copy` (prioritizing `kingmaker` 5e HC first); (2) Keep `byo-only` or `skip`.
+- **(e) Recommended default:** Option (1) — ingest for single-user beta tagged `gated-copy` (never `open-copy`).
+- **(f) Maintainer action:** Resolved by 2026-12-08 directive; no further action needed for this PR.
+- **Decision:** Ingest all parseable sources into templates for single-user beta; Stage 2 allow-copy gate deferred to follow-up before multi-user launch (`2026-12-08`).
 
 ### NM-04 — Ghostfire Gaming / Dungeon Dudes (*Dungeons of Drakkenheim*) — No Blanket Redistribution Policy
 - **(a) Item:** `drakkenheim` — **Triggers #3, #5, #9, #10** (commercial paywalled 5e book; OGL mechanics mixed with proprietary Drakkenheim setting/prose; no public blanket redistribution policy found).
-- **(b) What is unclear:** Commercial 5e PDF with clean text layer; cannot be `open-copy` without written permission from Ghostfire Gaming, so it requires Stage 2 `gated-copy` enforcement (`NM-00`).
+- **(b) What is unclear:** Commercial 5e PDF with clean text layer; cannot be `open-copy` without written permission from Ghostfire Gaming, so it is tagged `gated-copy` for the `NM-00` follow-up while unblocked for single-user beta ingestion.
 - **(c) Evidence:** https://ghostfiregaming.com and http://opengamingfoundation.org/ogl.html (checked `2026-12-07`).
-- **(d) Options:** (1) Ingest owner's purchased PDF under `gated-copy` as Pilot 4 after `NM-00` ships; (2) Keep `byo-only`; (3) Maintainer contacts Ghostfire Gaming for written grant (researcher will not).
-- **(e) Recommended default:** Option (1) — `gated-copy` after `NM-00` ships (never `open-copy`).
-- **(f) Maintainer action:** Confirm `"NM-04 confirmed (Pilot 4 gated-copy after NM-00)"` on PR `#858`.
-- **Decision:** Ingest all parseable sources into templates; control licensing at allow-copy stage (`2026-12-08`, gated on `NM-00`).
+- **(d) Options:** (1) Ingest owner's purchased PDF as Pilot 4 for single-user beta tagged `gated-copy`; (2) Keep `byo-only`; (3) Maintainer contacts Ghostfire Gaming for written grant (researcher will not).
+- **(e) Recommended default:** Option (1) — ingest as Pilot 4 tagged `gated-copy` (never `open-copy`).
+- **(f) Maintainer action:** Resolved by 2026-12-08 directive; no further action needed for this PR.
+- **Decision:** Ingest all parseable sources into templates for single-user beta; Stage 2 allow-copy gate deferred to follow-up before multi-user launch (`2026-12-08`).
 
 ### NM-05 — Kobold Press Commercial 5e Adventures (`scarlet-citadel`, `courts-of-the-shadow-fey`)
 - **(a) Item:** `scarlet-citadel`, `courts-of-the-shadow-fey` — **Triggers #2, #3, #9, #11** (5e vs Pathfinder / Tales of the Valiant edition differences; OGL/BFRD rules vs proprietary adventure text; `docs/research/courts-of-the-shadow-fey.md` also misattributes the original Pathfinder release to Frog God Games and has low-confidence reconstructed chapters).
 - **(b) What is unclear:** Commercial Kobold Press adventure books are copyrighted Product Identity behind paywalls (requiring `gated-copy` via `NM-00`), and `courts-of-the-shadow-fey.md` needs its chapter outline verified before ingestion.
 - **(c) Evidence:** https://koboldpress.com and http://opengamingfoundation.org/ogl.html (checked `2026-12-07`).
-- **(d) Options:** (1) Ingest `scarlet-citadel` from owner's text-layer PDF under `gated-copy` after `NM-00`; hold `courts-of-the-shadow-fey` as `skip` until its `docs/research/` chapter outline is corrected; (2) Ingest both after fixing `courts-of-the-shadow-fey.md`.
+- **(d) Options:** (1) Ingest `scarlet-citadel` from owner's text-layer PDF for single-user beta tagged `gated-copy`; hold `courts-of-the-shadow-fey` as `skip` until its `docs/research/` chapter outline is corrected; (2) Ingest both after fixing `courts-of-the-shadow-fey.md`.
 - **(e) Recommended default:** Option (1) — `global-template` (`gated-copy`) for `scarlet-citadel`, `skip` for `courts-of-the-shadow-fey` until metadata fix.
 - **(f) Maintainer action:** Reply `"approve NM-05 default"` on PR `#858` (and confirm follow-up metadata cleanup for `courts-of-the-shadow-fey.md`).
-- **Decision:** Ingest policy decided (`2026-12-08`, gated on `NM-00`); `courts-of-the-shadow-fey.md` metadata cleanup pending maintainer reply.
+- **Decision:** Ingest policy decided (`2026-12-08`, allow-copy gate deferred to follow-up `NM-00`); `courts-of-the-shadow-fey.md` metadata cleanup pending maintainer reply.
 
 ### NM-06 — `turn-of-fortunes-wheel` Metadata Conflict in `docs/research/`
 - **(a) Item:** `turn-of-fortunes-wheel` — **Triggers #3, #7, #11** (metadata discrepancy in `docs/research/turn-of-fortunes-wheel.md`).
@@ -274,8 +274,8 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 - **(a) Item:** `hot-springs-island` — **Triggers #3, #7, #11** (wrong publisher/author in `docs/research/hot-springs-island.md`).
 - **(b) What is unclear:** `docs/research/hot-springs-island.md` attributes *The Dark of Hot Springs Island* to Sine Nomine Publishing / Kevin Crawford (2015), whereas `swordfishislands.com` confirms it is published and copyrighted by Swordfish Islands LLC (Jacob Hurst, Evan Peterson, Donnie Garcia). Official PDF has a clean text layer suitable for `gated-copy` ingestion once attribution is corrected.
 - **(c) Evidence:** https://www.swordfishislands.com (checked `2026-12-07`); `docs/research/hot-springs-island.md`.
-- **(d) Options:** (1) Fix attribution in `docs/research/hot-springs-island.md` and ingest from owner's text-layer PDF under `gated-copy` after `NM-00`; (2) `skip`.
-- **(e) Recommended default:** Option (1) — `global-template` (`gated-copy` after `NM-00` and attribution fix).
+- **(d) Options:** (1) Fix attribution in `docs/research/hot-springs-island.md` and ingest from owner's text-layer PDF tagged `gated-copy`; (2) `skip`.
+- **(e) Recommended default:** Option (1) — `global-template` (`gated-copy` after attribution fix).
 - **(f) Maintainer action:** Reply `"approve NM-08 default"` or `"approve NM-08 skip"` on PR `#858`.
 - **Decision:** *(pending maintainer reply)*
 
@@ -283,8 +283,8 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 - **(a) Item:** `keep-on-the-borderlands` (B2), `lost-city` (B4), `expedition-to-the-barrier-peaks` (S3), `temple-of-elemental-evil` (T1–4) — **Triggers #2, #7, #8** (multiple editions across TSR 1e/Basic scan PDFs, Goodman Games *Original Adventures Reincarnated* 5e reprints, and WotC 2024 *Quests from the Infinite Staircase* / *Heroes of the Borderlands*; original publisher omitted in some docs).
 - **(b) What is unclear:** Which edition should be the canonical ingestion source: the modern 5e text-layer/print remasters (far easier to parse and already 5e) or OCR of the original 1979–1985 TSR booklets.
 - **(c) Evidence:** https://company.wizards.com/en/legal/fancontentpolicy (checked `2026-12-07`; all editions are commercial/`gated-copy`).
-- **(d) Options:** (1) Target the modern 5e remaster editions under `gated-copy` after `NM-00` (avoiding OCR + 1e conversion); (2) OCR original TSR scans; (3) `skip` all four.
-- **(e) Recommended default:** Option (1) — `global-template` (`gated-copy`) targeting 5e remaster sources after `NM-00`.
+- **(d) Options:** (1) Target the modern 5e remaster editions tagged `gated-copy` (avoiding OCR + 1e conversion); (2) OCR original TSR scans; (3) `skip` all four.
+- **(e) Recommended default:** Option (1) — `global-template` (`gated-copy`) targeting 5e remaster sources.
 - **(f) Maintainer action:** Reply `"approve NM-09 option 1 (5e remasters)"`, `"option 2 (OCR originals)"`, or `"skip all four"` on PR `#858`.
 - **Decision:** *(pending maintainer reply)*
 
@@ -292,7 +292,7 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 - **(a) Item:** `against-the-cult-of-the-reptile-god` (N1), `desert-of-desolation` (I3–5), `vault-of-the-drow` (D1–3), `queen-of-the-spiders` (GDQ1–7), `night-below` (2e), `return-to-the-tomb-of-horrors` (2e), `reavers-of-harkenwold` (4e) — **Triggers #3, #7, #8** (paywalled legacy editions; publisher omitted in `docs/research/*.md` for 6 of 7; legacy TSR PDFs are primarily image scans requiring OCR + 1e/2e/4e-to-5e conversion).
 - **(b) What is unclear:** Whether investing in an OCR + cross-edition conversion pipeline for image-only TSR/4e scans is worth the high effort compared to ingesting the 34 clean text-layer / 5e modules first.
 - **(c) Evidence:** https://company.wizards.com/en/legal/fancontentpolicy (checked `2026-12-07`; all are commercial/`gated-copy`).
-- **(d) Options:** (1) `skip` in Wave 1 (revisit only if an OCR parser is built later); (2) Build an OCR pipeline and ingest all 7 under `gated-copy` after `NM-00`.
+- **(d) Options:** (1) `skip` in Wave 1 (revisit only if an OCR parser is built later); (2) Build an OCR pipeline and ingest all 7 tagged `gated-copy`.
 - **(e) Recommended default:** `skip` for Wave 1 (defer behind the 34 clean text-layer modules).
 - **(f) Maintainer action:** Reply `"approve NM-10 skip Wave 1"` or `"include OCR Wave 2"` on PR `#858`.
 - **Decision:** *(pending maintainer reply)*
@@ -301,7 +301,7 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 - **(a) Item:** `shackled-city`, `age-of-worms`, `savage-tide` — **Triggers #2, #6, #7, #8** (published by Paizo in *Dungeon* magazine #97–150 under a time-limited 3.5e license from WotC; out-of-print magazine issues + 2007 HC for *Shackled City*).
 - **(b) What is unclear:** Rights are split between WotC and Paizo, no official 5e or clean digital text edition exists, and ingesting 12-issue magazine runs requires heavy OCR + 3.5e-to-5e conversion.
 - **(c) Evidence:** https://company.wizards.com/en/legal/fancontentpolicy and https://paizo.com/licenses (checked `2026-12-07`).
-- **(d) Options:** (1) `skip` all three for Wave 1; (2) Queue behind an OCR + 3.5e converter under `gated-copy` after `NM-00`.
+- **(d) Options:** (1) `skip` all three for Wave 1; (2) Queue behind an OCR + 3.5e converter tagged `gated-copy`.
 - **(e) Recommended default:** `skip` all three for Wave 1.
 - **(f) Maintainer action:** Reply `"approve NM-11 skip Wave 1"` on PR `#858`.
 - **Decision:** *(pending maintainer reply)*
@@ -320,7 +320,7 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 ## 7. Risks and Remaining Open Questions
 
 ### Risks
-- **Ungated copy leakage if `gated-copy` bundles are loaded before `NM-00` ships (CRITICAL):** `POST /api/campaigns/global/[id]/copy` currently copies `chapters.sections` for any authenticated user without checking template licensing (`openspec/specs/chapter-guide/spec.md`). Loading any of the 49 commercial/unclear bundles into a multi-user database before shipping the Stage 2 allow-copy gate would expose copyrighted adventure text to unauthorized users. **Mitigation:** Ship `NM-00` allow-copy gate as a hard prerequisite; only load Pilot 1 (`open-copy` CC BY 4.0) beforehand.
+- **Ungated copy leakage if opened to multiple users before `NM-00` follow-up ships:** `POST /api/campaigns/global/[id]/copy` currently copies `chapters.sections` for any authenticated user without checking template licensing (`openspec/specs/chapter-guide/spec.md`). Safe during single-user beta, but exposing a database containing `gated-copy` bundles to additional users before shipping the Stage 2 allow-copy follow-up would expose copyrighted adventure text. **Mitigation:** Keep the app single-user during Stage 1 ingestion and ship the `NM-00` allow-copy gate follow-up before multi-user launch.
 - **Unlawful or ToS-violating source acquisition:** "Load all content possible" must still rely strictly on legally owned local sources (owner's purchased PDFs, print-to-text, or open-license files) kept gitignored under `content/adventures/*` — never automated paywall/login scraping, DRM circumvention, pirated mirrors, or committing copyrighted prose to git.
 - **ShareAlike (`CC BY-SA 4.0`) attribution discipline:** Pilot 2 (*BF1: Morgansfort*) requires verifying the CC BY-SA 4.0 release header and carrying attribution and a CC BY-SA 4.0 notice on adapted guide data (`NM-01`).
 - **Catalog metadata drift in `docs/research/*.md`:** Four existing research files (`empire-of-the-ghouls.md`, `hot-springs-island.md`, `turn-of-fortunes-wheel.md`, `courts-of-the-shadow-fey.md`) have wrong publisher or source-book metadata; running a parser against their current chapter skeletons will misalign chapters until corrected.
@@ -335,8 +335,8 @@ Ordered by impact (Stage 2 allow-copy gate blocker first, then attribution, cata
 
 ## 8. Next-Step Proposals (Candidate Follow-Up Issues — Not Created Here)
 
-1. **[PREREQUISITE] Implement Stage 2 Allow-Copy License Gate & Template Attribution (`NM-00` + `NM-01`):** Add `guideCopyPolicy` (`'open' | 'owner-only' | 'allowlist'`), `licenseCategory`, and optional `licenseAttribution` metadata to `CampaignTemplate`; update `POST /api/campaigns/global/[id]/copy` (and `#855` backport) to enforce `guideCopyPolicy` (stripping `sections` for un-entitled users so they fall back to `#853`/`#854` BYO entry); default all non-open templates to `'owner-only'`.
-2. **Author and import Pilot 1 (`#847` Task 13 immediate first bundle):** Create a 3–4 chapter `CC BY 4.0` (`open-copy`) starter adventure bundle built on WotC SRD 5.1/5.2 + *Lazy GM's Resource Document* in gitignored `content/adventures/`, import via `#847`, and verify `#855` backport (can run in parallel with #1).
-3. **Build local source-to-bundle parser CLI (Markdown / HTML / text-layer PDF → `#847` JSON):** Accept legally owned local files in gitignored `content/adventures/<slug>/raw/`, classify blocks into `read-aloud` / `dm-notes` / `handout`, enforce `CHAPTER_SECTION_LIMITS` (`title <= 200`, `text <= 5000`, `<= 60` sections/chapter) with deterministic splitting, and emit validated `#847` bundle JSON — validated first on Pilot 2 (*BF1: Morgansfort* PDF/ODT) and, after #1 ships, on Pilots 3 (`lost-mine-of-phandelver`) and 4 (`drakkenheim`).
-4. **Exercise `#853`/`#854` BYO manual entry & gated-fallback UX with Pilot 5 (`dragon-of-icespire-peak`):** Validate DM manual authoring of `handout` quest cards + `read-aloud` blocks and verify the UX when a non-entitled DM copies a `gated-copy` template whose sections were stripped.
-5. **Fix publisher/product metadata errors in 4 existing `docs/research/*.md` files:** Correct `empire-of-the-ghouls.md` (Kobold Press Midgard, not WotC *Radiant Citadel*), `hot-springs-island.md` (Swordfish Islands LLC, not Sine Nomine), `turn-of-fortunes-wheel.md` (WotC *Planescape*, not *Golden Vault*), and `courts-of-the-shadow-fey.md` (Kobold Press / Open Design, not Frog God Games) before ingesting those 4 modules.
+1. **Build local source-to-bundle parser CLI (Markdown / HTML / text-layer PDF → `#847` JSON):** Accept legally owned local files in gitignored `content/adventures/<slug>/raw/`, classify blocks into `read-aloud` / `dm-notes` / `handout`, enforce `CHAPTER_SECTION_LIMITS` (`title <= 200`, `text <= 5000`, `<= 60` sections/chapter) with deterministic splitting, and emit validated `#847` bundle JSON — validated on Pilots 3 (`lost-mine-of-phandelver`) and 4 (`drakkenheim`), plus Pilot 2 (*BF1: Morgansfort* PDF/ODT) once `NM-01` is confirmed.
+2. **Author and import Pilot 1 (`#847` Task 13 open-license bundle):** Create a 3–4 chapter `CC BY 4.0` (`open-copy`) starter adventure bundle built on WotC SRD 5.1/5.2 + *Lazy GM's Resource Document* in gitignored `content/adventures/`, import via `#847`, and verify `#855` backport.
+3. **Exercise `#853`/`#854` BYO manual entry with Pilot 5 (`dragon-of-icespire-peak`):** Validate DM manual authoring of original `handout` quest cards + `read-aloud` blocks.
+4. **Fix publisher/product metadata errors in 4 existing `docs/research/*.md` files:** Correct `empire-of-the-ghouls.md` (Kobold Press Midgard, not WotC *Radiant Citadel*), `hot-springs-island.md` (Swordfish Islands LLC, not Sine Nomine), `turn-of-fortunes-wheel.md` (WotC *Planescape*, not *Golden Vault*), and `courts-of-the-shadow-fey.md` (Kobold Press / Open Design, not Frog God Games) before ingesting those 4 modules.
+5. **[Follow-up before multi-user launch] Implement Stage 2 Allow-Copy License Gate & Template Attribution (`NM-00` + `NM-01`):** Add `guideCopyPolicy` (`'open' | 'owner-only' | 'allowlist'`), `licenseCategory`, and optional `licenseAttribution` metadata to `CampaignTemplate`; update `POST /api/campaigns/global/[id]/copy` (and `#855` backport) to enforce `guideCopyPolicy` before opening the app beyond single-user beta.
