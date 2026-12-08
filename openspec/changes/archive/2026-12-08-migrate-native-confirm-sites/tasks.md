@@ -89,6 +89,6 @@ Blocking resolution flow:
 - [x] Create doc branch: `git checkout -b doc/archive-YYYY-MM-DD-migrate-native-confirm-sites` and `git push -u origin doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`
 - [x] Open PR `docs: archive migrate-native-confirm-sites (YYYY-MM-DD)` to `main` — do NOT push directly to `main`
 - [x] Immediately enable auto-merge: `gh pr merge <DOC-PR-URL> --auto --squash`
-- [x] Monitor the doc PR until merged (address comments/CI)
-- [x] Remove the worktree: `git worktree remove --force .worktrees/migrate-native-confirm-sites` (submodule requires `--force`), then `git worktree prune`
-- [x] Prune branches: `git fetch --prune` and `git branch -D migrate-native-confirm-sites doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`
+- [ ] Monitor the doc PR until merged (address comments/CI)
+- [ ] Remove the worktree: `git worktree remove --force .worktrees/migrate-native-confirm-sites` (submodule requires `--force`), then `git worktree prune`
+- [ ] Prune branches: `git fetch --prune` and `git branch -D migrate-native-confirm-sites doc/archive-YYYY-MM-DD-migrate-native-confirm-sites`
