@@ -6,37 +6,37 @@ Ownership: Implementer: dougis | Reviewer(s): pr-review-toolkit:review-pr, Verit
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/adventure-importer-cli` (create from `origin/main` if missing) and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/adventure-importer-cli` (create from `origin/main` if missing) and confirm the branch is pushed to remote
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
 Write the failing test first for every item. Test case ids refer to `tests.md`.
 
-- [ ] Mark issue #847 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Shared CLI plumbing `lib/scripts/cliCommon.ts` (`UsageError`, `CliIo`, `defaultIo`, `redactMongoUri`, `requireMongoEnv`, `applyDnsServers`, `printTarget`, `runMain`); if #855 landed it first, import it unchanged — verify: `npx jest tests/unit/scripts/cliCommon.test.ts`; tests: CLI-1..CLI-6
-- [ ] 2. Bundle zod schema `lib/adventures/bundle.ts` importing `CHAPTER_SECTION_LIMITS`/`CHAPTER_SECTION_KINDS`/`rawMonsterSchema`, 5 MB cap, `path: message` error formatter — verify: unit tests in `tests/unit/lib/adventures/bundle.test.ts`; tests: BUN-1..BUN-8
-- [ ] 3. Planner `lib/adventures/plan.ts` (pure; library resolution, deterministic ids, embedded monsters, `validateChapterSections` guard) — verify: `tests/unit/lib/adventures/plan.test.ts`; tests: PLN-1..PLN-8
-- [ ] 4. Diff and apply `lib/adventures/apply.ts` (`diffPlan`, `applyPlan`, collision abort, orphan warnings, written-id tracking) — verify: `tests/unit/lib/adventures/apply.test.ts` and integration tests; tests: APL-1..APL-8
-- [ ] 5. CLI `lib/scripts/importAdventure.ts` + `package.json` `import:adventure`; dynamic `lib/db` import after env guard; report formatter (no section text) — verify: `tests/unit/scripts/importAdventure.test.ts`; tests: CLI-7..CLI-14
-- [ ] 6. Repo hygiene: `.gitignore` rules, `content/adventures/README.md` (format, checklist, run, rollback, rename/reorder caveats, "never commit a real bundle"), synthetic `content/adventures/example-adventure/adventure.json` — verify: `git check-ignore` assertions, example bundle validates via `--validate-only`; tests: HYG-1..HYG-3
-- [ ] 7. Integration tests (`tests/integration/`, testcontainers): dry run, idempotent apply, bystanders, collision abort, copy + guide route end to end — verify: `npm run test:integration`; tests: INT-1..INT-6
-- [ ] 8. Playwright spec `tests/e2e/adventure-import-guide.spec.ts` on a non-3000 port with synthetic bundle only — verify: `npm run test:e2e` (new spec); tests: E2E-1
+- [x] Mark issue #847 in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Shared CLI plumbing `lib/scripts/cliCommon.ts` (`UsageError`, `CliIo`, `defaultIo`, `redactMongoUri`, `requireMongoEnv`, `applyDnsServers`, `printTarget`, `runMain`); if #855 landed it first, import it unchanged — verify: `npx jest tests/unit/scripts/cliCommon.test.ts`; tests: CLI-1..CLI-6
+- [x] 2. Bundle zod schema `lib/adventures/bundle.ts` importing `CHAPTER_SECTION_LIMITS`/`CHAPTER_SECTION_KINDS`/`rawMonsterSchema`, 5 MB cap, `path: message` error formatter — verify: unit tests in `tests/unit/lib/adventures/bundle.test.ts`; tests: BUN-1..BUN-8
+- [x] 3. Planner `lib/adventures/plan.ts` (pure; library resolution, deterministic ids, embedded monsters, `validateChapterSections` guard) — verify: `tests/unit/lib/adventures/plan.test.ts`; tests: PLN-1..PLN-8
+- [x] 4. Diff and apply `lib/adventures/apply.ts` (`diffPlan`, `applyPlan`, collision abort, orphan warnings, written-id tracking) — verify: `tests/unit/lib/adventures/apply.test.ts` and integration tests; tests: APL-1..APL-8
+- [x] 5. CLI `lib/scripts/importAdventure.ts` + `package.json` `import:adventure`; dynamic `lib/db` import after env guard; report formatter (no section text) — verify: `tests/unit/scripts/importAdventure.test.ts`; tests: CLI-7..CLI-14
+- [x] 6. Repo hygiene: `.gitignore` rules, `content/adventures/README.md` (format, checklist, run, rollback, rename/reorder caveats, "never commit a real bundle"), synthetic `content/adventures/example-adventure/adventure.json` — verify: `git check-ignore` assertions, example bundle validates via `--validate-only`; tests: HYG-1..HYG-3
+- [x] 7. Integration tests (`tests/integration/`, testcontainers): dry run, idempotent apply, bystanders, collision abort, copy + guide route end to end — verify: `npm run test:integration`; tests: INT-1..INT-6
+- [x] 8. Playwright spec `tests/e2e/adventure-import-guide.spec.ts` on a non-3000 port with synthetic bundle only — verify: `npm run test:e2e` (new spec); tests: E2E-1
 
 Reuse existing project code before writing new logic (`loadGlobalMonsterTemplates`, `toEncounterMonster` shape, `backfill-usernames.test.ts` script-runner pattern).
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
+- [x] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
 
 ## Validation
 
-- [ ] Run the repo's local equivalents of its CI checks: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`, build, security and coverage requirements per CLAUDE.md/CI config. All must pass before any push.
-- [ ] Review PR diff for stray bundle files, credentials or adventure prose
-- [ ] All tasks above marked complete
+- [x] Run the repo's local equivalents of its CI checks: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`, build, security and coverage requirements per CLAUDE.md/CI config. All must pass before any push.
+- [x] Review PR diff for stray bundle files, credentials or adventure prose
+- [x] All tasks above marked complete
 
 ## PR and Merge
 
