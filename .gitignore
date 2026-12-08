@@ -93,3 +93,10 @@ regression-test-output.txt
 # puts generated files in every diff and pull request.
 .verity/*
 .claude/settings.local.json
+
+# Real adventure bundles are copyrighted/private: never commit them.
+# Only the README and the synthetic example are tracked.
+content/adventures/*
+!content/adventures/README.md
+!content/adventures/example-adventure/
+!content/adventures/example-adventure/**
