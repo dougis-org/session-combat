@@ -66,10 +66,6 @@ function compare(planned: object, stored: object | null): { action: DocAction; f
   return fields.length === 0 ? { action: "unchanged" } : { action: "update", fields };
 }
 
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   const monstersCol = db.collection<any>("monsterTemplates");
   const templatesCol = db.collection<any>("campaignTemplates");
@@ -85,15 +81,14 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
   }
 
   const { template } = plan;
-  const storedTemplate = await templatesCol.findOne({ id: template.id, userId: GLOBAL_USER_ID });
+  const globals = await templatesCol.find({ userId: GLOBAL_USER_ID }).toArray();
+  const storedTemplate = globals.find((t: any) => t.id === template.id) ?? null;
   entries.push({
     collection: "campaignTemplates",
     id: template.id,
     name: template.name,
     ...compare(template, storedTemplate),
   });
-
-  const globals = await templatesCol.find({ userId: GLOBAL_USER_ID }).toArray();
   const wanted = template.name.trim().toLowerCase();
   const collisions = globals
     .filter((t: any) => t.id !== template.id && String(t.name).trim().toLowerCase() === wanted)
@@ -101,7 +96,7 @@ export async function diffPlan(plan: AdventurePlan, db: Db): Promise<PlanDiff> {
 
   const prefix = template.id.replace(/^adv-/, "cm-") + "-";
   const prefixed = await monstersCol
-    .find({ userId: GLOBAL_USER_ID, id: { $regex: `^${escapeRegex(prefix)}` } })
+    .find({ userId: GLOBAL_USER_ID, id: { $gte: prefix, $lt: `${prefix}\uffff` } })
     .toArray();
   const planned = new Set(monsterIds);
   const orphans = prefixed.map((m: any) => m.id as string).filter((id: string) => !planned.has(id));

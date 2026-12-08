@@ -5,7 +5,10 @@ function matches(doc: Doc, filter: Doc): boolean {
   return Object.entries(filter).every(([k, v]) => {
     if (v && typeof v === "object" && !(v instanceof Date)) {
       if ("$in" in v) return v.$in.includes(doc[k]);
-      if ("$regex" in v) return new RegExp(v.$regex).test(String(doc[k] ?? ""));
+      if ("$gte" in v || "$lt" in v) {
+        const val = String(doc[k] ?? "");
+        return (!("$gte" in v) || val >= v.$gte) && (!("$lt" in v) || val < v.$lt);
+      }
     }
     return doc[k] === v;
   });
