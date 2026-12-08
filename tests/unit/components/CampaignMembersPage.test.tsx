@@ -104,19 +104,18 @@ function setupFetch(members = [DM_MEMBER, PLAYER_MEMBER], parties: unknown[] = [
 }
 
 let originalFetch: typeof global.fetch;
-let originalConfirm: typeof global.confirm;
 
 beforeEach(() => {
   originalFetch = global.fetch;
-  originalConfirm = global.confirm;
-  global.confirm = jest.fn(() => true);
   jest.clearAllMocks();
 });
 
 afterEach(() => {
   global.fetch = originalFetch;
-  global.confirm = originalConfirm;
 });
+
+const deleteCalls = () =>
+  (global.fetch as jest.Mock).mock.calls.filter(([, init]) => init?.method === 'DELETE');
 
 describe('CampaignMembersPage', () => {
   describe('member list rendering', () => {
@@ -301,9 +300,35 @@ describe('CampaignMembersPage', () => {
       });
       const callsBefore = memberListCallCount;
       await user.click(screen.getAllByRole('button', { name: /remove/i })[0]);
+
+      expect(screen.getByText('Remove member?')).toBeInTheDocument();
+      expect(screen.getByText('Are you sure you want to remove this member?')).toBeInTheDocument();
+      expect(screen.getByTestId('confirm-dialog-confirm')).toHaveTextContent('Remove');
+      expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Cancel');
+      expect(deleteCalls()).toHaveLength(0);
+
+      await user.click(screen.getByTestId('confirm-dialog-confirm'));
       await waitFor(() => {
         expect(memberListCallCount).toBeGreaterThan(callsBefore);
       });
+      expect(deleteCalls()).toHaveLength(1);
+      expect(deleteCalls()[0][0]).toBe('/api/campaigns/camp-1/members/' + PLAYER_USER_ID);
+    });
+
+    it('cancelling the Remove dialog sends no DELETE', async () => {
+      mockDmAuth();
+      setupFetch([DM_MEMBER, PLAYER_MEMBER]);
+
+      const user = userEvent.setup({ delay: null });
+      render(React.createElement(CampaignMembersPage));
+      await waitFor(() => {
+        expect(screen.getAllByRole('button', { name: /remove/i })).toHaveLength(1);
+      });
+      await user.click(screen.getAllByRole('button', { name: /remove/i })[0]);
+      await user.click(screen.getByTestId('confirm-dialog-cancel'));
+
+      expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
+      expect(deleteCalls()).toHaveLength(0);
     });
   });
 

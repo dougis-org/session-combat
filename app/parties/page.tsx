@@ -3,11 +3,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, LoadingState, FormField, EditorShell, textInputClass } from '@/lib/components/ui';
 import { Party, Character, Campaign, CHARACTER_TYPE_ORDER, CHARACTER_TYPE_LABELS, getCharacterType, SharedCharacterEntry } from '@/lib/types';
 import { CharacterMiniSummary } from '@/lib/components/CharacterMiniSummary';
 
 function PartiesContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [parties, setParties] = useState<Party[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -102,8 +104,7 @@ function PartiesContent() {
     }
   };
 
-  const deleteParty = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this party?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       const response = await fetch(`/api/parties/${id}`, { method: 'DELETE' });
@@ -113,6 +114,16 @@ function PartiesContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete party');
     }
   };
+
+  const deleteParty = (id: string) =>
+    confirm({
+      title: 'Delete party?',
+      message: 'Are you sure you want to delete this party?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAdding(false);
@@ -266,6 +277,7 @@ function PartiesContent() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

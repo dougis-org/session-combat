@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, ValidationError } from '@/lib/components/ui';
 import type { Encounter } from '@/lib/types';
 import { EncounterCard } from '@/lib/components/EncounterCard';
@@ -20,6 +21,7 @@ async function extractErrorMessage(response: Response, fallback: string): Promis
 }
 
 function EncountersManagementContent({ campaignId }: { campaignId: string }) {
+  const { confirm, dialog } = useConfirmDialog();
   const { isDM } = useIsDM(campaignId);
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,9 +171,18 @@ function EncountersManagementContent({ campaignId }: { campaignId: string }) {
     setIsCreatingEncounter(true);
   }
 
-  async function handleUnlink(encounter: Encounter) {
-    const confirmed = window.confirm(unlinkConfirmMessage(encounter.name));
-    if (!confirmed) return;
+  function handleUnlink(encounter: Encounter) {
+    confirm({
+      title: 'Unlink encounter?',
+      message: unlinkConfirmMessage(encounter.name),
+      confirmLabel: 'Unlink',
+      cancelLabel: 'Cancel',
+      variant: 'danger',
+      onConfirm: () => performUnlink(encounter),
+    });
+  }
+
+  async function performUnlink(encounter: Encounter) {
     setError(null);
     try {
       const response = await fetch(
@@ -342,6 +353,7 @@ function EncountersManagementContent({ campaignId }: { campaignId: string }) {
           )}
         </div>
       )}
+      {dialog}
     </div>
   );
 }

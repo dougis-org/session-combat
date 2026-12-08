@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MockFetchResponse } from '@/tests/unit/helpers/mockFetchResponse';
 import { CampaignsContent } from '@/app/campaigns/page';
@@ -471,14 +471,34 @@ describe('Campaign Catalog UI', () => {
       expect(await screen.findByRole('button', { name: /save/i })).toBeInTheDocument();
     });
 
-    it('campaign list: Delete button calls confirm', async () => {
-      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+    const deleteCalls = () =>
+      (global.fetch as jest.Mock).mock.calls.filter(([, init]) => init?.method === 'DELETE');
+
+    it('T7: campaign list: confirming the Delete dialog deletes the campaign once', async () => {
       setupFetch([MOCK_CAMPAIGN], []);
       renderPage();
       await screen.findByText('My Campaign');
       await user.click(screen.getByRole('button', { name: 'Delete' }));
-      expect(confirmSpy).toHaveBeenCalled();
-      confirmSpy.mockRestore();
+
+      expect(screen.getByText('Delete campaign?')).toBeInTheDocument();
+      expect(screen.getByText('Are you sure you want to delete this campaign?')).toBeInTheDocument();
+      expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Keep');
+      expect(deleteCalls()).toHaveLength(0);
+
+      await user.click(screen.getByTestId('confirm-dialog-confirm'));
+      await waitFor(() => expect(deleteCalls()).toHaveLength(1));
+      expect(deleteCalls()[0][0]).toBe('/api/campaigns/camp-1');
+    });
+
+    it('T8: campaign list: cancelling the Delete dialog sends no DELETE', async () => {
+      setupFetch([MOCK_CAMPAIGN], []);
+      renderPage();
+      await screen.findByText('My Campaign');
+      await user.click(screen.getByRole('button', { name: 'Delete' }));
+      await user.click(screen.getByTestId('confirm-dialog-cancel'));
+
+      expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
+      expect(deleteCalls()).toHaveLength(0);
     });
 
     it('active campaigns: Members link has correct href', async () => {

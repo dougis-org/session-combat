@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, LoadingState } from '@/lib/components/ui';
 import { Campaign, CampaignTemplate, Party, Character, SessionLog, getCharacterType } from '@/lib/types';
 import type { CampaignWithMembership } from '@/lib/storage/campaignRepo';
@@ -36,6 +37,7 @@ function ManagementChapterInfo({ campaign }: { campaign: Campaign }) {
 }
 
 export function CampaignsContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [campaigns, setCampaigns] = useState<CampaignListItem[]>([]);
   const [parties, setParties] = useState<Party[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -184,8 +186,7 @@ export function CampaignsContent() {
     }
   };
 
-  const deleteCampaign = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this campaign?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       const response = await fetch(`/api/campaigns/${id}`, { method: 'DELETE' });
@@ -195,6 +196,16 @@ export function CampaignsContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete campaign');
     }
   };
+
+  const deleteCampaign = (id: string) =>
+    confirm({
+      title: 'Delete campaign?',
+      message: 'Are you sure you want to delete this campaign?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAdding(false);
@@ -556,6 +567,7 @@ export function CampaignsContent() {
           )}
         </div>
       </div>
+      {dialog}
     </div>
   );
 }

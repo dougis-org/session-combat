@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MonsterTemplate } from '@/lib/types';
 import { GLOBAL_USER_ID } from '@/lib/constants';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 
 export type LibraryMode = 'user' | 'global';
 
@@ -41,6 +42,7 @@ const endpointFor = (mode: LibraryMode) =>
  * composition.
  */
 export function useMonsterTemplates() {
+  const { confirm, dialog: deleteDialog } = useConfirmDialog();
   const [userTemplates, setUserTemplates] = useState<MonsterTemplate[]>([]);
   const [globalTemplates, setGlobalTemplates] = useState<MonsterTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -145,9 +147,8 @@ export function useMonsterTemplates() {
     [editingMode, isAddingTemplate, fetchTemplates],
   );
 
-  const deleteTemplate = useCallback(
+  const performDelete = useCallback(
     async (id: string, mode: LibraryMode) => {
-      if (!confirm('Are you sure you want to delete this monster template?')) return;
       try {
         setError(null);
         const response = await fetch(`${endpointFor(mode)}/${id}`, { method: 'DELETE' });
@@ -158,6 +159,19 @@ export function useMonsterTemplates() {
       }
     },
     [fetchTemplates],
+  );
+
+  const deleteTemplate = useCallback(
+    (id: string, mode: LibraryMode) =>
+      confirm({
+        title: 'Delete monster template?',
+        message: 'Are you sure you want to delete this monster template?',
+        confirmLabel: 'Delete',
+        cancelLabel: 'Keep',
+        variant: 'danger',
+        onConfirm: () => performDelete(id, mode),
+      }),
+    [confirm, performDelete],
   );
 
   const copyTemplate = useCallback(
@@ -196,6 +210,7 @@ export function useMonsterTemplates() {
     startEdit,
     saveTemplate,
     deleteTemplate,
+    deleteDialog,
     copyTemplate,
     cancelEdit,
   };

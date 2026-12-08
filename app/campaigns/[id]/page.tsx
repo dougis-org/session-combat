@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { PartyMembershipPanel } from '@/lib/components/PartyMembershipPanel';
 import { ErrorBanner, LoadingState, textInputClass } from '@/lib/components/ui';
 import { useAuth } from '@/lib/hooks/useAuth';
@@ -161,6 +162,7 @@ function InviteSection({
 }
 
 function CampaignMembersContent({ campaignId }: { campaignId: string }) {
+  const { confirm, dialog } = useConfirmDialog();
   const { user } = useAuth();
   const [campaignName, setCampaignName] = useState<string>('');
   const [members, setMembers] = useState<EnrichedMember[]>([]);
@@ -222,8 +224,7 @@ function CampaignMembersContent({ campaignId }: { campaignId: string }) {
   const currentMember = members.find(m => m.userId === currentUserId);
   const isDM = currentMember?.role === 'dm' && currentMember?.status === 'active';
 
-  const handleRemove = async (targetUserId: string) => {
-    if (!confirm('Are you sure you want to remove this member?')) return;
+  const performRemove = async (targetUserId: string) => {
     try {
       const res = await fetch(`/api/campaigns/${campaignId}/members/${targetUserId}`, {
         method: 'DELETE',
@@ -237,6 +238,16 @@ function CampaignMembersContent({ campaignId }: { campaignId: string }) {
       setError('Failed to remove member');
     }
   };
+
+  const handleRemove = (targetUserId: string) =>
+    confirm({
+      title: 'Remove member?',
+      message: 'Are you sure you want to remove this member?',
+      confirmLabel: 'Remove',
+      cancelLabel: 'Cancel',
+      variant: 'danger',
+      onConfirm: () => performRemove(targetUserId),
+    });
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -281,6 +292,7 @@ function CampaignMembersContent({ campaignId }: { campaignId: string }) {
           ))}
         </>
       )}
+      {dialog}
     </div>
   );
 }

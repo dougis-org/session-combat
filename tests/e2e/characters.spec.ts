@@ -164,7 +164,6 @@ test.describe("Character deletion", () => {
       race: "Half-Orc",
     });
 
-    page.once("dialog", (dialog) => void dialog.accept());
     const deleteResponse = page.waitForResponse(
       (response) =>
         response.request().method() === "DELETE" &&
@@ -174,6 +173,7 @@ test.describe("Character deletion", () => {
       .locator("div", { has: page.getByRole("heading", { name: charName }) })
       .getByRole("button", { name: "Delete" })
       .click();
+    await page.getByTestId("confirm-dialog-confirm").click();
     const response = await deleteResponse;
     expect(response.ok()).toBeTruthy();
 

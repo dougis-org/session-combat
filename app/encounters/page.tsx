@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import type { Encounter } from '@/lib/types';
 import { EncounterCard } from '@/lib/components/EncounterCard';
 import { EncounterEditor } from './EncounterEditor';
 
 export function EncountersContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,8 +78,7 @@ export function EncountersContent() {
     }
   };
 
-  const deleteEncounter = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this encounter?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       const response = await fetch(`/api/encounters/${id}`, { method: 'DELETE' });
@@ -87,6 +88,16 @@ export function EncountersContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete encounter');
     }
   };
+
+  const deleteEncounter = (id: string) =>
+    confirm({
+      title: 'Delete encounter?',
+      message: 'Are you sure you want to delete this encounter?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAddingEncounter(false);
@@ -177,6 +188,7 @@ export function EncountersContent() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }
