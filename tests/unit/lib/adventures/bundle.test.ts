@@ -108,6 +108,15 @@ describe("bundle schema", () => {
     expect(errorsOf(b).join("\n")).toMatch(/encounters\[0\]\.monsters\[0\]/);
   });
 
+  it("BUN-9: encounters need a unique valid key", () => {
+    const b = makeBundle();
+    b.encounters.push({ ...b.encounters[0] });
+    expect(errorsOf(b).join("\n")).toMatch(/encounters\[1\]\.key: duplicate key "ambush"/);
+    const bad = makeBundle();
+    bad.encounters[0].key = "Bad Key";
+    expect(errorsOf(bad).join("\n")).toMatch(/encounters\[0\]\.key/);
+  });
+
   it("BUN-7: oversized, invalid JSON and unreadable file give one message each", async () => {
     const big = parseBundle("x".repeat(BUNDLE_MAX_BYTES + 1));
     expect(big).toEqual({ ok: false, errors: [expect.stringMatching(/5 MB/)] });

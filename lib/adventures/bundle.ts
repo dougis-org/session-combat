@@ -86,6 +86,7 @@ const encounterEntrySchema = z
   });
 
 const encounterSchema = z.object({
+  key: keyString("key"),
   name: z.string().trim().min(1).max(200),
   description: z.string().max(5000).default(""),
   monsters: z.array(encounterEntrySchema).min(1).max(100),
@@ -107,7 +108,7 @@ export const bundleSchema = z
     encounters: z.array(encounterSchema).max(200).default([]),
   })
   .superRefine((b, ctx) => {
-    const dupes = (items: { key: string }[], field: "chapters" | "monsters") => {
+    const dupes = (items: { key: string }[], field: "chapters" | "monsters" | "encounters") => {
       const seen = new Set<string>();
       items.forEach((item, i) => {
         if (seen.has(item.key)) {
@@ -122,6 +123,7 @@ export const bundleSchema = z
     };
     dupes(b.chapters, "chapters");
     dupes(b.monsters, "monsters");
+    dupes(b.encounters, "encounters");
     const monsterKeys = new Set(b.monsters.map((m) => m.key));
     b.encounters.forEach((enc, i) =>
       enc.monsters.forEach((entry, j) => {

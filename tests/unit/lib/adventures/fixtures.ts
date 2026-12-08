@@ -60,6 +60,7 @@ export function makeBundle(): FixtureBundle {
     ],
     encounters: [
       {
+        key: "ambush",
         name: "Ogre Ambush",
         description: "Synthetic encounter.",
         monsters: [
