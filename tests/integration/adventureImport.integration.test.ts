@@ -7,6 +7,7 @@ import path from "node:path";
 import { MongoClient } from "mongodb";
 import { TEST_MONGO_CLIENT_OPTIONS } from "@/tests/shared/mongo";
 import { registerTestUser } from "./helpers/users";
+import { addCampaignMemberWithStatus } from "./helpers/campaigns";
 import { runCli } from "@/lib/scripts/importAdventure";
 import { makeBundle } from "@/tests/unit/lib/adventures/fixtures";
 
@@ -156,6 +157,8 @@ describe("adventure importer (integration)", () => {
     const body = (await guide.json()) as { chapters: { sections: { text: string }[] }[] };
     expect(body.chapters.flatMap((c) => c.sections.map((s) => s.text))).toContain("Synthetic read-aloud text.");
 
+    // The player is a real, accepted participant of the campaign, not a stranger.
+    await addCampaignMemberWithStatus(baseUrl(), campaign.id, dm.cookie, player.userId, "active");
     const asPlayer = await fetch(`${baseUrl()}/api/campaigns/${campaign.id}/guide`, { headers: { Cookie: player.cookie } });
     expect(asPlayer.status).toBe(404);
 

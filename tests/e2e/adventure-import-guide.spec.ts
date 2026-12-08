@@ -11,8 +11,10 @@ import { makeBundle } from "../unit/lib/adventures/fixtures";
 
 const execFileAsync = promisify(execFile);
 
-const SLUG = "e2e-guide-import";
-const NAME = "E2E Guide Import Adventure";
+// Unique per run, so cleanup matches only what this run created.
+const RUN = Date.now().toString(36);
+const SLUG = `e2e-guide-import-${RUN}`;
+const NAME = `E2E Guide Import Adventure ${RUN}`;
 const READ_ALOUD = "Synthetic read-aloud text.";
 const DM_NOTES = "Synthetic DM notes.";
 const HANDOUT = "Synthetic handout.";
@@ -68,8 +70,9 @@ test("E2E-1: imported adventure copies into a DM-only guide", async ({ page }, t
   } finally {
     await client.connect();
     const db = client.db(dbName);
-    await db.collection("campaignTemplates").deleteMany({ id: { $regex: `^adv-${SLUG}` } });
-    await db.collection("monsterTemplates").deleteMany({ id: { $regex: `^cm-${SLUG}-` } });
+    // Exact ownership match (global owner + this run's unique slug), never an id prefix.
+    await db.collection("campaignTemplates").deleteMany({ userId: "GLOBAL", importedFrom: SLUG });
+    await db.collection("monsterTemplates").deleteMany({ userId: "GLOBAL", importedFrom: SLUG });
     if (campaignId) {
       await db.collection("campaignGuides").deleteMany({ campaignId });
       await db.collection("campaigns").deleteMany({ id: campaignId });

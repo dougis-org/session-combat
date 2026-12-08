@@ -31,6 +31,10 @@ Caveats: renaming a chapter `key` creates a new chapter id; reordering sections 
 
 ## Rollback
 
-No delete command ships. Delete the derived documents by id (`campaignTemplates` `adv-<slug>`, `monsterTemplates` `cm-<slug>-*`, `userId: "GLOBAL"`), then verify with a dry run that reports `create`.
+No delete command ships. Delete only documents that carry the bundle's ownership marker and the global owner, never by id prefix alone: `{ userId: "GLOBAL", importedFrom: "<slug>" }` on both `campaignTemplates` and `monsterTemplates`. Then verify with a dry run that reports `create`.
 
 Ownership: imported documents are tagged with the bundle slug. The importer refuses (before any write) to touch a monster or template id that is already stored by another bundle or by something else.
+
+## Visibility
+
+Section text (read-aloud, DM notes, handouts) is stored on the GLOBAL template, which any signed-in user can read through the template API. Only the copy a user makes into a campaign is DM-only (via the per-campaign guide). Do not import anything that must stay hidden from other users.

@@ -1,6 +1,9 @@
 import path from "node:path";
 import { promises as fs } from "node:fs";
 import type { Db } from "mongodb";
+import { GLOBAL_USER_ID } from "../constants";
+import { normalizeStoredEntityId } from "../storage/helpers";
+import type { MonsterTemplate } from "../types";
 import {
   UsageError,
   applyDnsServers,
@@ -30,7 +33,11 @@ Requires MONGODB_URI and MONGODB_DB (no defaults). Optional DNS_SERVERS.
 
 Copy semantics: users who copy the template get chapters and encounters at copy
 time; the section text becomes a per-campaign guide readable only by the DM.
-Re-importing updates the template only, never existing campaigns or guides.`;
+Re-importing updates the template only, never existing campaigns or guides.
+
+Visibility: the section text is stored on the GLOBAL template, which any
+signed-in user can read through the template API. Only the per-campaign copy is
+DM-only. Do not import material that must stay hidden from other users.`;
 
 interface Args {
   path?: string;
@@ -83,10 +90,64 @@ function report(diff: PlanDiff, io: CliIo): void {
   }
 }
 
+export interface DbHandle {
+  db: Db;
+  close: () => Promise<void>;
+}
+export type Connect = (uri: string, dbName: string) => Promise<DbHandle>;
+
+/** One dedicated client per run, built from the validated URI/db; never shared or cached. */
+export const defaultConnect: Connect = async (uri, dbName) => {
+  const { MongoClient } = await import("mongodb");
+  const os = await import("node:os");
+  const client = new MongoClient(uri, { maxPoolSize: 2, runtimeAdapters: { os } });
+  await client.connect();
+  return { db: client.db(dbName), close: () => client.close() };
+};
+
+async function execute(bundle: AdventureBundle, args: Args, db: Db, io: CliIo): Promise<number> {
+  const now = new Date();
+  const library = (await db.collection<MonsterTemplate>("monsterTemplates").find({ userId: GLOBAL_USER_ID }).toArray())
+    .map(normalizeStoredEntityId) as MonsterTemplate[];
+
+  const planned = planAdventure(bundle, library, now);
+  if (!planned.ok) {
+    io.err(["Cannot plan adventure:", ...planned.errors.map((e) => `  ${e}`)].join("\n"));
+    return 1;
+  }
+  summarize(bundle, io);
+  const diff = await diffPlan(planned.plan, db);
+  report(diff, io);
+
+  if (diff.collisions.length > 0 || diff.foreignDocs.length > 0) {
+    io.err(new CollisionError(diff.collisions, diff.foreignDocs).message);
+    return 1;
+  }
+  if (!args.apply) {
+    io.out("Dry run: Nothing written. Re-run with --apply to write.");
+    return 0;
+  }
+
+  try {
+    const { written } = await applyPlan(planned.plan, db, diff, now);
+    io.out(written.length ? `Wrote: ${written.join(", ")}` : "Nothing to write; everything is unchanged.");
+    return 0;
+  } catch (error) {
+    if (error instanceof ApplyError) {
+      io.err(
+        `${error.message}\nAlready written: ${error.written.length ? error.written.join(", ") : "(none)"}\nRe-running --apply is safe.`,
+      );
+      return 1;
+    }
+    throw error;
+  }
+}
+
 export async function runCli(
   argv: string[],
   env: Record<string, string | undefined>,
   io: CliIo = defaultIo,
+  connect: Connect = defaultConnect,
 ): Promise<number> {
   let args: Args;
   try {
@@ -124,44 +185,11 @@ export async function runCli(
   }
   printTarget(io, mongo.uri, mongo.db);
 
-  // lib/db reads these at import time; make the validated values the ones it sees.
-  process.env.MONGODB_URI = mongo.uri;
-  process.env.MONGODB_DB = mongo.db;
-  const { getDatabase } = await import("../db");
-  const { loadGlobalMonsterTemplates } = await import("../storage/monsterTemplateRepo");
-  const db = (await getDatabase()) as Db;
-  const now = new Date();
-
-  const planned = planAdventure(bundle, await loadGlobalMonsterTemplates(), now);
-  if (!planned.ok) {
-    io.err(["Cannot plan adventure:", ...planned.errors.map((e) => `  ${e}`)].join("\n"));
-    return 1;
-  }
-  summarize(bundle, io);
-  const diff = await diffPlan(planned.plan, db);
-  report(diff, io);
-
-  if (diff.collisions.length > 0 || diff.foreignDocs.length > 0) {
-    io.err(new CollisionError(diff.collisions, diff.foreignDocs).message);
-    return 1;
-  }
-  if (!args.apply) {
-    io.out("Dry run: Nothing written. Re-run with --apply to write.");
-    return 0;
-  }
-
+  const handle = await connect(mongo.uri, mongo.db);
   try {
-    const { written } = await applyPlan(planned.plan, db, diff, now);
-    io.out(written.length ? `Wrote: ${written.join(", ")}` : "Nothing to write; everything is unchanged.");
-    return 0;
-  } catch (error) {
-    if (error instanceof ApplyError) {
-      io.err(
-        `${error.message}\nAlready written: ${error.written.length ? error.written.join(", ") : "(none)"}\nRe-running --apply is safe.`,
-      );
-      return 1;
-    }
-    throw error;
+    return await execute(bundle, args, handle.db, io);
+  } finally {
+    await handle.close();
   }
 }
 
