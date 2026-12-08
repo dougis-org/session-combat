@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import type { FileHandle } from "node:fs/promises";
 import { z } from "zod";
 import { CHAPTER_SECTION_LIMITS } from "@/lib/utils/campaignGuide";
 import { CHAPTER_SECTION_KINDS } from "@/lib/types";
@@ -174,11 +175,18 @@ export function parseBundle(text: string): BundleResult {
 }
 
 export async function readBundleFile(filePath: string): Promise<BundleResult> {
+  let handle: FileHandle | undefined;
   try {
-    const stat = await fs.stat(filePath);
-    if (stat.size > BUNDLE_MAX_BYTES) return { ok: false, errors: [SIZE_MESSAGE] };
-    return parseBundle(await fs.readFile(filePath, "utf8"));
+    handle = await fs.open(filePath, "r");
+    // Bounded read on one handle: the file can grow after any size check, so
+    // read at most one byte past the limit and reject if that byte arrives.
+    const buffer = Buffer.alloc(BUNDLE_MAX_BYTES + 1);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+    if (bytesRead > BUNDLE_MAX_BYTES) return { ok: false, errors: [SIZE_MESSAGE] };
+    return parseBundle(buffer.toString("utf8", 0, bytesRead));
   } catch {
     return { ok: false, errors: [`cannot read bundle file: ${filePath}`] };
+  } finally {
+    await handle?.close();
   }
 }
