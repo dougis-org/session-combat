@@ -83,6 +83,12 @@ The system SHALL upsert only ids it derived, skip unchanged documents, never del
 - **When** applied
 - **Then** the CLI exits 1 before any write
 
+#### Scenario: Ownership and id collisions abort
+
+- **Given** a planned monster or template id already stored by another bundle slug (ids such as `cm-<slug>-<key>` are ambiguous across slug/key splits) or without this importer's `importedFrom` marker
+- **When** applied
+- **Then** the CLI exits 1 before any write; creates are insert-only and updates match on `importedFrom`, so a document created or taken over after the diff is never overwritten
+
 #### Scenario: Orphans warned, not deleted
 
 - **Given** a previously imported monster removed from the bundle
@@ -97,7 +103,7 @@ The system SHALL upsert only ids it derived, skip unchanged documents, never del
 
 ### Requirement: CLI safety and behavior
 
-The system SHALL default to dry run, require `MONGODB_URI` and `MONGODB_DB` before importing `lib/db`, and print only the redacted host and database name.
+The system SHALL default to dry run, require `MONGODB_URI` and `MONGODB_DB` before opening any database connection, and, for runs that reach the database, print only the redacted host and database name. Help, validate-only and missing-environment runs need no connection details and still never emit secrets.
 
 #### Scenario: Dry run writes nothing
 
