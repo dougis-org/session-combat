@@ -71,13 +71,15 @@ describe("cliCommon", () => {
 
     it("never leaks credential fragments or query/path values", () => {
       expect(redactMongoUri("mongodb://user:pa@ss@db.example.com/app")).toBe("db.example.com");
-      expect(redactMongoUri("mongodb://db.example.com/app?x=abc@secret")).toBe("db.example.com");
       expect(redactMongoUri("mongodb://u:p@db.example.com/app?x=abc@secret#frag@more")).toBe("db.example.com");
       // Unescaped delimiters in the password are invalid; they must not leak either.
       for (const uri of [
         "mongodb://user:pa/ss@db.example.com/app",
         "mongodb://user:pa?ss@db.example.com/app",
         "mongodb://user:pa#ss@db.example.com/app",
+        "mongodb://user:123/x@db.example.com/app",
+        "mongodb://user:123?x@db.example.com/app",
+        "mongodb://db.example.com/app?x=abc@secret",
         "mongodb://user:secret",
         "mongodb://user:se/cret",
       ]) {

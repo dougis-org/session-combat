@@ -32,6 +32,9 @@ export function redactMongoUri(uri: string): string {
   // query value can never be mistaken for the credentials delimiter. Credentials with
   // unescaped delimiters fail host validation below instead of leaking.
   const authority = match[1].split(/[/?#]/)[0];
+  // No "@" in the authority but one later on means the credentials were split by an
+  // unescaped delimiter (e.g. "user:123/x@host"): ambiguous, so reject rather than guess.
+  if (!authority.includes("@") && match[1].includes("@")) return UNPARSEABLE;
   const hosts = authority.slice(authority.lastIndexOf("@") + 1);
   const valid = hosts.split(",").every((h) => /^(?:[A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/.test(h));
   return valid ? hosts : UNPARSEABLE;
