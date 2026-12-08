@@ -3,7 +3,7 @@
  */
 import { randomUUID } from "crypto";
 import { connectToDatabase, closeDatabase, getDatabase } from "@/lib/db";
-import { loadCampaignGuide, saveCampaignGuide } from "@/lib/storage/campaignGuideRepo";
+import { loadCampaignGuide, saveCampaignGuide, saveGuideChapter, clearGuideChapter } from "@/lib/storage/campaignGuideRepo";
 import { saveCampaign, deleteCampaign } from "@/lib/storage/campaignRepo";
 import { CampaignGuideValidationError } from "@/lib/utils/campaignGuide";
 import type { Campaign, CampaignGuide } from "@/lib/types";
@@ -93,5 +93,26 @@ describe("campaignGuides storage integration", () => {
       }),
     ).rejects.toThrow(CampaignGuideValidationError);
     expect(await db.collection("campaignGuides").countDocuments({ campaignId: badId })).toBe(0);
+  });
+
+  it("keeps updatedAt >= createdAt when a slower concurrent write finishes after the guide was created", async () => {
+    const campaignId = randomUUID();
+    createdCampaignIds.push(campaignId);
+    const section = (id: string) => [{ id, kind: "dm-notes" as const, text: id }];
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "clearTimeout", "clearInterval", "queueMicrotask"] });
+    try {
+      jest.setSystemTime(new Date("2026-06-02T00:00:00Z"));
+      await saveGuideChapter(campaignId, "ch-1", section("fast"));
+      // A slower writer captured an earlier clock reading before the guide existed.
+      jest.setSystemTime(new Date("2026-06-01T00:00:00Z"));
+      await saveGuideChapter(campaignId, "ch-2", section("slow"));
+      await clearGuideChapter(campaignId, "ch-2");
+    } finally {
+      jest.useRealTimers();
+    }
+    const db = await getDatabase();
+    const doc = await db.collection("campaignGuides").findOne({ campaignId });
+    expect((doc!.updatedAt as Date).getTime()).toBeGreaterThanOrEqual((doc!.createdAt as Date).getTime());
+    expect(doc!.createdAt).toEqual(new Date("2026-06-02T00:00:00Z"));
   });
 });
