@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "slug": "example-adventure",
+  "name": "Example Adventure",
+  "moduleName": "Synthetic Example Module",
+  "description": "A synthetic bundle that demonstrates the format. It contains no real adventure text.",
+  "notes": [
+    "Authoring notes are ignored by the importer."
+  ],
+  "chapters": [
+    {
+      "key": "arrival",
+      "title": "Arrival",
+      "levelRange": "1-2",
+      "location": "Testville",
+      "sections": [
+        {
+          "kind": "read-aloud",
+          "title": "Opening",
+          "text": "Placeholder read-aloud text for the party."
+        },
+        {
+          "kind": "dm-notes",
+          "text": "Placeholder DM-only notes."
+        }
+      ]
+    },
+    {
+      "key": "finale",
+      "title": "Finale",
+      "sections": [
+        {
+          "kind": "handout",
+          "title": "A Letter",
+          "text": "Placeholder handout text."
+        }
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "key": "example-ogre",
+      "name": "Example Ogre",
+      "size": "large",
+      "type": "giant",
+      "ac": 11,
+      "hp": 59,
+      "maxHp": 59,
+      "speed": "40 ft.",
+      "abilityScores": {
+        "strength": 19,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 7,
+        "charisma": 7
+      },
+      "senses": {
+        "darkvision": "60 ft.",
+        "passive Perception": "8"
+      },
+      "challengeRating": 2
+    }
+  ],
+  "encounters": [
+    {
+      "key": "ambush",
+      "name": "Ambush",
+      "description": "Synthetic encounter.",
+      "monsters": [
+        {
+          "new": "example-ogre",
+          "count": 1
+        },
+        {
+          "library": "Goblin",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

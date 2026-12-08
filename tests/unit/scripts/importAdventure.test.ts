@@ -1,0 +1,166 @@
+/**
+ * @jest-environment node
+ */
+import { promises as fs } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { makeBundle } from "../lib/adventures/fixtures";
+import { FakeDb } from "../lib/adventures/fakeDb";
+
+const fakeDb = new FakeDb();
+const getDatabase = jest.fn(async () => fakeDb);
+jest.mock("@/lib/db", () => ({ getDatabase: (...a: unknown[]) => (getDatabase as any)(...a) }));
+const loadGlobal = jest.fn(async () => [
+  {
+    id: "srd-goblin", userId: "GLOBAL", name: "Goblin", size: "small", type: "humanoid",
+    ac: 15, hp: 7, maxHp: 7, speed: "30 ft.", challengeRating: 0.25,
+    abilityScores: { strength: 8, dexterity: 14, constitution: 10, intelligence: 10, wisdom: 8, charisma: 8 },
+  },
+]);
+jest.mock("@/lib/storage/monsterTemplateRepo", () => ({
+  loadGlobalMonsterTemplates: (...a: unknown[]) => (loadGlobal as any)(...a),
+}));
+
+import { runCli } from "@/lib/scripts/importAdventure";
+
+const ENV = { MONGODB_URI: "mongodb://user:s3cret@db.example.com:27017/x?a=b", MONGODB_DB: "testdb" };
+
+let dir: string;
+let file: string;
+function io() {
+  const out: string[] = [];
+  const err: string[] = [];
+  return { io: { out: (m: string) => out.push(m), err: (m: string) => err.push(m) }, out, err, all: () => [...out, ...err].join("\n") };
+}
+
+beforeEach(async () => {
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "imp-"));
+  file = path.join(dir, "adventure.json");
+  await fs.writeFile(file, JSON.stringify(makeBundle()));
+  fakeDb.cols.clear();
+  getDatabase.mockClear();
+});
+afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+describe("runCli", () => {
+  it("CLI-7: --help returns 0 with no env and documents copy semantics", async () => {
+    const o = io();
+    expect(await runCli(["--help"], {}, o.io)).toBe(0);
+    expect(o.all()).toMatch(/copy/i);
+    expect(o.all()).toMatch(/--apply/);
+  });
+
+  it("CLI-8: --validate-only needs no env, never touches the db, notes unresolved refs", async () => {
+    const o = io();
+    expect(await runCli([file, "--validate-only"], {}, o.io)).toBe(0);
+    expect(getDatabase).not.toHaveBeenCalled();
+    expect(o.all()).toMatch(/unresolved/i);
+  });
+
+  it("CLI-9: usage errors print message + usage and exit 1", async () => {
+    for (const argv of [[file, "--apply", "--validate-only"], [file, "--bogus"], []]) {
+      const o = io();
+      expect(await runCli(argv, ENV, o.io)).toBe(1);
+      expect(o.err.join("\n")).toMatch(/Usage:/);
+    }
+  });
+
+  it("passes the injected env (not the process env) to the db layer", async () => {
+    const saved = { u: process.env.MONGODB_URI, d: process.env.MONGODB_DB };
+    process.env.MONGODB_URI = "mongodb://other.example.com";
+    process.env.MONGODB_DB = "otherdb";
+    let seen: { u?: string; d?: string } = {};
+    getDatabase.mockImplementationOnce(async () => {
+      seen = { u: process.env.MONGODB_URI, d: process.env.MONGODB_DB };
+      return fakeDb;
+    });
+    try {
+      expect(await runCli([file], ENV, io().io)).toBe(0);
+      expect(seen).toEqual({ u: ENV.MONGODB_URI, d: ENV.MONGODB_DB });
+    } finally {
+      process.env.MONGODB_URI = saved.u;
+      process.env.MONGODB_DB = saved.d;
+      if (saved.u === undefined) delete process.env.MONGODB_URI;
+      if (saved.d === undefined) delete process.env.MONGODB_DB;
+    }
+  });
+
+  it("CLI-10: missing env exits 1 and never calls getDatabase", async () => {
+    const o = io();
+    expect(await runCli([file], {}, o.io)).toBe(1);
+    expect(o.all()).toMatch(/MONGODB_URI/);
+    expect(getDatabase).not.toHaveBeenCalled();
+  });
+
+  it("CLI-11: dry run prints Target first, report, Nothing written, zero writes", async () => {
+    const o = io();
+    expect(await runCli([file], ENV, o.io)).toBe(0);
+    expect(o.out[0]).toBe("Target: db.example.com:27017, database testdb");
+    expect(o.all()).toMatch(/create/);
+    expect(o.all()).toMatch(/Nothing written/);
+    expect(fakeDb.totalWrites).toBe(0);
+  });
+
+  it("applies with --apply and a second run reports unchanged", async () => {
+    const first = io();
+    expect(await runCli([file, "--apply"], ENV, first.io)).toBe(0);
+    expect(fakeDb.totalWrites).toBeGreaterThan(0);
+    const writes = fakeDb.totalWrites;
+    const second = io();
+    expect(await runCli([file, "--apply"], ENV, second.io)).toBe(0);
+    expect(fakeDb.totalWrites).toBe(writes);
+    expect(second.all()).toMatch(/unchanged/);
+  });
+
+  it("CLI-12: output never contains credentials, the URI, or section text", async () => {
+    const o = io();
+    await runCli([file, "--apply"], ENV, o.io);
+    const bad = io();
+    await runCli([file], { ...ENV, MONGODB_DB: "" }, bad.io);
+    for (const text of [o.all(), bad.all()]) {
+      expect(text).not.toContain("s3cret");
+      expect(text).not.toContain("mongodb://");
+      expect(text).not.toContain("Synthetic read-aloud text.");
+      expect(text).not.toContain("Synthetic DM notes.");
+    }
+    expect(o.all()).toContain("db.example.com");
+  });
+
+  it("CLI-13: invalid bundle exits 1 listing every path: message", async () => {
+    const b: any = makeBundle();
+    b.slug = "BAD";
+    b.chapters[0].sections[0].text = "";
+    await fs.writeFile(file, JSON.stringify(b));
+    const o = io();
+    expect(await runCli([file, "--validate-only"], {}, o.io)).toBe(1);
+    expect(o.err.join("\n")).toMatch(/slug:/);
+    expect(o.err.join("\n")).toMatch(/chapters\[0\]\.sections\[0\]\.text:/);
+  });
+
+  it("accepts a directory containing adventure.json", async () => {
+    const o = io();
+    expect(await runCli([dir, "--validate-only"], {}, o.io)).toBe(0);
+  });
+
+  it("CLI-14: apply failure exits 1 and lists written ids", async () => {
+    fakeDb.collection("campaignTemplates").failOnWriteNumber = 1;
+    const o = io();
+    expect(await runCli([file, "--apply"], ENV, o.io)).toBe(1);
+    expect(o.all()).toContain("monsterTemplates:cm-example-adventure-test-ogre");
+    fakeDb.collection("campaignTemplates").failOnWriteNumber = undefined;
+  });
+
+  it("collision exits 1 with no writes", async () => {
+    fakeDb.collection("campaignTemplates").docs.push({ id: "x", userId: "GLOBAL", name: "example adventure" });
+    const o = io();
+    expect(await runCli([file, "--apply"], ENV, o.io)).toBe(1);
+    expect(fakeDb.totalWrites).toBe(0);
+  });
+
+  it("unresolved library ref exits 1", async () => {
+    loadGlobal.mockResolvedValueOnce([]);
+    const o = io();
+    expect(await runCli([file], ENV, o.io)).toBe(1);
+    expect(o.err.join("\n")).toMatch(/Goblin/);
+  });
+});
