@@ -152,12 +152,12 @@ describe("User Model & Index Integration Tests", () => {
       const createIndexMock = jest.fn().mockImplementation(function (
         this: Collection,
         keys: any,
-        options: any
+        ...rest: any[]
       ) {
         if (this.collectionName === "users" && keys.username) {
           throw new Error("Simulated username index failure");
         }
-        return originalCreateIndex.call(this, keys, options);
+        return (originalCreateIndex as (...a: any[]) => any).call(this, keys, ...rest);
       });
 
       Collection.prototype.createIndex = createIndexMock;
