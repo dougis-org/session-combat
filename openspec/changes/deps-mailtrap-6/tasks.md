@@ -6,21 +6,21 @@ Ownership: Implementer: Claude (apply session) | Reviewer(s): dougis | Required 
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/deps-mailtrap-6` (create from `origin/main` if missing) and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/deps-mailtrap-6` (create from `origin/main` if missing) and confirm the branch is pushed to remote
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
-- [ ] Mark issue #875 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Read the mailtrap 5.x and 6.x changelogs; record any API/option changes (client init, `send` fields, types) in a note in the PR — verify: note lists each change or states "none"; tests: T1
-- [ ] 2. Bump `mailtrap` to `^6.3.0` in `package.json`; install without nodemailer peers; run `npx tsc --noEmit` first (failing types are the failing test) — verify: typecheck result recorded; tests: T1, T2
-- [ ] 3. Adapt `lib/email.ts` and mocks in `tests/unit/lib/email.test.ts` and `tests/unit/app/api/feedback/route.test.ts` only as the changelog/typecheck require; failing test first — verify: `npx jest tests/unit/lib/email.test.ts tests/unit/app/api/feedback/route.test.ts` passes; tests: T3, T4, T5
+- [x] Mark issue #875 in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Read the mailtrap 5.x and 6.x changelogs; record any API/option changes (client init, `send` fields, types) in a note in the PR — verify: note lists each change or states "none"; tests: T1
+- [x] 2. Bump `mailtrap` to `^6.3.0` in `package.json`; install without nodemailer peers; run `npx tsc --noEmit` first (failing types are the failing test) — verify: typecheck result recorded; tests: T1, T2
+- [x] 3. Adapt `lib/email.ts` and mocks in `tests/unit/lib/email.test.ts` and `tests/unit/app/api/feedback/route.test.ts` only as the changelog/typecheck require; failing test first — verify: `npx jest tests/unit/lib/email.test.ts tests/unit/app/api/feedback/route.test.ts` passes; tests: T3, T4, T5
 - [ ] 4. Real send verification in a non-prod environment (feedback email and password-reset email via non-prod Mailtrap token supplied by env, never committed); confirm delivery, `reply_to`, category — verify: result noted in PR; tests: T6
-- [ ] 5. Confirm `FEEDBACK_TO_EMAIL`, `MAILTRAP_TOKEN`, `MAILTRAP_FROM_EMAIL` handling is unchanged — verify: existing env-handling tests pass unmodified; tests: T5
-- [ ] 6. Rebase on `origin/main`, then regenerate `package-lock.json` (take main's lockfile and re-run the mailtrap install; do NOT hand-merge conflicts) before opening the PR — verify: `npm ci` succeeds and the lock diff only contains mailtrap-related changes; tests: T2
+- [x] 5. Confirm `FEEDBACK_TO_EMAIL`, `MAILTRAP_TOKEN`, `MAILTRAP_FROM_EMAIL` handling is unchanged — verify: existing env-handling tests pass unmodified; tests: T5
+- [x] 6. Rebase on `origin/main`, then regenerate `package-lock.json` (take main's lockfile and re-run the mailtrap install; do NOT hand-merge conflicts) before opening the PR — verify: `npm ci` succeeds and the lock diff only contains mailtrap-related changes; tests: T2
 
 Reuse existing project code before writing new logic.
 
