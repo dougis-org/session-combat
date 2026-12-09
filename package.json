@@ -45,16 +45,16 @@
     "lucide-react": "^1.46.0",
     "mailtrap": "^4.10.0",
     "mongodb": "^7.0.0",
-    "next": "^16.3.3",
+    "next": "^16.5.1",
     "patch-package": "^8.0.1",
     "radix-ui": "1.6.7",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "zod": "^4.5.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@bgotink/playwright-coverage": "^0.3.2",
-    "@next/eslint-plugin-next": "16.3.3",
+    "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "^1.62.1",
     "@swc/helpers": "0.5.23",
     "@tailwindcss/postcss": "^4.3.3",

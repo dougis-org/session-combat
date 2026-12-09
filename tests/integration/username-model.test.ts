@@ -157,7 +157,12 @@ describe("User Model & Index Integration Tests", () => {
         if (this.collectionName === "users" && keys.username) {
           throw new Error("Simulated username index failure");
         }
-        return originalCreateIndex.call(this, keys, options);
+        // mongodb >=7.10 overloads reject a 2-arg .call() on the union type
+        return (originalCreateIndex as (...args: unknown[]) => Promise<string>).call(
+          this,
+          keys,
+          options
+        );
       });
 
       Collection.prototype.createIndex = createIndexMock;
