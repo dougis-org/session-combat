@@ -31,7 +31,7 @@ Reuse existing project code before writing new logic.
 ## Validation
 
 - [x] Run the repo's local equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Use commands from the README / CLAUDE.md / AGENTS.md and CI config. All must pass before any push.
-- [x] All tasks above marked complete
+- [ ] All tasks above marked complete — not true: task 4 (real send) deferred
 
 ## PR and Merge
 
