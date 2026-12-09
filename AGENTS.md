@@ -42,6 +42,10 @@ The contribution process is structured as follows:
 - **File & Search Operations**: Prefer high-fidelity, dedicated filesystem and search tools (like `view_file`, `replace_file_content`, `write_to_file`, and `grep_search`) over raw shell commands (such as `cat`, `sed`, `grep`, or redirection) to ensure precise, structured editing and viewing.
 - **System Commands & CLIs**: Run shell commands and utilize system CLIs via terminal tools where it makes sense (e.g., executing the `openspec` CLI, performing `git` version control operations, running build/lint commands like `npm run lint`, and running tests).
 
+Read [WARNINGS.md](WARNINGS.md) before working in a related area (included below for agents that support imports).
+
+@WARNINGS.md
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
