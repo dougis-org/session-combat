@@ -34,8 +34,8 @@ Reuse existing project code before writing new logic.
 
 ## PR and Merge
 
-- [ ] Re-confirm rebase on `origin/main` with a regenerated `package-lock.json` immediately before opening the PR (task 5)
-- [ ] Commit, push (no force-push), open PR to `main`; body includes `Closes #873`
+- [x] Re-confirm rebase on `origin/main` with a regenerated `package-lock.json` immediately before opening the PR (task 5)
+- [x] Commit, push (no force-push), open PR to `main`; body includes `Closes #873`
 - [ ] Mark issue in-review
 - [ ] Run the apply skill's PR triage loop (review-pr sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
 - [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
