@@ -152,17 +152,12 @@ describe("User Model & Index Integration Tests", () => {
       const createIndexMock = jest.fn().mockImplementation(function (
         this: Collection,
         keys: any,
-        options: any
+        ...rest: any[]
       ) {
         if (this.collectionName === "users" && keys.username) {
           throw new Error("Simulated username index failure");
         }
-        // mongodb >=7.10 overloads reject a 2-arg .call() on the union type
-        return (originalCreateIndex as (...args: unknown[]) => Promise<string>).call(
-          this,
-          keys,
-          options
-        );
+        return (originalCreateIndex as (...a: any[]) => any).call(this, keys, ...rest);
       });
 
       Collection.prototype.createIndex = createIndexMock;
