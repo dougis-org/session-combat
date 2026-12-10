@@ -114,6 +114,16 @@ The system SHALL provide a `Shortcuts` tab listing combat, chat and global short
 - **When** the user activates the `Shortcuts` tab
 - **Then** groups "Global", "Combat" and "Chat" are shown, "Global" includes `?` and `Esc`, and "Combat" includes `Enter` (Damage) and `Shift+Enter` (Heal)
 
+### Requirement: ADDED Help Center link availability
+
+The system SHALL render the "Open Help Center" and "Open full guide" links only while the `/help` destination (#899) exists, and SHALL otherwise render them as disabled, non-navigating controls with `aria-disabled="true"`.
+
+#### Scenario: Links degrade when the Help Center is unavailable
+
+- **Given** the adapter reports the Help Center as unavailable
+- **When** the footer and reader render
+- **Then** "Open Help Center" and "Open full guide" have no `href`, are `aria-disabled="true"`, and activating them navigates nowhere
+
 ### Requirement: ADDED Pinned footer actions
 
 The system SHALL pin a footer with an "Open Help Center" link to `/help` and a "Send Feedback / Report Bug" button that opens the existing `FeedbackModal`.
@@ -168,6 +178,12 @@ The system SHALL render the drawer as an `aria-modal` Radix `Dialog` with a trap
 - **When** the drawer opens, Tab is pressed past the last control, and then the drawer closes
 - **Then** focus wraps within the drawer and returns to the original button
 
+#### Scenario: Focus is restored after programmatic or shortcut open
+
+- **Given** an element has focus and the drawer is opened via `openHelp()` or the `?` shortcut (no click on a trigger)
+- **When** the drawer closes
+- **Then** focus returns to the element that was focused at the moment of opening, or to `document.body` if it was removed
+
 #### Scenario: Escape closes only the drawer
 
 - **Given** the drawer is open over a page with the `CampaignChat` dock expanded
@@ -192,7 +208,13 @@ The system SHALL construct the Fuse search index once per page session and SHALL
 
 ### Requirement: ADDED Article route input safety
 
-The system SHALL resolve article slugs only against the registry allowlist and SHALL insert reader HTML only from the route response.
+The system SHALL resolve article slugs only against the registry allowlist, SHALL return only HTML sanitized server-side (no scripts, event-handler attributes, or `javascript:`/`data:` URLs), and SHALL insert reader HTML only from the route response.
+
+#### Scenario: Unsafe markup is stripped
+
+- **Given** a fixture article whose Markdown contains a `<script>` tag, an `onerror` attribute, and a `javascript:` link
+- **When** the route returns its `html`
+- **Then** the response contains no `<script>`, no `on*` attributes, and no `javascript:` URL
 
 #### Scenario: Slug is allowlisted
 
@@ -216,4 +238,4 @@ The system SHALL remove the global shortcut listener when `HelpProvider` unmount
 - **When** `?` is pressed afterward
 - **Then** no handler runs (document listener count returns to its prior value)
 
-**Traceability** (requirement -> task -> tests): Global help provider -> 2 -> T1-T3; For This Page -> 4 -> T4-T6; Instant search -> 5 -> T7, T8; Inline reader -> 6 -> T9-T12; Article route -> 1 -> T13, T14; Shortcuts tab -> 7 -> T15; Pinned footer -> 8 -> T16, T17; Question-mark shortcut -> 9 -> T18-T20, T27; Accessible slide-over -> 3 -> T21-T23; Search index once -> 5 -> T24; Route input safety -> 1, 6 -> T14, T26; Listener cleanup -> 9 -> T25.
+**Traceability** (requirement -> task -> tests): Global help provider -> 2 -> T1-T3; For This Page -> 4 -> T4-T6; Instant search -> 5 -> T7, T8; Inline reader -> 6 -> T9-T12; Article route -> 1 -> T13, T14; Shortcuts tab -> 7 -> T15; Pinned footer -> 8 -> T16, T17; Question-mark shortcut -> 9 -> T18-T20, T27; Accessible slide-over -> 3 -> T21-T23; Search index once -> 5 -> T24; Route input safety -> 1, 6 -> T14, T26, T28; Help Center link availability -> 8 -> T29; Focus restoration -> 2, 3 -> T21, T30; Listener cleanup -> 9 -> T25.

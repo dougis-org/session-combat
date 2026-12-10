@@ -27,12 +27,18 @@
 ### Decision 3: Article body via read-only route handler
 
 - Chosen: `GET /api/help/articles/[...slug]` validates the slug against the registry allowlist and returns `{ slug, title, html, headings }` from the server registry. Alternative: ship pre-rendered HTML in the client bundle; rejected because it bloats every page. Open question in proposal covers #897 shipping HTML itself.
-- Proposal element addressed: Inline article reader.
+- Sanitization: the route returns only HTML produced by #897's sanitizing pipeline (`rehype-sanitize`) and the route test feeds a hostile fixture to prove scripts, handlers and unsafe URLs are absent. Proposal element addressed: Inline article reader.
 - Requirements and testability: reader loads and anchor jumps (spec: "Deep link opens the section", "Missing article shows fallback"); invalid slugs rejected (spec NFAC: "Slug is allowlisted").
+
+### Decision 7: Help Center links gated by availability
+
+- Chosen: `helpData.ts` exports `helpCenterAvailable` (true once #899 lands the `/help` route; apply Preparation checks this). When false, the footer and reader render disabled controls instead of links, avoiding 404s. Alternative: make #899 a hard dependency; rejected to avoid changing the epic's dependency graph.
+- Proposal element addressed: pinned footer `/help` link and "Open full guide".
+- Requirements and testability: spec "Links degrade when the Help Center is unavailable".
 
 ### Decision 4: Radix Dialog for focus, aria and Escape
 
-- Chosen: `Dialog.Root` with `modal` default gives focus trap, `aria-modal`, scroll lock and focus restore. `onEscapeKeyDown` calls `event.preventDefault()` (Radix listens in capture phase, so the bubbling `CampaignChat` dock listener then sees `defaultPrevented` and skips) and closes the drawer through `closeHelp()`. Alternative: reuse `Modal` + `useFocusTrap`; rejected because it is centered and not a slide-over.
+- Chosen: `Dialog.Root` with `modal` default gives focus trap, `aria-modal`, scroll lock and focus restore. `onEscapeKeyDown` calls `event.preventDefault()` (Radix listens in capture phase, so the bubbling `CampaignChat` dock listener then sees `defaultPrevented` and skips) and closes the drawer through `closeHelp()`. Focus capture: `openHelp()` and the shortcut handler store `document.activeElement` in a provider ref at call time, and the drawer's `onCloseAutoFocus` focuses that element (falling back to `document.body`) instead of relying on a Radix trigger. Alternative: reuse `Modal` + `useFocusTrap`; rejected because it is centered and not a slide-over.
 - Proposal element addressed: Accessible focus trap and Escape without conflicts.
 - Requirements and testability: spec "Escape closes only the drawer", "Focus is trapped and restored", "Layout is responsive".
 

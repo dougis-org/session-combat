@@ -36,3 +36,6 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T25 (task 9, scenario: Shortcut listener cleaned up): unmount removes the document keydown listener
 - [ ] T26 (task 6, scenario: Reader HTML comes only from the route response): reader HTML comes only from the route response, not from `openHelp` args or URL
 - [ ] T27 (task 9, scenario: Question mark is ignored while the drawer is open): `?` with drawer open leaves query and reader state unchanged
+- [ ] T28 (task 1, scenario: Unsafe markup is stripped): hostile fixture yields no `<script>`, `on*` attributes, or `javascript:` URL in route `html`
+- [ ] T29 (task 8, scenario: Links degrade when the Help Center is unavailable): `helpCenterAvailable=false` renders `aria-disabled` controls with no `href`
+- [ ] T30 (task 3, scenario: Focus is restored after programmatic or shortcut open): `openHelp()` and `?` open paths restore focus to the prior element on close
