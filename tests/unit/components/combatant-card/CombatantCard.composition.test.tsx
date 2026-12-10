@@ -95,3 +95,19 @@ describe('CombatantCard composition — action column', () => {
     expect(screen.queryByTestId('death-save-note')).not.toBeInTheDocument();
   });
 });
+
+describe('CombatantCard composition — condition immunity chips', () => {
+  test('shows chips for the combatant conditionImmunities', () => {
+    renderCard({ conditionImmunities: ['poisoned', 'charmed'] });
+    const chips = screen.getAllByTestId('condition-immunity-chip');
+    expect(chips.map(c => c.textContent)).toEqual([
+      expect.stringContaining('poisoned'),
+      expect.stringContaining('charmed'),
+    ]);
+  });
+
+  test('shows no chips without conditionImmunities', () => {
+    renderCard();
+    expect(screen.queryByTestId('condition-immunity-chip')).not.toBeInTheDocument();
+  });
+});
