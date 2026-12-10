@@ -26,6 +26,12 @@ The system SHALL match a live pathname against each article `routes` pattern seg
 - **When** the pathname is `/campaigns/abc123/combat`
 - **Then** the article is not returned
 
+#### Scenario: Root path matches literally
+
+- **Given** articles for `/` and `/campaigns`
+- **When** the pathname is `/`
+- **Then** only the `/` article matches and no redirect to `/campaigns` is followed
+
 #### Scenario: Unmatched route returns empty result
 
 - **Given** no article route matches `/unknown`
@@ -34,7 +40,7 @@ The system SHALL match a live pathname against each article `routes` pattern seg
 
 ### Requirement: Rank results by exactness and active role
 
-The system SHALL order matches by literal-segment count descending, then role priority (active role, then shared, then admin), then `order` ascending, then `slug` ascending, returning the first as `primary` and at most two more as `secondary`.
+The system SHALL score each article by its most specific matching route, order by literal-segment count descending, then role priority (active role, shared, admin), then `order`, then `slug` ascending, and return the first as `primary` and at most two more as `secondary`.
 
 #### Scenario: More specific pattern wins
 
@@ -47,6 +53,18 @@ The system SHALL order matches by literal-segment count descending, then role pr
 - **Given** a `dm` article and a `player` article on `/combat` with equal specificity
 - **When** called with `isDM: true`
 - **Then** the `dm` article is primary, and with `isDM: false` the `player` article is primary
+
+#### Scenario: Equal rank ties break by order then slug
+
+- **Given** two eligible articles with equal specificity and role priority, `order` 2 and 1
+- **When** the resolver is called
+- **Then** the `order` 1 article is primary; with equal `order`, the lower `slug` is primary
+
+#### Scenario: Other-role article hidden
+
+- **Given** a `dm`-only article and a `player`-only article matching the route
+- **When** called with `isDM: false` and then `isDM: true`
+- **Then** the `dm` article appears only for DM and the `player` article only for non-DM
 
 #### Scenario: Admin article hidden from non-admin
 

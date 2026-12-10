@@ -27,6 +27,7 @@
 - Schema, Markdown loader, Fuse.js index (#897).
 - Any UI: HelpDrawer, Help Center, NavBar, HelpTip (#899-#902).
 - Authoring help articles (#903-#908) and wiring `useIsDM` into callers.
+- Returning a matched anchor from the resolver (plan sequence diagram); #902 can add it later.
 - Catch-all (`[...slug]`) pattern matching in the resolver; catch-all routes are only recognized by the integrity route check.
 
 ## What Changes

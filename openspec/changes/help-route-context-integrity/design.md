@@ -24,7 +24,7 @@ Only record what the proposal does not already say.
 
 - Chosen: strip query/hash and trailing slash, split on `/`; a pattern matches when segment counts are equal and each segment is a literal match or `*` (matches any one non-empty segment). Alternative: regexes or `path-to-regexp`; rejected as extra surface for a single wildcard form.
 - Proposal element addressed: matching of dynamic segments.
-- Requirements and testability: `/campaigns/abc123/combat` matches `/campaigns/*/combat` and not `/campaigns/*`. Scenarios: "Dynamic segment matches wildcard", "Query string and trailing slash ignored".
+- Requirements and testability (NFR: O(patterns x segments), no regex compilation per call): `/campaigns/abc123/combat` matches `/campaigns/*/combat` and not `/campaigns/*`. Scenarios: "Dynamic segment matches wildcard", "Query string and trailing slash ignored".
 
 ### Decision 3: Ranking and role filtering
 
@@ -36,13 +36,13 @@ Only record what the proposal does not already say.
 
 - Chosen: `tests/unit/help/integrityRules.ts` exports pure checks (`checkFrontmatter`, `checkRelated`, `checkInternalLinks`, `checkRoutes`, `checkVoice`, `checkUniqueness`) returning violation lists. `contentIntegrity.test.ts` runs them on real articles and on bad fixtures proving each rule fails. Alternative: assert only on real content; rejected because zero articles would test nothing.
 - Proposal element addressed: integrity suite.
-- Requirements and testability: Scenarios in `help-content-integrity`, one per rule, each with a failing fixture.
+- Requirements and testability (NFR: failure messages carry file path and value): Scenarios in `help-content-integrity`, one per rule, each with a failing fixture.
 
 ### Decision 5: Route enumeration from app/
 
 - Chosen: walk `app/**/page.tsx`, drop `(group)` segments, convert `[x]` to `*`; `[...x]` and `[[...x]]` become `**` and only match a pattern spelled identically. An article route is valid when it equals an enumerated template. Alternative: hardcoded route list; rejected as it recreates drift.
 - Proposal element addressed: routes correspond to real routes.
-- Requirements and testability: Scenarios: "Unknown route pattern fails", "Every app route resolves without error".
+- Requirements and testability (NFR: enumeration fails loudly on unsupported `@slot` dirs): Scenarios: "Unsupported app directory fails loudly", "Unknown route pattern fails", "Every app route resolves without error".
 
 ## Risks / Trade-offs
 
@@ -65,19 +65,21 @@ Only record what the proposal does not already say.
 
 ## Traceability
 
-Single home for requirement -> scenario -> task -> test mapping (validation rejects a Traceability section inside spec.md deltas). Scenario and test IDs are in `tests.md`.
+Single home for requirement -> scenario -> task -> test mapping (validation rejects a Traceability section inside spec.md deltas). Test IDs are defined in `tests.md`.
 
 ### help-route-context
-- Proposal element (resolver matching dynamic segments) -> Requirement: Match pathnames to article route patterns
-- Proposal element (role-prioritized primary/secondary) -> Requirement: Rank results by exactness and active role
-- Proposal element (deterministic for every app route) -> Requirement: Resolve deterministically for every app route
-- Design Decisions 1, 2 -> Match requirement; Decision 3 -> Rank requirement; Decisions 1, 5 -> Deterministic requirement
-- Requirement -> Task(s): Match -> 1; Rank -> 2; Deterministic -> 3
+
+- Match pathnames to article route patterns -> scenarios: Dynamic segment matches wildcard, Query string and trailing slash ignored, Segment count mismatch does not match, Root path matches literally, Unmatched route returns empty result -> task 1 -> T1-T4, T27
+- Rank results by exactness and active role -> scenarios: More specific pattern wins, Equal rank ties break by order then slug, DM outranks player article on same route, Other-role article hidden, Admin article hidden from non-admin, Secondary is capped -> task 2 -> T5-T9, T28
+- Resolve deterministically for every app route -> scenarios: Result independent of input order, Every app route resolves without error -> task 3 -> T10, T11
+- Resolver performance budget -> scenario: Latency budget -> task 3 -> T12
 
 ### help-content-integrity
-- Proposal element (Zod frontmatter) -> Requirement: Validate frontmatter against the schema
-- Proposal element (related/internal links) -> Requirement: Resolve related slugs and internal help links
-- Proposal element (real app routes) -> Requirement: Map route patterns to real app routes
-- Proposal element (brand voice, uniqueness) -> Requirements: Enforce brand voice; Enforce unique slugs and orders
-- Design Decisions 4, 5 -> all requirements
-- Requirement -> Task(s): Frontmatter -> 4; Links -> 4; Routes -> 5; Voice -> 6; Uniqueness -> 6; Unit suite -> 7
+
+- Validate frontmatter -> scenarios: Valid article passes, Invalid frontmatter fails -> task 4 -> T13, T14
+- Resolve related slugs and internal help links -> scenarios: Broken related slug fails, Broken anchor fails, Frontmatter anchor key resolves, Valid link passes -> task 4 -> T15-T17, T29
+- Map route patterns to real app routes -> scenarios: Unknown route pattern fails, Unsupported app directory fails loudly, Real route passes -> task 5 -> T18, T19, T30
+- Enforce brand voice -> scenarios: Emoji fails, Exclamation mark fails -> task 6 -> T20, T21
+- Enforce unique slugs and orders -> scenarios: Duplicate slug fails, Duplicate order in category fails, Same order in different categories passes -> task 6 -> T22-T24
+- Run in the unit suite on real content -> scenario: Suite runs in unit pattern -> task 7 -> T25
+- Actionable failure output -> scenario: Message includes path and value -> task 7 -> T26

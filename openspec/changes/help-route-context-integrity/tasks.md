@@ -18,11 +18,11 @@ Ownership: Implementer: Claude (apply agent) | Reviewer(s): pr-review-toolkit:re
 Write the failing test first for each item.
 
 - [ ] Mark issue #898 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Add `lib/help/routeContext.ts` pattern matching and path normalization — verify: `npx jest tests/unit/help/routeContext.test.ts`; tests: T1, T2, T3, T4
-- [ ] 2. Add ranking and role filtering with secondary cap — verify: `npx jest tests/unit/help/routeContext.test.ts`; tests: T5, T6, T7, T8, T9
+- [ ] 1. Add `lib/help/routeContext.ts` pattern matching and path normalization — verify: `npx jest tests/unit/help/routeContext.test.ts`; tests: T1, T2, T3, T4, T27
+- [ ] 2. Add ranking and role filtering with secondary cap — verify: `npx jest tests/unit/help/routeContext.test.ts`; tests: T5, T6, T7, T8, T9, T28
 - [ ] 3. Add determinism, app-route sweep and performance tests — verify: `npx jest tests/unit/help/routeContext.test.ts`; tests: T10, T11, T12
-- [ ] 4. Add `tests/unit/help/integrityRules.ts` frontmatter, related and internal-link rules (reuse #897 schema and anchor helper) — verify: `npx jest tests/unit/help/contentIntegrity.test.ts`; tests: T13, T14, T15, T16, T17
-- [ ] 5. Add app route enumeration and route rule — verify: `npx jest tests/unit/help/contentIntegrity.test.ts`; tests: T18, T19
+- [ ] 4. Add `tests/unit/help/integrityRules.ts` frontmatter, related and internal-link rules (reuse #897 schema and anchor helper) — verify: `npx jest tests/unit/help/contentIntegrity.test.ts`; tests: T13, T14, T15, T16, T17, T29
+- [ ] 5. Add app route enumeration and route rule — verify: `npx jest tests/unit/help/contentIntegrity.test.ts`; tests: T18, T19, T30
 - [ ] 6. Add brand-voice and uniqueness rules — verify: `npx jest tests/unit/help/contentIntegrity.test.ts`; tests: T20, T21, T22, T23, T24
 - [ ] 7. Wire `tests/unit/help/contentIntegrity.test.ts` over real `content/help` with failing fixtures per rule; confirm it runs in `npm run test:unit` and passes with zero articles — verify: `npm run test:unit`; tests: T25, T26
 

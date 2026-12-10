@@ -17,7 +17,7 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T6 (task 2, scenario: DM outranks player article on same route): `isDM` true picks the dm article, false picks the player article
 - [ ] T7 (task 2, scenario: Admin article hidden from non-admin): admin article excluded unless `isAdmin`
 - [ ] T8 (task 2, scenario: Secondary is capped): five matches yield one primary and two secondary
-- [ ] T9 (task 2, scenario: DM outranks player article on same route): equal specificity and role tie breaks by `order` then `slug`
+- [ ] T9 (task 2, scenario: Equal rank ties break by order then slug): equal specificity and role tie breaks by `order` then `slug`
 - [ ] T10 (task 3, scenario: Result independent of input order): shuffled article input gives identical output
 - [ ] T11 (task 3, scenario: Every app route resolves without error): every enumerated `app/` route, DM and non-DM, returns a result object
 - [ ] T12 (task 3, scenario: Latency budget): mean call time under 1 ms for 100 articles over 1000 calls
@@ -32,6 +32,10 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T21 (task 6, scenario: Exclamation mark fails): summary ending in `!` is reported
 - [ ] T22 (task 6, scenario: Duplicate slug fails): two `dm/quickstart` articles are reported
 - [ ] T23 (task 6, scenario: Duplicate order in category fails): same `order` in `dm/` is reported
-- [ ] T24 (task 6, scenario: Duplicate order in category fails): same `order` in different categories passes
+- [ ] T24 (task 6, scenario: Same order in different categories passes): same `order` in different categories passes
 - [ ] T25 (task 7, scenario: Suite runs in unit pattern): `npm run test:unit` executes the suite and every rule has a failing-fixture case
-- [ ] T26 (task 7, scenario: Actionable failure output): violation messages include file path and offending value
+- [ ] T26 (task 7, scenario: Message includes path and value): violation messages include file path and offending value
+- [ ] T27 (task 1, scenario: Root path matches literally): `/` matches only the `/` pattern, no redirect followed
+- [ ] T28 (task 2, scenario: Other-role article hidden): dm-only hidden for non-DM, player-only hidden for DM
+- [ ] T29 (task 4, scenario: Frontmatter anchor key resolves): link to an `anchors` key with no heading passes
+- [ ] T30 (task 5, scenario: Unsupported app directory fails loudly): `app/@slot` throws naming the directory

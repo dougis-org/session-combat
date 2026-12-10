@@ -22,7 +22,7 @@ The system SHALL fail the integrity suite when any file under `content/help/**/*
 
 ### Requirement: Resolve related slugs and internal help links
 
-The system SHALL fail when a `related` slug or an internal `/help/<slug>` or `/help/<slug>#<anchor>` link in an article body does not resolve to an existing article and, when given, an existing anchor.
+The system SHALL fail when a `related` slug or an internal `/help/<slug>` or `/help/<slug>#<anchor>` link in an article body does not resolve to an existing article and, when given, an anchor that is a rendered heading id or a frontmatter `anchors` key of that article.
 
 #### Scenario: Broken related slug fails
 
@@ -35,6 +35,12 @@ The system SHALL fail when a `related` slug or an internal `/help/<slug>` or `/h
 - **Given** a body link `/help/dm/quickstart#nope` where the article has no such anchor
 - **When** the link rule runs
 - **Then** a violation names the link
+
+#### Scenario: Frontmatter anchor key resolves
+
+- **Given** a link to `#hp-shortcuts` where the article has that `anchors` key but no such heading
+- **When** the link rule runs
+- **Then** it reports zero violations
 
 #### Scenario: Valid link passes
 
@@ -51,6 +57,12 @@ The system SHALL fail when an article `routes` entry does not equal a route temp
 - **Given** an article route `/campaigns/*/nonexistent`
 - **When** the route rule runs
 - **Then** a violation names the pattern
+
+#### Scenario: Unsupported app directory fails loudly
+
+- **Given** an `app/@slot` parallel-route directory exists
+- **When** route enumeration runs
+- **Then** it throws naming the directory
 
 #### Scenario: Real route passes
 
@@ -88,7 +100,13 @@ The system SHALL fail when two articles share a slug, or share an `order` value 
 
 - **Given** two `dm/` articles with `order` 1
 - **When** the uniqueness rule runs
-- **Then** a violation names both; equal orders in different categories pass
+- **Then** a violation names both articles
+
+#### Scenario: Same order in different categories passes
+
+- **Given** a `dm/` article and a `player/` article both with `order` 1
+- **When** the uniqueness rule runs
+- **Then** it reports zero violations
 
 ### Requirement: Run in the unit suite on real content
 
@@ -102,9 +120,9 @@ The system SHALL execute all rules against the real `content/help` articles insi
 
 ### Requirement: Actionable failure output
 
-The system SHALL report the file path and offending value for every violation.
+The system SHALL report the file path and offending value for every violation, so authors fix it without debugging. Functional scenarios above already name the file; this adds the value.
 
-#### Scenario: Actionable failure output
+#### Scenario: Message includes path and value
 
 - **Given** any rule violation
 - **When** the suite fails
