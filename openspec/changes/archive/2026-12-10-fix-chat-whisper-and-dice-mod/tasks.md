@@ -10,7 +10,7 @@ Ownership: Implementer: Claude (agent) | Reviewer(s): human maintainer | Require
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required, and wait
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required, and wait
 
 ## Execution
 
@@ -27,20 +27,20 @@ Reuse existing project code before writing new logic.
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and apply clearly-correct findings, then re-run tests
+- [x] Before every commit, run the `openspec-review-code` sub-agent and apply clearly-correct findings, then re-run tests
 
 ## Validation
 
-- [ ] Run `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` (move `.antigravitycli` aside with an EXIT trap; see WARNINGS.md). All must pass before any push.
-- [ ] All tasks above marked complete
+- [x] Run `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` (move `.antigravitycli` aside with an EXIT trap; see WARNINGS.md). All must pass before any push.
+- [x] All tasks above marked complete
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #910` and `Part of #896`
-- [ ] Mark issue #910 in-review
-- [ ] Run the apply skill's PR triage loop (max two fix iterations, then escalate)
-- [ ] Enable auto-merge (`--squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
-- [ ] Apply is complete only when the PR is merged with every required check passing; never waive or skip a check.
+- [x] Commit, push, open PR to `main`; body includes `Closes #910` and `Part of #896`
+- [x] Mark issue #910 in-review
+- [x] Run the apply skill's PR triage loop (max two fix iterations, then escalate)
+- [x] Enable auto-merge (`--squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
+- [x] Apply is complete only when the PR is merged with every required check passing; never waive or skip a check.
 
 Blocking: CI failure, security finding, or unresolved review comment → fix → validate locally → push → re-check.
 

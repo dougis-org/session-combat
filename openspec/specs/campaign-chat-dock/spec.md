@@ -222,3 +222,23 @@ The source implementing the `CampaignChat` dock shell, feed, composer, and dock-
   requirement's pattern (companion source-file split following the already-completed
   test-file split from issue #518)
 - Requirement → Task(s): see `openspec/changes/archive/2026-08-29-decouple-dice-roll-capability/tasks.md`, "Split CampaignChat.tsx" task group
+
+---
+
+## Requirements added by `fix-chat-whisper-and-dice-mod` (#910)
+
+### Requirement: Escape closes topmost popover first
+
+The system SHALL close only the open `MentionDropdown` when Escape is pressed while it is open, leaving the dock expanded. With no popover open, Escape SHALL collapse the dock as before.
+
+#### Scenario: Escape with dropdown open
+
+- **Given** the dock is expanded and the mention dropdown is open
+- **When** the user presses Escape in the composer
+- **Then** the dropdown closes and the `role="complementary"` dock remains
+
+#### Scenario: Second Escape collapses dock
+
+- **Given** the dropdown was just closed by Escape
+- **When** the user presses Escape again
+- **Then** the dock collapses
