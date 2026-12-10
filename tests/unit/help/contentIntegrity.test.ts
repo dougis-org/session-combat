@@ -76,6 +76,14 @@ describe("related and link rules", () => {
     expect(v.map((x) => x.value)).toEqual(["/help/dm/ghost"]);
   });
 
+  it("ignores external URLs and prose that merely contain /help/", () => {
+    const a = raw(
+      valid({ slug: "dm/other" }),
+      "See [x](https://example.com/help/dm/ghost) and /help/dm/ghost in prose.\n",
+    );
+    expect(checkInternalLinks(toParsed([target, a]))).toEqual([]);
+  });
+
   it("T17 valid slug and heading anchor pass", () => {
     const a = raw(
       valid({ slug: "dm/other" }),

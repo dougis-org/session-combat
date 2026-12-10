@@ -65,14 +65,16 @@ export function checkRelated(articles: ParsedArticle[]): Violation[] {
   );
 }
 
-const HELP_LINK = /\/help\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)(?:#([A-Za-z0-9_-]+))?/g;
+/** Markdown link destinations only (`](/help/...)`), so external URLs and prose are ignored. */
+const HELP_LINK = /\]\(\/help\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)(?:#([A-Za-z0-9_-]+))?\)/g;
 
 export function checkInternalLinks(articles: ParsedArticle[]): Violation[] {
   const bySlug = new Map(articles.map((a) => [a.meta.slug, a]));
   const out: Violation[] = [];
   for (const a of articles) {
     for (const m of a.body.matchAll(HELP_LINK)) {
-      const [link, slug, anchor] = m;
+      const [, slug, anchor] = m;
+      const link = `/help/${slug}${anchor ? `#${anchor}` : ""}`;
       const target = bySlug.get(slug);
       if (!target) {
         out.push(violation("link", a.file, link, "link targets an unknown help article"));
