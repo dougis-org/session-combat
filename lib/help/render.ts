@@ -97,14 +97,16 @@ function rehypeHelp() {
       if (node.tagName === "a") {
         const href = node.properties?.href;
         if (typeof href === "string") {
+          const lower = href.toLowerCase();
+          const isHttps = lower.startsWith("https:");
           const ok =
             href.startsWith("/help/") ||
             href.startsWith("#") ||
-            /^https:/i.test(href) ||
-            /^mailto:/i.test(href);
+            isHttps ||
+            lower.startsWith("mailto:");
           if (!ok) {
             delete node.properties.href;
-          } else if (/^https:/i.test(href)) {
+          } else if (isHttps) {
             node.properties.rel = ["noopener", "noreferrer"];
           }
         }

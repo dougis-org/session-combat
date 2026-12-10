@@ -1,24 +1,15 @@
 /** @jest-environment node */
-import fs from "fs";
-import path from "path";
+import { getAllArticles } from "@/lib/help/registry";
 import { HELP_TOPIC_IDS, findTopicDrift } from "@/lib/help/topics";
-
-function slugsOnDisk(dir: string, base = dir): string[] {
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .flatMap((e) => {
-      const abs = path.join(dir, e.name);
-      if (e.isDirectory()) return slugsOnDisk(abs, base);
-      if (!e.name.endsWith(".md")) return [];
-      return [path.relative(base, abs).split(path.sep).join("/").replace(/\.md$/, "")];
-    })
-    .sort();
-}
 
 describe("HELP_TOPIC_IDS", () => {
   it("T12: matches slugs on disk", () => {
-    const onDisk = slugsOnDisk(path.join(process.cwd(), "content/help"));
-    expect([...HELP_TOPIC_IDS].sort()).toEqual(onDisk);
+    const onDisk = getAllArticles().map((a) => a.slug);
+    expect(findTopicDrift(HELP_TOPIC_IDS, onDisk)).toEqual({
+      missing: [],
+      extra: [],
+    });
+    expect([...HELP_TOPIC_IDS].sort()).toEqual([...onDisk].sort());
   });
 
   it("T12: drift detection names the missing slug", () => {

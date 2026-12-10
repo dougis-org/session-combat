@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import fs from "fs";
-import path from "path";
 import { createHelpSearch } from "@/lib/help/search";
 import type { HelpSearchEntry } from "@/lib/help/types";
 import { clearHelpRegistryCache, getSearchIndex } from "@/lib/help/registry";
@@ -40,7 +39,7 @@ describe("getSearchIndex", () => {
 
 describe("search module", () => {
   it("T14: imports only fuse.js and local types", () => {
-    const src = fs.readFileSync(path.join(process.cwd(), "lib/help/search.ts"), "utf8");
+    const src = fs.readFileSync("lib/help/search.ts", "utf8");
     const specs = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
     for (const s of specs) {
       expect(["fuse.js", "./types"]).toContain(s);
