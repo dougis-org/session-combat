@@ -150,6 +150,7 @@ export function CombatantCard(props: CombatantCardProps) {
             statImmunities={combatant.damageImmunities ?? []}
             statResistances={combatant.damageResistances ?? []}
             statVulnerabilities={combatant.damageVulnerabilities ?? []}
+            conditionImmunities={combatant.conditionImmunities ?? []}
             selectedDamageType={hp.selectedDamageType}
             onUpdate={onUpdate}
           />

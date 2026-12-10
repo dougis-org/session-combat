@@ -5,11 +5,26 @@ import type { ActiveDamageEffect, CombatantState } from '@/lib/types';
 import { mergeActiveDamageEffects, removeActiveDamageEffects } from '@/lib/utils/combat';
 import { DAMAGE_TYPE_GROUPS, DAMAGE_EFFECT_PRESETS, DamageType } from '@/lib/constants';
 
+/** Display-only normalisation: trim, drop blanks, dedupe case-insensitively (first spelling wins). */
+function normalizeConditionImmunities(values: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of values) {
+    const name = raw.trim();
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    result.push(name);
+  }
+  return result;
+}
+
 export function DamageEffectsPanel({
   activeEffects,
   statImmunities,
   statResistances,
   statVulnerabilities,
+  conditionImmunities = [],
   selectedDamageType,
   onUpdate,
 }: {
@@ -17,6 +32,7 @@ export function DamageEffectsPanel({
   statImmunities: DamageType[];
   statResistances: DamageType[];
   statVulnerabilities: DamageType[];
+  conditionImmunities?: string[];
   selectedDamageType: DamageType | '';
   onUpdate: (updates: Partial<CombatantState>) => void;
 }) {
@@ -29,6 +45,11 @@ export function DamageEffectsPanel({
         {statImmunities.map(t => (
           <span key={`imm-${t}`} className="text-xs bg-purple-900 text-purple-200 px-1.5 py-0.5 rounded font-semibold" title="Immunity (from stats)">
             IMM: {t}
+          </span>
+        ))}
+        {normalizeConditionImmunities(conditionImmunities).map(name => (
+          <span key={`cond-imm-${name.toLowerCase()}`} data-testid="condition-immunity-chip" className="text-xs bg-sky-900 text-sky-200 px-1.5 py-0.5 rounded font-semibold" title="Condition immunity">
+            COND IMM: {name}
           </span>
         ))}
         {statResistances.map(t => (
