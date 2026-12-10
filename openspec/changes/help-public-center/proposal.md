@@ -10,10 +10,10 @@
   - Current: `/help` does not exist; the NavBar `?` opens only the feedback email form.
   - Desired: statically rendered, public `/help` and `/help/[...slug]` pages with search, role filter, quickstart cards, Diataxis browse, sidebar nav, "On This Page" TOC, workflow prev/next, related guides and a feedback trigger.
 - Constraints, assumptions, edge cases:
-  - Blocked by #897 and #898. Assumed contract from `docs/help-platform-plan.md` (not yet merged): `lib/help/registry.ts` exports `getAllArticles`, `getArticleBySlug` (returns meta, sanitized HTML and a `headings` list), `getArticlesByRole`; a client-safe search bundle with a role-aware (`all | dm | player`) `fuse.js` helper. Apply must adapt to the merged signatures without changing behavior defined here.
+  - Blocked by #897 and #898. Assumed contract (from issues #897/#898 and the plan in PR #913, branch `docs/help-platform-plan`, `docs/help-platform-plan.md`; neither merged yet): `lib/help/registry.ts` exports `getAllArticles(): HelpArticleMeta[]`, `getArticleBySlug(slug: string)` (meta + sanitized `html` + `headings: {id, text, level}[]`), `getArticlesByRole(role)`; `HelpArticleMeta` has `slug,title,summary,roles,kind,order,related`; a client-safe search bundle plus a `fuse.js` helper filtering by `all | dm | player`. Apply must adapt to the merged signatures without changing behavior defined here.
   - Routes must NOT use `ProtectedRoute` and must not require `useAuth` to render content; the root layout's NavBar/providers still mount, as on `/login`.
   - Unknown slugs must 404 (no dynamic fallback); shell content is static at build time with no DB access.
-  - `shared`-only articles show no role badge; `admin` articles show an `Admin` badge.
+  - Articles whose roles are only `admin` are never published on the public help routes; mixed-role articles (e.g. `dm` + `admin`) are public and show an `Admin` badge. `shared`-only articles show no role badge; `admin` articles show an `Admin` badge.
   - Quickstart cards link to slugs `dm/quickstart` and `player/quickstart`; a missing quickstart article hides that card rather than breaking the page.
   - Visual rules come from `docs/design-system/README.md`: Tailwind dark stack, IBM Plex via the existing font variables, semantic role accents, zero emoji.
 
@@ -61,6 +61,8 @@
 
 - Should `shared`-role articles appear under both DM and Player filters? Assumption: yes (shared matches any role filter). Needed from: issue owner; blocker for apply: no.
 - Exact `headings` and search-helper names from #897. Needed from: #897 implementation; blocker for apply: no (adapt on apply).
+
+- Should admin-only articles be hidden from the public Help Center? Assumption: yes (excluded from landing, search, sidebar and static params, so they 404 publicly). Needed from: issue owner; blocker for apply: no.
 
 ## Change Control
 

@@ -20,7 +20,7 @@
 
 ### Decision 2: `lib/help/navigation.ts` pure helper layer
 
-- Chosen: pure functions `groupByKind`, `buildSidebar`, `getWorkflowNeighbors`, `getRelatedArticles`, `filterByRole` over the article metadata list. Prev/next: workflow-kind articles sharing the same first slug segment, sorted by `order` then slug; non-workflow articles have none. Related: resolve `related` slugs, drop unknown, preserve order. `shared` matches every role filter. Alternative: inline logic in components — rejected (hard to unit test, duplicates between landing and sidebar).
+- Chosen: pure functions `groupByKind`, `buildSidebar`, `getWorkflowNeighbors`, `getRelatedArticles`, `filterByRole` over the article metadata list. Prev/next: workflow-kind articles sharing the same first slug segment, sorted by `order` then slug; non-workflow articles have none. Related: resolve `related` slugs, drop unknown, preserve order. `shared` matches every role filter; `isPublic` drops articles whose roles are only `admin` from every listing and from static params (scenarios "Admin-only articles hidden", "Static params cover all articles"). Alternative: inline logic in components — rejected (hard to unit test, duplicates between landing and sidebar).
 - Proposal element addressed: Diataxis browse, sidebar, steppers, related guides.
 - Requirements and testability: functional; unit tests on the helper (scenarios "Browse groups by kind", "Role filter narrows articles", "Workflow stepper neighbors", "Related guides resolve").
 
@@ -44,8 +44,9 @@
 
 ### Decision 6: Testing strategy
 
-- Chosen: Jest unit/component tests under `tests/unit/help/` and `tests/unit/components/help/`; one Playwright spec `tests/e2e/help-center.spec.ts`, run on a free port (never 3000) via `PLAYWRIGHT_PORT`-style config already used by the repo.
-- Requirements and testability: scenarios "Public access without sign-in", "Search ranks results", "Role switcher filters".
+- Chosen: Jest unit/component tests under `tests/unit/help/` and `tests/unit/components/help/`; one Playwright spec `tests/e2e/help-center.spec.ts` using the per-directory port from `getDirectoryBasePort` (`tests/shared/port`) as wired in `playwright.config.ts` (never port 3000); post-build script `scripts/check-help-build.js` asserts static article routes in `.next/prerender-manifest.json` and no `unified`/`remark`/`gray-matter` in `.next/static/chunks`.
+- Proposal element addressed: acceptance criteria (E2E smoke for navigation, role filtering, search; desktop and mobile).
+- Requirements and testability: scenarios "Public access without sign-in", "Search ranks results", "Role switcher filters", "Articles prerendered", "No Markdown parser in the client bundle".
 
 ## Risks / Trade-offs
 

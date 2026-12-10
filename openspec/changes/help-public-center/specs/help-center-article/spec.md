@@ -16,9 +16,9 @@ The system SHALL serve `/help/[...slug]` without authentication, generate one st
 
 #### Scenario: Static params cover all articles
 
-- **Given** N articles in the registry
+- **Given** N public articles in the registry plus one `admin`-only article
 - **When** `generateStaticParams` runs
-- **Then** it returns N entries whose `slug` arrays joined by `/` equal each article slug
+- **Then** it returns N entries whose `slug` arrays joined by `/` equal each public article slug and omit the admin-only one
 
 #### Scenario: Metadata from article
 
@@ -144,24 +144,15 @@ The system SHALL expose labelled, keyboard-operable landmarks and controls on he
 - **When** the accessibility tree is inspected
 - **Then** the sidebar and TOC are `nav` landmarks with distinct accessible names and the article body is within `main`
 
-### Requirement: Performance budget
-
-The system SHALL keep help pages statically generated and free of server-only parsing code in client bundles.
-
-#### Scenario: Articles prerendered
-
-- **Given** the production build output
-- **When** the route manifest is read
-- **Then** each article path is listed as statically generated (not server-rendered on demand)
-
 ### Requirement: Requirement-to-task traceability
 
 The change SHALL keep every requirement mapped to design decisions, tasks and tests.
 
 #### Scenario: Traceability map
 
-- **Given** Proposal element -> Requirement: static params/metadata/public -> Articles are public and statically generated; sidebar -> Category sidebar navigation; TOC -> On This Page table of contents; role badges -> Role badges; prev/next and related -> Workflow stepper and related guides; feedback -> Feedback trigger; design system/mobile -> Responsive design-system layout
-- **And** Design decision -> Requirement: Decision 1 -> Articles public/static; Decision 2 -> Sidebar, Stepper/related; Decision 4 -> TOC, Responsive; Decision 5 -> Role badges, Feedback
-- **And** Requirement -> Task(s): Public/static -> 5, 6; Sidebar -> 1, 4; TOC -> 4; Role badges -> 4; Stepper/related -> 1, 4; Feedback -> 4; Responsive -> 2, 4, 6
+- **Given** proposal element -> requirement: static params/metadata/public -> Articles are public and statically generated; sidebar -> Category sidebar navigation; TOC -> On This Page table of contents; role badges -> Role badges; prev/next and related -> Workflow stepper and related guides; feedback -> Feedback trigger; design system/mobile -> Responsive design-system layout
+- **And** design decision -> requirement: Decision 1 -> Articles public/static; Decision 2 -> Sidebar, Stepper/related; Decision 4 -> TOC, Responsive, Accessible semantics; Decision 5 -> Role badges, Feedback
+- **And** requirement -> task: Public/static -> 5, 6, 7; Sidebar -> 1, 4; TOC -> 4; Role badges -> 4; Stepper/related -> 1, 4; Feedback -> 4; Responsive -> 2, 4, 6; Accessible semantics -> 4
+- **And** prerender and bundle budgets: See functional scenario: Static params cover all articles, and the Performance budget requirement in `help-center-landing` (task 7)
 - **When** tasks.md and tests.md are reviewed
 - **Then** each requirement has at least one task and test case

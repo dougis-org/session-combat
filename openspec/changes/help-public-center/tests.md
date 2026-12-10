@@ -23,7 +23,7 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T12 (task 3, scenario: Role switcher state is exposed): `aria-pressed` reflects selection
 - [ ] T13 (task 3, scenario: Quickstart cards link): both cards have correct hrefs
 - [ ] T14 (task 3, scenario: Missing quickstart hides card): absent article omits card, no error
-- [ ] T15 (task 3, scenario: Browse groups by kind): four labelled sections rendered (also scenario: Landing metadata via `generateMetadata` test in `tests/unit/help/helpLanding.metadata.test.ts`)
+- [ ] T15 (task 3, scenario: Browse groups by kind): four labelled sections rendered
 - [ ] T16 (task 4, scenario: Sidebar lists categories): sidebar groups non-empty kinds with links
 - [ ] T17 (task 4, scenario: Current article marked): only current entry has `aria-current="page"`
 - [ ] T18 (task 4, scenario: TOC links to headings): TOC anchors match heading ids
@@ -33,7 +33,7 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T22 (task 4, scenario: Workflow stepper neighbors): stepper renders Previous/Next links; none at start
 - [ ] T23 (task 4, scenario: Related guides resolve): footer lists existing only
 - [ ] T24 (task 4, scenario: Feedback trigger opens modal): click opens `FeedbackModal`, close restores focus
-- [ ] T25 (task 4, scenarios: No emoji in chrome, Landmarks and TOC semantics): chrome text has no emoji; sidebar/TOC are distinct named `nav` landmarks
+- [ ] T25 (task 4, scenarios: No emoji in chrome, Landmarks and TOC semantics; requirement: Accessible semantics): chrome text has no emoji; sidebar/TOC are distinct named `nav` landmarks
 - [ ] T26 (task 5, scenario: Static params cover all articles): N entries mapping to slugs
 - [ ] T27 (task 5, scenario: Metadata from article): title contains T, description equals S
 - [ ] T28 (task 5, scenario: Unknown slug returns 404): `notFound` invoked
@@ -42,5 +42,9 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T31 (task 6, scenario: Search ranks results): e2e search returns and opens a result
 - [ ] T32 (task 6, scenario: Role switcher filters): e2e role filter narrows list
 - [ ] T33 (task 6, scenario: Mobile layout collapses navigation): 375px viewport has no horizontal scroll and disclosure navigates
-- [ ] T34 (task 6, scenario: Articles prerendered): `npm run build` route output lists article paths as static
-- [ ] T35 (task 6, scenario: No Markdown parser in the client bundle): client chunk check finds no `unified`/`remark`/`gray-matter`
+- [ ] T34 (task 7, scenario: Articles prerendered): `npm run build` route output lists article paths as static
+- [ ] T35 (task 7, scenario: No Markdown parser in the client bundle): client chunk check finds no `unified`/`remark`/`gray-matter`
+- [ ] T36 (task 3, scenario: Landing metadata): `tests/unit/help/helpLanding.metadata.test.ts` asserts title contains "Help" and non-empty description
+- [ ] T37 (task 3, scenario: Search is keyboard operable and labelled): search input has accessible name, role buttons focusable, results in DOM order
+- [ ] T38 (tasks 1 and 3, scenario: Admin-only articles hidden): `isPublic` and landing exclude admin-only, keep mixed-role
+- [ ] T39 (task 5, scenario: Static params cover all articles): admin-only article omitted from params and its page 404s

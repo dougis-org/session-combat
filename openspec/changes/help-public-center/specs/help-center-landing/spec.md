@@ -58,6 +58,16 @@ The system SHALL provide a role switcher with `All`, `Dungeon Master` and `Playe
 - **When** a role option is selected
 - **Then** that button has `aria-pressed="true"` and the others `aria-pressed="false"`
 
+### Requirement: Admin-only articles are not published
+
+The system SHALL exclude articles whose roles are only `admin` from the landing, search results and browse sections; mixed-role articles remain listed.
+
+#### Scenario: Admin-only articles hidden
+
+- **Given** one `admin`-only article and one `dm`+`admin` article
+- **When** `/help` renders with role `All` and the user searches for either title
+- **Then** only the `dm`+`admin` article is listed
+
 ### Requirement: Role quickstart cards
 
 The system SHALL show "DM Quickstart" and "Player Quickstart" hero cards linking to `/help/dm/quickstart` and `/help/player/quickstart`, omitting a card whose article does not exist.
@@ -116,8 +126,8 @@ The change SHALL keep every requirement mapped to design decisions, tasks and te
 
 #### Scenario: Traceability map
 
-- **Given** Proposal element -> Requirement: public routes -> Landing page is public and statically rendered; search -> Search help articles; role switcher -> Role switcher filters content; quickstart cards -> Role quickstart cards; Diataxis browse -> Browse by Diataxis kind
-- **And** Design decision -> Requirement: Decision 1 -> Landing public/static; Decision 2 -> Browse, Role switcher; Decision 3 -> Search, Role switcher, Quickstart
-- **And** Requirement -> Task(s): Landing public/static -> 3, 5, 6; Search -> 1, 3, 6; Role switcher -> 1, 3, 6; Quickstart -> 3; Browse -> 1, 3
+- **Given** proposal element -> requirement: public routes -> Landing page is public and statically rendered; search -> Search help articles; role switcher -> Role switcher filters content; admin exposure -> Admin-only articles are not published; quickstart -> Role quickstart cards; Diataxis browse -> Browse by Diataxis kind
+- **And** design decision -> requirement: Decision 1 -> Landing public/static, Performance budget; Decision 2 -> Browse, Role switcher, Admin-only; Decision 3 -> Search, Role switcher, Quickstart, Accessible semantics
+- **And** requirement -> task: Landing public/static -> 3, 5, 6; Search -> 1, 3, 6; Role switcher -> 1, 3, 6; Admin-only -> 1, 3; Quickstart -> 3; Browse -> 1, 3; Performance budget -> 7; Accessible semantics -> 3
 - **When** tasks.md and tests.md are reviewed
 - **Then** each requirement has at least one task and test case
