@@ -7,7 +7,7 @@
 - Problem statement: Clicking `?` in `NavBar` opens only the bug/feature email form (`FeedbackModal`), so there is no 1-click path to contextual help, and `UserMenu` has no help or feedback entries.
 - Why now / impact: #902 delivers `HelpProvider` and `HelpDrawer`; without wiring them into the shell they are unreachable by mouse. Phase 2 of #896 depends on this entry point.
 - Current vs desired behavior: Today `?` (`data-testid="feedback-button"`, `aria-label="Send feedback"`) opens `FeedbackModal`. Desired: `?` opens the contextual `HelpDrawer`; `Help Center` and `Send Feedback` entries exist in `UserMenu`; feedback stays reachable in <= 2 clicks.
-- Constraints, assumptions, edge cases: Hard gate: #902 MUST be merged before apply starts. Depends on the #902 contract (`useHelp()` exposing `openHelp`, `openFeedback`, drawer state), which merges first. `NavBar` stays auth-gated, so the control is hidden when unauthenticated or loading. `FeedbackModal` behavior and API are unchanged.
+- Constraints, assumptions, edge cases: Hard gates: #902 and #899 (which delivers `/help`) MUST be merged before apply starts, so the Help Center item never links to a missing page. Depends on the #902 contract (`useHelp()` exposing `openHelp`, `openFeedback`, drawer state), which merges first. `NavBar` stays auth-gated, so the control is hidden when unauthenticated or loading. `FeedbackModal` behavior and API are unchanged.
 
 ## Scope
 
@@ -39,7 +39,7 @@
 
 #### Modified Capabilities
 
-- None. The `?`-opens-`FeedbackModal` and single-item-menu requirements in `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` are superseded by the new capability; their live specs are malformed delta text, so they are reconciled by hand at archive (see Open Questions).
+- None as formal deltas. Existing capabilities affected and superseded by `help-entry-points`: `feedback-help-menu` (requirement "ADDED FeedbackModal opens on help button click": `?` now opens HelpDrawer) and `user-account-menu` (requirement "ADDED Account menu exposes logout": menu now has more than one item; "MODIFIED Navigation bar authenticated controls" notes the `?` feedback button). Their live headers carry a literal `ADDED`/`MODIFIED` prefix, so exact-match MODIFIED deltas cannot validate; they are hand-reconciled at archive (tasks.md Workflow follow-up).
 
 ## Risks
 

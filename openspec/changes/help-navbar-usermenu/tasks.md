@@ -49,3 +49,4 @@ Blocking: CI failure, security finding, or unresolved review comment → fix →
 ## Workflow follow-up
 
 - At archive, hand-merge (`--skip-specs`) `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` so they no longer say `?` opens `FeedbackModal` or that the account menu has a single item
+- At archive, confirm `openspec/specs/help-entry-points/spec.md` exists with all four requirements promoted from this change (new capability), with `design.md` references repointed to the archived path
