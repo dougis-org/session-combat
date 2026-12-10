@@ -5,6 +5,18 @@ import Link from 'next/link';
 import { Modal } from './Modal';
 import type { CampaignWithMembership } from '@/lib/storage/campaignRepo';
 
+function isActiveCampaign(value: unknown): value is CampaignWithMembership {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    candidate.id.length > 0 &&
+    typeof candidate.name === 'string' &&
+    candidate.status === 'active' &&
+    candidate.memberStatus === 'active'
+  );
+}
+
 export function ActiveCampaignBanner() {
   const [campaigns, setCampaigns] = useState<CampaignWithMembership[]>([]);
   const [dismissed, setDismissed] = useState(() => {
@@ -27,11 +39,10 @@ export function ActiveCampaignBanner() {
         if (!res.ok) throw new Error('Network response was not ok');
         return res.json();
       })
-      .then((data) => {
+      .then((data: unknown) => {
         if (isMounted) {
-          const list: CampaignWithMembership[] = Array.isArray(data) ? data : [];
-          const activeCampaigns = list
-            .filter((c) => c.status === 'active' && c.memberStatus === 'active')
+          const activeCampaigns = (Array.isArray(data) ? data : [])
+            .filter(isActiveCampaign)
             .sort((a, b) => Number(b.memberRole === 'dm') - Number(a.memberRole === 'dm'));
           setCampaigns(activeCampaigns);
           setLoading(false);

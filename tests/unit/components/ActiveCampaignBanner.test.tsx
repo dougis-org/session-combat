@@ -168,4 +168,25 @@ describe('ActiveCampaignBanner', () => {
     expect(links[0]).toHaveAttribute('href', '/campaigns/d/combat');
     expect(links[1]).toHaveAttribute('href', '/campaigns/p/combat');
   });
+
+  it('ignores malformed array elements without breaking valid active campaigns', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        null,
+        'invalid',
+        { status: 'active', memberStatus: 'active', name: 'Missing Id' },
+        { id: '', name: 'Empty Id', status: 'active', memberStatus: 'active' },
+        { id: 'bad-name', name: 123, status: 'active', memberStatus: 'active' },
+        { id: 'valid', name: 'Valid Camp', status: 'active', memberRole: 'dm', memberStatus: 'active' },
+      ],
+    });
+
+    render(<ActiveCampaignBanner />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Valid Camp')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/campaigns/valid/combat');
+  });
 });

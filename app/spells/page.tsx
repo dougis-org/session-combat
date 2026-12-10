@@ -154,6 +154,7 @@ function SpellCard({
   spell: SpellTemplate;
 }) {
   const [showDetails, setShowDetails] = useState(false);
+  const [showConcentrationTip, setShowConcentrationTip] = useState(false);
 
   return (
     <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
@@ -162,8 +163,29 @@ function SpellCard({
           <div className="flex items-center gap-2">
             <h3 className="text-xl font-semibold">{spell.name}</h3>
             {spell.concentration && (
-              <span title="Concentration" className="px-2 py-1 bg-yellow-600 text-xs rounded">
-                C
+              <span className="relative inline-flex items-center group">
+                <button
+                  type="button"
+                  title="Concentration"
+                  aria-label="Concentration"
+                  aria-expanded={showConcentrationTip}
+                  onClick={() => setShowConcentrationTip((prev) => !prev)}
+                  onBlur={() => setShowConcentrationTip(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setShowConcentrationTip(false);
+                  }}
+                  className="px-2 py-1 bg-yellow-600 text-xs rounded cursor-help focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                >
+                  C
+                </button>
+                <span
+                  role="tooltip"
+                  className={`pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-gray-100 border border-gray-700 shadow z-10 ${
+                    showConcentrationTip ? 'block' : 'hidden group-hover:block group-focus-within:block'
+                  }`}
+                >
+                  Concentration
+                </span>
               </span>
             )}
           </div>
