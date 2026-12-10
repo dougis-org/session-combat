@@ -1,7 +1,7 @@
 ## Context
 
 - `lib/preferences/schema.ts` owns `PreferenceValues`, `DEFAULT_PREFERENCES`, `KEY_VALIDATORS` (single path -> validator map used by `resolvePreferences`, `validatePreferencePatch`, `sparseKnownValues`, `partitionPreferenceDelta`) and `cloneDefaults`.
-- `lib/preferences/usePreferences.tsx` hard-codes a `PreferencePath` union and a path list for sparse merging; both must gain `help.*` or new keys will not sync.
+- `lib/preferences/usePreferences.tsx` hard-codes a `PreferencePath` union and the `ALL_PATHS` list for sparse merging (`LEGACY_KEYS` needs no `help.*` entry); both must gain `help.*` or new keys will not sync.
 - `partitionPreferenceDelta` already compares by `JSON.stringify` to the default, so an empty `dismissedTips` array is routed to `$unset` with no new code.
 - `app/api/me/preferences` validates through `validatePreferencePatch`; no route change.
 - `radix-ui` 1.8.4 is installed and used as `import { DropdownMenu } from 'radix-ui'` in `lib/components/UserMenu.tsx`.
@@ -30,7 +30,7 @@
 
 - Chosen: add `help: { showInlineHints: boolean; dismissedTips: string[] }` with defaults `true` and `[]`. `isValidDismissedTips`: array, length <= `HELP_DISMISSED_TIPS_MAX` (50), every item a string matching `^[A-Za-z0-9][A-Za-z0-9:_./#-]{0,79}$`, no duplicates. `cloneDefaults` copies the array (`[...]`) so defaults are never shared mutable state; `DEFAULT_PREFERENCES.help.dismissedTips` is frozen. Alternative: a Zod schema — rejected, file uses plain validators throughout.
 - Proposal element addressed: sparse-delta `help.*`.
-- Requirements and testability: functional; unit tests in `tests/unit/preferences/` on `validatePreferencePatch`, `resolvePreferences`, `partitionPreferenceDelta`; scenarios under `user-preferences` delta.
+- Requirements and testability: functional; unit tests in `tests/unit/lib/preferences/` on `validatePreferencePatch`, `resolvePreferences`, `partitionPreferenceDelta`; scenarios under `user-preferences` delta.
 
 ### Decision 4: Extend `usePreferences.tsx` path lists
 
@@ -40,15 +40,21 @@
 
 ### Decision 5: `useHelpHints` hook owns dismissal rules
 
-- Chosen: `lib/components/help/useHelpHints.ts` returns `{ showInlineHints, dismissedTips, isDismissed, dismissTip, resetDismissed }`. `dismissTip` ignores invalid or already-present ids and, at the cap, drops the oldest entry so a dismissal is never silently lost. Components and `/profile` share this hook. Alternative: call `setPreference` inline everywhere — rejected, duplicates cap logic.
+- Chosen: `lib/components/help/useHelpHints.ts` returns `{ showInlineHints, dismissedTips, isDismissed, dismissTip, resetDismissed }`. `dismissTip` ignores invalid or already-present ids and, at the cap, drops the oldest entry so a dismissal is never silently lost. `setPreference` takes a whole value, so the hook keeps a ref to the latest list, updated synchronously on every write, and builds each write from it; two dismissals before a re-render both persist. Lists are only ever replaced via spread/filter, never mutated, since `DEFAULT_PREFERENCES.help.dismissedTips` is frozen and `DeepPartial` widens `string[]` (confirm `npm run typecheck` in task 1). Components and `/profile` share this hook. Alternative: call `setPreference` inline everywhere — rejected, duplicates cap logic.
 - Proposal element addressed: dismissedTips, Help & Onboarding section.
-- Requirements and testability: functional; scenarios "Dismiss at cap evicts oldest", "Reset clears dismissed tips".
+- Requirements and testability: functional; scenarios "Dismiss at cap evicts oldest", "Invalid id is ignored", "Rapid dismissals both persist", "Reset dismissed tips".
+
+### Decision 5b: HelpTip dismissal by `tipId`
+
+- Chosen: optional `tipId` prop; when set, the popover shows "Dismiss tip" (calls `dismissTip`, closes) and the tip renders `null` if the id is in `help.dismissedTips`. Without `tipId` the tip is not dismissible. #905 supplies ids at call sites. Alternative: defer dismissal to #905 — rejected, it would leave `dismissedTips` unused by this change.
+- Proposal element addressed: dismissedTips.
+- Requirements and testability: functional; scenarios "Dismissed tip is not rendered", "Dismiss action hides tip".
 
 ### Decision 6: Hints off hides only non-essential surfaces
 
-- Chosen: `HelpTip` renders `null` when `showInlineHints` is false. `EmptyStateGuide` always renders title, body and CTA, but omits the "How this works" trigger. `InlineHelpLink` always renders (explicit user-visible link, not a hint).
+- Chosen: `HelpTip` renders `null` until `ready` (the provider starts from defaults, so rendering earlier would flash tips for users who turned hints off) and when `showInlineHints` is false. `EmptyStateGuide` always renders title, body and CTA, but omits the "How this works" trigger. `InlineHelpLink` always renders (explicit user-visible link, not a hint).
 - Proposal element addressed: EmptyStateGuide, InlineHelpLink, veteran-DM toggle.
-- Requirements and testability: functional; scenarios "Hints off hides tip", "Empty state keeps CTA when hints off".
+- Requirements and testability: functional; scenarios "Hints off hides tip", "No tip before preferences ready", "Empty state keeps CTA when hints off".
 
 ### Decision 7: Profile section reuses existing checkbox pattern
 
@@ -70,7 +76,7 @@
 - If CI checks (including quality gates and coverage) fail: fix in code; never waive, lower or skip.
 - If security checks fail: fix before push; escalate to the user if the gate looks wrong.
 - If required reviews are blocked/stale: re-request; escalate after the second fix iteration.
-- Escalation path and timeout: report via `hc send t1z`.
+- Escalation path and timeout: stop and report to the human owner after the second fix iteration.
 
 ## Open Questions
 

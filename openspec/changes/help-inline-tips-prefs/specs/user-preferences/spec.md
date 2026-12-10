@@ -42,6 +42,12 @@ The system SHALL persist `help.*` values only when they differ from defaults, ro
 - **When** `partitionPreferenceDelta` runs
 - **Then** both `preferences.values.help.*` fields are in `unset` and `set` is empty
 
+#### Scenario: Stored help values hydrate
+
+- **Given** the server stores `help.showInlineHints: false` and `help.dismissedTips: ["a"]`
+- **When** the provider hydrates for an authenticated user
+- **Then** `preferences.help` equals those stored values
+
 #### Scenario: Help keys round-trip through setPreference
 
 - **Given** the preferences provider with an authenticated user

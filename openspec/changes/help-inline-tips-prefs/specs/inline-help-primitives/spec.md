@@ -20,6 +20,22 @@ The system SHALL provide `HelpTip`, which takes a compile-time checked `topicId`
 - **When** `npm run typecheck` runs
 - **Then** it reports a type error on that usage
 
+### Requirement: HelpTip can be dismissed by id
+
+The system SHALL let `HelpTip` take an optional `tipId`; when set, the popover shows a "Dismiss tip" action that calls `dismissTip(tipId)` and closes, and the tip renders nothing once `tipId` is in `help.dismissedTips`.
+
+#### Scenario: Dismissed tip is not rendered
+
+- **Given** `help.dismissedTips` contains "tip-a"
+- **When** `<HelpTip tipId="tip-a" ... />` renders
+- **Then** no trigger is in the DOM
+
+#### Scenario: Dismiss action hides tip
+
+- **Given** an open `HelpTip` with `tipId="tip-a"`
+- **When** the user activates "Dismiss tip"
+- **Then** `dismissTip("tip-a")` is called once and the popover closes
+
 ### Requirement: HelpTip is keyboard accessible
 
 The system SHALL render the HelpTip trigger as a focusable button that opens on Enter or Space, closes on Escape returning focus to the trigger, and is reachable in tab order.
@@ -42,13 +58,19 @@ The system SHALL show a "Read more" action in the HelpTip popover that opens the
 
 ### Requirement: Inline hints preference gates hint surfaces
 
-The system SHALL render nothing for `HelpTip` and omit the EmptyStateGuide "How this works" trigger when `help.showInlineHints` is false, while still rendering `InlineHelpLink` and the empty-state message and CTA.
+The system SHALL render nothing for `HelpTip` until preferences are `ready` or when `help.showInlineHints` is false, and omit the EmptyStateGuide "How this works" trigger when `help.showInlineHints` is false, while still rendering `InlineHelpLink` and the empty-state message and CTA.
 
 #### Scenario: Hints off hides tip
 
 - **Given** `help.showInlineHints` is false
 - **When** a `HelpTip` renders
 - **Then** no trigger button is in the DOM
+
+#### Scenario: No tip before preferences ready
+
+- **Given** the preferences provider reports `ready` false
+- **When** a `HelpTip` renders
+- **Then** no trigger is in the DOM until `ready` is true and hints are on
 
 #### Scenario: Empty state keeps CTA when hints off
 
@@ -78,13 +100,25 @@ The system SHALL provide `InlineHelpLink`, a text link-styled button that opens 
 
 ### Requirement: Dismissed tips are tracked with bounded eviction
 
-The system SHALL expose `useHelpHints().dismissTip(id)` that appends a valid, not-yet-dismissed id to `help.dismissedTips`, and at 50 entries drops the oldest entry first.
+The system SHALL expose `useHelpHints().dismissTip(id)` that appends a valid, not-yet-dismissed id to `help.dismissedTips`, ignores invalid ids, drops the oldest entry at 50, and builds each write from the latest list so rapid calls all persist.
 
 #### Scenario: Dismiss at cap evicts oldest
 
 - **Given** `help.dismissedTips` holds 50 ids
 - **When** `dismissTip("new-id")` is called
 - **Then** the list has 50 entries, ends with "new-id" and no longer contains the former first id
+
+#### Scenario: Invalid id is ignored
+
+- **Given** any dismissed list
+- **When** `dismissTip("")` or `dismissTip("bad id!")` is called
+- **Then** no preference write occurs
+
+#### Scenario: Rapid dismissals both persist
+
+- **Given** an empty dismissed list
+- **When** `dismissTip("a")` and `dismissTip("b")` are called before a re-render
+- **Then** the final `help.dismissedTips` is `["a", "b"]`
 
 #### Scenario: Duplicate dismissal is ignored
 

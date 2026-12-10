@@ -19,7 +19,7 @@
 
 - `lib/components/help/HelpTip.tsx`: Radix `Popover` trigger, terse tip from frontmatter, optional "Read more" deep link into `HelpDrawer`.
 - `lib/components/help/InlineHelpLink.tsx` and `lib/components/help/EmptyStateGuide.tsx`.
-- `help` domain in `lib/preferences/schema.ts` and the typed path list in `lib/preferences/usePreferences.tsx`.
+- `help` domain in `lib/preferences/schema.ts`, and `PreferencePath` / `ALL_PATHS` in `lib/preferences/usePreferences.tsx`.
 - "Help & Onboarding" section in `app/profile/page.tsx`.
 - Unit tests for components, preference validation and the profile section.
 
@@ -32,7 +32,7 @@
 
 ## What Changes
 
-- New component files under `lib/components/help/` plus a small `useHelpHints` hook (reads `help.*`, exposes `dismissTip`).
+- New component files under `lib/components/help/` plus a small `useHelpHints` hook (reads `help.*`, exposes `dismissTip`); `HelpTip` takes an optional `tipId` for per-tip dismissal.
 - `PreferenceValues.help`, `DEFAULT_PREFERENCES.help`, `KEY_VALIDATORS` entries and `cloneDefaults` updated; `PreferencePath` and sparse-merge path list in `usePreferences.tsx` extended.
 - `/profile` gains a "Help & Onboarding" section (inline-hints toggle, reset dismissed tips).
 
