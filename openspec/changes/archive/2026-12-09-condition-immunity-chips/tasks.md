@@ -43,4 +43,4 @@ Blocking: CI failure, security finding, or unresolved review comment → fix →
 
 ## Post-Merge
 
-- [x] Run `/opsx:archive` (spec sync, single-commit archive via doc-branch PR with auto-merge, worktree removal, branch prune)
+- [ ] Run `/opsx:archive` (spec sync, single-commit archive via doc-branch PR with auto-merge, worktree removal, branch prune)
