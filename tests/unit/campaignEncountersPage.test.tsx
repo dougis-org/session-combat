@@ -625,6 +625,29 @@ describe('Campaign Encounters Page', () => {
       expect(container.querySelector('.bg-red-900')).toBeFalsy();
     });
 
+    it('T15 — empty state: DM sees the link/create guidance', async () => {
+      mockIsDM = { isDM: true, loading: false };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).toContain('Link an existing encounter or create a new one');
+    });
+
+    it('T15 — empty state: player sees a player message instead of DM guidance', async () => {
+      mockIsDM = { isDM: false, loading: false };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).not.toContain('Link an existing encounter');
+      expect(container.textContent).toContain('No encounters have been shared with the party yet');
+    });
+
+    it('T15 — empty state shows neither role copy while the role is still resolving', async () => {
+      mockIsDM = { isDM: false, loading: true };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).not.toContain('Link an existing encounter');
+      expect(container.textContent).not.toContain('No encounters have been shared');
+    });
+
     it('B3 — while the role is still resolving, no management controls render', async () => {
       mockIsDM = { isDM: false, loading: true };
       mockRoutes({ [LINKED_URL]: [makeEncounter({ id: 'e1', name: 'Goblin Ambush' })] });

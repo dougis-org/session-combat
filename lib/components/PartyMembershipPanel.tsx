@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { Character, Party } from '@/lib/types';
 
 interface Props {
@@ -68,13 +69,21 @@ export function PartyMembershipPanel({ campaignId, party, characters, userId, ch
   return (
     <div className="mt-4 bg-gray-700 rounded-lg p-4">
       <p className="font-semibold text-sm text-gray-200">{party.name}</p>
+      <h3 className="mt-1 text-sm text-gray-300">Assign Your Characters to This Party</h3>
       {error && <p className="text-red-400 text-sm mt-1">{error}</p>}
 
       <div className="mt-3 space-y-2">
         {characters.length === 0 ? (
-          <p className="text-gray-400 text-sm">
-            {charactersUnavailable ? 'Could not load your characters.' : 'No characters to add.'}
-          </p>
+          <div>
+            <p className="text-gray-400 text-sm">
+              {charactersUnavailable ? 'Could not load your characters.' : 'No characters to add.'}
+            </p>
+            {!charactersUnavailable && (
+              <Link href="/characters" className="text-blue-400 hover:text-blue-300 text-sm underline">
+                Create or Import Character
+              </Link>
+            )}
+          </div>
         ) : (
           characters.map((character) => (
             <label

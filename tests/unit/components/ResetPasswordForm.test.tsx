@@ -31,6 +31,31 @@ describe('ResetPasswordForm', () => {
     expect(ctx.container.querySelector('button[type="submit"]')).toBeTruthy();
   });
 
+  it('T17: shows a password checklist that updates live as the user types', () => {
+    render();
+    const ids = ['req-length', 'req-lowercase', 'req-uppercase', 'req-number'];
+    for (const id of ids) {
+      const item = ctx.container.querySelector(`[data-testid="${id}"]`);
+      expect(item).toBeTruthy();
+      expect(item?.getAttribute('data-satisfied')).toBe('false');
+    }
+
+    act(() => {
+      setInputValue(ctx.container.querySelector('#password') as HTMLInputElement, 'Abcdef12');
+    });
+
+    for (const id of ids) {
+      expect(ctx.container.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-satisfied')).toBe('true');
+    }
+
+    act(() => {
+      setInputValue(ctx.container.querySelector('#password') as HTMLInputElement, 'abc');
+    });
+    expect(ctx.container.querySelector('[data-testid="req-length"]')?.getAttribute('data-satisfied')).toBe('false');
+    expect(ctx.container.querySelector('[data-testid="req-uppercase"]')?.getAttribute('data-satisfied')).toBe('false');
+    expect(ctx.container.querySelector('[data-testid="req-lowercase"]')?.getAttribute('data-satisfied')).toBe('true');
+  });
+
   it('shows "Passwords do not match" error before submit when passwords differ', async () => {
     global.fetch = jest.fn() as jest.MockedFunction<typeof fetch>;
     render();

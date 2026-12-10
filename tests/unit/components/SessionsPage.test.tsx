@@ -231,6 +231,29 @@ describe('SessionsPage — non-DM behavior', () => {
     expect(screen.queryByRole('button', { name: /new session/i })).not.toBeInTheDocument();
   });
 
+  test('T13: empty state shows a player message, not the DM "Add your first session" hint', async () => {
+    await renderWithData([]);
+    expect(await screen.findByText('No sessions logged yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Add your first session above.')).not.toBeInTheDocument();
+    expect(screen.getByText(/your DM hasn.t logged a session yet/i)).toBeInTheDocument();
+  });
+
+  test('T14: DM empty state still shows the "Add your first session" hint', async () => {
+    const { useIsDM } = require('@/lib/hooks/useIsDM');
+    useIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
+    await renderWithData([]);
+    expect(await screen.findByText('Add your first session above.')).toBeInTheDocument();
+  });
+
+  test('empty state shows neither role hint while the role is loading', async () => {
+    const { useIsDM } = require('@/lib/hooks/useIsDM');
+    useIsDM.mockReturnValue({ isDM: false, loading: true, error: null });
+    await renderWithData([]);
+    expect(await screen.findByText('No sessions logged yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Add your first session above.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/your DM hasn.t logged a session yet/i)).not.toBeInTheDocument();
+  });
+
   test('does not render controls while loading', async () => {
     const { useIsDM } = require('@/lib/hooks/useIsDM');
     useIsDM.mockReturnValue({ isDM: false, loading: true });
