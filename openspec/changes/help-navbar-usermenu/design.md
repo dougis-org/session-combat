@@ -17,9 +17,9 @@
 
 ### Decision 2: Move modal ownership to HelpProvider
 
-- Chosen: remove `FeedbackModal` and `isModalOpen` from NavBar; both NavBar footer path and UserMenu call `openFeedback()`. Alternative: keep a second modal instance in NavBar; rejected (two mounted modals, duplicated state).
+- Chosen: remove `FeedbackModal` and `isModalOpen` from NavBar; both UserMenu and the HelpDrawer footer (owned by #902) call `openFeedback()`. Alternative: keep a second modal instance in NavBar; rejected (two mounted modals, duplicated state).
 - Proposal element addressed: preserve FeedbackModal access.
-- Requirements and testability: feedback reachable in <= 2 clicks. Scenarios: "Send Feedback opens FeedbackModal from UserMenu", "FeedbackModal remains a single instance".
+- Requirements and testability: feedback reachable in <= 2 clicks. Scenarios: "Send Feedback opens FeedbackModal from UserMenu", "FeedbackModal remains a single instance", "Feedback focus returns to UserMenu trigger".
 
 ### Decision 3: Test id migration
 
@@ -35,9 +35,20 @@
 
 ## Traceability
 
-- Proposal "`?` opens HelpDrawer" -> Requirements "NavBar question mark opens HelpDrawer", "Help controls restore focus" -> Decision 1 -> Tasks 1, 2, 5 -> T1-T4, T11.
-- Proposal "Help Center and Send Feedback in UserMenu" -> Requirement "UserMenu exposes Help Center and Send Feedback" -> Decision 4 -> Tasks 3, 5 -> T5-T8, T12.
-- Proposal "Preserve FeedbackModal accessibility and test ids" -> Requirement "Feedback remains reachable and accessible" -> Decisions 2, 3 -> Tasks 2, 3, 4, 5 -> T9, T10.
+Kept here because `openspec validate --strict` warns on a Traceability section inside a delta spec.
+
+| Requirement | Scenario | Task | Tests |
+|---|---|---|---|
+| NavBar question mark opens HelpDrawer | Question mark opens HelpDrawer | 1, 2, 5 | T1, T2, T11 |
+| NavBar question mark opens HelpDrawer | Question mark hidden when not available | 2 | T3 |
+| UserMenu exposes Help Center and Send Feedback | UserMenu lists help entries in order | 3 | T5 |
+| UserMenu exposes Help Center and Send Feedback | Help Center link target | 3 | T6 |
+| UserMenu exposes Help Center and Send Feedback | Send Feedback opens FeedbackModal from UserMenu | 3, 5 | T7, T12 |
+| UserMenu exposes Help Center and Send Feedback | Menu is keyboard operable | 3 | T8 |
+| Feedback remains reachable and accessible | FeedbackModal remains a single instance | 2, 4 | T9 |
+| Feedback remains reachable and accessible | Test ids are stable | 2, 3, 4 | T10 |
+| Feedback remains reachable and accessible | Feedback focus returns to UserMenu trigger | 5 | T13 |
+| Help controls restore focus | Focus returns to trigger | 2, 5 | T4, T11 |
 
 ## Risks / Trade-offs
 

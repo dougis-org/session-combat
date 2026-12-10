@@ -50,13 +50,19 @@ The system SHALL list in `UserMenu`, in order, Profile & Settings, Help Center (
 
 ### Requirement: Feedback remains reachable and accessible
 
-The system SHALL keep `FeedbackModal` reachable in at most two clicks from the UserMenu or HelpDrawer footer, mounted as a single instance, with unchanged dialog semantics and focus return to the invoking control on close.
+The system SHALL keep `FeedbackModal` reachable in at most two clicks from the UserMenu, mounted as a single instance with unchanged dialog semantics. Closing it SHALL return focus to the UserMenu trigger. HelpDrawer footer access is owned by #902.
 
 #### Scenario: FeedbackModal remains a single instance
 
 - **Given** `NavBar` and `UserMenu` are rendered under `HelpProvider`
 - **When** the DOM is inspected before and after `openFeedback()`
 - **Then** at most one feedback dialog exists and `NavBar` itself renders none
+
+#### Scenario: Feedback focus returns to UserMenu trigger
+
+- **Given** the user opened FeedbackModal via UserMenu > Send Feedback
+- **When** the user closes the modal
+- **Then** focus is on the `user-menu-trigger` element
 
 #### Scenario: Test ids are stable
 

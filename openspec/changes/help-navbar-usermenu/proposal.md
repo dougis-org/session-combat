@@ -7,7 +7,7 @@
 - Problem statement: Clicking `?` in `NavBar` opens only the bug/feature email form (`FeedbackModal`), so there is no 1-click path to contextual help, and `UserMenu` has no help or feedback entries.
 - Why now / impact: #902 delivers `HelpProvider` and `HelpDrawer`; without wiring them into the shell they are unreachable by mouse. Phase 2 of #896 depends on this entry point.
 - Current vs desired behavior: Today `?` (`data-testid="feedback-button"`, `aria-label="Send feedback"`) opens `FeedbackModal`. Desired: `?` opens the contextual `HelpDrawer`; `Help Center` and `Send Feedback` entries exist in `UserMenu`; feedback stays reachable in <= 2 clicks.
-- Constraints, assumptions, edge cases: Depends on the #902 contract (`useHelp()` exposing `openHelp`, `openFeedback`, drawer state), which merges first. `NavBar` stays auth-gated, so the control is hidden when unauthenticated or loading. `FeedbackModal` behavior and API are unchanged.
+- Constraints, assumptions, edge cases: Hard gate: #902 MUST be merged before apply starts. Depends on the #902 contract (`useHelp()` exposing `openHelp`, `openFeedback`, drawer state), which merges first. `NavBar` stays auth-gated, so the control is hidden when unauthenticated or loading. `FeedbackModal` behavior and API are unchanged.
 
 ## Scope
 
@@ -39,7 +39,7 @@
 
 #### Modified Capabilities
 
-- None. The `?`-opens-`FeedbackModal` and single-item-menu requirements in `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` are superseded by the new capability; their live specs are malformed delta text, so they are not patched here.
+- None. The `?`-opens-`FeedbackModal` and single-item-menu requirements in `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` are superseded by the new capability; their live specs are malformed delta text, so they are reconciled by hand at archive (see Open Questions).
 
 ## Risks
 
@@ -49,7 +49,8 @@
 
 ## Open Questions
 
-- None unresolved: the 1-click `?` behavior is confirmed in `docs/help-platform-plan.md` section 8; unauthenticated help link is excluded as a non-goal. Assumes #902 mounts `FeedbackModal` inside `HelpProvider` (blocker for apply: yes, verified in task 1).
+- Archive reconciliation: `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` need hand-merge (`--skip-specs`) so they stop contradicting `help-entry-points` (needed from: implementer, blocker for apply: no; tracked in tasks.md Workflow follow-up).
+- Otherwise none: the 1-click `?` behavior is confirmed in `docs/help-platform-plan.md` section 8; unauthenticated help link is excluded as a non-goal. Assumes #902 mounts `FeedbackModal` inside `HelpProvider` (blocker for apply: yes, verified in task 1).
 
 ## Change Control
 

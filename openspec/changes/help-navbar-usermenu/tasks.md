@@ -15,11 +15,11 @@ Ownership: Implementer: Claude apply agent | Reviewer(s): Claude reviewer sub-ag
 ## Execution
 
 - [ ] Mark issue #900 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Confirm #902 is merged and read the `useHelp()` contract in `lib/components/help/` and `app/providers.tsx` — verify: `openHelp`/`openFeedback` exist and `HelpProvider` mounts `FeedbackModal`; tests: T1
+- [ ] 1. Confirm #902 is merged and read the `useHelp()` contract in `lib/components/help/` and `app/providers.tsx` — verify: `openHelp`/`openFeedback` exist and `HelpProvider` mounts `FeedbackModal`; `npx tsc --noEmit` passes with `useHelp` mocks typed as `ReturnType<typeof useHelp>`; tests: T1. Hard gate: do not start until #902 is merged
 - [ ] 2. Update `lib/components/NavBar.tsx`: `?` calls `openHelp()`, new test id/aria, remove `FeedbackModal` and modal state — verify: `npx jest tests/unit/components/NavBar.test.tsx`; tests: T2, T3, T4, T9
 - [ ] 3. Update `lib/components/UserMenu.tsx`: add Help Center link and Send Feedback item in specified order — verify: `npx jest tests/unit/components/UserMenu.test.tsx`; tests: T5, T6, T7, T8
-- [ ] 4. Update `tests/unit/components/FeedbackModal.test.tsx` and any e2e selector using `feedback-button` for the new entry path — verify: `npx jest tests/unit/components` and `grep` shows no stale id use; tests: T9, T10
-- [ ] 5. Add or update Playwright coverage for `?` -> drawer and UserMenu -> feedback under `tests/e2e/` — verify: `npx playwright test` on a free port (not 3000); tests: T11, T12
+- [ ] 4. Migrate `feedback-button` selectors in `tests/unit/components/NavBar.test.tsx` and `tests/unit/components/UserMenu.test.tsx` (FeedbackModal itself is unchanged) — verify: `npx jest tests/unit/components` and a search shows no stale id use; tests: T9, T10
+- [ ] 5. Add or update Playwright coverage for `?` -> drawer and UserMenu -> feedback under `tests/e2e/` — verify: `npx playwright test` on a free port (not 3000); tests: T11, T12, T13
 
 Reuse existing project code before writing new logic.
 
@@ -45,3 +45,7 @@ Blocking: CI failure, security finding, or unresolved review comment → fix →
 ## Post-Merge
 
 - [ ] Run `/opsx:archive` (spec sync, single-commit archive via doc-branch PR with auto-merge, worktree removal, branch prune)
+
+## Workflow follow-up
+
+- At archive, hand-merge (`--skip-specs`) `openspec/specs/feedback-help-menu/spec.md` and `openspec/specs/user-account-menu/spec.md` so they no longer say `?` opens `FeedbackModal` or that the account menu has a single item
