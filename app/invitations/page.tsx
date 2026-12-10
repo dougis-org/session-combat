@@ -56,7 +56,7 @@ function InvitationsContent() {
     setActionError(null);
     setRespondingId(campaignId);
     try {
-      const res = await fetch(`/api/campaigns/${campaignId}/members/me`, {
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/members/me`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action }),
