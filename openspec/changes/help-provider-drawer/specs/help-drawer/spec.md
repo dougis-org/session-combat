@@ -90,9 +90,9 @@ The system SHALL render a selected article inside the drawer with a back control
 
 ### Requirement: ADDED Article content route
 
-The system SHALL expose `GET /api/help/articles/[...slug]` returning `{ slug, title, html, headings }` for known slugs and `404` for unknown or malformed slugs.
+The system SHALL expose `GET /api/help/articles/[...slug]` returning `{ slug, title, html, headings }` (registry-rendered HTML) for known slugs and `404` for unknown or malformed slugs.
 
-#### Scenario: Known slug returns sanitized content
+#### Scenario: Known slug returns article content
 
 - **Given** the registry contains `dm/running-combat`
 - **When** the route is called with that slug
@@ -142,15 +142,21 @@ The system SHALL open the drawer on `?` or `Shift+?` unless the event target is 
 
 #### Scenario: Question mark is ignored in editable fields
 
-- **Given** focus is in a textarea, a text input, or a `contenteditable` element
+- **Given** focus is in a textarea, a text input, a select, or a `contenteditable` element (or a descendant)
 - **When** the user presses `?`
 - **Then** the drawer stays closed and the keystroke is not prevented
 
 #### Scenario: Question mark is ignored while a modal is open
 
-- **Given** a `Modal` dialog is open
+- **Given** a `Modal` dialog is open, or Ctrl, Meta or Alt is held
 - **When** the user presses `?` with focus on a button
 - **Then** the drawer stays closed
+
+#### Scenario: Question mark is ignored while the drawer is open
+
+- **Given** the drawer is already open
+- **When** the user presses `?` outside an editable field
+- **Then** the drawer stays open and its state (query, reader) is unchanged
 
 ### Requirement: ADDED Accessible slide-over behavior
 
@@ -192,11 +198,11 @@ The system SHALL resolve article slugs only against the registry allowlist and S
 
 - **Given** a request for `/api/help/articles/..%2F..%2Fpackage.json`
 - **When** the route handles it
-- **Then** it responds `404` without reading any path outside the registry (unknown-slug behavior: see functional scenario "Unknown slug returns 404")
+- **Then** no path outside the registry is read (status behavior: see functional scenario "Unknown slug returns 404")
 
-#### Scenario: Article HTML is not re-sanitized away
+#### Scenario: Reader HTML comes only from the route response
 
-- **Given** the route returns registry HTML already sanitized by #897
+- **Given** the route returns registry-rendered HTML
 - **When** the reader renders it
 - **Then** the HTML is inserted only from the route response, never from the URL, query, or `openHelp` arguments
 
@@ -209,3 +215,5 @@ The system SHALL remove the global shortcut listener when `HelpProvider` unmount
 - **Given** `HelpProvider` mounts and then unmounts
 - **When** `?` is pressed afterward
 - **Then** no handler runs (document listener count returns to its prior value)
+
+**Traceability** (requirement -> task -> tests): Global help provider -> 2 -> T1-T3; For This Page -> 4 -> T4-T6; Instant search -> 5 -> T7, T8; Inline reader -> 6 -> T9-T12; Article route -> 1 -> T13, T14; Shortcuts tab -> 7 -> T15; Pinned footer -> 8 -> T16, T17; Question-mark shortcut -> 9 -> T18-T20, T27; Accessible slide-over -> 3 -> T21-T23; Search index once -> 5 -> T24; Route input safety -> 1, 6 -> T14, T26; Listener cleanup -> 9 -> T25.

@@ -21,7 +21,7 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T10 (task 6, scenario: Back returns to the list): Back restores list with query and pill preserved
 - [ ] T11 (task 6, scenario: Full guide link targets the slug): link `href` is `/help/dm/running-combat`
 - [ ] T12 (task 6, scenario: Missing article shows fallback): fetch 404/failure shows "Could not load this guide", no scroll
-- [ ] T13 (task 1, scenario: Known slug returns sanitized content): route returns 200 with `title`, `html`, `headings`
+- [ ] T13 (task 1, scenario: Known slug returns article content): route returns 200 with `title`, `html`, `headings`
 - [ ] T14 (task 1, scenarios: Unknown slug returns 404, Slug is allowlisted): unknown and traversal slugs return 404 with no path detail
 - [ ] T15 (task 7, scenario: Shortcuts tab lists groups): Global/Combat/Chat groups with `?`, `Esc`, `Enter`, `Shift+Enter`
 - [ ] T16 (task 8, scenario: Footer stays visible in reader): footer with both actions outside the scroll region
@@ -33,5 +33,6 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 - [ ] T22 (task 3, scenario: Escape closes only the drawer): keydown `defaultPrevented`; dock listener does not collapse
 - [ ] T23 (task 3, scenario: Layout is responsive): panel has `w-full sm:w-[420px]`, `aria-modal`, titled dialog
 - [ ] T24 (task 5, scenario: Index built once): Fuse constructed once across three open/close cycles; typing makes no fetch
-- [ ] T25 (task 2, scenario: Shortcut listener cleaned up): unmount removes the document keydown listener
-- [ ] T26 (task 6, scenario: Article HTML is not re-sanitized away): reader HTML comes only from the route response, not from `openHelp` args or URL
+- [ ] T25 (task 9, scenario: Shortcut listener cleaned up): unmount removes the document keydown listener
+- [ ] T26 (task 6, scenario: Reader HTML comes only from the route response): reader HTML comes only from the route response, not from `openHelp` args or URL
+- [ ] T27 (task 9, scenario: Question mark is ignored while the drawer is open): `?` with drawer open leaves query and reader state unchanged
