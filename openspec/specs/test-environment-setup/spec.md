@@ -84,3 +84,19 @@ No file under `tests/` SHALL contain a per-file `IS_REACT_ACT_ENVIRONMENT = true
 ### Requirement: DnD Beyond mock server started in globalSetup
 
 The DnD Beyond character service mock SHALL be started in `globalSetup` so the Next.js process inherits `DND_BEYOND_CHARACTER_SERVICE_BASE_URL` at spawn time. Individual test files SHALL NOT start their own mock server instance for the character import tests.
+
+### Requirement: jest-dom matchers and typings available to unit tests
+
+The system SHALL expose `@testing-library/jest-dom` matchers and their TypeScript typings to Jest tests through `jest.setup.ts`, on the installed jest-dom major version.
+
+#### Scenario: Matchers work at runtime
+
+- **Given** `jest.setup.ts` imports jest-dom
+- **When** a component unit test asserts `toBeInTheDocument()`
+- **Then** the matcher is available and `npm run test:unit` passes
+
+#### Scenario: Typings compile
+
+- **Given** tests using jest-dom matchers
+- **When** `npm run typecheck` runs
+- **Then** `tsc --noEmit` exits 0 with no missing-matcher type errors
