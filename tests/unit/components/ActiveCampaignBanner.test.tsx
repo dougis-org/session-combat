@@ -38,7 +38,7 @@ describe('ActiveCampaignBanner', () => {
   it('renders nothing if no campaigns are returned', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ campaigns: [] }),
+      json: async () => [],
     });
 
     render(<ActiveCampaignBanner />);
@@ -53,12 +53,10 @@ describe('ActiveCampaignBanner', () => {
   it('renders a banner linking to the combat page if exactly one active campaign is returned', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
-        campaigns: [
-          { id: 'camp1', name: 'Campaign 1', status: 'active' },
-          { id: 'camp2', name: 'Campaign 2', status: 'archived' }
+      json: async () => [
+          { id: 'camp1', name: 'Campaign 1', status: 'active', memberRole: 'dm', memberStatus: 'active' },
+          { id: 'camp2', name: 'Campaign 2', status: 'archived', memberRole: 'dm', memberStatus: 'active' }
         ],
-      }),
     });
 
     render(<ActiveCampaignBanner />);
@@ -75,12 +73,10 @@ describe('ActiveCampaignBanner', () => {
   it('opens a modal with links if multiple active campaigns are returned', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
-        campaigns: [
-          { id: 'camp1', name: 'Campaign 1', status: 'active' },
-          { id: 'camp2', name: 'Campaign 2', status: 'active' }
+      json: async () => [
+          { id: 'camp1', name: 'Campaign 1', status: 'active', memberRole: 'dm', memberStatus: 'active' },
+          { id: 'camp2', name: 'Campaign 2', status: 'active', memberRole: 'dm', memberStatus: 'active' }
         ],
-      }),
     });
 
     render(<ActiveCampaignBanner />);
@@ -102,9 +98,7 @@ describe('ActiveCampaignBanner', () => {
   it('hides the banner and sets sessionStorage when dismiss is clicked', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
-        campaigns: [{ id: 'camp1', name: 'Campaign 1', status: 'active' }],
-      }),
+      json: async () => [{ id: 'camp1', name: 'Campaign 1', status: 'active', memberRole: 'dm', memberStatus: 'active' }],
     });
 
     render(<ActiveCampaignBanner />);
@@ -140,5 +134,59 @@ describe('ActiveCampaignBanner', () => {
     });
 
     expect(screen.queryByText(/in-progress/i)).not.toBeInTheDocument();
+  });
+
+  it('excludes archived campaigns and campaigns where membership is not active', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 'a', name: 'Archived', status: 'archived', memberRole: 'dm', memberStatus: 'active' },
+        { id: 'b', name: 'Invited', status: 'active', memberRole: 'player', memberStatus: 'invited' },
+      ],
+    });
+
+    render(<ActiveCampaignBanner />);
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(screen.queryByText(/in-progress/i)).not.toBeInTheDocument();
+  });
+
+  it('lists DM campaigns before player campaigns', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: 'p', name: 'Player Camp', status: 'active', memberRole: 'player', memberStatus: 'active' },
+        { id: 'd', name: 'DM Camp', status: 'active', memberRole: 'dm', memberStatus: 'active' },
+      ],
+    });
+
+    render(<ActiveCampaignBanner />);
+    await userEvent.click(await screen.findByRole('button', { name: /View campaigns/i }));
+
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toHaveAttribute('href', '/campaigns/d/combat');
+    expect(links[1]).toHaveAttribute('href', '/campaigns/p/combat');
+  });
+
+  it('ignores malformed array elements without breaking valid active campaigns', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        null,
+        'invalid',
+        { status: 'active', memberStatus: 'active', name: 'Missing Id' },
+        { id: '', name: 'Empty Id', status: 'active', memberStatus: 'active' },
+        { id: 'bad-name', name: 123, status: 'active', memberStatus: 'active' },
+        { id: 'valid', name: 'Valid Camp', status: 'active', memberRole: 'dm', memberStatus: 'active' },
+      ],
+    });
+
+    render(<ActiveCampaignBanner />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Valid Camp')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/campaigns/valid/combat');
   });
 });

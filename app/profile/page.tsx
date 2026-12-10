@@ -11,7 +11,6 @@ import {
   type DiceSurface,
   type DiceMaterial,
 } from '@/lib/preferences/schema';
-import { NavBar } from '@/lib/components/NavBar';
 
 const SURFACE_LABELS: Record<DiceSurface, string> = {
   default: 'Default',
@@ -78,9 +77,8 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute>
-      <div className="flex h-screen flex-col bg-gray-950 text-gray-100">
-        <NavBar />
-        <main className="mx-auto w-full max-w-2xl flex-grow overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div className="bg-gray-950 text-gray-100">
+        <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
           <h1 className="mb-6 text-2xl font-bold">Profile & Settings</h1>
           
           <div className="space-y-8">

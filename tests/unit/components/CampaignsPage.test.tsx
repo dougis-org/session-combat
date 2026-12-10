@@ -356,6 +356,17 @@ describe('Campaign Catalog UI', () => {
     });
   });
 
+  describe('Guide link (#909)', () => {
+    it('renders a Guide link on active DM campaign cards', async () => {
+      setupFetch([{ ...MOCK_CAMPAIGN, status: 'active' }], []);
+      renderPage();
+      await screen.findAllByText('My Campaign');
+      const guides = screen.getAllByRole('link').filter(a => a.textContent?.trim() === 'Guide');
+      expect(guides).toHaveLength(1);
+      expect(guides[0].getAttribute('href')).toBe(`/campaigns/${MOCK_CAMPAIGN.id}/guide`);
+    });
+  });
+
   describe('Members link', () => {
     it('renders a Members link pointing to /campaigns/[id]', async () => {
       setupFetch([MOCK_CAMPAIGN], []);

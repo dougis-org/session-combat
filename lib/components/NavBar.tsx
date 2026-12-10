@@ -27,7 +27,7 @@ export function NavBar() {
 
   return (
     <nav className="flex-shrink-0 bg-gray-950 border-b border-gray-800 px-4 py-2">
-      <div className="container mx-auto flex gap-4 items-center">
+      <div className="container mx-auto flex flex-wrap gap-x-4 gap-y-2 items-center">
         <Link href="/campaigns" className="text-white font-semibold hover:text-blue-400 transition-colors">
           Campaigns
         </Link>
@@ -42,6 +42,9 @@ export function NavBar() {
         </Link>
         <Link href="/monsters" className="text-gray-400 hover:text-white transition-colors text-sm">
           Monsters
+        </Link>
+        <Link href="/spells" className="text-gray-400 hover:text-white transition-colors text-sm">
+          Spells
         </Link>
         <Link href="/combat" className="text-gray-400 hover:text-white transition-colors text-sm">
           Combat

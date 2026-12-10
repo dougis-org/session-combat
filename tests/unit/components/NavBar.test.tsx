@@ -52,6 +52,14 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: 'Characters' })).toHaveAttribute('href', '/characters');
     expect(screen.getByRole('link', { name: 'Monsters' })).toHaveAttribute('href', '/monsters');
     expect(screen.getByRole('link', { name: 'Combat' })).toHaveAttribute('href', '/combat');
+    expect(screen.getByRole('link', { name: 'Spells' })).toHaveAttribute('href', '/spells');
+  });
+
+  it('allows navigation links and controls to wrap on narrow viewports', () => {
+    mockAuth({});
+    const { container } = render(<NavBar />);
+    const row = container.querySelector('nav > div');
+    expect(row?.className).toContain('flex-wrap');
   });
 
   it('does not show the account menu when not authenticated', () => {
