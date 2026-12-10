@@ -252,7 +252,7 @@ export function CampaignsContent() {
         {acceptedCampaign && (
           <div className="mb-6 bg-green-900 border border-green-700 rounded p-3 text-sm text-green-100">
             Joined &quot;{acceptedCampaign.name}&quot;.{' '}
-            <Link href={`/campaigns/${acceptedCampaign.id}`} className="text-blue-300 hover:text-blue-200 underline">
+            <Link href={`/campaigns/${encodeURIComponent(acceptedCampaign.id)}`} className="text-blue-300 hover:text-blue-200 underline">
               Open Campaign →
             </Link>{' '}
             to assign your character.
