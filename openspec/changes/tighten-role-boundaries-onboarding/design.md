@@ -14,7 +14,7 @@
 
 ### Decision 1: Strip notes server-side in GET
 
-- Chosen: in `GET`, if `role !== 'dm'`, return `campaign` without `notes` (destructure). Alternative: separate DM-only notes endpoint — rejected as larger and breaking for DM editors.
+- Chosen: in `GET`, if `role !== 'dm'`, return `campaign` without `notes` (destructure); apply the same rule per item in the `GET /api/campaigns` list (`memberRole !== 'dm'`), which otherwise leaks notes for player/invited campaigns. Alternative: separate DM-only notes endpoint — rejected as larger and breaking for DM editors.
 - Proposal element addressed: DM notes boundary.
 - Requirements and testability: functional; unit test on route with player vs dm role (spec: "Player GET omits notes", "DM GET includes notes").
 

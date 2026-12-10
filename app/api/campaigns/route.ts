@@ -10,7 +10,13 @@ import { sanitizeChapters, sanitizeCurrentChapterId } from '@/lib/utils/campaign
 export const GET = withAuth(async (_request, auth) => {
   try {
     const campaigns = await campaignRepo.loadCampaigns(auth.userId);
-    return NextResponse.json(campaigns);
+    // DM notes are private: only campaigns the caller DMs keep their notes.
+    const visible = campaigns.map((campaign) => {
+      if (campaign.memberRole === 'dm') return campaign;
+      const { notes: _notes, ...rest } = campaign;
+      return rest;
+    });
+    return NextResponse.json(visible);
   } catch (error) {
     console.error('Error fetching campaigns:', error);
     return NextResponse.json({ error: 'Failed to fetch campaigns' }, { status: 500 });

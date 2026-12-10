@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { ErrorBanner, LoadingState } from '@/lib/components/ui';
 import { useToast, Toast } from '@/lib/components/Toast';
@@ -31,6 +32,7 @@ function InvitationsContent() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [respondingId, setRespondingId] = useState<string | null>(null);
+  const [joined, setJoined] = useState<{ campaignId: string; campaignName: string }[]>([]);
   const { toast, showToast } = useToast();
 
   const fetchInvitations = useCallback(async () => {
@@ -62,6 +64,7 @@ function InvitationsContent() {
       if (!res.ok) throw new Error(`Failed to ${action} invitation`);
       setInvitations((prev) => prev.filter((inv) => inv.campaignId !== campaignId));
       if (action === 'accept') {
+        setJoined((prev) => [...prev, { campaignId, campaignName }]);
         showToast(`Joined "${campaignName}"!`, 'success');
       } else {
         showToast(`Declined "${campaignName}"`, 'success');
@@ -81,6 +84,19 @@ function InvitationsContent() {
     <div className="max-w-2xl mx-auto py-8 px-4">
       <h1 className="text-2xl font-bold text-white mb-6">Pending Invitations</h1>
       <ErrorBanner message={actionError} />
+      {joined.length > 0 && (
+        <ul className="space-y-2 mb-4">
+          {joined.map((j) => (
+            <li key={j.campaignId} className="bg-green-900 border border-green-700 rounded p-3 text-sm text-green-100">
+              Joined &quot;{j.campaignName}&quot;.{' '}
+              <Link href={`/campaigns/${j.campaignId}`} className="text-blue-300 hover:text-blue-200 underline">
+                Open Campaign →
+              </Link>{' '}
+              to assign your character.
+            </li>
+          ))}
+        </ul>
+      )}
       {invitations.length === 0 ? (
         <p className="text-center text-gray-400">No pending invitations</p>
       ) : (

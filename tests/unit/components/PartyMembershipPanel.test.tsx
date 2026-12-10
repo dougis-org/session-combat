@@ -254,6 +254,31 @@ describe('PartyMembershipPanel', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
+  it('T8: shows the assign heading and a Create or Import Character link to /characters when empty', () => {
+    const party = makeParty('party-1');
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} />);
+
+    expect(screen.getByText('Assign Your Characters to This Party')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /create or import character/i })).toHaveAttribute('href', '/characters');
+  });
+
+  it('shows the assign heading but no create link when the player has characters', () => {
+    const party = makeParty('party-1');
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[CHAR_X]} />);
+
+    expect(screen.getByText('Assign Your Characters to This Party')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /create or import character/i })).not.toBeInTheDocument();
+  });
+
+  it('T9: shows no create link when characters failed to load', () => {
+    const party = makeParty('party-1');
+    render(
+      <PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} charactersUnavailable />
+    );
+
+    expect(screen.queryByRole('link', { name: /create or import character/i })).not.toBeInTheDocument();
+  });
+
   it('renders a load-failure message instead of the empty-state message when characters failed to load', () => {
     const party = makeParty('party-1');
     render(

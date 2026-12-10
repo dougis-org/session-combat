@@ -6,24 +6,24 @@ Ownership: Implementer: Claude (apply agent) | Reviewer(s): pr-review-toolkit:re
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/tighten-role-boundaries-onboarding` and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/tighten-role-boundaries-onboarding` and confirm the branch is pushed to remote
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
 Write the failing test first for each item.
 
-- [ ] Mark issue #911 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Strip `notes` from `GET /api/campaigns/[id]` for non-DM — verify: `npx jest tests/unit/api/campaigns`; tests: T1, T2
-- [ ] 2. Hide Prompts tab for non-DM in `app/campaigns/[id]/layout.tsx`; gate `app/campaigns/[id]/prompts/page.tsx` — verify: `npx jest tests/unit/components/campaignLayoutNav.test.tsx` and new prompts page test; tests: T3, T4, T5
-- [ ] 3. "Open Campaign →" after accept on `app/invitations/page.tsx` and `app/campaigns/page.tsx` (surgical) — verify: component tests; tests: T6, T7
-- [ ] 4. `lib/components/PartyMembershipPanel.tsx` heading + `/characters` link when empty — verify: `npx jest tests/unit/components/PartyMembershipPanel.test.tsx`; tests: T8, T9
-- [ ] 5. `lib/components/PlayerCampaignCard.tsx` Members + Session Log links — verify: `npx jest tests/unit/components/PlayerCampaignCard.test.tsx`; tests: T10
-- [ ] 6. Role-aware empty states in `app/campaigns/page.tsx` (surgical), `app/campaigns/[id]/sessions/page.tsx` (surgical), `app/campaigns/[id]/encounters/page.tsx` — verify: component tests; tests: T11, T12, T13, T14, T15
-- [ ] 7. Username rules on `app/register/page.tsx`; extract `lib/components/PasswordRequirements.tsx` and use in `app/reset-password/ResetPasswordForm.tsx` — verify: register + reset component tests; tests: T16, T17, T18
+- [x] Mark issue #911 in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Strip `notes` from `GET /api/campaigns/[id]` for non-DM — verify: `npx jest tests/unit/api/campaigns`; tests: T1, T2
+- [x] 2. Hide Prompts tab for non-DM in `app/campaigns/[id]/layout.tsx`; gate `app/campaigns/[id]/prompts/page.tsx` — verify: `npx jest tests/unit/components/campaignLayoutNav.test.tsx` and new prompts page test; tests: T3, T4, T5
+- [x] 3. "Open Campaign →" after accept on `app/invitations/page.tsx` and `app/campaigns/page.tsx` (surgical) — verify: component tests; tests: T6, T7
+- [x] 4. `lib/components/PartyMembershipPanel.tsx` heading + `/characters` link when empty — verify: `npx jest tests/unit/components/PartyMembershipPanel.test.tsx`; tests: T8, T9
+- [x] 5. `lib/components/PlayerCampaignCard.tsx` Members + Session Log links — verify: `npx jest tests/unit/components/PlayerCampaignCard.test.tsx`; tests: T10
+- [x] 6. Role-aware empty states in `app/campaigns/page.tsx` (surgical), `app/campaigns/[id]/sessions/page.tsx` (surgical), `app/campaigns/[id]/encounters/page.tsx` — verify: component tests; tests: T11, T12, T13, T14, T15
+- [x] 7. Username rules on `app/register/page.tsx`; extract `lib/components/PasswordRequirements.tsx` and use in `app/reset-password/ResetPasswordForm.tsx` — verify: register + reset component tests; tests: T16, T17, T18
 
 Reuse existing project code before writing new logic.
 

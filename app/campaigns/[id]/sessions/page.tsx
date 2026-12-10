@@ -471,7 +471,11 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
       ) : logs.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <p className="text-lg mb-2">No sessions logged yet.</p>
-          <p className="text-sm">Add your first session above.</p>
+          {!isDMLoading && (
+            <p className="text-sm">
+              {isDM ? 'Add your first session above.' : "Your DM hasn't logged a session yet."}
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-3">

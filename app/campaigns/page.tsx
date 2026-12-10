@@ -67,6 +67,11 @@ export function CampaignsContent() {
     [dmCampaigns]
   );
 
+  const [acceptedCampaign, setAcceptedCampaign] = useState<{ id: string; name: string } | null>(null);
+  // Pure players (no DM campaigns, but player/invited memberships) don't get the DM dashboard.
+  const showActiveCampaigns =
+    dmCampaigns.length > 0 || (playerCampaigns.length === 0 && invitedCampaigns.length === 0);
+
   const loadAll = async () => {
     try {
       setLoading(true);
@@ -224,6 +229,9 @@ export function CampaignsContent() {
         const message = await response.json().then((data) => data.error, () => undefined);
         throw new Error(message || `Failed to ${action} invitation`);
       }
+      if (action === 'accept') {
+        setAcceptedCampaign({ id: campaignId, name: campaigns.find(c => c.id === campaignId)?.name ?? 'the campaign' });
+      }
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to ${action} invitation`);
@@ -241,7 +249,18 @@ export function CampaignsContent() {
 
         <ErrorBanner message={error} />
 
-        {/* Active Campaigns Dashboard */}
+        {acceptedCampaign && (
+          <div className="mb-6 bg-green-900 border border-green-700 rounded p-3 text-sm text-green-100">
+            Joined &quot;{acceptedCampaign.name}&quot;.{' '}
+            <Link href={`/campaigns/${acceptedCampaign.id}`} className="text-blue-300 hover:text-blue-200 underline">
+              Open Campaign →
+            </Link>{' '}
+            to assign your character.
+          </div>
+        )}
+
+        {/* Active Campaigns Dashboard (hidden for users who only play) */}
+        {showActiveCampaigns && (
         <div className="mb-12">
           <h2 className="text-2xl font-bold mb-4">Active Campaigns</h2>
           {activeCampaigns.length === 0 ? (
@@ -412,6 +431,7 @@ export function CampaignsContent() {
             </div>
           )}
         </div>
+        )}
 
         {invitedCampaigns.length > 0 && (
           <div className="mb-12">

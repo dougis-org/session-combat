@@ -189,6 +189,51 @@ describe('CampaignsContent - membership-based grouping', () => {
     });
   });
 
+  it('T7: accepting an invite shows an Open Campaign link to /campaigns/[id]', async () => {
+    const user = userEvent.setup();
+    let accepted = false;
+    (global.fetch as jest.Mock).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input.toString();
+      if (url === '/api/campaigns') {
+        return {
+          ok: true,
+          json: async () => [accepted ? { ...invitedCampaign, memberStatus: 'active' } : invitedCampaign],
+        };
+      }
+      if (url === '/api/parties' || url === '/api/characters' || url === '/api/campaigns/global') {
+        return { ok: true, json: async () => [] };
+      }
+      if (url.includes('/members/me') && init?.method === 'PATCH') {
+        accepted = true;
+        return { ok: true, json: async () => ({ status: 'active' }) };
+      }
+      return { ok: false, json: async () => ({ error: 'not found' }) };
+    });
+    render(<CampaignsContent />);
+    await screen.findByText('Invited Campaign');
+
+    await user.click(screen.getByRole('button', { name: /^Accept invitation/ }));
+
+    const link = await screen.findByRole('link', { name: /Open Campaign/ });
+    expect(link).toHaveAttribute('href', `/campaigns/${invitedCampaign.id}`);
+  });
+
+  it('T11: hides the DM "Active Campaigns" empty CTA for a user with only player memberships', async () => {
+    mockCampaignsResponse([playerCampaign, invitedCampaign]);
+    render(<CampaignsContent />);
+    await screen.findByText('Player Campaign');
+
+    expect(screen.queryByText('Active Campaigns')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No active campaigns/)).not.toBeInTheDocument();
+  });
+
+  it('T12: still shows the DM "Active Campaigns" empty CTA for a user with no campaigns at all', async () => {
+    mockCampaignsResponse([]);
+    render(<CampaignsContent />);
+
+    expect(await screen.findByText(/No active campaigns/)).toBeInTheDocument();
+  });
+
   it('shows an error banner and keeps the invited card when the accept PATCH fails', async () => {
     const user = userEvent.setup();
     (global.fetch as jest.Mock).mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {

@@ -22,7 +22,7 @@ async function extractErrorMessage(response: Response, fallback: string): Promis
 
 function EncountersManagementContent({ campaignId }: { campaignId: string }) {
   const { confirm, dialog } = useConfirmDialog();
-  const { isDM } = useIsDM(campaignId);
+  const { isDM, loading: isDMLoading } = useIsDM(campaignId);
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -313,7 +313,11 @@ function EncountersManagementContent({ campaignId }: { campaignId: string }) {
         <p className="text-gray-400">Loading…</p>
       ) : encounters.length === 0 ? (
         <p className="text-gray-400 text-center py-12">
-          No encounters linked yet. Link an existing encounter or create a new one to get started.
+          {isDMLoading
+            ? null
+            : isDM
+              ? 'No encounters linked yet. Link an existing encounter or create a new one to get started.'
+              : 'No encounters have been shared with the party yet. Check back once your DM links one.'}
         </p>
       ) : (
         <div className="space-y-4">

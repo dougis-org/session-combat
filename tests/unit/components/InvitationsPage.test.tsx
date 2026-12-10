@@ -146,6 +146,25 @@ describe('InvitationsPage', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Declined "Dragon Heist"'));
   });
 
+  it('T6: Accept success shows an Open Campaign link to /campaigns/[id]; Decline does not', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime.bind(jest) });
+    let fetchCalls = 0;
+    global.fetch = jest.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'PATCH') return jsonResponse({ status: 'ok' });
+      fetchCalls++;
+      return jsonResponse({ invitations: fetchCalls === 1 ? MOCK_INVITATIONS : [] });
+    }) as jest.MockedFunction<typeof fetch>;
+
+    render(<InvitationsPage />);
+    await waitFor(() => expect(screen.getByText('Dragon Heist')).toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: /Open Campaign/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: /accept/i })[0]);
+
+    const link = await screen.findByRole('link', { name: /Open Campaign/ });
+    expect(link).toHaveAttribute('href', '/campaigns/camp-1');
+  });
+
   it('Accept failure renders error banner and keeps invite in list', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime.bind(jest) });
     global.fetch = jest.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {

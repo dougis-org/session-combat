@@ -62,6 +62,29 @@ async function expectFormError(pattern: RegExp) {
   await waitFor(() => expect(document.body.textContent).toMatch(pattern));
 }
 
+describe('RegisterPage — inline rules', () => {
+  beforeEach(() => mockAuth());
+
+  it('T16: shows the allowed username length and characters inline, linked to the input', () => {
+    render(<RegisterPage />);
+    const hint = screen.getByText(/4–20 characters.*letters.*numbers.*underscores.*hyphens/i);
+    expect(hint).toBeInTheDocument();
+    expect(screen.getByLabelText(/username/i)).toHaveAttribute('aria-describedby', hint.id);
+  });
+
+  it('T18: keeps the password checklist test ids and updates them as the password changes', async () => {
+    const user = userEvent.setup();
+    render(<RegisterPage />);
+    for (const id of ['req-length', 'req-lowercase', 'req-uppercase', 'req-number']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-satisfied', 'false');
+    }
+    await user.type(document.getElementById('password') as HTMLInputElement, 'Abcdef12');
+    for (const id of ['req-length', 'req-lowercase', 'req-uppercase', 'req-number']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-satisfied', 'true');
+    }
+  });
+});
+
 describe('RegisterPage — username validation', () => {
   beforeEach(() => { mockAuth(); });
 

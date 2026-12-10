@@ -10,7 +10,13 @@ export const GET = withAuthAndParams<Params>(async (_request, auth, { id }) => {
   try {
     const result = await assertCampaignAccess(id, auth.userId);
     if (result instanceof NextResponse) return result;
-    return NextResponse.json(result.campaign);
+    const { campaign, role } = result;
+    if (role !== 'dm') {
+      // DM notes are private: never serialize them for non-DM members.
+      const { notes: _notes, ...publicCampaign } = campaign;
+      return NextResponse.json(publicCampaign);
+    }
+    return NextResponse.json(campaign);
   } catch (error) {
     console.error('Error fetching campaign:', error);
     return NextResponse.json({ error: 'Failed to fetch campaign' }, { status: 500 });

@@ -14,6 +14,12 @@ The system SHALL omit `notes` from `GET /api/campaigns/[id]` responses when the 
 - **When** the player calls `GET /api/campaigns/[id]`
 - **Then** the response is 200 and the JSON has no `notes` key
 
+#### Scenario: Campaign list omits notes for non-DM campaigns
+
+- **Given** a user who is DM of one campaign and a player (active or invited) in another, both with non-empty `notes`
+- **When** the user calls `GET /api/campaigns`
+- **Then** the DM campaign includes `notes` and the player/invited campaigns have no `notes` key
+
 #### Scenario: DM GET includes notes
 
 - **Given** the same campaign and its DM
