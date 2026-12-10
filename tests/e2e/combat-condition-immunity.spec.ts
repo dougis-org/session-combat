@@ -55,7 +55,12 @@ test.describe("Combat flows - condition immunity chips", () => {
     await page.getByTestId("condition-form-add").click();
 
     await expect(page.getByTestId("condition-name-input")).toBeHidden();
-    await expect(page.getByText("poisoned", { exact: false }).first()).toBeVisible();
+    // The applied condition appears in the conditions list, separate from the immunity chip.
+    await page.getByRole("button", { name: /Conditions \(1\)/ }).click();
+    await expect(
+      page.locator("div.bg-gray-700 > div > span").filter({ hasText: /^poisoned$/ })
+    ).toBeVisible();
+    await expect(page.locator('[data-testid="condition-immunity-chip"]')).toHaveCount(2);
     // Next's route announcer is the only role=alert element; a warning would add another.
     await expect(page.locator('[role="alert"]:not(next-route-announcer *)')).toHaveCount(0);
     expect(dialogs).toEqual([]);
