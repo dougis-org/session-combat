@@ -153,7 +153,7 @@ The search index for the starter content SHALL serialize under 50 KB.
 
 ### Requirement: Traceability
 
-Each requirement SHALL map to scenarios, tasks and test cases in `openspec/changes/help-content-schema-loader/tasks.md` and `tests.md`.
+Each requirement SHALL map to scenarios, tasks and test cases in `openspec/changes/archive/2026-12-10-help-content-schema-loader/tasks.md` and `tests.md`.
 
 #### Scenario: Traceability map
 
