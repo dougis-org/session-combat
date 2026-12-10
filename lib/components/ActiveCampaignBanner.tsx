@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Modal } from './Modal';
-import { Campaign } from '@/lib/types';
+import type { CampaignWithMembership } from '@/lib/storage/campaignRepo';
 
 export function ActiveCampaignBanner() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [campaigns, setCampaigns] = useState<CampaignWithMembership[]>([]);
   const [dismissed, setDismissed] = useState(() => {
     if (typeof window !== 'undefined') {
       return !!sessionStorage.getItem('dismissed-campaign-banner');
@@ -29,9 +29,10 @@ export function ActiveCampaignBanner() {
       })
       .then((data) => {
         if (isMounted) {
-          const activeCampaigns = (data.campaigns || []).filter(
-            (c: Campaign) => c.status === 'active'
-          );
+          const list: CampaignWithMembership[] = Array.isArray(data) ? data : [];
+          const activeCampaigns = list
+            .filter((c) => c.status === 'active' && c.memberStatus === 'active')
+            .sort((a, b) => Number(b.memberRole === 'dm') - Number(a.memberRole === 'dm'));
           setCampaigns(activeCampaigns);
           setLoading(false);
         }

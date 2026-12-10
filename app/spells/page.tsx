@@ -162,7 +162,7 @@ function SpellCard({
           <div className="flex items-center gap-2">
             <h3 className="text-xl font-semibold">{spell.name}</h3>
             {spell.concentration && (
-              <span className="px-2 py-1 bg-yellow-600 text-xs rounded">
+              <span title="Concentration" className="px-2 py-1 bg-yellow-600 text-xs rounded">
                 C
               </span>
             )}

@@ -52,6 +52,7 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: 'Characters' })).toHaveAttribute('href', '/characters');
     expect(screen.getByRole('link', { name: 'Monsters' })).toHaveAttribute('href', '/monsters');
     expect(screen.getByRole('link', { name: 'Combat' })).toHaveAttribute('href', '/combat');
+    expect(screen.getByRole('link', { name: 'Spells' })).toHaveAttribute('href', '/spells');
   });
 
   it('does not show the account menu when not authenticated', () => {

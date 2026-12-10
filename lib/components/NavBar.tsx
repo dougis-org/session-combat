@@ -43,6 +43,9 @@ export function NavBar() {
         <Link href="/monsters" className="text-gray-400 hover:text-white transition-colors text-sm">
           Monsters
         </Link>
+        <Link href="/spells" className="text-gray-400 hover:text-white transition-colors text-sm">
+          Spells
+        </Link>
         <Link href="/combat" className="text-gray-400 hover:text-white transition-colors text-sm">
           Combat
         </Link>

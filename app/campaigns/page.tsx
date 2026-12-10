@@ -288,6 +288,12 @@ export function CampaignsContent() {
                         Session Log
                       </Link>
                       <Link
+                        href={`/campaigns/${campaign.id}/guide`}
+                        className="bg-amber-600 hover:bg-amber-700 px-3 py-1 rounded text-sm"
+                      >
+                        Guide
+                      </Link>
+                      <Link
                         href={`/campaigns/${campaign.id}/encounters`}
                         className="bg-cyan-600 hover:bg-cyan-700 px-3 py-1 rounded text-sm"
                       >

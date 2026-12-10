@@ -6,22 +6,22 @@ Ownership: Implementer: Claude agent | Reviewer(s): human maintainer | Required 
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/fix-nav-layout-audit-bugs` and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/fix-nav-layout-audit-bugs` and confirm the branch is pushed to remote
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt and tell the user
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt and tell the user
 
 ## Execution
 
 Write the failing test first for each item.
 
-- [ ] Mark issue #909 in-progress (skip if already labeled)
-- [ ] 1. Remove duplicate `NavBar` from `app/profile/page.tsx`, fix scroll container — verify: profile test passes; tests: T1
-- [ ] 2. Remove duplicate `SessionControl` from `app/campaigns/[id]/sessions/page.tsx` (surgical) — verify: sessions test passes; tests: T2
-- [ ] 3. Fix `lib/components/ActiveCampaignBanner.tsx` array parsing + active member filter + DM-first — verify: banner tests pass; tests: T3, T4, T5
-- [ ] 4. Add `Spells` link to `lib/components/NavBar.tsx` and `title` on `C` pill in `app/spells/page.tsx` — verify: tests pass; tests: T6, T7
-- [ ] 5. Add `Guide` link on active DM cards in `app/campaigns/page.tsx` (surgical) — verify: campaigns test passes; tests: T8
+- [x] Mark issue #909 in-progress (skip if already labeled)
+- [x] 1. Remove duplicate `NavBar` from `app/profile/page.tsx`, fix scroll container — verify: profile test passes; tests: T1
+- [x] 2. Remove duplicate `SessionControl` from `app/campaigns/[id]/sessions/page.tsx` (surgical) — verify: sessions test passes; tests: T2
+- [x] 3. Fix `lib/components/ActiveCampaignBanner.tsx` array parsing + active member filter + DM-first — verify: banner tests pass; tests: T3, T4, T5
+- [x] 4. Add `Spells` link to `lib/components/NavBar.tsx` and `title` on `C` pill in `app/spells/page.tsx` — verify: tests pass; tests: T6, T7
+- [x] 5. Add `Guide` link on active DM cards in `app/campaigns/page.tsx` (surgical) — verify: campaigns test passes; tests: T8
 
 Reuse existing project code before writing new logic.
 
