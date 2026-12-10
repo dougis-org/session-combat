@@ -6,7 +6,7 @@ roles: [shared]
 kind: reference
 order: 0
 keywords: [help, docs, articles]
-routes: ["/help"]
+routes: []
 anchors:
   searching:
     title: Searching help
