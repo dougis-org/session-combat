@@ -2,9 +2,9 @@
 
 Defines single-instance global chrome, the active-campaign resume banner, spells discoverability, and campaign card quick links so users follow clean navigation paths without duplicated or broken UI.
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: ADDED Single NavBar on profile
+### Requirement: Single NavBar on profile
 
 The system SHALL render exactly one `NavBar` on `/profile`, supplied by the root layout, with the page content scrolling normally.
 
@@ -14,7 +14,7 @@ The system SHALL render exactly one `NavBar` on `/profile`, supplied by the root
 - **When** the page renders
 - **Then** the page component itself renders no `NavBar` and its wrapper has no `h-screen` class
 
-### Requirement: ADDED Single SessionControl on sessions page
+### Requirement: Single SessionControl on sessions page
 
 The system SHALL render `SessionControl` only in the campaign layout header on `/campaigns/[id]/sessions`.
 
@@ -24,7 +24,7 @@ The system SHALL render `SessionControl` only in the campaign layout header on `
 - **When** the page renders
 - **Then** the page component renders no `SessionControl`
 
-### Requirement: ADDED Active campaign banner resumes combat
+### Requirement: Active campaign banner resumes combat
 
 The system SHALL parse the array response of `GET /api/campaigns`, keep campaigns with `status` `active` where the user's `memberStatus` is `active`, list DM campaigns first, and link to `/campaigns/[id]/combat`.
 
@@ -46,7 +46,7 @@ The system SHALL parse the array response of `GET /api/campaigns`, keep campaign
 - **When** the modal list is shown
 - **Then** the DM campaign appears first
 
-### Requirement: ADDED Spells discoverable from global navigation
+### Requirement: Spells discoverable from global navigation
 
 The system SHALL include a `Spells` link to `/spells` in `NavBar`, and SHALL give the concentration `C` pill on `/spells` a `title` tooltip.
 
@@ -62,7 +62,7 @@ The system SHALL include a `Spells` link to `/spells` in `NavBar`, and SHALL giv
 - **When** the page renders
 - **Then** the `C` pill has `title` "Concentration"
 
-### Requirement: ADDED Guide quick link on active DM campaign cards
+### Requirement: Guide quick link on active DM campaign cards
 
 The system SHALL show a `Guide` link to `/campaigns/[id]/guide` on active DM campaign cards on `/campaigns`.
 
