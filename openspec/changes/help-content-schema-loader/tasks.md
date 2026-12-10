@@ -17,9 +17,9 @@ Ownership: Implementer: apply agent (`apply-897`) | Reviewer(s): separate `hc` r
 Write the failing test first for each item.
 
 - [ ] Mark issue #897 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Add deps (`gray-matter`, `unified`, `remark-parse`, `remark-gfm`, `remark-rehype`, `rehype-sanitize`, `rehype-stringify`) and `lib/help/schema.ts` (`HelpArticleMetaSchema`, `HelpAnchorSchema`, types) — verify: `npx jest tests/unit/help/schema.test.ts`; tests: T1, T2, T3
-- [ ] 2. Implement loader core in `lib/help/registry.ts` (fs scan, gray-matter, validation, slug/duplicate/related checks, lookup helpers, cache) — verify: `npx jest tests/unit/help/registry.test.ts`; tests: T4, T5, T6, T7, T8
-- [ ] 3. Implement sanitized unified rendering with heading anchors, callouts, kbd, tables, `/help/` links in `lib/help/render.ts` used by the registry — verify: `npx jest tests/unit/help/render.test.ts`; tests: T9, T10, T11
+- [ ] 1. Add deps (`gray-matter`, `unified`, `remark-parse`, `remark-gfm`, `remark-rehype`, `rehype-sanitize`, `rehype-stringify`) and `lib/help/schema.ts` (`HelpArticleMetaSchema`, `HelpAnchorSchema`, types) — verify: `npx jest tests/unit/help/schema.test.ts`; tests: T1, T2
+- [ ] 2. Implement loader core in `lib/help/registry.ts` (fs scan, gray-matter, validation, slug/duplicate/related checks, lookup helpers, cache) — verify: `npx jest tests/unit/help/registry.test.ts`; tests: T3, T4, T5, T6, T7, T8, T19
+- [ ] 3. Implement sanitized unified rendering with heading anchors, callouts, kbd, tables, `/help/` links in `lib/help/render.ts` used by the registry — verify: `npx jest tests/unit/help/render.test.ts`; tests: T9, T10, T11, T20
 - [ ] 4. Add `lib/help/topics.ts` (`HELP_TOPIC_IDS`, `HelpTopicId`), generator script under `scripts/`, and drift test — verify: `npx jest tests/unit/help/topics.test.ts` and `npx tsc --noEmit`; tests: T12
 - [ ] 5. Add `getSearchIndex()` and client-safe `lib/help/search.ts` (Fuse.js, weights, role filter) — verify: `npx jest tests/unit/help/search.test.ts`; tests: T13, T14, T15, T16, T17
 - [ ] 6. Add starter fixture article(s) under `content/help/` (e.g. `content/help/shared/help-system-overview.md`) exercising every construct, and an end-to-end loader test — verify: `npx jest tests/unit/help`; tests: T18

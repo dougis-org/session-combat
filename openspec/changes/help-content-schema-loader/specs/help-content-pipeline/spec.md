@@ -18,7 +18,7 @@ The system SHALL validate every help article's frontmatter with `HelpArticleMeta
 
 #### Scenario: Invalid frontmatter fails loudly
 
-- **Given** an article whose `roles` is empty and `kind` is `guide`
+- **Given** an article whose `roles` is empty and `kind` is `bogus`
 - **When** the registry loads it
 - **Then** loading throws an error containing the file path, `roles` and `kind`
 
@@ -31,6 +31,12 @@ The system SHALL require each article slug to equal its path relative to `conten
 - **Given** `content/help/dm/quickstart.md` declaring slug `player/quickstart`
 - **When** the registry loads
 - **Then** loading throws naming both values
+
+#### Scenario: Duplicate slug rejected
+
+- **Given** two files that both declare slug `dm/quickstart`
+- **When** the registry loads
+- **Then** loading throws naming both file paths and the slug
 
 #### Scenario: Unknown related slug rejected
 
@@ -48,6 +54,12 @@ The system SHALL export `getArticleBySlug`, `getAllArticles`, `getArticlesByRole
 - **When** `getArticlesByRole('player')` is called
 - **Then** the result contains the `player` and `shared` articles and not the `dm` article
 
+#### Scenario: Registry load is cached
+
+- **Given** a loaded registry
+- **When** `getAllArticles()` is called twice
+- **Then** the content directory is read once and both calls return the same array contents
+
 #### Scenario: Anchor summary
 
 - **Given** an article with `anchors.concentration.tip`
@@ -56,13 +68,19 @@ The system SHALL export `getArticleBySlug`, `getAllArticles`, `getArticlesByRole
 
 ### Requirement: Safe Markdown rendering
 
-The system SHALL render article bodies to sanitized HTML via unified (remark-parse, remark-gfm, remark-rehype, rehype-sanitize, rehype-stringify) with heading ids, GFM tables, `kbd`/code, callouts and internal `/help/` links, and SHALL NOT emit raw HTML, scripts or unsafe URL protocols.
+The system SHALL render article bodies to sanitized HTML via unified (remark-parse, remark-gfm, remark-rehype, rehype-sanitize, rehype-stringify) with heading ids, GFM tables, `kbd`/code, callouts and internal `/help/` links, and SHALL NOT emit raw HTML, scripts, or hrefs other than `/help/...`, `#anchor`, `https:` and `mailto:`.
 
 #### Scenario: Unsafe content stripped
 
 - **Given** a body containing `<script>alert(1)</script>` and `[x](javascript:alert(1))`
 - **When** the article is rendered
 - **Then** the HTML contains no `<script>` element and no `javascript:` href
+
+#### Scenario: Non-help internal link and unsafe protocol handling
+
+- **Given** a body with `[x](/campaigns)`, `[y](data:text/html,x)` and `[z](https://example.com)`
+- **When** the article is rendered
+- **Then** the `/campaigns` and `data:` hrefs are removed (link text kept) and the `https:` href is kept
 
 #### Scenario: Supported constructs render
 
@@ -114,30 +132,40 @@ The system SHALL provide a Fuse.js helper weighting title, headings, keywords th
 
 ### Requirement: Sanitizer policy is restrictive
 
-The sanitizer schema SHALL disallow `script`, `style`, `iframe` elements and event-handler attributes.
+The exported sanitizer schema SHALL be an allowlist that excludes `script`, `style`, `iframe` and `on*` attributes, so a future markup change cannot widen it unnoticed.
 
 #### Scenario: Sanitization policy
 
-- **Given** the sanitizer schema
-- **When** it is inspected by test
-- **Then** it permits no `script`, `style`, `iframe` or event-handler attributes; see functional scenario: Unsafe content stripped for behavior
+- **Given** the exported sanitizer schema object
+- **When** a snapshot test inspects its tag and attribute allowlists
+- **Then** the allowlists match the committed snapshot; rendered behavior is covered by functional scenario: Unsafe content stripped
 
-### Requirement: Index payload is small and cached
+### Requirement: Index payload is small
 
-The search index for the starter content SHALL serialize under 50 KB and registry loading SHALL be cached after the first call.
+The search index for the starter content SHALL serialize under 50 KB.
 
 #### Scenario: Index payload size
 
 - **Given** the starter fixture set
 - **When** the search index is serialized
-- **Then** it is under 50 KB and loading is cached after the first call
+- **Then** it is under 50 KB
 
 ### Requirement: Traceability
 
-Each proposal element, design decision and requirement SHALL map to tasks in `openspec/changes/help-content-schema-loader/tasks.md`.
+Each requirement SHALL map to scenarios, tasks and test cases in `openspec/changes/help-content-schema-loader/tasks.md` and `tests.md`.
 
 #### Scenario: Traceability map
 
-- **Given** the proposal, design and this spec
+- **Given** the proposal, design (D1-D5) and this spec
 - **When** a reviewer traces coverage
-- **Then** proposal Zod schema maps to Frontmatter validation and Slug integrity (D1, D2; tasks 1, 2); typed loader to Lookup helpers (D2; task 2); safe rendering to Safe Markdown rendering (D3; task 3); HelpTopicId to Compile-time topic ids (D4; task 4); search payload to Client-safe search index and Ranked search (D5; task 5); starter fixture to task 6
+- **Then** every row below resolves to existing scenario names, task ids and test ids
+- **And** Frontmatter validation: Valid frontmatter parses, Invalid frontmatter fails loudly -> task 1, T1-T3 (D1)
+- **And** Slug integrity: Slug mismatch rejected, Duplicate slug rejected, Unknown related slug rejected -> task 2, T5-T6 (D2)
+- **And** Lookup helpers: Role filtering, Registry load is cached, Anchor summary -> task 2, T4, T7, T8, T19 (D2)
+- **And** Safe Markdown rendering: Unsafe content stripped, Non-help internal link and unsafe protocol handling, Supported constructs render -> task 3, T9, T10, T20 (D3)
+- **And** Sanitizer policy is restrictive: Sanitization policy -> task 3, T11 (D3)
+- **And** Compile-time topic ids: Topic id drift detected -> task 4, T12 (D4)
+- **And** Client-safe search index: Index excludes bodies, Client module import boundary -> task 5, T13-T14 (D5)
+- **And** Ranked search: Ranking, Role filter in search -> task 5, T15-T16 (D5)
+- **And** Index payload is small: Index payload size -> task 5, T17 (D5)
+- **And** Starter fixture end to end (proposal in-scope fixture) -> task 6, T18
