@@ -42,3 +42,10 @@
 ## Open Questions
 
 - None.
+
+## Traceability
+
+- Proposal element (render chips) -> Requirement: Condition immunity chips on combat card
+- Proposal element (display only) -> Requirement: Display only
+- Design Decision 1 -> chips requirement; Decision 2 -> "Duplicates and blanks are collapsed"
+- Requirement -> Task(s): chips -> tasks 1-3; display only -> task 4
