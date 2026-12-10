@@ -29,15 +29,21 @@ export function clearHelpRegistryCache(): void {
   cache.clear();
 }
 
-function listMarkdown(dir: string): string[] {
+/**
+ * Markdown files under `root`. The root is a trusted, server-side constant (or a
+ * test fixture); every match is additionally checked to resolve inside it, so a
+ * symlink cannot lead the loader outside the content tree.
+ */
+function listMarkdown(root: string): string[] {
+  const realRoot = fs.realpathSync(root);
   return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .flatMap((e) => {
-      const abs = path.join(dir, e.name);
-      if (e.isDirectory()) return listMarkdown(abs);
-      return e.name.endsWith(".md") ? [abs] : [];
-    })
-    .sort();
+    .globSync("**/*.md", { cwd: root })
+    .sort()
+    .map((rel) => path.join(root, rel))
+    .filter((abs) => {
+      const real = fs.realpathSync(abs);
+      return real === realRoot || real.startsWith(realRoot + path.sep);
+    });
 }
 
 function relSlug(root: string, file: string): string {

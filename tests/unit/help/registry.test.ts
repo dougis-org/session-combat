@@ -105,11 +105,22 @@ describe("registry", () => {
     expect(getAnchorSummary("dm/zzz", "concentration", root)).toBeUndefined();
   });
 
+  it("ignores files whose real path escapes the content root", () => {
+    const outside = makeContentRoot({
+      "secret.md": articleSource({ slug: "dm/leak" }),
+    });
+    const root = makeContentRoot({
+      "dm/a.md": articleSource({ slug: "dm/a" }),
+    });
+    fs.symlinkSync(`${outside}/secret.md`, `${root}/dm/leak.md`);
+    expect(getAllArticles(root).map((a) => a.slug)).toEqual(["dm/a"]);
+  });
+
   it("T19: load is cached per root", () => {
     const root = makeContentRoot({
       "dm/a.md": articleSource({ slug: "dm/a" }),
     });
-    const spy = jest.spyOn(fs, "readdirSync");
+    const spy = jest.spyOn(fs, "globSync");
     const first = getAllArticles(root);
     const calls = spy.mock.calls.length;
     expect(calls).toBeGreaterThan(0);
