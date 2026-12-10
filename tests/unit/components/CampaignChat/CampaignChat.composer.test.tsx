@@ -115,8 +115,8 @@ describe('CampaignChat — composer', () => {
     })
   })
 
-  // T7h-4: deleting @mention text resets visibility to group
-  it('deleting @mention text resets visibility to group', async () => {
+  // T7h-4: whisper recipient is explicit state — deleting the @mention text no longer resets it (#910)
+  it('deleting @mention text keeps the whisper recipient until the chip is cleared', async () => {
     withMembers()
     const user = await openDock()
     await waitFor(() => expect(sharedTestState.fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/members')))
@@ -125,7 +125,8 @@ describe('CampaignChat — composer', () => {
     fireEvent.mouseDown(screen.getByText('@alice'))
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('direct'))
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), { target: { value: '', selectionStart: 0 } })
-    expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('group')
+    expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('direct')
+    expect(screen.getByTestId('whisper-recipient')).toHaveTextContent('@alice')
   })
 
   // ── T8 — Send tests ──────────────────────────────────────────────────

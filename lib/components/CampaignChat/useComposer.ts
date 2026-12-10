@@ -24,23 +24,23 @@ export function useComposer({
   const [visibility, setVisibility] = useState<MessageVisibility>({ scope: 'group' })
   const [isSending, setIsSending] = useState(false)
   const [mentionQuery, setMentionQuery] = useState<string | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [sendError, setSendError] = useState<string | null>(null)
 
   const mentionResults = mentionQuery !== null
     ? members.filter(m => m.status === 'active' && m.username.toLowerCase().startsWith(mentionQuery.toLowerCase()))
     : []
+  const isMentionOpen = mentionResults.length > 0
 
+  // The whisper recipient is explicit state (chip/picker); it is never derived
+  // from the message text, so typing after "@name " cannot silently reset it.
   function handleTextChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const text = e.target.value
     setComposerText(text)
     const cursorPos = e.target.selectionStart ?? text.length
     const match = /@(\w*)$/.exec(text.slice(0, cursorPos))
-    if (match) {
-      setMentionQuery(match[1])
-    } else {
-      setMentionQuery(null)
-      // Only revert direct→group when a mention target was previously selected and has been cleared
-      if (visibility.scope === 'direct' && visibility.toUserId) setVisibility({ scope: 'group' })
-    }
+    setMentionQuery(match ? match[1] : null)
+    setActiveIndex(0)
   }
 
   function handleVisibilityChange(scope: string) {
@@ -52,6 +52,14 @@ export function useComposer({
     }
   }
 
+  function handleRecipientChange(userId: string) {
+    setVisibility({ scope: 'direct', toUserId: userId })
+  }
+
+  function clearRecipient() {
+    setVisibility({ scope: 'direct', toUserId: '' })
+  }
+
   function handleMentionSelect(member: EnrichedMember) {
     const query = mentionQuery ?? ''
     const idx = composerText.lastIndexOf(`@${query}`)
@@ -60,6 +68,7 @@ export function useComposer({
       : composerText + `@${member.username}`
     setComposerText(replaced)
     setMentionQuery(null)
+    setActiveIndex(0)
     setVisibility({ scope: 'direct', toUserId: member.userId })
   }
 
@@ -68,6 +77,25 @@ export function useComposer({
   }
 
   function handleComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (isMentionOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const step = e.key === 'ArrowDown' ? 1 : -1
+        setActiveIndex(i => (i + step + mentionResults.length) % mentionResults.length)
+        return
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault()
+        handleMentionSelect(mentionResults[Math.min(activeIndex, mentionResults.length - 1)])
+        return
+      }
+      if (e.key === 'Escape') {
+        // Mark handled so the dock's document-level Escape listener skips it.
+        e.preventDefault()
+        setMentionQuery(null)
+        return
+      }
+    }
     if (e.key === 'Escape') { setMentionQuery(null); return }
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() }
   }
@@ -76,6 +104,7 @@ export function useComposer({
     if (!composerText.trim() || streamStatus !== 'open' || isSending) return
     if (visibility.scope === 'direct' && !visibility.toUserId) return
     setIsSending(true)
+    setSendError(null)
     const optimisticMsg: CampaignMessage = {
       id: `pending-${Date.now()}`,
       campaignId,
@@ -88,27 +117,48 @@ export function useComposer({
     setFeed(prev => [...prev, { kind: 'message', data: optimisticMsg }])
     seenIds.current.add(optimisticMsg.id)
 
+    const rollback = () => {
+      setFeed(prev => prev.filter(i => !(i.kind === 'message' && i.data.id === optimisticMsg.id)))
+      seenIds.current.delete(optimisticMsg.id)
+      setSendError('Failed to send message. Please try again.')
+    }
+
     try {
       const response = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: composerText.trim(), visibility }),
       })
-      if (response.ok) {
-        setComposerText('')
-        setVisibility({ scope: 'group' })
-        setMentionQuery(null)
-      }
+      if (!response.ok) { rollback(); return }
+      const saved = await response.json().catch(() => null) as CampaignMessage | null
+      reconcileSent(optimisticMsg.id, saved)
+      setComposerText('')
+      setVisibility({ scope: 'group' })
+      setMentionQuery(null)
     } catch {
-      // keep composerText so user can retry
+      rollback() // composerText is kept so the user can retry
     } finally {
       setIsSending(false)
     }
   }
 
+  // Swap the pending item for the persisted message; if the SSE echo already
+  // delivered it, just drop the pending item. seenIds dedupes a later echo.
+  function reconcileSent(pendingId: string, saved: CampaignMessage | null) {
+    seenIds.current.delete(pendingId)
+    const savedId = saved?.id
+    const alreadySeen = !!savedId && seenIds.current.has(savedId)
+    if (savedId) seenIds.current.add(savedId)
+    setFeed(prev => {
+      const without = prev.filter(i => !(i.kind === 'message' && i.data.id === pendingId))
+      return saved && savedId && !alreadySeen ? [...without, { kind: 'message', data: saved }] : without
+    })
+  }
+
   return {
-    composerText, visibility, isSending, mentionResults,
-    handleTextChange, handleVisibilityChange, handleMentionSelect, handleMentionBlur,
+    composerText, visibility, isSending, mentionResults, activeIndex, sendError,
+    handleTextChange, handleVisibilityChange, handleRecipientChange, clearRecipient,
+    handleMentionSelect, handleMentionBlur,
     handleComposerKeyDown, handleSend,
   }
 }

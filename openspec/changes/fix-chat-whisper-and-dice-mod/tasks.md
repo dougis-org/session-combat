@@ -6,7 +6,7 @@ Ownership: Implementer: Claude (agent) | Reviewer(s): human maintainer | Require
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/fix-chat-whisper-and-dice-mod` and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/fix-chat-whisper-and-dice-mod` and confirm the branch is pushed to remote
 
 ## Preflight
 
@@ -16,12 +16,12 @@ Ownership: Implementer: Claude (agent) | Reviewer(s): human maintainer | Require
 
 Write the failing test first for every item.
 
-- [ ] Mark issue #910 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Whisper recipient persistence: stop `handleTextChange` resetting `visibility`; add `clearRecipient`, recipient chip and picker in `lib/components/CampaignChat/useComposer.ts` and `lib/components/CampaignChat/Composer.tsx` — verify: `npx jest tests/unit/components/CampaignChat`; tests: T1–T3
-- [ ] 2. MentionDropdown keyboard navigation and listbox ARIA; Enter selects when open, sends when closed — verify: unit tests; tests: T4–T5
-- [ ] 3. Optimistic reconciliation (replace pending by POST id, dedupe SSE both orders) and rollback + inline error + Retry — verify: unit tests; tests: T6–T9
-- [ ] 4. Escape scoping: composer handler `preventDefault`s when closing dropdown; `lib/components/CampaignChat/useDockState.ts` ignores `defaultPrevented` — verify: unit tests; tests: T10–T11
-- [ ] 5. `Mod` label and `+0` placeholder in `lib/components/GlobalDiceFab.tsx` — verify: unit tests; tests: T12
+- [x] Mark issue #910 in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Whisper recipient persistence: stop `handleTextChange` resetting `visibility`; add `clearRecipient`, recipient chip and picker in `lib/components/CampaignChat/useComposer.ts` and `lib/components/CampaignChat/Composer.tsx` — verify: `npx jest tests/unit/components/CampaignChat`; tests: T1–T3
+- [x] 2. MentionDropdown keyboard navigation and listbox ARIA; Enter selects when open, sends when closed — verify: unit tests; tests: T4–T5
+- [x] 3. Optimistic reconciliation (replace pending by POST id, dedupe SSE both orders) and rollback + inline error + Retry — verify: unit tests; tests: T6–T9
+- [x] 4. Escape scoping: composer handler `preventDefault`s when closing dropdown; `lib/components/CampaignChat/useDockState.ts` ignores `defaultPrevented` — verify: unit tests; tests: T10–T11
+- [x] 5. `Mod` label and `+0` placeholder in `lib/components/GlobalDiceFab.tsx` — verify: unit tests; tests: T12
 
 Reuse existing project code before writing new logic.
 

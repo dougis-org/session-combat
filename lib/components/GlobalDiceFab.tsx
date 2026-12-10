@@ -170,16 +170,21 @@ export function GlobalDiceFab() {
               ))}
               <PercentileButton onRoll={handlePercentileRoll} disabled={sendState === 'pending'} />
             </div>
+            <label htmlFor="global-dice-modifier" className="text-xs text-gray-200">
+              Mod
+            </label>
             <input
+              id="global-dice-modifier"
               type="text"
               inputMode="numeric"
               value={dp.modifierText}
+              placeholder="+0"
               onChange={e => {
                 const v = e.target.value
                 if (v === '' || v === '-' || /^-?\d{1,3}$/.test(v)) dp.setModifierText(v)
               }}
               aria-label="Modifier"
-              className="w-14 text-xs bg-gray-700 border border-gray-600 text-white rounded px-1 py-0.5"
+              className="w-14 text-xs bg-gray-700 border border-gray-600 text-white rounded px-1 py-0.5 placeholder-gray-500"
             />
             {presence && (
               <label className="flex items-center gap-2 text-xs text-gray-200">

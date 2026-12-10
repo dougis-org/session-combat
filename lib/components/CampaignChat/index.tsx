@@ -190,7 +190,12 @@ export function CampaignChat({ campaignId, onSizeChange }: CampaignChatProps) {
           onSend={composer.handleSend}
           onBlur={composer.handleMentionBlur}
           mentionResults={composer.mentionResults}
+          activeIndex={composer.activeIndex}
           onMentionSelect={composer.handleMentionSelect}
+          onRecipientChange={composer.handleRecipientChange}
+          onClearRecipient={composer.clearRecipient}
+          sendError={composer.sendError}
+          onRetry={composer.handleSend}
           textareaRef={textareaRef}
         />
         {activeSessionId === null && (

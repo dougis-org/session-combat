@@ -106,7 +106,8 @@ export function useDockState({ triggerRef, drawerRef, onSizeChange }: UseDockSta
   // ── Keyboard: Escape to collapse ──
   useEffect(() => {
     if (!isExpanded) return
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') handleCollapse() }
+    // A popover that already handled Escape (preventDefault) must not also collapse the dock.
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) handleCollapse() }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   // eslint-disable-next-line react-hooks/exhaustive-deps
