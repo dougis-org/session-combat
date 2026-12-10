@@ -27,22 +27,22 @@ Reuse existing project code before writing new logic.
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent, apply clearly-correct findings, re-run tests
+- [x] Before every commit, run the `openspec-review-code` sub-agent, apply clearly-correct findings, re-run tests
 
 ## Validation
 
-- [ ] Run `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` (move `.antigravitycli` aside with an EXIT trap for build/commit); all pass before push
-- [ ] All tasks above marked complete
+- [x] Run `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` (move `.antigravitycli` aside with an EXIT trap for build/commit); all pass before push
+- [x] All tasks above marked complete
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #909` and `Part of #896`
-- [ ] Mark issue #909 in-review (swap label from in-progress)
-- [ ] Run the apply skill's PR triage loop (at most two fix iterations, then escalate)
-- [ ] Enable auto-merge with `--squash` (never `--admin`) only after the triage loop is clean, then watch until `MERGED`
+- [x] Commit, push, open PR to `main`; body includes `Closes #909` and `Part of #896`
+- [x] Mark issue #909 in-review (swap label from in-progress)
+- [x] Run the apply skill's PR triage loop (at most two fix iterations, then escalate)
+- [x] Enable auto-merge with `--squash` (never `--admin`) only after the triage loop is clean, then watch until `MERGED`
 
 Blocking: CI failure, security finding, or unresolved review comment → fix → validate locally → push → re-check.
 
 ## Post-Merge
 
-- [ ] Run `/opsx:archive`
+- [x] Run `/opsx:archive`
