@@ -112,6 +112,7 @@ describe("registry", () => {
     const root = makeContentRoot({
       "dm/a.md": articleSource({ slug: "dm/a" }),
     });
+    // nosemgrep: detect-non-literal-fs-filename -- both paths are fresh mkdtemp fixtures created by this test
     fs.symlinkSync(`${outside}/secret.md`, `${root}/dm/leak.md`);
     expect(getAllArticles(root).map((a) => a.slug)).toEqual(["dm/a"]);
   });

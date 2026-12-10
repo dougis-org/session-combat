@@ -33,7 +33,9 @@ export function makeContentRoot(
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "help-content-"));
   for (const [rel, content] of Object.entries(files)) {
     const abs = path.join(root, rel);
+    // nosemgrep: detect-non-literal-fs-filename -- test fixture writes under a fresh mkdtemp directory; rel is a literal in the test
     fs.mkdirSync(path.dirname(abs), { recursive: true });
+    // nosemgrep: detect-non-literal-fs-filename -- test fixture writes under a fresh mkdtemp directory; rel is a literal in the test
     fs.writeFileSync(abs, content);
   }
   return root;

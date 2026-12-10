@@ -24,6 +24,24 @@ describe("renderHelpMarkdown", () => {
     }
   });
 
+  it("removes help links with dot, encoded-dot or backslash traversal", () => {
+    const { html } = renderHelpMarkdown(
+      "[a](/help/../admin) [b](/help/%2e%2e/admin) [c](/help/dm/%2E%2E/x) [d](/help/./x) [e](/help/a\\b) [f](/help/%zz) [g](/help/dm/combat)",
+    );
+    expect(html).not.toMatch(/href="\/help\/(\.|%2e|dm\/%2E|a|%zz)/i);
+    expect(html).toContain('href="/help/dm/combat"');
+    for (const t of [">a<", ">b<", ">c<", ">d<", ">e<", ">f<"]) {
+      expect(html).toContain(t);
+    }
+  });
+
+  it("assigns unique heading ids even when a suffix collides", () => {
+    const { headings } = renderHelpMarkdown("## A\n\n## A\n\n## A-1\n\n## A\n");
+    const ids = headings.map((h) => h.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.slice(0, 2)).toEqual(["a", "a-1"]);
+  });
+
   it("T10: renders headings with ids, tables, kbd, callouts, help links", () => {
     const md = [
       "## Getting Started",

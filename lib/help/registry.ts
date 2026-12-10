@@ -34,16 +34,14 @@ export function clearHelpRegistryCache(): void {
  * test fixture); every match is additionally checked to resolve inside it, so a
  * symlink cannot lead the loader outside the content tree.
  */
-function listMarkdown(root: string): string[] {
-  const realRoot = fs.realpathSync(root);
+function listMarkdown(realRoot: string): string[] {
+  // nosemgrep: detect-non-literal-fs-filename -- realRoot is a trusted server-side constant (or test fixture) and each match is re-checked below
   return fs
-    .globSync("**/*.md", { cwd: root })
+    .globSync("**/*.md", { cwd: realRoot })
     .sort()
-    .map((rel) => path.join(root, rel))
-    .filter((abs) => {
-      const real = fs.realpathSync(abs);
-      return real === realRoot || real.startsWith(realRoot + path.sep);
-    });
+    // nosemgrep: detect-non-literal-fs-filename, path-join-resolve-traversal -- rel comes from globbing realRoot; the result is re-checked against realRoot below
+    .map((rel) => fs.realpathSync(path.join(realRoot, rel)))
+    .filter((real) => real.startsWith(realRoot + path.sep));
 }
 
 function relSlug(root: string, file: string): string {
@@ -54,9 +52,12 @@ function relSlug(root: string, file: string): string {
     .replace(/\.md$/, "");
 }
 
-function loadArticles(root: string): HelpArticle[] {
+function loadArticles(configuredRoot: string): HelpArticle[] {
+  // nosemgrep: detect-non-literal-fs-filename -- configuredRoot is a trusted server-side constant or test fixture, never request input
+  const root = fs.realpathSync(configuredRoot);
   const loaded: HelpArticle[] = [];
   for (const file of listMarkdown(root)) {
+    // nosemgrep: detect-non-literal-fs-filename -- file was verified to resolve strictly under the content root in listMarkdown
     const parsed = matter(fs.readFileSync(file, "utf8"));
     const res = HelpArticleMetaSchema.safeParse(parsed.data);
     if (!res.success) {

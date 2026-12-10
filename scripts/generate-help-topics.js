@@ -5,6 +5,7 @@ const path = require("path");
 const root = path.join(__dirname, "..", "content", "help");
 const out = path.join(__dirname, "..", "lib", "help", "topics.ts");
 
+// nosemgrep: detect-non-literal-fs-filename -- root is a fixed path under this repo (__dirname), not user input
 const slugs = fs
   .globSync("**/*.md", { cwd: root })
   .map((rel) => rel.split(path.sep).join("/").replace(/\.md$/, ""))
@@ -27,5 +28,6 @@ export function findTopicDrift(
   };
 }
 `;
+// nosemgrep: detect-non-literal-fs-filename -- out is a fixed path under this repo (__dirname), not user input
 fs.writeFileSync(out, src);
 console.log(`Wrote ${slugs.length} topic id(s) to ${path.relative(process.cwd(), out)}`);

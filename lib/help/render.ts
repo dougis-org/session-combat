@@ -77,19 +77,46 @@ function slugify(text: string): string {
   return s || "section";
 }
 
+/**
+ * Internal links must live under /help/ after normalization: reject dot and
+ * encoded-dot segments, backslashes and anything that resolves outside /help/.
+ */
+function isSafeHelpPath(href: string): boolean {
+  if (!href.startsWith("/help/") || href.includes("\\")) return false;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(href);
+  } catch {
+    return false;
+  }
+  if (decoded.includes("\\")) return false;
+  const pathname = decoded.split(/[?#]/, 1)[0];
+  if (pathname.split("/").some((seg) => seg === "." || seg === "..")) {
+    return false;
+  }
+  const resolved = new URL(href, "https://help.invalid").pathname;
+  return resolved.startsWith("/help/");
+}
+
 /** Runs after sanitize: heading ids, callout asides, and href policy. */
 function rehypeHelp() {
   return (tree: HastRoot, file: { data: Record<string, unknown> }) => {
     const headings: HelpHeading[] = [];
     const used = new Map<string, number>();
+    const assigned = new Set<string>();
 
     visit(tree, "element", (node: Element, index, parent) => {
       if (/^h[1-6]$/.test(node.tagName)) {
         const text = hastToString(node);
         const base = slugify(text);
-        const n = used.get(base) ?? 0;
+        let n = used.get(base) ?? 0;
+        let id = n === 0 ? base : `${base}-${n}`;
+        while (assigned.has(id)) {
+          n += 1;
+          id = `${base}-${n}`;
+        }
         used.set(base, n + 1);
-        const id = n === 0 ? base : `${base}-${n}`;
+        assigned.add(id);
         node.properties = { ...node.properties, id };
         headings.push({ id, text, depth: Number(node.tagName[1]) });
       }
@@ -100,7 +127,7 @@ function rehypeHelp() {
           const lower = href.toLowerCase();
           const isHttps = lower.startsWith("https:");
           const ok =
-            href.startsWith("/help/") ||
+            isSafeHelpPath(href) ||
             href.startsWith("#") ||
             isHttps ||
             lower.startsWith("mailto:");
