@@ -34,7 +34,7 @@ function sentMessage(id: string, text: string) {
   }
 }
 
-type PostResult = { ok: boolean; status?: number; body?: unknown } | Error
+type PostResult = { ok: boolean; status?: number; body?: unknown; badJson?: boolean } | Error
 
 // Routes POST /messages through `handler`; everything else keeps the default mock.
 function routePost(handler: () => Promise<PostResult> | PostResult) {
@@ -43,7 +43,7 @@ function routePost(handler: () => Promise<PostResult> | PostResult) {
     if (url.includes('/messages') && options?.method === 'POST') {
       const r = await handler()
       if (r instanceof Error) throw r
-      return { ok: r.ok, status: r.status ?? (r.ok ? 201 : 500), json: () => Promise.resolve(r.body ?? {}) }
+      return { ok: r.ok, status: r.status ?? (r.ok ? 201 : 500), json: () => (r.badJson ? Promise.reject(new SyntaxError('bad json')) : Promise.resolve(r.body ?? {})) }
     }
     return base(url, options)
   })
@@ -237,5 +237,52 @@ describe('CampaignChat — whisper recipient, send reconciliation, escape scopin
     expect(screen.getByRole('complementary')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+  })
+
+  // ── Review follow-ups (Codacy threads on PR #915) ──
+
+  it('R1: Shift+Enter with the dropdown open does not select a mention', async () => {
+    withMembers()
+    const user = await openDock()
+    await waitFor(() => expect(sharedTestState.fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/members')))
+    await user.type(textbox(), '@')
+    await waitFor(() => screen.getByRole('listbox'))
+    await user.keyboard('{Shift>}{Enter}{/Shift}')
+    expect(screen.queryByTestId('whisper-recipient')).not.toBeInTheDocument()
+    expect(visibilitySelect()).toHaveValue('group')
+  })
+
+  it('R2: a keyboard/AT-initiated click (detail 0) on a mention option selects it', async () => {
+    withMembers()
+    const user = await openDock()
+    await waitFor(() => expect(sharedTestState.fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/members')))
+    await user.type(textbox(), '@')
+    await waitFor(() => screen.getByRole('listbox'))
+    fireEvent.click(screen.getByText('@alice'), { detail: 0 })
+    expect(screen.getByTestId('whisper-recipient')).toHaveTextContent('@alice')
+  })
+
+  it('R3: an unreadable 2xx body keeps the pending message, clears the draft, and the SSE echo replaces it', async () => {
+    routePost(() => ({ ok: true, badJson: true }))
+    const user = await openDock()
+    await user.type(textbox(), 'unique-hello')
+    await user.click(screen.getByRole('button', { name: /send/i }))
+    await waitFor(() => expect(textbox().value).toBe(''))
+    expect(feedText('unique-hello')).toHaveLength(1)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    fireMsg({ id: 'm1', senderId: 'user-1', senderName: 'tester', text: 'unique-hello' })
+    expect(feedText('unique-hello')).toHaveLength(1)
+  })
+
+  it('R4: if the SSE echo arrives before the POST fails, the send counts as delivered (no error, no retry duplicate)', async () => {
+    const post = deferredPost()
+    const user = await openDock()
+    await user.type(textbox(), 'unique-hello')
+    await user.click(screen.getByRole('button', { name: /send/i }))
+    fireMsg({ id: 'm1', senderId: 'user-1', senderName: 'tester', text: 'unique-hello' })
+    await act(async () => { post.resolve(new Error('connection dropped')) })
+    await waitFor(() => expect(textbox().value).toBe(''))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(feedText('unique-hello')).toHaveLength(1)
   })
 })

@@ -33,6 +33,8 @@ export function MentionDropdown({ results, activeIndex, onSelect }: MentionDropd
             tabIndex={-1}
             className={`w-full text-left px-3 py-1.5 text-sm text-white hover:bg-gray-600 ${i === activeIndex ? 'bg-gray-600' : ''}`}
             onMouseDown={e => { e.preventDefault(); onSelect(member) }}
+            // detail === 0 is a keyboard/assistive-tech activation; real mouse clicks already selected on mousedown
+            onClick={e => { if (e.detail === 0) onSelect(member) }}
           >
             @{member.username}
           </button>

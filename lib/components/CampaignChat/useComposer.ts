@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { CampaignMessage, MessageVisibility } from '@/lib/types'
 import type { EnrichedMember } from './ChatFeed'
-import type { FeedItem } from './useChatFeed'
+import type { FeedItem, PendingSends } from './useChatFeed'
 
 interface UseComposerArgs {
   campaignId: string
@@ -14,11 +14,12 @@ interface UseComposerArgs {
   members: EnrichedMember[]
   setFeed: (updater: (prev: FeedItem[]) => FeedItem[]) => void
   seenIds: React.RefObject<Set<string>>
+  pendingSends: React.RefObject<PendingSends>
 }
 
 export function useComposer({
   campaignId, streamStatus, currentUserId, currentUsername, currentUserEmail,
-  members, setFeed, seenIds,
+  members, setFeed, seenIds, pendingSends,
 }: UseComposerArgs) {
   const [composerText, setComposerText] = useState('')
   const [visibility, setVisibility] = useState<MessageVisibility>({ scope: 'group' })
@@ -84,7 +85,7 @@ export function useComposer({
         setActiveIndex(i => (i + step + mentionResults.length) % mentionResults.length)
         return
       }
-      if (e.key === 'Enter' || e.key === 'Tab') {
+      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
         e.preventDefault()
         handleMentionSelect(mentionResults[Math.min(activeIndex, mentionResults.length - 1)])
         return
@@ -105,38 +106,56 @@ export function useComposer({
     if (visibility.scope === 'direct' && !visibility.toUserId) return
     setIsSending(true)
     setSendError(null)
+    const text = composerText.trim()
     const optimisticMsg: CampaignMessage = {
       id: `pending-${Date.now()}`,
       campaignId,
       senderId: currentUserId ?? '',
       senderName: currentUsername ?? currentUserEmail ?? '',
-      text: composerText,
+      text,
       visibility,
       createdAt: new Date(),
     }
+    const pending = { text, echoed: false }
+    pendingSends.current.set(optimisticMsg.id, pending)
     setFeed(prev => [...prev, { kind: 'message', data: optimisticMsg }])
     seenIds.current.add(optimisticMsg.id)
 
+    const finishSent = () => {
+      setComposerText('')
+      setVisibility({ scope: 'group' })
+      setMentionQuery(null)
+    }
     const rollback = () => {
+      pendingSends.current.delete(optimisticMsg.id)
       setFeed(prev => prev.filter(i => !(i.kind === 'message' && i.data.id === optimisticMsg.id)))
       seenIds.current.delete(optimisticMsg.id)
       setSendError('Failed to send message. Please try again.')
+    }
+    // An SSE echo that beat the failing/ambiguous response proves the server
+    // persisted it: treat as delivered so Retry cannot create a duplicate.
+    const failOrTreatEchoedAsSent = () => {
+      if (pending.echoed) {
+        pendingSends.current.delete(optimisticMsg.id)
+        seenIds.current.delete(optimisticMsg.id)
+        finishSent()
+      } else {
+        rollback()
+      }
     }
 
     try {
       const response = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: composerText.trim(), visibility }),
+        body: JSON.stringify({ text, visibility }),
       })
-      if (!response.ok) { rollback(); return }
+      if (!response.ok) { failOrTreatEchoedAsSent(); return }
       const saved = await response.json().catch(() => null) as CampaignMessage | null
-      reconcileSent(optimisticMsg.id, saved)
-      setComposerText('')
-      setVisibility({ scope: 'group' })
-      setMentionQuery(null)
+      reconcileSent(optimisticMsg.id, saved, pending.echoed)
+      finishSent()
     } catch {
-      rollback() // composerText is kept so the user can retry
+      failOrTreatEchoedAsSent() // composerText is kept on a real failure so the user can retry
     } finally {
       setIsSending(false)
     }
@@ -144,14 +163,20 @@ export function useComposer({
 
   // Swap the pending item for the persisted message; if the SSE echo already
   // delivered it, just drop the pending item. seenIds dedupes a later echo.
-  function reconcileSent(pendingId: string, saved: CampaignMessage | null) {
+  // With an unreadable body (saved === null) the pending item is kept until
+  // the SSE echo replaces it.
+  function reconcileSent(pendingId: string, saved: CampaignMessage | null, echoed: boolean) {
+    if (!saved?.id) {
+      if (echoed) pendingSends.current.delete(pendingId)
+      return
+    }
+    pendingSends.current.delete(pendingId)
     seenIds.current.delete(pendingId)
-    const savedId = saved?.id
-    const alreadySeen = !!savedId && seenIds.current.has(savedId)
-    if (savedId) seenIds.current.add(savedId)
+    const alreadySeen = seenIds.current.has(saved.id)
+    seenIds.current.add(saved.id)
     setFeed(prev => {
       const without = prev.filter(i => !(i.kind === 'message' && i.data.id === pendingId))
-      return saved && savedId && !alreadySeen ? [...without, { kind: 'message', data: saved }] : without
+      return alreadySeen ? without : [...without, { kind: 'message', data: saved }]
     })
   }
 
