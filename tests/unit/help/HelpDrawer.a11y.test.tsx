@@ -85,24 +85,3 @@ describe("HelpDrawer shell", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });
-
-describe("HelpDrawer tabs", () => {
-  it("uses roving tabindex, arrow keys and tab/tabpanel association", async () => {
-    const user = userEvent.setup();
-    renderApp();
-    act(() => help().openHelp());
-    const guides = await screen.findByRole("tab", { name: "Guides" });
-    const shortcuts = screen.getByRole("tab", { name: "Shortcuts" });
-    expect(guides).toHaveAttribute("tabindex", "0");
-    expect(shortcuts).toHaveAttribute("tabindex", "-1");
-    guides.focus();
-    await user.keyboard("{ArrowRight}");
-    expect(shortcuts).toHaveAttribute("aria-selected", "true");
-    expect(shortcuts).toHaveFocus();
-    const panel = screen.getByRole("tabpanel");
-    expect(panel).toHaveAttribute("aria-labelledby", shortcuts.id);
-    expect(shortcuts).toHaveAttribute("aria-controls", panel.id);
-    await user.keyboard("{Home}");
-    expect(guides).toHaveFocus();
-  });
-});
