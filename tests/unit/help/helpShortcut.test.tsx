@@ -36,22 +36,17 @@ describe("global ? shortcut", () => {
   });
 
   it.each([
-    ["input", () => document.createElement("input")],
-    ["textarea", () => document.createElement("textarea")],
-    ["select", () => document.createElement("select")],
-    ["contenteditable", () => { const d = document.createElement("div"); d.setAttribute("contenteditable", "true"); return d; }],
-    ["contenteditable descendant", () => {
-      const d = document.createElement("div");
-      d.setAttribute("contenteditable", "true");
-      d.appendChild(document.createElement("span"));
-      return d.firstChild as Element;
-    }],
-  ])("T19: ignored in %s and not prevented", (_n, make) => {
+    ["input", "<input id='t'>"],
+    ["textarea", "<textarea id='t'></textarea>"],
+    ["select", "<select id='t'></select>"],
+    ["contenteditable", "<div id='t' contenteditable='true'></div>"],
+    ["contenteditable descendant", "<div contenteditable='true'><span id='t'></span></div>"],
+  ])("T19: ignored in %s and not prevented", (_n, html) => {
     renderApp();
-    const el = make() as HTMLElement;
-    const host = el.parentElement ?? el;
+    const host = document.createElement("div");
+    host.innerHTML = html;
     document.body.appendChild(host);
-    const ev = press({ key: "?" }, el);
+    const ev = press({ key: "?" }, host.querySelector("#t") as Element);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(ev.defaultPrevented).toBe(false);
     host.remove();

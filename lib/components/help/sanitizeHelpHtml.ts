@@ -27,20 +27,20 @@ function isSafeHref(href: string): boolean {
   return /^(https:|mailto:)/i.test(value);
 }
 
+const ATTR_VALIDATORS: Record<string, (value: string) => boolean> = {
+  id: (v) => ID_PATTERN.test(v),
+  href: isSafeHref,
+  rel: (v) => /^(noopener|noreferrer)( (noopener|noreferrer))?$/.test(v),
+  class: (v) => CLASS_PATTERN.test(v),
+  align: (v) => ALIGN_VALUES.has(v),
+};
+
 function cleanAttributes(el: Element): void {
   const tag = el.tagName.toLowerCase();
   for (const attr of Array.from(el.attributes)) {
     const name = attr.name.toLowerCase();
-    const value = attr.value;
-    let keep = false;
-    if (GLOBAL_ATTRS.has(name)) keep = ID_PATTERN.test(value);
-    else if (TAG_ATTRS[tag]?.has(name)) {
-      if (name === 'href') keep = isSafeHref(value);
-      else if (name === 'rel') keep = /^(noopener|noreferrer)( (noopener|noreferrer))?$/.test(value);
-      else if (name === 'class') keep = CLASS_PATTERN.test(value);
-      else if (name === 'align') keep = ALIGN_VALUES.has(value);
-    }
-    if (!keep) el.removeAttribute(attr.name);
+    const allowed = GLOBAL_ATTRS.has(name) || TAG_ATTRS[tag]?.has(name);
+    if (!allowed || !ATTR_VALIDATORS[name]?.(attr.value)) el.removeAttribute(attr.name);
   }
   if (tag === 'a' && el.getAttribute('href')?.toLowerCase().startsWith('https:')) {
     el.setAttribute('rel', 'noopener noreferrer');

@@ -85,33 +85,19 @@ function DrawerBody(props: BodyProps) {
   return campaignId ? (
     <CampaignDrawerBody {...props} pathname={pathname} campaignId={campaignId} />
   ) : (
-    <DrawerPanels {...props} pathname={pathname} inCampaign={false} isDM={false} roleStatus="ready" />
+    <DrawerPanels {...props} pathname={pathname} inCampaign={false} isDM={false} roleReady />
   );
 }
 
 function CampaignDrawerBody(props: BodyProps & { pathname: string; campaignId: string }) {
-  const [attempt, setAttempt] = useState(0);
-  return (
-    <CampaignRoleResolver
-      key={attempt}
-      {...props}
-      onRetry={() => setAttempt((n) => n + 1)}
-    />
-  );
+  const { campaignId, ...rest } = props;
+  const { isDM, loading } = useIsDM(campaignId);
+  return <DrawerPanels {...rest} inCampaign isDM={isDM} roleReady={!loading} />;
 }
-
-function CampaignRoleResolver(
-  props: BodyProps & { pathname: string; campaignId: string; onRetry: () => void },
-) {
-  const { onRetry, ...rest } = props;
-  const { isDM, loading, error } = useIsDM(props.campaignId);
-  const roleStatus: RoleStatus = loading ? 'loading' : error ? 'error' : 'ready';
-  return <DrawerPanels {...rest} inCampaign isDM={isDM} roleStatus={roleStatus} onRetryRole={onRetry} />;
-}
-
-type RoleStatus = 'loading' | 'error' | 'ready';
 
 type Tab = 'guides' | 'shortcuts';
+const TABS: Tab[] = ['guides', 'shortcuts'];
+const TAB_LABELS: Record<Tab, string> = { guides: 'Guides', shortcuts: 'Shortcuts' };
 
 function DrawerPanels({
   initialSlug,
@@ -119,14 +105,12 @@ function DrawerPanels({
   pathname,
   inCampaign,
   isDM,
-  roleStatus,
-  onRetryRole,
+  roleReady,
 }: BodyProps & {
   pathname: string;
   inCampaign: boolean;
   isDM: boolean;
-  roleStatus: RoleStatus;
-  onRetryRole?: () => void;
+  roleReady: boolean;
 }) {
   const { user } = useAuth();
   const isAdmin = Boolean(user?.isAdmin);
@@ -150,7 +134,6 @@ function DrawerPanels({
   }, []);
 
   // Role-based defaults apply only once the role has actually resolved.
-  const roleReady = roleStatus === 'ready';
   const role: HelpSearchRole = picked ?? (roleReady ? (isDM ? 'dm' : inCampaign ? 'player' : 'all') : 'all');
 
   const contextual = useMemo(() => {
@@ -180,13 +163,15 @@ function DrawerPanels({
   }, [tab, readerSlug, readerAnchor]);
 
   const onTabKeyDown = (event: React.KeyboardEvent, current: Tab) => {
-    const order: Tab[] = ['guides', 'shortcuts'];
-    const idx = order.indexOf(current);
-    let next: Tab | null = null;
-    if (event.key === 'ArrowRight') next = order[(idx + 1) % order.length];
-    else if (event.key === 'ArrowLeft') next = order[(idx - 1 + order.length) % order.length];
-    else if (event.key === 'Home') next = order[0];
-    else if (event.key === 'End') next = order[order.length - 1];
+    const last = TABS.length - 1;
+    const idx = TABS.indexOf(current);
+    const target: Record<string, number> = {
+      ArrowRight: (idx + 1) % TABS.length,
+      ArrowLeft: (idx + last) % TABS.length,
+      Home: 0,
+      End: last,
+    };
+    const next = TABS[target[event.key]];
     if (!next) return;
     event.preventDefault();
     setTab(next);
@@ -198,7 +183,7 @@ function DrawerPanels({
   return (
     <>
       <div role="tablist" aria-label="Help sections" className="flex gap-2 border-b border-gray-700 px-4 pt-2">
-        {(['guides', 'shortcuts'] as const).map((id) => (
+        {TABS.map((id) => (
           <button
             key={id}
             ref={(el) => { tabRefs.current[id] = el; }}
@@ -212,7 +197,7 @@ function DrawerPanels({
             onKeyDown={(e) => onTabKeyDown(e, id)}
             className={`px-3 py-2 text-sm ${tab === id ? 'border-b-2 border-blue-400 text-white' : 'text-gray-400 hover:text-white'}`}
           >
-            {id === 'guides' ? 'Guides' : 'Shortcuts'}
+            {TAB_LABELS[id]}
           </button>
         ))}
       </div>
@@ -253,15 +238,6 @@ function DrawerPanels({
               ))}
             </div>
             {dataFailed && <p className="text-sm text-red-400">Could not load guides.</p>}
-            {roleStatus === 'loading' && <p className="text-sm text-gray-400">Checking your role…</p>}
-            {roleStatus === 'error' && (
-              <p className="text-sm text-red-400">
-                Could not determine your role.{' '}
-                <button type="button" onClick={onRetryRole} className="underline">
-                  Retry
-                </button>
-              </p>
-            )}
             {!trimmed && contextual.length > 0 && (
               <section aria-labelledby="help-for-this-page">
                 <h3 id="help-for-this-page" className="mb-2 text-sm font-semibold text-gray-300">
