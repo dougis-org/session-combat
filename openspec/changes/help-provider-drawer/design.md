@@ -2,7 +2,7 @@
 
 - Touched: `app/providers.tsx` (adds `HelpProvider` inside `PreferencesProvider`), new `lib/components/help/*`, new `app/api/help/articles/[...slug]/route.ts`.
 - Reused: `lib/components/FeedbackModal.tsx`, `lib/hooks/useIsDM.ts`, `lib/hooks/useAuth`, `radix-ui` `Dialog`, `fuse.js`, `lucide-react`.
-- Consumed contracts (from #897/#898; re-verify at apply): `getHelpSearchIndex()` client-safe index entries (`slug`, `title`, `summary`, `headings`, `keywords`, `roles`, `routes`); a role-filtered Fuse search helper (`all | dm | player`); `resolveContextualHelp(pathname, { isDM, isAdmin })` returning primary and secondary articles with an optional matched anchor; `getArticleBySlug` (server only).
+- Consumed contracts (from #897/#898; re-verified at apply): the client-safe index entries come from the server-only `getSearchIndex()`, which the client reaches through a new read-only `GET /api/help/index` route (the registry uses `fs` and cannot be imported client-side); entries (`slug`, `title`, `summary`, `headings`, `keywords`, `roles`, `routes`); a role-filtered Fuse search helper (`all | dm | player`); `resolveContextualHelp(pathname, { isDM, isAdmin }, articles)` returning `{ primary, secondary }` (no matched anchor; callers pass index entries with `order` derived from index position); `getArticleBySlug` (server only).
 - `CampaignChat` skips Escape events with `defaultPrevented`; `Modal` keeps a stack where only the topmost handles Escape.
 
 ## Goals / Non-Goals
