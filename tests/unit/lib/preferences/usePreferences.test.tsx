@@ -345,3 +345,61 @@ describe('usePreferences — graceful degradation', () => {
     expect(result.current.preferences.dice.sendToChat).toBe(true)
   })
 })
+
+describe('usePreferences — help.* keys', () => {
+  it('T6: help.dismissedTips round-trips through setPreference into the debounced PATCH', async () => {
+    const spy = okServer()
+    const { result } = renderHook(() => usePreferences(), {
+      wrapper: makePreferencesWrapper('u1'),
+    })
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    await act(async () => { await Promise.resolve() })
+    const before = patchCalls(spy).length
+
+    jest.useFakeTimers()
+    act(() => result.current.setPreference('help.dismissedTips', ['a']))
+    await act(async () => { jest.runOnlyPendingTimers() })
+    await waitFor(() => expect(patchCalls(spy).length).toBeGreaterThan(before))
+
+    expect(result.current.preferences.help.dismissedTips).toEqual(['a'])
+    expect(patchBody(spy, before)).toMatchObject({ help: { dismissedTips: ['a'] } })
+  })
+
+  it('T22: help.showInlineHints false is carried in the PATCH body', async () => {
+    const spy = okServer()
+    const { result } = renderHook(() => usePreferences(), {
+      wrapper: makePreferencesWrapper('u1'),
+    })
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    await act(async () => { await Promise.resolve() })
+    const before = patchCalls(spy).length
+
+    jest.useFakeTimers()
+    act(() => result.current.setPreference('help.showInlineHints', false))
+    await act(async () => { jest.runOnlyPendingTimers() })
+    await waitFor(() => expect(patchCalls(spy).length).toBeGreaterThan(before))
+
+    expect(patchBody(spy, before)).toMatchObject({ help: { showInlineHints: false } })
+  })
+
+  it('T7: stored help values hydrate from the server', async () => {
+    const stored = { help: { showInlineHints: false, dismissedTips: ['a'] } }
+    okServer({ ...DEFAULT_PREFERENCES, ...stored }, stored)
+    const { result } = renderHook(() => usePreferences(), {
+      wrapper: makePreferencesWrapper('u1'),
+    })
+    await waitFor(() => expect(result.current.preferences.help.showInlineHints).toBe(false))
+    expect(result.current.preferences.help.dismissedTips).toEqual(['a'])
+  })
+
+  it('rejects an invalid dismissedTips value without changing state', async () => {
+    okServer()
+    const { result } = renderHook(() => usePreferences(), {
+      wrapper: makePreferencesWrapper(null),
+    })
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    act(() => result.current.setPreference('help.dismissedTips', ['bad id!']))
+    expect(result.current.preferences.help.dismissedTips).toEqual([])
+  })
+})

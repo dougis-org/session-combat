@@ -5,6 +5,26 @@ export const HELP_TOPIC_IDS = [
 
 export type HelpTopicId = (typeof HELP_TOPIC_IDS)[number];
 
+/** Build-time copy for inline tips, mirroring each article's frontmatter. */
+export const HELP_TIPS = {
+  "shared/help-system-overview": {
+    "title": "Help System Overview",
+    "summary": "How the in-app help articles are written, validated and searched.",
+    "anchors": {
+      "searching": {
+        "title": "Searching help",
+        "tip": "Type a few words; titles and headings rank highest."
+      }
+    }
+  }
+} as const;
+
+/** Anchor ids declared in an article's frontmatter (`never` when it has none). */
+export type HelpAnchorId<T extends HelpTopicId> = Extract<
+  keyof (typeof HELP_TIPS)[T]["anchors"],
+  string
+>;
+
 export function findTopicDrift(
   declared: readonly string[],
   onDisk: readonly string[],

@@ -41,8 +41,84 @@ describe('DEFAULT_PREFERENCES', () => {
       dice: { sendToChat: false, disableAnimation: null, color: null, surface: null, material: null },
       chat: { pinned: false, size: null },
       combat: { autoScrollToNextCombatant: true },
+      help: { showInlineHints: true, dismissedTips: [] },
     })
     expect(PREFERENCES_SCHEMA_VERSION).toBe(1)
+  })
+})
+
+describe('help preferences', () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `tip-${i}`)
+
+  it('T1: resolves defaults for a missing help domain', () => {
+    const r = resolvePreferences({})
+    expect(r.help.showInlineHints).toBe(true)
+    expect(r.help.dismissedTips).toEqual([])
+  })
+
+  it('T2: corrupt help values fall back per key', () => {
+    const r = resolvePreferences({ help: { showInlineHints: 'yes', dismissedTips: ['a'] } })
+    expect(r.help.showInlineHints).toBe(true)
+    expect(r.help.dismissedTips).toEqual(['a'])
+  })
+
+  it('does not share the defaults array between resolved results', () => {
+    const r = resolvePreferences({})
+    expect(r.help.dismissedTips).not.toBe(DEFAULT_PREFERENCES.help.dismissedTips)
+    expect(Object.isFrozen(DEFAULT_PREFERENCES.help.dismissedTips)).toBe(true)
+  })
+
+  it('T3: accepts a valid help patch', () => {
+    const body = { help: { showInlineHints: false, dismissedTips: ['dm-first-session'] } }
+    expect(validatePreferencePatch(body)).toEqual({ ok: true, values: body })
+    expect(isValidPreferenceValue('help.showInlineHints', false)).toBe(true)
+    expect(isValidPreferenceValue('help.dismissedTips', ['a:b_c.d/e#f-g'])).toBe(true)
+  })
+
+  it.each([
+    ['51 items', ids(51)],
+    ['duplicate', ['a', 'a']],
+    ['empty string', ['']],
+    ['non-string', [1]],
+    ['81-char id', ['a'.repeat(81)]],
+    ['bad charset', ['bad id!']],
+    ['leading separator', ['-a']],
+    ['not an array', 'a'],
+  ])('T4: rejects %s', (_label, dismissedTips) => {
+    const result = validatePreferencePatch({ help: { dismissedTips } })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error).toContain('help.dismissedTips')
+    expect(isValidPreferenceValue('help.dismissedTips', dismissedTips)).toBe(false)
+  })
+
+  it('accepts exactly 50 items and an 80-char id', () => {
+    expect(isValidPreferenceValue('help.dismissedTips', ids(50))).toBe(true)
+    expect(isValidPreferenceValue('help.dismissedTips', ['a'.repeat(80)])).toBe(true)
+  })
+
+  it('rejects a non-boolean showInlineHints', () => {
+    expect(isValidPreferenceValue('help.showInlineHints', 'yes')).toBe(false)
+  })
+
+  it('T5: default help values route to $unset', () => {
+    expect(
+      partitionPreferenceDelta({ help: { showInlineHints: true, dismissedTips: [] } }),
+    ).toEqual({
+      set: {},
+      unset: {
+        'preferences.values.help.showInlineHints': '',
+        'preferences.values.help.dismissedTips': '',
+      },
+    })
+  })
+
+  it('routes non-default help values to $set', () => {
+    expect(
+      partitionPreferenceDelta({ help: { showInlineHints: false, dismissedTips: ['a'] } }).set,
+    ).toEqual({
+      'preferences.values.help.showInlineHints': false,
+      'preferences.values.help.dismissedTips': ['a'],
+    })
   })
 })
 

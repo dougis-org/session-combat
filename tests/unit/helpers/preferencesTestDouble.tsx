@@ -5,6 +5,10 @@ const freshDefaults = (): PreferenceValues => ({
   dice: { ...DEFAULT_PREFERENCES.dice },
   chat: { ...DEFAULT_PREFERENCES.chat },
   combat: { ...DEFAULT_PREFERENCES.combat },
+  help: {
+    ...DEFAULT_PREFERENCES.help,
+    dismissedTips: [...DEFAULT_PREFERENCES.help.dismissedTips],
+  },
 })
 
 /**
@@ -27,6 +31,7 @@ export function __setPreferences(patch: DeepPartial<PreferenceValues>): void {
     dice: { ...current.dice, ...(patch.dice ?? {}) },
     chat: { ...current.chat, ...(patch.chat ?? {}) },
     combat: { ...current.combat, ...(patch.combat ?? {}) },
+    help: { ...current.help, ...(patch.help ?? {}) },
   } as PreferenceValues
 }
 
