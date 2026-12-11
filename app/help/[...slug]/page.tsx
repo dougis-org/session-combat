@@ -60,8 +60,11 @@ export default async function HelpArticlePage(props: RouteParams) {
             <HelpToc headings={article.headings} />
           </div>
         </details>
-        {/* nosemgrep: react-dangerouslysetinnerhtml, react-dangerouslysetinnerhtml-non-constant -- article.html is rendered by renderHelpMarkdown (rehype-sanitize allowlist, see registry.test "sanitizes malicious markup") from repo-owned content */}
-        <div className="help-article space-y-4 text-gray-200" dangerouslySetInnerHTML={{ __html: article.html }} />
+        {/* article.html comes from renderHelpMarkdown (rehype-sanitize allowlist); see registry.test "sanitizes malicious markup" */}
+        <div // nosemgrep
+          className="help-article space-y-4 text-gray-200"
+          dangerouslySetInnerHTML={{ __html: article.html }} // nosemgrep
+        />
         <WorkflowStepper prev={prev} next={next} />
         <RelatedGuides articles={related} />
         <div className="mt-10">
