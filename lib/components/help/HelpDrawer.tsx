@@ -202,14 +202,14 @@ function DrawerPanels({
         ))}
       </div>
 
-      <div ref={scrollRef} id="help-tabpanel" aria-labelledby={`help-tab-${tab}`} data-testid="help-scroll-region" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} id="help-tabpanel" aria-labelledby={`help-tab-${tab}`} data-testid="help-scroll-region" role="tabpanel" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-4">
         {tab === 'shortcuts' ? (
           <ShortcutsPanel />
         ) : reader ? (
           <HelpReader
             slug={reader.slug}
             anchor={reader.anchor}
-            onBack={() => setReader(null)}
+            onBack={() => { setReader(null); scrollRef.current?.focus(); }}
             helpCenter={helpCenterAvailable}
             onNavigate={closeHelp}
           />

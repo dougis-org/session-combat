@@ -18,6 +18,7 @@ export function HelpReader({
 }) {
   const [state, setState] = useState<{ slug: string; article: HelpArticleContent | null } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +35,10 @@ export function HelpReader({
   useEffect(() => {
     if (!article || !bodyRef.current) return;
     bodyRef.current.replaceChildren(...sanitizeHelpNodes(article.html));
-  }, [article]);
+    // Links into the Help Center are inert until that route exists.
+    if (!helpCenter) bodyRef.current.querySelectorAll('a[href^="/help/"]').forEach((a) => a.removeAttribute('href'));
+    titleRef.current?.focus();
+  }, [article, helpCenter]);
 
   useEffect(() => {
     if (!article || !anchor || !bodyRef.current) return;
@@ -51,7 +55,7 @@ export function HelpReader({
       {settled && !article && <p className="text-sm text-gray-300">Could not load this guide</p>}
       {article && (
         <article>
-          <h3 className="mb-2 text-lg font-semibold">{article.title}</h3>
+          <h3 ref={titleRef} tabIndex={-1} className="mb-2 text-lg font-semibold">{article.title}</h3>
           <div ref={bodyRef} className="prose prose-invert max-w-none text-sm" />
           <div className="mt-4">
             <HelpCenterLink label="Open full guide" href={`/help/${article.slug}`} enabled={helpCenter} onNavigate={onNavigate} />
