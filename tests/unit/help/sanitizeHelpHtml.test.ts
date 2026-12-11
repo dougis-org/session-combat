@@ -1,4 +1,10 @@
-import { sanitizeHelpHtml } from "@/lib/components/help/sanitizeHelpHtml";
+import { sanitizeHelpNodes } from "@/lib/components/help/sanitizeHelpHtml";
+
+function sanitizeHelpHtml(html: string): string {
+  const host = document.createElement("div");
+  host.replaceChildren(...sanitizeHelpNodes(html));
+  return host.innerHTML;
+}
 
 describe("sanitizeHelpHtml", () => {
   it("removes script, iframe and style elements with their content", () => {
@@ -13,7 +19,7 @@ describe("sanitizeHelpHtml", () => {
 
   it("drops javascript:, data: and vbscript: hrefs but keeps the link text", () => {
     for (const href of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "data:text/html,x", "vbscript:x", "//evil.com", "/help/../admin"]) {
-      const out = sanitizeHelpHtml(`<a href="${href}">t</a>`);
+      const out = sanitizeHelpHtml('<a href="' + href + '">t</a>');
       expect(out).toBe("<a>t</a>");
     }
   });

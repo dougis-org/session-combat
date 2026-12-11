@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
@@ -9,17 +8,17 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import { useIsDM } from '@/lib/hooks/useIsDM';
 import { useHelp } from './helpContext';
 import {
-  fetchHelpArticle,
   helpCenterAvailable,
   loadHelpSearch,
   resolveContextualHelp,
-  type HelpArticleContent,
   type HelpSearchData,
   type HelpSearchEntry,
   type HelpSearchRole,
 } from './helpData';
-import { sanitizeHelpHtml } from './sanitizeHelpHtml';
-import { SHORTCUT_GROUPS } from './shortcuts';
+import { ArticleList } from './ArticleList';
+import { HelpCenterLink } from './HelpCenterLink';
+import { HelpReader } from './HelpReader';
+import { ShortcutsPanel } from './ShortcutsPanel';
 
 const PILLS: { value: HelpSearchRole; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -222,7 +221,7 @@ function DrawerPanels({
         {tab === 'shortcuts' ? (
           <ShortcutsPanel />
         ) : reader ? (
-          <Reader
+          <HelpReader
             slug={reader.slug}
             anchor={reader.anchor}
             onBack={() => setReader(null)}
@@ -299,140 +298,3 @@ function DrawerPanels({
   );
 }
 
-function ArticleList({
-  entries,
-  onOpen,
-}: {
-  entries: HelpSearchEntry[];
-  onOpen: (slug: string) => void;
-}) {
-  return (
-    <ul className="space-y-1">
-      {entries.map((entry) => (
-        <li key={entry.slug}>
-          <button
-            type="button"
-            onClick={() => onOpen(entry.slug)}
-            className="w-full rounded px-2 py-2 text-left hover:bg-gray-800"
-          >
-            <span className="block text-sm font-medium text-white">{entry.title}</span>
-            <span className="block text-xs text-gray-400">{entry.summary}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function HelpCenterLink({
-  label,
-  href,
-  enabled,
-  onNavigate,
-}: {
-  label: string;
-  href: string;
-  enabled: boolean;
-  onNavigate: () => void;
-}) {
-  if (enabled) {
-    return (
-      <Link href={href} onClick={onNavigate} className="text-blue-400 hover:underline">
-        {label}
-      </Link>
-    );
-  }
-  return (
-    <button
-      type="button"
-      aria-disabled="true"
-      onClick={(e) => e.preventDefault()}
-      className="cursor-not-allowed text-gray-500"
-    >
-      {label}
-    </button>
-  );
-}
-
-function Reader({
-  slug,
-  anchor,
-  onBack,
-  helpCenter,
-  onNavigate,
-}: {
-  slug: string;
-  anchor: string | null;
-  onBack: () => void;
-  helpCenter: boolean;
-  onNavigate: () => void;
-}) {
-  const [state, setState] = useState<{ slug: string; article: HelpArticleContent | null } | null>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchHelpArticle(slug).then((article) => {
-      if (!cancelled) setState({ slug, article });
-    });
-    return () => { cancelled = true; };
-  }, [slug]);
-
-  const article = state?.slug === slug ? state.article : null;
-  const settled = state?.slug === slug;
-  const safeHtml = useMemo(() => (article ? sanitizeHelpHtml(article.html) : ''), [article]);
-
-  useEffect(() => {
-    if (!article || !anchor || !bodyRef.current) return;
-    const target = Array.from(bodyRef.current.querySelectorAll('[id]')).find((el) => el.id === anchor);
-    target?.scrollIntoView({ block: 'start' });
-  }, [article, anchor]);
-
-  return (
-    <div>
-      <button type="button" onClick={onBack} className="mb-3 text-sm text-blue-400 hover:underline">
-        Back
-      </button>
-      {!settled && <p className="text-sm text-gray-400">Loading…</p>}
-      {settled && !article && <p className="text-sm text-gray-300">Could not load this guide</p>}
-      {article && (
-        <article>
-          <h3 className="mb-2 text-lg font-semibold">{article.title}</h3>
-          {/* server-sanitized (rehype-sanitize) and re-sanitized client-side with the same allowlist */}
-          <div
-            ref={bodyRef}
-            className="prose prose-invert max-w-none text-sm"
-            dangerouslySetInnerHTML={{ __html: safeHtml }}
-          />
-          <div className="mt-4">
-            <HelpCenterLink label="Open full guide" href={`/help/${article.slug}`} enabled={helpCenter} onNavigate={onNavigate} />
-          </div>
-        </article>
-      )}
-    </div>
-  );
-}
-
-function ShortcutsPanel() {
-  return (
-    <div className="space-y-4">
-      {SHORTCUT_GROUPS.map((group) => (
-        <section key={group.title}>
-          <h3 className="mb-2 text-sm font-semibold text-gray-300">{group.title}</h3>
-          <dl className="space-y-1">
-            {group.entries.map((entry) => (
-              <div key={entry.keys + entry.action} className="flex items-center justify-between text-sm">
-                <dt className="text-gray-300">{entry.action}</dt>
-                <dd>
-                  <kbd className="rounded bg-gray-800 px-2 py-0.5 font-mono text-xs" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
-                    {entry.keys}
-                  </kbd>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
-    </div>
-  );
-}

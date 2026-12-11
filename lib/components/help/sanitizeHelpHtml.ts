@@ -71,10 +71,10 @@ function cleanNode(node: Node): void {
   }
 }
 
-/** Returns allowlisted markup; returns an empty string when no DOM is available. */
-export function sanitizeHelpHtml(html: string): string {
-  if (typeof DOMParser === 'undefined') return '';
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+/** Returns allowlisted DOM nodes (detached); empty when no DOM is available. */
+export function sanitizeHelpNodes(html: string): Node[] {
+  if (typeof DOMParser === 'undefined') return [];
+  const doc = new DOMParser().parseFromString(html, 'text/html');
   cleanNode(doc.body);
-  return doc.body.innerHTML;
+  return Array.from(doc.body.childNodes);
 }
