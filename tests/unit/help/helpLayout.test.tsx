@@ -36,38 +36,19 @@ jest.mock("@/lib/components/ProtectedRoute", () => ({
 }));
 
 describe("help layout", () => {
-  it("T6 puts the sidebar in a disclosure and does not use ProtectedRoute", () => {
+  it("T6/T7 disclosure below lg, persistent sidebar at lg, public, no admin", () => {
     const { container } = render(
       <HelpLayout>
         <p>child</p>
       </HelpLayout>,
     );
     const details = container.querySelector("details");
-    expect(details).not.toBeNull();
     expect(details).toHaveClass("lg:hidden");
     expect(details?.querySelector("nav")).not.toBeNull();
     expect(details?.textContent).toContain("DM Quickstart");
+    expect(container.querySelector("div.hidden.lg\\:block nav")).not.toBeNull();
+    expect(screen.queryByText("Admin Secret")).toBeNull();
     expect(mockProtectedRoute).not.toHaveBeenCalled();
     expect(screen.getByRole("main")).toHaveTextContent("child");
-  });
-
-  it("does not list admin-only articles", () => {
-    render(
-      <HelpLayout>
-        <p>child</p>
-      </HelpLayout>,
-    );
-    expect(screen.queryByText("Admin Secret")).toBeNull();
-  });
-
-  it("T7 shows a persistent sidebar column at lg", () => {
-    const { container } = render(
-      <HelpLayout>
-        <p>child</p>
-      </HelpLayout>,
-    );
-    const desktop = container.querySelector("div.hidden.lg\\:block");
-    expect(desktop).not.toBeNull();
-    expect(desktop?.querySelector("nav")).not.toBeNull();
   });
 });

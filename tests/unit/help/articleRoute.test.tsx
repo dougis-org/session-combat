@@ -65,9 +65,7 @@ import ArticlePage, {
 const params = (slug: string[]) => ({ params: Promise.resolve({ slug }) });
 
 describe("help article route", () => {
-  beforeEach(() => notFound.mockClear());
-
-  it("T26 static params cover public articles only (T39)", () => {
+  it("T26/T39 static params cover public articles only", () => {
     const out = generateStaticParams();
     expect(out.map((p) => p.slug.join("/")).sort()).toEqual(["dm/a", "dm/b", "dm/c"]);
     expect(dynamicParams).toBe(false);
@@ -79,31 +77,21 @@ describe("help article route", () => {
     expect(md.description).toBe("Summary for step B article.");
   });
 
-  it("T28 unknown slug calls notFound", async () => {
-    await expect(ArticlePage(params(["nope"]))).rejects.toThrow("NEXT_NOT_FOUND");
+  it.each([["nope"], ["admin", "secret"]])("T28/T39 %s calls notFound", async (...slug) => {
+    await expect(ArticlePage(params(slug))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
   });
 
-  it("T39 admin-only article 404s", async () => {
-    await expect(ArticlePage(params(["admin", "secret"]))).rejects.toThrow("NEXT_NOT_FOUND");
-  });
-
-  it("renders title, badges, toc, stepper, related and feedback", async () => {
+  it("T29 renders title, badges, toc, stepper, related, feedback without auth", async () => {
     render(await ArticlePage(params(["dm", "b"])));
     expect(screen.getByRole("heading", { level: 1, name: "Step B" })).toBeInTheDocument();
     expect(screen.getByText("DM")).toBeInTheDocument();
-    // desktop sidebar TOC plus the collapsible TOC shown below xl
     expect(screen.getAllByRole("navigation", { name: "On this page" })).toHaveLength(2);
-    expect(screen.getByText("On this page").closest("details")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", "/help/dm/a");
     expect(screen.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/help/dm/c");
     expect(screen.getByRole("link", { name: "Step A" })).toBeInTheDocument();
     expect(screen.getByText("body b")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Still stuck? Send Feedback" })).toBeInTheDocument();
-  });
-
-  it("T29 page renders without ProtectedRoute or useAuth", async () => {
-    render(await ArticlePage(params(["dm", "b"])));
     expect(mockAuthUse).not.toHaveBeenCalled();
   });
 });

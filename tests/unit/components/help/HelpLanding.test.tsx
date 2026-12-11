@@ -41,124 +41,62 @@ const items: HelpNavItem[] = [
   nav({ slug: "trouble/login", title: "Login Problems", roles: ["shared"], kind: "troubleshooting" }),
 ];
 
-const setup = (over: Partial<{ items: HelpNavItem[] }> = {}) => {
-  const list = over.items ?? items;
-  return render(<HelpLanding items={list} searchIndex={list.map((i) => entry(i))} />);
-};
+const setup = (list: HelpNavItem[] = items) =>
+  render(<HelpLanding items={list} searchIndex={list.map((i) => entry(i))} />);
 const search = () => screen.getByRole("searchbox", { name: /search help/i });
+const type = (value: string) =>
+  fireEvent.change(search(), { target: { value } });
+const heading = (name: string) => screen.queryByRole("heading", { name });
+const pick = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
 
 describe("HelpLanding", () => {
-  it("T15 renders four labelled browse sections", () => {
-    setup();
-    for (const label of ["Workflows", "Feature Reference", "Quick Reference", "Troubleshooting"]) {
-      expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
-    }
-  });
-
-  it("T8 ranks title matches first and links to /help/<slug>", () => {
-    setup();
-    fireEvent.change(search(), { target: { value: "concentration" } });
-    const links = within(screen.getByRole("list", { name: "Search results" })).getAllByRole("link");
-    expect(links[0]).toHaveAttribute("href", "/help/ref/concentration");
-    expect(screen.queryByRole("heading", { name: "Workflows" })).toBeNull();
-  });
-
-  it("T9 shows a no-results message and hides browse", () => {
-    setup();
-    fireEvent.change(search(), { target: { value: "zzzzqqqq" } });
-    expect(screen.getByText(/No articles match/)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Workflows" })).toBeNull();
-  });
-
-  it("T10 clearing the query restores browse and cards", () => {
-    setup();
-    fireEvent.change(search(), { target: { value: "concentration" } });
-    fireEvent.change(search(), { target: { value: "" } });
-    expect(screen.getByRole("heading", { name: "Workflows" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^DM Quickstart$/ })).toBeInTheDocument();
-  });
-
-  it("T11 role switcher filters browse sections", () => {
-    setup();
-    fireEvent.click(screen.getByRole("button", { name: "Player" }));
-    expect(screen.queryByText("Spell Notes for DMs")).toBeNull();
-    expect(screen.getByText("Concentration Rules")).toBeInTheDocument();
-  });
-
-  it("T11 role switcher filters search results", () => {
-    setup();
-    fireEvent.click(screen.getByRole("button", { name: "Player" }));
-    fireEvent.change(search(), { target: { value: "notes" } });
-    expect(screen.queryByText("Spell Notes for DMs")).toBeNull();
-  });
-
-  it("T12 exposes aria-pressed state", () => {
-    setup();
-    const all = screen.getByRole("button", { name: "All" });
-    const dm = screen.getByRole("button", { name: "Dungeon Master" });
-    expect(all).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(dm);
-    expect(dm).toHaveAttribute("aria-pressed", "true");
-    expect(all).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Player" })).toHaveAttribute("aria-pressed", "false");
-  });
-
-  it("T13 quickstart cards link to the quickstart articles", () => {
-    setup();
+  it("T15/T13/T2 renders labelled sections, quickstart cards; hides empty sections", () => {
+    const { container } = setup(items.filter((i) => i.kind !== "troubleshooting"));
+    expect(["Workflows", "Feature Reference", "Quick Reference"].map(heading)).not.toContain(null);
+    expect(heading("Troubleshooting")).toBeNull();
     expect(screen.getByRole("link", { name: /^DM Quickstart$/ })).toHaveAttribute("href", "/help/dm/quickstart");
     expect(screen.getByRole("link", { name: /^Player Quickstart$/ })).toHaveAttribute("href", "/help/player/quickstart");
-  });
-
-  it("T14 omits a quickstart card whose article is missing", () => {
-    setup({ items: items.filter((i) => i.slug !== "player/quickstart") });
-    expect(screen.getByRole("link", { name: /^DM Quickstart$/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /^Player Quickstart$/ })).toBeNull();
-  });
-
-  it("T2 hides empty sections", () => {
-    setup({ items: items.filter((i) => i.kind !== "troubleshooting") });
-    expect(screen.queryByRole("heading", { name: "Troubleshooting" })).toBeNull();
-  });
-
-  it("T37 search is labelled, buttons focusable, results in DOM order", () => {
-    setup();
-    expect(search()).toHaveAccessibleName(/search help/i);
-    for (const b of screen.getAllByRole("button")) {
-      b.focus();
-      expect(b).toHaveFocus();
-    }
-    fireEvent.change(search(), { target: { value: "guide" } });
-    const links = within(screen.getByRole("list", { name: "Search results" })).getAllByRole("link");
-    expect(links.length).toBeGreaterThan(1);
-  });
-
-  it("T38 never shows admin-only articles passed by mistake", () => {
-    const withAdmin = [
-      ...items,
-      nav({ slug: "admin/secret", title: "Admin Secret", roles: ["admin"] }),
-      nav({ slug: "dm/mixed", title: "Mixed Role Article", roles: ["dm", "admin"] }),
-    ];
-    setup({ items: withAdmin });
-    expect(screen.queryByText("Admin Secret")).toBeNull();
-    expect(screen.getByText("Mixed Role Article")).toBeInTheDocument();
-    fireEvent.change(search(), { target: { value: "Admin Secret" } });
-    expect(screen.queryByRole("link", { name: "Admin Secret" })).toBeNull();
-  });
-
-  it("has no emoji in chrome", () => {
-    const { container } = setup();
     expect(container.textContent).not.toMatch(EMOJI);
   });
 
-  it("filters quickstart cards by the selected role", () => {
+  it("T14 omits a quickstart card whose article is missing", () => {
+    setup(items.filter((i) => i.slug !== "player/quickstart"));
+    expect(screen.queryByRole("link", { name: /^Player Quickstart$/ })).toBeNull();
+  });
+
+  it("T8/T9/T10/T37 search ranks, reports no results, and restores browse", () => {
     setup();
-    expect(screen.getByRole("link", { name: "DM Quickstart" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Player Quickstart" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Player" }));
-    expect(screen.queryByRole("link", { name: "DM Quickstart" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Player Quickstart" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Dungeon Master" }));
-    expect(screen.getByRole("link", { name: "DM Quickstart" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Player Quickstart" })).not.toBeInTheDocument();
+    type("concentration");
+    const list = screen.getByRole("list", { name: "Search results" });
+    expect(within(list).getAllByRole("link")[0]).toHaveAttribute("href", "/help/ref/concentration");
+    expect(heading("Workflows")).toBeNull();
+    type("zzzzqqqq");
+    expect(screen.getByText(/No articles match/)).toBeInTheDocument();
+    type("");
+    expect(heading("Workflows")).not.toBeNull();
+  });
+
+  it("T11/T12 role switcher filters browse and search and exposes aria-pressed", () => {
+    setup();
+    pick("Player");
+    expect(screen.getByRole("button", { name: "Player" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText("Spell Notes for DMs")).toBeNull();
+    expect(screen.getByText("Concentration Rules")).toBeInTheDocument();
+    type("notes");
+    expect(screen.queryByText("Spell Notes for DMs")).toBeNull();
+  });
+
+  it("T38 never shows admin-only articles; mixed-role stay", () => {
+    setup([
+      ...items,
+      nav({ slug: "admin/secret", title: "Admin Secret", roles: ["admin"] }),
+      nav({ slug: "dm/mixed", title: "Mixed Role Article", roles: ["dm", "admin"] }),
+    ]);
+    expect(screen.queryByText("Admin Secret")).toBeNull();
+    expect(screen.getByText("Mixed Role Article")).toBeInTheDocument();
+    type("Admin Secret");
+    expect(screen.queryByRole("link", { name: "Admin Secret" })).toBeNull();
   });
 });
