@@ -1,4 +1,4 @@
-import { fetchHelpArticle, loadHelpSearch } from "@/lib/components/help/helpData";
+import { loadHelpSearch } from "@/lib/components/help/helpData";
 import * as search from "@/lib/help/search";
 
 describe("helpData adapter", () => {
@@ -16,15 +16,6 @@ describe("helpData adapter", () => {
     expect(results[0]).toBe(results[2]);
   });
 
-  it("fetchHelpArticle encodes each segment and returns null on failure", async () => {
-    const fetchMock = jest.fn().mockResolvedValue({ ok: false, status: 404 });
-    global.fetch = fetchMock as unknown as typeof fetch;
-    expect(await fetchHelpArticle("dm/a b")).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith("/api/help/articles/dm/a%20b");
-    global.fetch = jest.fn().mockRejectedValue(new Error("x")) as unknown as typeof fetch;
-    expect(await fetchHelpArticle("dm/a")).toBeNull();
-  });
-
   it("retries the index fetch after a rejection", async () => {
     jest.resetModules();
     const fresh = await import("@/lib/components/help/helpData");
@@ -37,14 +28,5 @@ describe("helpData adapter", () => {
     const data = await fresh.loadHelpSearch();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(data.index).toEqual(index);
-  });
-
-  it("fetchHelpArticle rejects non-JSON responses", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      headers: new Headers({ "content-type": "text/html" }),
-      json: async () => ({ html: "<script>x</script>" }),
-    }) as unknown as typeof fetch;
-    expect(await fetchHelpArticle("dm/a")).toBeNull();
   });
 });

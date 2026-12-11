@@ -11,13 +11,6 @@ export type { HelpSearchEntry, HelpSearchRole } from '@/lib/help/types';
 /** True once the `/help` Help Center route (#899) exists; gates every link to it. */
 export const helpCenterAvailable = false;
 
-export interface HelpArticleContent {
-  slug: string;
-  title: string;
-  html: string;
-  headings: { id: string; text: string; level: number }[];
-}
-
 export interface HelpSearchData {
   index: HelpSearchEntry[];
   search: ReturnType<typeof createHelpSearch>;
@@ -40,16 +33,4 @@ export function loadHelpSearch(): Promise<HelpSearchData> {
       });
   }
   return searchPromise;
-}
-
-/** Fetches rendered article content; resolves null for any failure or unknown slug. */
-export async function fetchHelpArticle(slug: string): Promise<HelpArticleContent | null> {
-  try {
-    const res = await fetch(`/api/help/articles/${slug.split('/').map(encodeURIComponent).join('/')}`);
-    if (!res.ok) return null;
-    if (!(res.headers?.get('content-type') ?? 'application/json').includes('application/json')) return null;
-    return (await res.json()) as HelpArticleContent;
-  } catch {
-    return null;
-  }
 }
