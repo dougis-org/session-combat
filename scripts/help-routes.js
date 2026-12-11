@@ -1,15 +1,15 @@
 // Derives the help article routes that must be prerendered: only articles
 // with at least one non-admin role are public (mirrors lib/help/navigation isPublic).
-const fs = require("fs");
 const matter = require("gray-matter");
 
 function isPublicRoles(roles) {
   return Array.isArray(roles) && roles.some((r) => r !== "admin");
 }
 
-function expectedHelpRoutes(files, readFile = (f) => fs.readFileSync(f, "utf8")) {
+// `readMatter` defaults to gray-matter's own file reader; tests inject a fake.
+function expectedHelpRoutes(files, readMatter = (f) => matter.read(f)) {
   return files
-    .filter((f) => isPublicRoles(matter(readFile(f)).data.roles))
+    .filter((f) => isPublicRoles(readMatter(f).data.roles))
     .map((f) => "/" + f.replace(/^content\//, "").replace(/\.md$/, ""));
 }
 
