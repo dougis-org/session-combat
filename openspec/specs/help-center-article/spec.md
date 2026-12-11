@@ -8,7 +8,7 @@ Defines public `/help/[...slug]` article pages: static generation, metadata, cat
 
 ### Requirement: Articles are public and statically generated
 
-The system SHALL serve `/help/[...slug]` without authentication, generate one static page per article via `generateStaticParams`, derive `generateMetadata` from the article, and return 404 for unknown slugs.
+The system SHALL serve `/help/[...slug]` without authentication, generate one static page per article via `generateStaticParams`, derive `generateMetadata` from the article, and return 404 for unknown slugs and for `admin`-only articles. `admin`-only articles SHALL NOT appear in the sidebar, workflow stepper or related guides.
 
 #### Scenario: Article public access
 
@@ -27,6 +27,18 @@ The system SHALL serve `/help/[...slug]` without authentication, generate one st
 - **Given** an article with title T and summary S
 - **When** `generateMetadata` runs for its slug
 - **Then** the title contains T and the description equals S
+
+#### Scenario: Admin-only article is not accessible
+
+- **Given** an article whose roles are only `admin`
+- **When** a visitor requests `/help/<slug>`
+- **Then** the response is 404
+
+#### Scenario: Admin-only articles are excluded from navigation
+
+- **Given** an `admin`-only article that another article lists in `related` and that shares a workflow segment
+- **When** a public article page renders
+- **Then** the sidebar, Previous/Next links and Related Guides omit the admin-only article
 
 #### Scenario: Unknown slug returns 404
 
