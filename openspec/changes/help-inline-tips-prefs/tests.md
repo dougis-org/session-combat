@@ -9,33 +9,33 @@ Strict TDD per task: failing test first, minimal code to pass, refactor. Map eac
 
 ## Test Cases
 
-- [ ] T1 (task 1, scenario: Defaults resolve): extends `tests/unit/lib/preferences/schema.test.ts`: `resolvePreferences({})` gives `help.showInlineHints` true, `dismissedTips` `[]`
-- [ ] T2 (task 1, scenario: Corrupt help values fall back per key): bad `showInlineHints` defaults, valid `dismissedTips` kept
-- [ ] T3 (task 1, scenario: Valid help patch accepted): `validatePreferencePatch` ok with both keys
-- [ ] T4 (task 1, scenario: Oversized or malformed tips rejected): parameterized — 51 items, duplicate, empty string, non-string, 81-char id, bad charset — all rejected naming `help.dismissedTips`
-- [ ] T5 (task 1, scenario: Default help values unset): `partitionPreferenceDelta` routes defaults to `unset`, `set` empty
-- [ ] T6 (task 2, scenario: Help keys round-trip through setPreference): extends `tests/unit/lib/preferences/usePreferences.test.tsx`; — `setPreference('help.dismissedTips', ["a"])` appears in debounced PATCH body
-- [ ] T7 (task 2, scenario: Stored help values hydrate): `help.showInlineHints` false and stored `dismissedTips` survive hydration from server-stored values
-- [ ] T8 (task 3, scenario: Dismiss at cap evicts oldest): 50 ids, dismiss new → 50 entries, oldest gone, new last
-- [ ] T9 (task 3, scenario: Duplicate dismissal is ignored): existing id → no `setPreference` call
-- [ ] T10 (task 4, scenario: Tip shows frontmatter copy): `tests/unit/components/help/HelpTip.test.tsx` popover body equals anchor `tip`; no anchor → article summary
-- [ ] T11 (task 4, scenario: Unknown topic fails type check): `// @ts-expect-error` on an unknown `topicId` and unknown `anchor`, checked by `npm run typecheck`
-- [ ] T12 (task 5, scenario: Keyboard opens and closes tip): Tab to trigger, Enter opens, Escape closes, focus returns to trigger
-- [ ] T13 (task 5, scenario: Read more opens drawer at anchor): open-help mock called once with topic and anchor; popover closes
-- [ ] T14 (task 6, scenario: Hints off hides tip): `showInlineHints` false → no trigger in DOM
-- [ ] T15 (task 6, scenario: Empty state with hints on): CTA shown; "How this works" calls open-help with configured topic
-- [ ] T16 (task 6, scenario: Empty state keeps CTA when hints off): title, body, CTA present; no "How this works"
-- [ ] T17 (task 4, scenario: No fetch on open): `fetch` mock not called when popover opens
-- [ ] T18 (task 6, scenario: Link opens drawer): `InlineHelpLink` activation calls open-help with topic
-- [ ] T19 (task 7, scenario: Toggle inline hints): `tests/unit/app/profile/page.test.tsx`: checkbox calls `setPreference('help.showInlineHints', false)`
-- [ ] T20 (task 7, scenario: Reset dismissed tips): button calls `setPreference('help.dismissedTips', [])` and status text appears
-- [ ] T21 (task 7, scenario: Reset disabled when nothing dismissed): empty list → button disabled
-- [ ] T22 (task 2, scenario: Help keys round-trip through setPreference): PATCH body for `showInlineHints: false` contains the key
-- [ ] T23 (task 3, scenario: Invalid id is ignored): `dismissTip("bad id!")` and `dismissTip("")` → no `setPreference` call
-- [ ] T24 (task 3, scenario: Rapid dismissals both persist): two `dismissTip` calls in one act() before re-render → final value holds both ids; dismissed list is never mutated in place (frozen default)
-- [ ] T25 (task 4, scenario: Dismissed tip is not rendered): `tipId` in dismissed list → no trigger
-- [ ] T26 (task 4, scenario: Dismiss action hides tip): "Dismiss tip" calls `dismissTip(tipId)` and closes popover
-- [ ] T27 (task 4, scenario: No tip before preferences ready): `ready` false → no trigger; true with hints on → trigger
+- [x] T1 (task 1, scenario: Defaults resolve): extends `tests/unit/lib/preferences/schema.test.ts`: `resolvePreferences({})` gives `help.showInlineHints` true, `dismissedTips` `[]`
+- [x] T2 (task 1, scenario: Corrupt help values fall back per key): bad `showInlineHints` defaults, valid `dismissedTips` kept
+- [x] T3 (task 1, scenario: Valid help patch accepted): `validatePreferencePatch` ok with both keys
+- [x] T4 (task 1, scenario: Oversized or malformed tips rejected): parameterized — 51 items, duplicate, empty string, non-string, 81-char id, bad charset — all rejected naming `help.dismissedTips`
+- [x] T5 (task 1, scenario: Default help values unset): `partitionPreferenceDelta` routes defaults to `unset`, `set` empty
+- [x] T6 (task 2, scenario: Help keys round-trip through setPreference): extends `tests/unit/lib/preferences/usePreferences.test.tsx`; — `setPreference('help.dismissedTips', ["a"])` appears in debounced PATCH body
+- [x] T7 (task 2, scenario: Stored help values hydrate): `help.showInlineHints` false and stored `dismissedTips` survive hydration from server-stored values
+- [x] T8 (task 3, scenario: Dismiss at cap evicts oldest): 50 ids, dismiss new → 50 entries, oldest gone, new last
+- [x] T9 (task 3, scenario: Duplicate dismissal is ignored): existing id → no `setPreference` call
+- [x] T10 (task 4, scenario: Tip shows frontmatter copy): `tests/unit/components/help/HelpTip.test.tsx` popover body equals anchor `tip`; no anchor → article summary
+- [x] T11 (task 4, scenario: Unknown topic fails type check): `// @ts-expect-error` on an unknown `topicId` and unknown `anchor`, checked by `npm run typecheck`
+- [x] T12 (task 5, scenario: Keyboard opens and closes tip): Tab to trigger, Enter opens, Escape closes, focus returns to trigger
+- [x] T13 (task 5, scenario: Read more opens drawer at anchor): open-help mock called once with topic and anchor; popover closes
+- [x] T14 (task 6, scenario: Hints off hides tip): `showInlineHints` false → no trigger in DOM
+- [x] T15 (task 6, scenario: Empty state with hints on): CTA shown; "How this works" calls open-help with configured topic
+- [x] T16 (task 6, scenario: Empty state keeps CTA when hints off): title, body, CTA present; no "How this works"
+- [x] T17 (task 4, scenario: No fetch on open): `fetch` mock not called when popover opens
+- [x] T18 (task 6, scenario: Link opens drawer): `InlineHelpLink` activation calls open-help with topic
+- [x] T19 (task 7, scenario: Toggle inline hints): `tests/unit/app/profile/page.test.tsx`: checkbox calls `setPreference('help.showInlineHints', false)`
+- [x] T20 (task 7, scenario: Reset dismissed tips): button calls `setPreference('help.dismissedTips', [])` and status text appears
+- [x] T21 (task 7, scenario: Reset disabled when nothing dismissed): empty list → button disabled
+- [x] T22 (task 2, scenario: Help keys round-trip through setPreference): PATCH body for `showInlineHints: false` contains the key
+- [x] T23 (task 3, scenario: Invalid id is ignored): `dismissTip("bad id!")` and `dismissTip("")` → no `setPreference` call
+- [x] T24 (task 3, scenario: Rapid dismissals both persist): two `dismissTip` calls in one act() before re-render → final value holds both ids; dismissed list is never mutated in place (frozen default)
+- [x] T25 (task 4, scenario: Dismissed tip is not rendered): `tipId` in dismissed list → no trigger
+- [x] T26 (task 4, scenario: Dismiss action hides tip): "Dismiss tip" calls `dismissTip(tipId)` and closes popover
+- [x] T27 (task 4, scenario: No tip before preferences ready): `ready` false → no trigger; true with hints on → trigger
 
 ## Traceability
 

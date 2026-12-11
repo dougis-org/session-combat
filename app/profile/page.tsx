@@ -3,6 +3,7 @@
 import React from 'react';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { usePreferences } from '@/lib/preferences/usePreferences';
+import { useHelpHints } from '@/lib/components/help/useHelpHints';
 import {
   DICE_SURFACE_VALUES,
   DICE_MATERIAL_VALUES,
@@ -33,6 +34,8 @@ const MATERIAL_LABELS: Record<DiceMaterial, string> = {
 
 export default function ProfilePage() {
   const { preferences, setPreference } = usePreferences();
+  const { dismissedTips, resetDismissed } = useHelpHints();
+  const [tipsReset, setTipsReset] = React.useState(false);
 
   // Local drafts for the foreground/background hex fields: only a valid short hex (or
   // empty) commits to the preference store; anything else is held locally and flagged.
@@ -227,6 +230,39 @@ export default function ProfilePage() {
                   />
                   <span className="text-gray-200">Auto-scroll to next combatant</span>
                 </label>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Help & Onboarding</h2>
+
+              <div className="space-y-4">
+                <label className="flex items-center space-x-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 rounded border-gray-700 bg-gray-900 text-blue-600 focus:ring-blue-500"
+                    checked={preferences.help.showInlineHints}
+                    onChange={(e) => setPreference('help.showInlineHints', e.target.checked)}
+                  />
+                  <span className="text-gray-200">Show inline help hints</span>
+                </label>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    className="rounded border border-gray-700 px-3 py-1 text-sm text-gray-200 hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={dismissedTips.length === 0}
+                    onClick={() => {
+                      resetDismissed();
+                      setTipsReset(true);
+                    }}
+                  >
+                    Reset dismissed tips
+                  </button>
+                  <p role="status" aria-live="polite" className="text-sm text-gray-400">
+                    {tipsReset ? 'Dismissed tips reset' : ''}
+                  </p>
+                </div>
               </div>
             </section>
           </div>

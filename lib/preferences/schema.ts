@@ -77,7 +77,18 @@ export interface PreferenceValues {
     /** Scroll the newly-active combatant's card into view after "Current Turn (done)". */
     autoScrollToNextCombatant: boolean;
   };
+  help: {
+    /** Show inline help hints (HelpTip, "How this works" triggers). */
+    showInlineHints: boolean;
+    /** Ids of dismissed inline tips, oldest first; bounded by `HELP_DISMISSED_TIPS_MAX`. */
+    dismissedTips: string[];
+  };
 }
+
+/** Maximum number of remembered dismissed tip ids. */
+export const HELP_DISMISSED_TIPS_MAX = 50;
+/** A dismissed tip id: 1-80 chars, alphanumeric first, then `[A-Za-z0-9:_./#-]`. */
+export const HELP_TIP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:_./#-]{0,79}$/;
 
 export const DEFAULT_PREFERENCES: PreferenceValues = Object.freeze({
   dice: Object.freeze({
@@ -89,6 +100,10 @@ export const DEFAULT_PREFERENCES: PreferenceValues = Object.freeze({
   }),
   chat: Object.freeze({ pinned: false, size: null }),
   combat: Object.freeze({ autoScrollToNextCombatant: true }),
+  help: Object.freeze({
+    showInlineHints: true,
+    dismissedTips: Object.freeze([] as string[]),
+  }),
 }) as PreferenceValues;
 
 /** Short/long hex color, e.g. `#f00` or `#ff0000`. Single source of truth for the pattern —
@@ -157,6 +172,13 @@ const isValidDockSize = (v: unknown): v is DockSize => {
 const isValidDockSizeOrNull = (v: unknown): v is DockSize | null =>
   v === null || isValidDockSize(v);
 
+/** At most `HELP_DISMISSED_TIPS_MAX` unique strings, each matching `HELP_TIP_ID_PATTERN`. */
+export const isValidDismissedTips = (v: unknown): v is string[] =>
+  Array.isArray(v) &&
+  v.length <= HELP_DISMISSED_TIPS_MAX &&
+  v.every((id) => typeof id === "string" && HELP_TIP_ID_PATTERN.test(id)) &&
+  new Set(v).size === v.length;
+
 /** Per-key validators used by both resolve (repair) and patch validation (reject). */
 const KEY_VALIDATORS = {
   "dice.sendToChat": (v: unknown): v is boolean => typeof v === "boolean",
@@ -168,6 +190,8 @@ const KEY_VALIDATORS = {
   "chat.pinned": (v: unknown): v is boolean => typeof v === "boolean",
   "chat.size": isValidDockSizeOrNull,
   "combat.autoScrollToNextCombatant": (v: unknown): v is boolean => typeof v === "boolean",
+  "help.showInlineHints": (v: unknown): v is boolean => typeof v === "boolean",
+  "help.dismissedTips": isValidDismissedTips,
 } as const;
 
 type KnownPath = keyof typeof KEY_VALIDATORS;
@@ -188,6 +212,10 @@ const cloneDefaults = (): PreferenceValues => ({
   dice: { ...DEFAULT_PREFERENCES.dice },
   chat: { ...DEFAULT_PREFERENCES.chat },
   combat: { ...DEFAULT_PREFERENCES.combat },
+  help: {
+    ...DEFAULT_PREFERENCES.help,
+    dismissedTips: [...DEFAULT_PREFERENCES.help.dismissedTips],
+  },
 });
 
 const getPath = (obj: unknown, path: KnownPath): unknown => {

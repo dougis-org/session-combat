@@ -48,6 +48,7 @@ type DeepPartialPrefs = {
   dice?: Partial<PreferenceValues['dice']>;
   chat?: Partial<PreferenceValues['chat']>;
   combat?: Partial<PreferenceValues['combat']>;
+  help?: Partial<PreferenceValues['help']>;
 };
 
 /** Seed usePreferences() with defaults + overrides and return the setPreference spy. */
@@ -58,6 +59,7 @@ function mockPreferences(prefOverrides: DeepPartialPrefs = {}): jest.Mock {
       dice: { ...DEFAULT_PREFERENCES.dice, ...prefOverrides.dice },
       chat: { ...DEFAULT_PREFERENCES.chat, ...prefOverrides.chat },
       combat: { ...DEFAULT_PREFERENCES.combat, ...prefOverrides.combat },
+      help: { ...DEFAULT_PREFERENCES.help, ...prefOverrides.help },
     },
     setPreference,
     ready: true,
@@ -311,6 +313,44 @@ describe('ProfilePage', () => {
       mockPreferences({ combat: { autoScrollToNextCombatant: false } });
       render(<ProfilePage />);
       expect(screen.getByLabelText(/Auto-scroll to next combatant/i)).not.toBeChecked();
+    });
+  });
+
+  describe('Help & Onboarding', () => {
+    it('renders the section heading', () => {
+      render(<ProfilePage />);
+      expect(screen.getByRole('heading', { name: 'Help & Onboarding' })).toBeInTheDocument();
+    });
+
+    it('T19: unchecking "Show inline help hints" sets help.showInlineHints false', async () => {
+      const user = userEvent.setup();
+      const setPreference = mockPreferences();
+      render(<ProfilePage />);
+      const box = screen.getByLabelText('Show inline help hints');
+      expect(box).toBeChecked();
+      await user.click(box);
+      expect(setPreference).toHaveBeenCalledWith('help.showInlineHints', false);
+    });
+
+    it('reflects a stored false value as unchecked', () => {
+      mockPreferences({ help: { showInlineHints: false } });
+      render(<ProfilePage />);
+      expect(screen.getByLabelText('Show inline help hints')).not.toBeChecked();
+    });
+
+    it('T20: "Reset dismissed tips" clears the list and announces it', async () => {
+      const user = userEvent.setup();
+      const setPreference = mockPreferences({ help: { dismissedTips: ['a', 'b'] } });
+      render(<ProfilePage />);
+      await user.click(screen.getByRole('button', { name: 'Reset dismissed tips' }));
+      expect(setPreference).toHaveBeenCalledWith('help.dismissedTips', []);
+      expect(screen.getByRole('status')).toHaveTextContent('Dismissed tips reset');
+    });
+
+    it('T21: "Reset dismissed tips" is disabled when nothing is dismissed', () => {
+      mockPreferences({ help: { dismissedTips: [] } });
+      render(<ProfilePage />);
+      expect(screen.getByRole('button', { name: 'Reset dismissed tips' })).toBeDisabled();
     });
   });
 });
