@@ -43,9 +43,10 @@ export function HelpLanding({ items, searchIndex }: Props) {
 
   const searching = query.trim().length > 0;
   const results = searching ? search(query, role) : [];
-  const groups = groupByKind(filterByRole(publicItems, role));
+  const roleItems = filterByRole(publicItems, role);
+  const groups = groupByKind(roleItems);
   const quickstarts = QUICKSTARTS.flatMap((q) => {
-    const found = publicItems.find((i) => i.slug === q.slug);
+    const found = roleItems.find((i) => i.slug === q.slug);
     return found ? [{ ...q, summary: found.summary }] : [];
   });
 

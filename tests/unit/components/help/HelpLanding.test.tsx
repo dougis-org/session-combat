@@ -149,5 +149,16 @@ describe("HelpLanding", () => {
     const { container } = setup();
     expect(container.textContent).not.toMatch(EMOJI);
   });
-});
 
+  it("filters quickstart cards by the selected role", () => {
+    setup();
+    expect(screen.getByRole("link", { name: "DM Quickstart" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Player Quickstart" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Player" }));
+    expect(screen.queryByRole("link", { name: "DM Quickstart" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Player Quickstart" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dungeon Master" }));
+    expect(screen.getByRole("link", { name: "DM Quickstart" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Player Quickstart" })).not.toBeInTheDocument();
+  });
+});

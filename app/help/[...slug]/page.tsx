@@ -52,6 +52,15 @@ export default async function HelpArticlePage(props: RouteParams) {
           <h1 className="text-3xl font-bold text-white">{article.title}</h1>
           <RoleBadge roles={article.roles} />
         </header>
+        <details className="mb-6 rounded border border-gray-800 bg-gray-900 p-3 xl:hidden">
+          <summary className="cursor-pointer text-sm font-semibold text-gray-200">
+            On this page
+          </summary>
+          <div className="mt-3">
+            <HelpToc headings={article.headings} />
+          </div>
+        </details>
+        {/* article.html is produced by renderHelpMarkdown (allowlist sanitize) in the registry; see registry.test "sanitizes". */}
         <div
           className="help-article space-y-4 text-gray-200"
           dangerouslySetInnerHTML={{ __html: article.html }}

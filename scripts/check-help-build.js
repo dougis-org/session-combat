@@ -1,7 +1,9 @@
 // Post-build check for the public help center (run after `npm run build`).
-// 1. Every help article is prerendered (listed in .next/prerender-manifest.json).
+// 1. Every public (non-admin-only) help article is prerendered (listed in .next/prerender-manifest.json).
 // 2. No Markdown parser code leaks into client chunks.
 const { execFileSync } = require("child_process");
+
+const { expectedHelpRoutes } = require("./help-routes");
 
 const manifest = require("../.next/prerender-manifest.json");
 const routes = Object.keys(manifest.routes || {});
@@ -16,9 +18,7 @@ const articleFiles = execFileSync(
 
 const errors = [];
 
-const expected = articleFiles.map(
-  (f) => "/" + f.replace(/^content\//, "").replace(/\.md$/, ""),
-);
+const expected = expectedHelpRoutes(articleFiles);
 const missing = expected.filter((r) => !routes.includes(r));
 if (expected.length === 0) errors.push("no help articles found under content/help");
 if (missing.length > 0) {

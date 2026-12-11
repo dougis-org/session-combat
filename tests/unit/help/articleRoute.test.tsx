@@ -92,7 +92,9 @@ describe("help article route", () => {
     render(await ArticlePage(params(["dm", "b"])));
     expect(screen.getByRole("heading", { level: 1, name: "Step B" })).toBeInTheDocument();
     expect(screen.getByText("DM")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "On this page" })).toBeInTheDocument();
+    // desktop sidebar TOC plus the collapsible TOC shown below xl
+    expect(screen.getAllByRole("navigation", { name: "On this page" })).toHaveLength(2);
+    expect(screen.getByText("On this page").closest("details")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", "/help/dm/a");
     expect(screen.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/help/dm/c");
     expect(screen.getByRole("link", { name: "Step A" })).toBeInTheDocument();
