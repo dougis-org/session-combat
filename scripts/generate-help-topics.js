@@ -7,16 +7,20 @@ const root = path.join(__dirname, "..", "content", "help");
 const out = path.join(__dirname, "..", "lib", "help", "topics.ts");
 
 // nosemgrep: detect-non-literal-fs-filename -- root is a fixed path under this repo (__dirname), not user input
-const slugs = fs
-  .globSync("**/*.md", { cwd: root })
-  .map((rel) => rel.split(path.sep).join("/").replace(/\.md$/, ""))
-  .sort();
+const files = fs.globSync("**/*.md", { cwd: root }).sort();
+const slugs = files.map((rel) => rel.split(path.sep).join("/").replace(/\.md$/, ""));
 
 // Client-safe tip copy (summary + per-anchor tip) so HelpTip needs no fetch or fs.
 const tips = {};
-for (const slug of slugs) {
-  // nosemgrep: detect-non-literal-fs-filename, path-join-resolve-traversal -- slug comes from globbing the fixed content root above
-  const { data } = matter(fs.readFileSync(path.join(root, `${slug}.md`), "utf8"));
+const realRoot = fs.realpathSync(root);
+for (const [i, slug] of slugs.entries()) {
+  // nosemgrep: detect-non-literal-fs-filename, path-join-resolve-traversal -- rel comes from globbing the fixed content root; the resolved path is re-checked against it below
+  const file = fs.realpathSync(path.join(root, files[i]));
+  if (!file.startsWith(realRoot + path.sep)) {
+    throw new Error(`Help article ${files[i]} resolves outside ${realRoot}`);
+  }
+  // nosemgrep: detect-non-literal-fs-filename -- file was verified to resolve strictly under the content root
+  const { data } = matter(fs.readFileSync(file, "utf8"));
   const anchors = {};
   for (const id of Object.keys(data.anchors || {}).sort()) {
     anchors[id] = { title: data.anchors[id].title, tip: data.anchors[id].tip };

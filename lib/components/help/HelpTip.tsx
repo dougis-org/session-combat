@@ -19,6 +19,19 @@ export interface HelpTipProps<T extends HelpTopicId> {
   tipId?: string;
 }
 
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/** The nearest tabbable control after `el` in document order, else the one before it. */
+function neighbourControl(el: HTMLElement | null): HTMLElement | null {
+  if (!el) return null;
+  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (node) => !node.closest('[data-radix-popper-content-wrapper]'),
+  );
+  const at = all.indexOf(el);
+  return all[at + 1] ?? all[at - 1] ?? null;
+}
+
 const actionClass =
   'rounded px-2 py-1 text-xs text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
@@ -32,6 +45,7 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
   const { openHelp } = useHelp();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const dismissingRef = useRef(false);
 
   if (!ready || !showInlineHints || (tipId !== undefined && isDismissed(tipId))) return null;
 
@@ -49,6 +63,9 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
 
   const dismiss = () => {
     if (tipId === undefined) return;
+    // The trigger unmounts once dismissed; hand focus to a surviving control first.
+    dismissingRef.current = true;
+    neighbourControl(triggerRef.current)?.focus();
     setOpen(false);
     dismissTip(tipId);
   };
@@ -66,6 +83,9 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
       <Popover.Portal>
         <Popover.Content
           sideOffset={6}
+          onCloseAutoFocus={(event) => {
+            if (dismissingRef.current) event.preventDefault();
+          }}
           className="z-50 max-w-xs rounded-md border border-gray-700 bg-gray-950 p-3 text-sm text-gray-300 shadow-lg"
         >
           <p>{body}</p>

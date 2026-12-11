@@ -1,3 +1,4 @@
+import React from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HelpTip } from '@/lib/components/help/HelpTip'
@@ -127,6 +128,26 @@ describe('HelpTip', () => {
     expect(hints.dismissTip).toHaveBeenCalledTimes(1)
     expect(hints.dismissTip).toHaveBeenCalledWith('tip-a')
     expect(screen.queryByText(tip)).not.toBeInTheDocument()
+  })
+
+  it('Dismiss tip keeps keyboard focus on a surviving control when the trigger unmounts', async () => {
+    const user = userEvent.setup()
+    function Host() {
+      const [gone, setGone] = React.useState(false)
+      hints.dismissTip.mockImplementation(() => setGone(true))
+      return (
+        <div>
+          <button type="button">before</button>
+          {!gone && <HelpTip topicId={TOPIC} anchor="searching" tipId="tip-a" />}
+          <button type="button">after</button>
+        </div>
+      )
+    }
+    render(<Host />)
+    await user.click(screen.getByRole('button', { name: triggerName }))
+    await user.click(await screen.findByRole('button', { name: 'Dismiss tip' }))
+    expect(screen.queryByRole('button', { name: triggerName })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'after' })).toHaveFocus()
   })
 
   it('shows no Dismiss tip action without a tipId', async () => {
