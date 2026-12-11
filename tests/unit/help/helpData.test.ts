@@ -24,4 +24,27 @@ describe("helpData adapter", () => {
     global.fetch = jest.fn().mockRejectedValue(new Error("x")) as unknown as typeof fetch;
     expect(await fetchHelpArticle("dm/a")).toBeNull();
   });
+
+  it("retries the index fetch after a rejection", async () => {
+    jest.resetModules();
+    const fresh = await import("@/lib/components/help/helpData");
+    const fetchMock = jest
+      .fn()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValueOnce({ ok: true, json: async () => index });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await expect(fresh.loadHelpSearch()).rejects.toThrow("down");
+    const data = await fresh.loadHelpSearch();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(data.index).toEqual(index);
+  });
+
+  it("fetchHelpArticle rejects non-JSON responses", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers({ "content-type": "text/html" }),
+      json: async () => ({ html: "<script>x</script>" }),
+    }) as unknown as typeof fetch;
+    expect(await fetchHelpArticle("dm/a")).toBeNull();
+  });
 });

@@ -47,6 +47,7 @@ export async function fetchHelpArticle(slug: string): Promise<HelpArticleContent
   try {
     const res = await fetch(`/api/help/articles/${slug.split('/').map(encodeURIComponent).join('/')}`);
     if (!res.ok) return null;
+    if (!(res.headers?.get('content-type') ?? 'application/json').includes('application/json')) return null;
     return (await res.json()) as HelpArticleContent;
   } catch {
     return null;

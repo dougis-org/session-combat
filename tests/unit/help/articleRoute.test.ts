@@ -103,4 +103,18 @@ describe("GET /api/help/index", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([{ slug: "a" }]);
   });
+
+  it("returns a generic 500 without leaking the underlying error", async () => {
+    const registry = require("@/lib/help/registry");
+    registry.getSearchIndex.mockImplementation(() => {
+      throw new Error("ENOENT /srv/secret/path");
+    });
+    const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const res = await GET_INDEX();
+    expect(res.status).toBe(500);
+    const body = JSON.stringify(await res.json());
+    expect(body).toBe('{"error":"Internal error"}');
+    expect(body).not.toContain("secret");
+    spy.mockRestore();
+  });
 });

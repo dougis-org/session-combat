@@ -18,6 +18,7 @@ import {
   type HelpSearchEntry,
   type HelpSearchRole,
 } from './helpData';
+import { sanitizeHelpHtml } from './sanitizeHelpHtml';
 import { SHORTCUT_GROUPS } from './shortcuts';
 
 const PILLS: { value: HelpSearchRole; label: string }[] = [
@@ -85,14 +86,31 @@ function DrawerBody(props: BodyProps) {
   return campaignId ? (
     <CampaignDrawerBody {...props} pathname={pathname} campaignId={campaignId} />
   ) : (
-    <DrawerPanels {...props} pathname={pathname} inCampaign={false} isDM={false} />
+    <DrawerPanels {...props} pathname={pathname} inCampaign={false} isDM={false} roleStatus="ready" />
   );
 }
 
 function CampaignDrawerBody(props: BodyProps & { pathname: string; campaignId: string }) {
-  const { isDM } = useIsDM(props.campaignId);
-  return <DrawerPanels {...props} inCampaign isDM={isDM} />;
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <CampaignRoleResolver
+      key={attempt}
+      {...props}
+      onRetry={() => setAttempt((n) => n + 1)}
+    />
+  );
 }
+
+function CampaignRoleResolver(
+  props: BodyProps & { pathname: string; campaignId: string; onRetry: () => void },
+) {
+  const { onRetry, ...rest } = props;
+  const { isDM, loading, error } = useIsDM(props.campaignId);
+  const roleStatus: RoleStatus = loading ? 'loading' : error ? 'error' : 'ready';
+  return <DrawerPanels {...rest} inCampaign isDM={isDM} roleStatus={roleStatus} onRetryRole={onRetry} />;
+}
+
+type RoleStatus = 'loading' | 'error' | 'ready';
 
 type Tab = 'guides' | 'shortcuts';
 
@@ -102,7 +120,15 @@ function DrawerPanels({
   pathname,
   inCampaign,
   isDM,
-}: BodyProps & { pathname: string; inCampaign: boolean; isDM: boolean }) {
+  roleStatus,
+  onRetryRole,
+}: BodyProps & {
+  pathname: string;
+  inCampaign: boolean;
+  isDM: boolean;
+  roleStatus: RoleStatus;
+  onRetryRole?: () => void;
+}) {
   const { user } = useAuth();
   const isAdmin = Boolean(user?.isAdmin);
   const { openFeedback, closeHelp } = useHelp();
@@ -124,14 +150,16 @@ function DrawerPanels({
     return () => { cancelled = true; };
   }, []);
 
-  const role: HelpSearchRole = picked ?? (isDM ? 'dm' : inCampaign ? 'player' : 'all');
+  // Role-based defaults apply only once the role has actually resolved.
+  const roleReady = roleStatus === 'ready';
+  const role: HelpSearchRole = picked ?? (roleReady ? (isDM ? 'dm' : inCampaign ? 'player' : 'all') : 'all');
 
   const contextual = useMemo(() => {
-    if (!data) return [];
+    if (!data || !roleReady) return [];
     const articles = data.index.map((entry, order) => ({ ...entry, order }));
     const { primary, secondary } = resolveContextualHelp(pathname, { isDM, isAdmin }, articles);
     return [primary, ...secondary].filter((a): a is NonNullable<typeof a> => a !== null);
-  }, [data, pathname, isDM, isAdmin]);
+  }, [data, roleReady, pathname, isDM, isAdmin]);
 
   const trimmed = query.trim();
   const listed = useMemo(() => {
@@ -141,6 +169,31 @@ function DrawerPanels({
       : data.index.filter((entry) => matchesRole(entry, role));
   }, [data, trimmed, role]);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ guides: null, shortcuts: null });
+  const readerSlug = reader?.slug ?? null;
+  const readerAnchor = reader?.anchor ?? null;
+
+  // Start at the top on tab / article changes; an explicit anchor scrolls itself in Reader.
+  useEffect(() => {
+    if (readerSlug && readerAnchor && tab === 'guides') return;
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [tab, readerSlug, readerAnchor]);
+
+  const onTabKeyDown = (event: React.KeyboardEvent, current: Tab) => {
+    const order: Tab[] = ['guides', 'shortcuts'];
+    const idx = order.indexOf(current);
+    let next: Tab | null = null;
+    if (event.key === 'ArrowRight') next = order[(idx + 1) % order.length];
+    else if (event.key === 'ArrowLeft') next = order[(idx - 1 + order.length) % order.length];
+    else if (event.key === 'Home') next = order[0];
+    else if (event.key === 'End') next = order[order.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
+
   const openArticle = (articleSlug: string) => setReader({ slug: articleSlug, anchor: null });
 
   return (
@@ -149,10 +202,15 @@ function DrawerPanels({
         {(['guides', 'shortcuts'] as const).map((id) => (
           <button
             key={id}
+            ref={(el) => { tabRefs.current[id] = el; }}
+            id={`help-tab-${id}`}
             type="button"
             role="tab"
             aria-selected={tab === id}
+            aria-controls="help-tabpanel"
+            tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
+            onKeyDown={(e) => onTabKeyDown(e, id)}
             className={`px-3 py-2 text-sm ${tab === id ? 'border-b-2 border-blue-400 text-white' : 'text-gray-400 hover:text-white'}`}
           >
             {id === 'guides' ? 'Guides' : 'Shortcuts'}
@@ -160,7 +218,7 @@ function DrawerPanels({
         ))}
       </div>
 
-      <div data-testid="help-scroll-region" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} id="help-tabpanel" aria-labelledby={`help-tab-${tab}`} data-testid="help-scroll-region" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
         {tab === 'shortcuts' ? (
           <ShortcutsPanel />
         ) : reader ? (
@@ -196,6 +254,15 @@ function DrawerPanels({
               ))}
             </div>
             {dataFailed && <p className="text-sm text-red-400">Could not load guides.</p>}
+            {roleStatus === 'loading' && <p className="text-sm text-gray-400">Checking your role…</p>}
+            {roleStatus === 'error' && (
+              <p className="text-sm text-red-400">
+                Could not determine your role.{' '}
+                <button type="button" onClick={onRetryRole} className="underline">
+                  Retry
+                </button>
+              </p>
+            )}
             {!trimmed && contextual.length > 0 && (
               <section aria-labelledby="help-for-this-page">
                 <h3 id="help-for-this-page" className="mb-2 text-sm font-semibold text-gray-300">
@@ -313,6 +380,7 @@ function Reader({
 
   const article = state?.slug === slug ? state.article : null;
   const settled = state?.slug === slug;
+  const safeHtml = useMemo(() => (article ? sanitizeHelpHtml(article.html) : ''), [article]);
 
   useEffect(() => {
     if (!article || !anchor || !bodyRef.current) return;
@@ -330,11 +398,11 @@ function Reader({
       {article && (
         <article>
           <h3 className="mb-2 text-lg font-semibold">{article.title}</h3>
-          {/* html is the server-sanitized (rehype-sanitize) output of /api/help/articles */}
+          {/* server-sanitized (rehype-sanitize) and re-sanitized client-side with the same allowlist */}
           <div
             ref={bodyRef}
             className="prose prose-invert max-w-none text-sm"
-            dangerouslySetInnerHTML={{ __html: article.html }}
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
           <div className="mt-4">
             <HelpCenterLink label="Open full guide" href={`/help/${article.slug}`} enabled={helpCenter} onNavigate={onNavigate} />

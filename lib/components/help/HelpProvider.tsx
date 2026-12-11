@@ -18,6 +18,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
   const [anchor, setAnchor] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const feedbackOpenRef = useRef(false);
 
   const openHelp = useCallback((nextSlug?: string, nextAnchor?: string) => {
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -34,16 +35,30 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
     setAnchor(null);
   }, []);
 
-  const openFeedback = useCallback(() => {
-    closeHelp();
-    setFeedbackOpen(true);
-  }, [closeHelp]);
-
-  const restoreFocus = useCallback(() => {
+  const restoreFocusNow = useCallback(() => {
     const target = returnFocusRef.current;
     returnFocusRef.current = null;
     (target && target.isConnected ? target : document.body).focus();
   }, []);
+
+  const openFeedback = useCallback(() => {
+    feedbackOpenRef.current = true;
+    closeHelp();
+    setFeedbackOpen(true);
+  }, [closeHelp]);
+
+  const closeFeedback = useCallback(() => {
+    feedbackOpenRef.current = false;
+    setFeedbackOpen(false);
+    // Return focus to the original trigger only after feedback closes.
+    requestAnimationFrame(() => restoreFocusNow());
+  }, [restoreFocusNow]);
+
+  // The feedback handoff keeps the saved target; the drawer must not consume it.
+  const restoreFocus = useCallback(() => {
+    if (feedbackOpenRef.current) return;
+    restoreFocusNow();
+  }, [restoreFocusNow]);
 
   useEffect(() => {
     if (isOpen) return;
@@ -67,7 +82,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
     <HelpContext.Provider value={value}>
       {children}
       <HelpDrawer />
-      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <FeedbackModal isOpen={feedbackOpen} onClose={closeFeedback} />
     </HelpContext.Provider>
   );
 }
