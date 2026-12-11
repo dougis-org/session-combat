@@ -39,7 +39,7 @@ Reuse existing project code before writing new logic.
 ## PR and Merge
 
 - [x] Commit, push, open PR to `main`; body includes `Closes #899` and `Part of #896`
-- [ ] Mark issue #899 in-review (swap label from in-progress)
+- [x] Mark issue #899 in-review (swap label from in-progress)
 - [ ] Run the apply skill's PR triage loop (review-pr sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
 - [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
 - [ ] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code; never waive, lower, skip, or disable a check.

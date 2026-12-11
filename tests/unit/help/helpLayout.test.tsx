@@ -1,6 +1,4 @@
 import React from "react";
-import fs from "fs";
-import path from "path";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import HelpLayout from "@/app/help/layout";
@@ -29,10 +27,13 @@ jest.mock("@/lib/help/registry", () => ({
   ],
 }));
 
-const layoutSource = fs.readFileSync(
-  path.join(process.cwd(), "app/help/layout.tsx"),
-  "utf8",
-);
+const mockProtectedRoute = jest.fn();
+jest.mock("@/lib/components/ProtectedRoute", () => ({
+  ProtectedRoute: (props: { children: React.ReactNode }) => {
+    mockProtectedRoute();
+    return props.children;
+  },
+}));
 
 describe("help layout", () => {
   it("T6 puts the sidebar in a disclosure and does not use ProtectedRoute", () => {
@@ -46,7 +47,7 @@ describe("help layout", () => {
     expect(details).toHaveClass("lg:hidden");
     expect(details?.querySelector("nav")).not.toBeNull();
     expect(details?.textContent).toContain("DM Quickstart");
-    expect(layoutSource).not.toMatch(/ProtectedRoute/);
+    expect(mockProtectedRoute).not.toHaveBeenCalled();
     expect(screen.getByRole("main")).toHaveTextContent("child");
   });
 

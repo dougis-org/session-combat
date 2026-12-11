@@ -1,6 +1,4 @@
 import React from "react";
-import fs from "fs";
-import path from "path";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
@@ -10,6 +8,19 @@ const notFound = jest.fn(() => {
 jest.mock("next/navigation", () => ({
   notFound: () => notFound(),
   usePathname: () => "/help/dm/b",
+}));
+const mockAuthUse = jest.fn();
+jest.mock("@/lib/components/ProtectedRoute", () => ({
+  ProtectedRoute: (props: { children: React.ReactNode }) => {
+    mockAuthUse();
+    return props.children;
+  },
+}));
+jest.mock("@/lib/hooks/useAuth", () => ({
+  useAuth: () => {
+    mockAuthUse();
+    return {};
+  },
 }));
 jest.mock("@/lib/components/FeedbackModal", () => ({
   FeedbackModal: () => null,
@@ -89,11 +100,8 @@ describe("help article route", () => {
     expect(screen.getByRole("button", { name: "Still stuck? Send Feedback" })).toBeInTheDocument();
   });
 
-  it("T29 page module is public (no ProtectedRoute / useAuth)", () => {
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "app/help/[...slug]/page.tsx"),
-      "utf8",
-    );
-    expect(src).not.toMatch(/ProtectedRoute|useAuth/);
+  it("T29 page renders without ProtectedRoute or useAuth", async () => {
+    render(await ArticlePage(params(["dm", "b"])));
+    expect(mockAuthUse).not.toHaveBeenCalled();
   });
 });
