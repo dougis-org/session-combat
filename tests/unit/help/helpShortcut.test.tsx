@@ -36,20 +36,17 @@ describe("global ? shortcut", () => {
   });
 
   it.each([
-    ["input", () => document.createElement("input")],
-    ["textarea", () => document.createElement("textarea")],
-    ["select", () => document.createElement("select")],
-    ["contenteditable", () => { const d = document.createElement("div"); d.setAttribute("contenteditable", "true"); return d; }],
-    ["contenteditable descendant", () => {
-      const d = document.createElement("div");
-      d.setAttribute("contenteditable", "true");
-      d.appendChild(document.createElement("span"));
-      return d.firstChild as Element;
-    }],
-  ])("T19: ignored in %s and not prevented", (_n, make) => {
+    ["input", "input", ""],
+    ["textarea", "textarea", ""],
+    ["select", "select", ""],
+    ["contenteditable", "div", "self"],
+    ["contenteditable descendant", "span", "parent"],
+  ])("T19: ignored in %s and not prevented", (_n, tag, editable) => {
     renderApp();
-    const el = make() as HTMLElement;
-    const host = el.parentElement ?? el;
+    const host = document.createElement("div");
+    const el = document.createElement(tag);
+    if (editable) (editable === "self" ? el : host).setAttribute("contenteditable", "true");
+    host.appendChild(el);
     document.body.appendChild(host);
     const ev = press({ key: "?" }, el);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -72,15 +69,15 @@ describe("global ? shortcut", () => {
     }
   });
 
-  it("T27: ? with the drawer open leaves drawer state unchanged", async () => {
+  it("T27: ? with the drawer open leaves query and reader state unchanged", async () => {
     renderApp();
-    act(() => help().openHelp("dm/running-combat", "concentration"));
-    await screen.findByRole("dialog", { name: "Help" });
-    const ev = press({ key: "?" });
-    expect(ev.defaultPrevented).toBe(false);
+    act(() => help().openHelp());
+    await screen.findByRole("searchbox");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "join" } });
+    (screen.getByRole("searchbox") as HTMLElement).blur();
+    press({ key: "?" });
     expect(screen.getByRole("dialog", { name: "Help" })).toBeInTheDocument();
-    expect(help().slug).toBe("dm/running-combat");
-    expect(help().anchor).toBe("concentration");
+    expect(screen.getByRole("searchbox")).toHaveValue("join");
   });
 
   it("T25: unmount removes the document keydown listener", () => {

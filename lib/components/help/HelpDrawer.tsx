@@ -1,17 +1,44 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
+import { useAuth } from '@/lib/hooks/useAuth';
+import { useIsDM } from '@/lib/hooks/useIsDM';
 import { useHelp } from './helpContext';
+import {
+  helpCenterAvailable,
+  loadHelpSearch,
+  resolveContextualHelp,
+  type HelpSearchData,
+  type HelpSearchEntry,
+  type HelpSearchRole,
+} from './helpData';
+import { ArticleList } from './ArticleList';
+import { HelpCenterLink } from './HelpCenterLink';
+import { HelpReader } from './HelpReader';
+import { ShortcutsPanel } from './ShortcutsPanel';
 
-/**
- * Slide-over shell: focus trap, aria-modal, Escape and focus restore.
- * Guide, search, reader, shortcuts and footer content is added in the stacked
- * follow-up PR for #902.
- */
+const PILLS: { value: HelpSearchRole; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'dm', label: 'DM' },
+  { value: 'player', label: 'Player' },
+];
+
+const CAMPAIGN_PATH = /^\/campaigns\/([^/?#]+)/;
+
+function campaignIdFromPath(pathname: string | null): string | null {
+  const match = pathname ? CAMPAIGN_PATH.exec(pathname) : null;
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function matchesRole(entry: HelpSearchEntry, role: HelpSearchRole): boolean {
+  return role === 'all' || entry.roles.includes(role) || entry.roles.includes('shared');
+}
+
 export function HelpDrawer() {
-  const { isOpen, closeHelp, restoreFocus } = useHelp();
+  const { isOpen, slug, anchor, closeHelp, restoreFocus } = useHelp();
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) closeHelp(); }}>
       <Dialog.Portal>
@@ -39,8 +66,211 @@ export function HelpDrawer() {
               <X aria-hidden="true" size={18} />
             </Dialog.Close>
           </div>
+          <DrawerBody key={`${slug ?? ''}#${anchor ?? ''}`} initialSlug={slug} initialAnchor={anchor} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
+
+interface BodyProps {
+  initialSlug: string | null;
+  initialAnchor: string | null;
+}
+
+/** Role is resolved only on campaign paths, and only while the drawer is open. */
+function DrawerBody(props: BodyProps) {
+  const pathname = usePathname() ?? '/';
+  const campaignId = campaignIdFromPath(pathname);
+  return campaignId ? (
+    <CampaignDrawerBody {...props} pathname={pathname} campaignId={campaignId} />
+  ) : (
+    <DrawerPanels {...props} pathname={pathname} inCampaign={false} isDM={false} roleReady />
+  );
+}
+
+function CampaignDrawerBody(props: BodyProps & { pathname: string; campaignId: string }) {
+  const { campaignId, ...rest } = props;
+  const { isDM, loading } = useIsDM(campaignId);
+  return <DrawerPanels {...rest} inCampaign isDM={isDM} roleReady={!loading} />;
+}
+
+type Tab = 'guides' | 'shortcuts';
+const TABS: Tab[] = ['guides', 'shortcuts'];
+const TAB_LABELS: Record<Tab, string> = { guides: 'Guides', shortcuts: 'Shortcuts' };
+
+function DrawerPanels({
+  initialSlug,
+  initialAnchor,
+  pathname,
+  inCampaign,
+  isDM,
+  roleReady,
+}: BodyProps & {
+  pathname: string;
+  inCampaign: boolean;
+  isDM: boolean;
+  roleReady: boolean;
+}) {
+  const { user } = useAuth();
+  const isAdmin = Boolean(user?.isAdmin);
+  const { openFeedback, closeHelp } = useHelp();
+  const [tab, setTab] = useState<Tab>('guides');
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<HelpSearchRole | null>(null);
+  const [reader, setReader] = useState<{ slug: string; anchor: string | null } | null>(
+    initialSlug ? { slug: initialSlug, anchor: initialAnchor } : null,
+  );
+  const [data, setData] = useState<HelpSearchData | null>(null);
+  const [dataFailed, setDataFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadHelpSearch().then(
+      (loaded) => { if (!cancelled) setData(loaded); },
+      () => { if (!cancelled) setDataFailed(true); },
+    );
+    return () => { cancelled = true; };
+  }, []);
+
+  // Role-based defaults apply only once the role has actually resolved.
+  const role: HelpSearchRole = picked ?? (roleReady ? (isDM ? 'dm' : inCampaign ? 'player' : 'all') : 'all');
+
+  const contextual = useMemo(() => {
+    if (!data || !roleReady) return [];
+    const articles = data.index.map((entry, order) => ({ ...entry, order }));
+    const { primary, secondary } = resolveContextualHelp(pathname, { isDM, isAdmin }, articles);
+    return [primary, ...secondary].filter((a): a is NonNullable<typeof a> => a !== null);
+  }, [data, roleReady, pathname, isDM, isAdmin]);
+
+  const trimmed = query.trim();
+  const listed = useMemo(() => {
+    if (!data) return [];
+    return trimmed
+      ? data.search(trimmed, role)
+      : data.index.filter((entry) => matchesRole(entry, role));
+  }, [data, trimmed, role]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ guides: null, shortcuts: null });
+  const readerSlug = reader?.slug ?? null;
+  const readerAnchor = reader?.anchor ?? null;
+
+  // Start at the top on tab / article changes; an explicit anchor scrolls itself in Reader.
+  useEffect(() => {
+    if (readerSlug && readerAnchor && tab === 'guides') return;
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [tab, readerSlug, readerAnchor]);
+
+  const onTabKeyDown = (event: React.KeyboardEvent, current: Tab) => {
+    const last = TABS.length - 1;
+    const idx = TABS.indexOf(current);
+    const target: Record<string, number> = {
+      ArrowRight: (idx + 1) % TABS.length,
+      ArrowLeft: (idx + last) % TABS.length,
+      Home: 0,
+      End: last,
+    };
+    const next = TABS[target[event.key]];
+    if (!next) return;
+    event.preventDefault();
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  const openArticle = (articleSlug: string) => setReader({ slug: articleSlug, anchor: null });
+
+  return (
+    <>
+      <div role="tablist" aria-label="Help sections" className="flex gap-2 border-b border-gray-700 px-4 pt-2">
+        {TABS.map((id) => (
+          <button
+            key={id}
+            ref={(el) => { tabRefs.current[id] = el; }}
+            id={`help-tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls="help-tabpanel"
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => setTab(id)}
+            onKeyDown={(e) => onTabKeyDown(e, id)}
+            className={`px-3 py-2 text-sm ${tab === id ? 'border-b-2 border-blue-400 text-white' : 'text-gray-400 hover:text-white'}`}
+          >
+            {TAB_LABELS[id]}
+          </button>
+        ))}
+      </div>
+
+      <div ref={scrollRef} id="help-tabpanel" aria-labelledby={`help-tab-${tab}`} data-testid="help-scroll-region" role="tabpanel" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-4">
+        {tab === 'shortcuts' ? (
+          <ShortcutsPanel />
+        ) : reader ? (
+          <HelpReader
+            slug={reader.slug}
+            anchor={reader.anchor}
+            onBack={() => { setReader(null); scrollRef.current?.focus(); }}
+            helpCenter={helpCenterAvailable}
+            onNavigate={closeHelp}
+          />
+        ) : (
+          <div className="space-y-4">
+            <input
+              type="search"
+              role="searchbox"
+              aria-label="Search guides"
+              placeholder="Search guides"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white"
+            />
+            <div className="flex gap-2">
+              {PILLS.map((pill) => (
+                <button
+                  key={pill.value}
+                  type="button"
+                  aria-pressed={role === pill.value}
+                  onClick={() => setPicked(pill.value)}
+                  className={`rounded-full px-3 py-1 text-xs ${role === pill.value ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+            {dataFailed && <p className="text-sm text-red-400">Could not load guides.</p>}
+            {!trimmed && contextual.length > 0 && (
+              <section aria-labelledby="help-for-this-page">
+                <h3 id="help-for-this-page" className="mb-2 text-sm font-semibold text-gray-300">
+                  For This Page
+                </h3>
+                <ArticleList entries={contextual} onOpen={openArticle} />
+              </section>
+            )}
+            {trimmed && listed.length === 0 && data ? (
+              <p className="text-sm text-gray-400">No guides match “{trimmed}”</p>
+            ) : (
+              listed.length > 0 && (
+                <section aria-label={trimmed ? 'Search results' : 'All guides'}>
+                  {!trimmed && <h3 className="mb-2 text-sm font-semibold text-gray-300">All guides</h3>}
+                  <ArticleList entries={listed} onOpen={openArticle} />
+                </section>
+              )
+            )}
+          </div>
+        )}
+      </div>
+
+      <div data-testid="help-footer" className="flex items-center justify-between gap-2 border-t border-gray-700 px-4 py-3 text-sm">
+        <HelpCenterLink label="Open Help Center" href="/help" enabled={helpCenterAvailable} onNavigate={closeHelp} />
+        <button
+          type="button"
+          onClick={openFeedback}
+          className="rounded bg-gray-700 px-3 py-1.5 text-white hover:bg-gray-600"
+        >
+          Send Feedback / Report Bug
+        </button>
+      </div>
+    </>
+  );
+}
+
