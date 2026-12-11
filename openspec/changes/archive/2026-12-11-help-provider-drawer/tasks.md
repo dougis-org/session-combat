@@ -42,10 +42,10 @@ Reuse existing project code before writing new logic (`FeedbackModal`, `useIsDM`
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #902` and `Part of #896`
-- [ ] Mark issue #902 in-review (swap label from in-progress)
-- [ ] Run the apply skill's PR triage loop (at most two fix iterations, then escalate)
-- [ ] Enable auto-merge with `--squash` (never `--admin`) only after the triage loop is clean, then watch until `MERGED`
+- [x] Commit, push, open PR to `main`; body includes `Closes #902` and `Part of #896`
+- [x] Mark issue #902 in-review (swap label from in-progress)
+- [x] Run the apply skill's PR triage loop (at most two fix iterations, then escalate)
+- [x] Enable auto-merge with `--squash` (never `--admin`) only after the triage loop is clean, then watch until `MERGED`
 
 Blocking: CI failure, security finding, or unresolved review comment → fix → validate locally → push → re-check.
 
