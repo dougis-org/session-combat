@@ -36,17 +36,19 @@ describe("global ? shortcut", () => {
   });
 
   it.each([
-    ["input", "<input id='t'>"],
-    ["textarea", "<textarea id='t'></textarea>"],
-    ["select", "<select id='t'></select>"],
-    ["contenteditable", "<div id='t' contenteditable='true'></div>"],
-    ["contenteditable descendant", "<div contenteditable='true'><span id='t'></span></div>"],
-  ])("T19: ignored in %s and not prevented", (_n, html) => {
+    ["input", "input", ""],
+    ["textarea", "textarea", ""],
+    ["select", "select", ""],
+    ["contenteditable", "div", "self"],
+    ["contenteditable descendant", "span", "parent"],
+  ])("T19: ignored in %s and not prevented", (_n, tag, editable) => {
     renderApp();
     const host = document.createElement("div");
-    host.innerHTML = html;
+    const el = document.createElement(tag);
+    if (editable) (editable === "self" ? el : host).setAttribute("contenteditable", "true");
+    host.appendChild(el);
     document.body.appendChild(host);
-    const ev = press({ key: "?" }, host.querySelector("#t") as Element);
+    const ev = press({ key: "?" }, el);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(ev.defaultPrevented).toBe(false);
     host.remove();
