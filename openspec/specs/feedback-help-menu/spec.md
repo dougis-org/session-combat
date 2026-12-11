@@ -10,7 +10,7 @@ The system SHALL render a `?` button on the right side of the NavBar if and only
 
 - **Given** a user is logged in and the NavBar is rendered
 - **When** the NavBar mounts
-- **Then** a `?` button is visible on the right side of the nav, adjacent to the Logout button
+- **Then** a `?` button is visible on the right side of the nav, adjacent to the account menu trigger (the `?` opens the HelpDrawer; see `help-entry-points`)
 
 #### Scenario: Help button absent when unauthenticated
 
@@ -26,21 +26,21 @@ The system SHALL render a `?` button on the right side of the NavBar if and only
 
 ---
 
-### Requirement: ADDED FeedbackModal opens on help button click
+### Requirement: ADDED FeedbackModal opens from the account menu
 
-The system SHALL open a feedback modal when the authenticated user clicks the `?` button.
+The system SHALL open a feedback modal when the authenticated user activates Send Feedback in the account menu (or the HelpDrawer footer). The NavBar `?` button opens the HelpDrawer, not the modal (see `help-entry-points`).
 
 #### Scenario: Modal opens on click
 
-- **Given** the user is authenticated and the `?` button is visible
-- **When** the user clicks `?`
+- **Given** the user is authenticated and the account menu is open
+- **When** the user activates Send Feedback
 - **Then** the `FeedbackModal` opens, displaying the `FeedbackForm`
 
 #### Scenario: Modal closes on cancel
 
 - **Given** the `FeedbackModal` is open
 - **When** the user clicks Cancel
-- **Then** the modal closes and the NavBar is restored to its normal state
+- **Then** the modal closes and focus returns to the account menu trigger
 
 ---
 
@@ -196,13 +196,13 @@ The system SHALL include submitter context in the body of every feedback email.
 
 ### Requirement: MODIFIED NavBar — authenticated nav element set
 
-The NavBar SHALL include a `?` button (help/feedback trigger) as a new authenticated-only element, positioned on the right side before the Logout button.
+The NavBar SHALL include a `?` button (help trigger) as an authenticated-only element, positioned on the right side before the account menu trigger.
 
 #### Scenario: NavBar right side includes help button when authenticated
 
 - **Given** the user is authenticated
 - **When** the NavBar renders
-- **Then** the right side contains `[?] [Logout]` in that order
+- **Then** the right side contains `[?] [account menu]` in that order
 
 ---
 
