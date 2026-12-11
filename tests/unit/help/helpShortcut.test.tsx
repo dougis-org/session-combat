@@ -72,15 +72,15 @@ describe("global ? shortcut", () => {
     }
   });
 
-  it("T27: ? with the drawer open leaves drawer state unchanged", async () => {
+  it("T27: ? with the drawer open leaves query and reader state unchanged", async () => {
     renderApp();
-    act(() => help().openHelp("dm/running-combat", "concentration"));
-    await screen.findByRole("dialog", { name: "Help" });
-    const ev = press({ key: "?" });
-    expect(ev.defaultPrevented).toBe(false);
+    act(() => help().openHelp());
+    await screen.findByRole("searchbox");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "join" } });
+    (screen.getByRole("searchbox") as HTMLElement).blur();
+    press({ key: "?" });
     expect(screen.getByRole("dialog", { name: "Help" })).toBeInTheDocument();
-    expect(help().slug).toBe("dm/running-combat");
-    expect(help().anchor).toBe("concentration");
+    expect(screen.getByRole("searchbox")).toHaveValue("join");
   });
 
   it("T25: unmount removes the document keydown listener", () => {
