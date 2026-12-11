@@ -6,31 +6,31 @@ Ownership: Implementer: Claude apply agent | Reviewer(s): Claude reviewer sub-ag
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/help-navbar-usermenu` (create from `origin/main` if missing) and confirm the branch is pushed to remote
+- [x] Enter the change's worktree `.worktrees/help-navbar-usermenu` (create from `origin/main` if missing) and confirm the branch is pushed to remote
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
-- [ ] Mark issue #900 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Confirm #902 is merged and read the `useHelp()` contract in `lib/components/help/` and `app/providers.tsx` — verify: `openHelp`/`openFeedback` exist and `HelpProvider` mounts `FeedbackModal`; `npx tsc --noEmit` passes with `useHelp` mocks typed as `ReturnType<typeof useHelp>`; tests: T1. Hard gate: do not start until #902 is merged
-- [ ] 2. Update `lib/components/NavBar.tsx`: `?` calls `openHelp()`, new test id/aria, remove `FeedbackModal` and modal state — verify: `npx jest tests/unit/components/NavBar.test.tsx`; tests: T2, T3, T4, T9
-- [ ] 3. Update `lib/components/UserMenu.tsx`: add Help Center link and Send Feedback item in specified order — verify: `npx jest tests/unit/components/UserMenu.test.tsx`; tests: T5, T6, T7, T8
-- [ ] 4. Migrate `feedback-button` selectors in `tests/unit/components/NavBar.test.tsx` and `tests/unit/components/UserMenu.test.tsx` (FeedbackModal itself is unchanged) — verify: `npx jest tests/unit/components` and a search shows no stale id use; tests: T9, T10
-- [ ] 5. Add or update Playwright coverage for `?` -> drawer and UserMenu -> feedback under `tests/e2e/` — verify: `npx playwright test` on a free port (not 3000); tests: T11, T12, T13
+- [x] Mark issue #900 in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Confirm #902 is merged and read the `useHelp()` contract in `lib/components/help/` and `app/providers.tsx` — verify: `openHelp`/`openFeedback` exist and `HelpProvider` mounts `FeedbackModal`; `npx tsc --noEmit` passes with `useHelp` mocks typed as `ReturnType<typeof useHelp>`; tests: T1. Hard gate: do not start until #902 is merged
+- [x] 2. Update `lib/components/NavBar.tsx`: `?` calls `openHelp()`, new test id/aria, remove `FeedbackModal` and modal state — verify: `npx jest tests/unit/components/NavBar.test.tsx`; tests: T2, T3, T4, T9
+- [x] 3. Update `lib/components/UserMenu.tsx`: add Help Center link and Send Feedback item in specified order — verify: `npx jest tests/unit/components/UserMenu.test.tsx`; tests: T5, T6, T7, T8
+- [x] 4. Migrate `feedback-button` selectors in `tests/unit/components/NavBar.test.tsx` and `tests/unit/components/UserMenu.test.tsx` (FeedbackModal itself is unchanged) — verify: `npx jest tests/unit/components` and a search shows no stale id use; tests: T9, T10
+- [x] 5. Add or update Playwright coverage for `?` -> drawer and UserMenu -> feedback under `tests/e2e/` — verify: `npx playwright test` on a free port (not 3000); tests: T11, T12, T13
 
 Reuse existing project code before writing new logic.
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
+- [x] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
 
 ## Validation
 
-- [ ] Run the repo's local equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Use commands from README / CLAUDE.md / AGENTS.md / CI config (move `.antigravitycli` aside per `WARNINGS.md`). All must pass before any push.
-- [ ] All tasks above marked complete
+- [x] Run the repo's local equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Use commands from README / CLAUDE.md / AGENTS.md / CI config (move `.antigravitycli` aside per `WARNINGS.md`). All must pass before any push.
+- [x] All tasks above marked complete
 
 ## PR and Merge
 

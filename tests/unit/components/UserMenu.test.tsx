@@ -2,13 +2,36 @@ jest.mock('@/lib/hooks/useAuth', () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: jest.fn(),
+}));
+
+jest.mock('next/link', () => ({
+  __esModule: true,
+  default: ({ children, href, ...rest }: { children: React.ReactNode; href: string; [k: string]: unknown }) =>
+    React.createElement('a', { href, ...rest }, children),
+}));
+
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { UserMenu } from '@/lib/components/UserMenu';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { useHelp } from '@/lib/components/help/helpContext';
 
 const mockedUseAuth = jest.mocked(useAuth);
+const mockedUseHelp = jest.mocked(useHelp);
+const openFeedback = jest.fn();
+const openHelp = jest.fn();
+
+beforeEach(() => {
+  openFeedback.mockReset();
+  openHelp.mockReset();
+  mockedUseHelp.mockReturnValue({
+    isOpen: false, slug: null, anchor: null, feedbackOpen: false,
+    openHelp, closeHelp: jest.fn(), openFeedback, restoreFocus: jest.fn(),
+  } as ReturnType<typeof useHelp>);
+});
 
 function mockAuth(overrides: Partial<ReturnType<typeof useAuth>>) {
   mockedUseAuth.mockReturnValue({
@@ -91,7 +114,7 @@ describe('UserMenu', () => {
     const item = screen.getByRole('menuitem', { name: 'Logout' });
     expect(item).toHaveAttribute('data-testid', 'logout-button');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(4);
   });
 
   it.each(['{ArrowDown}', '{Enter}', '{ }'])(
@@ -140,6 +163,52 @@ describe('UserMenu', () => {
     await user.click(outside);
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('lists help entries in order', async () => {
+    const user = userEvent.setup();
+    mockAuth({});
+    render(<UserMenu />);
+    await user.click(screen.getByTestId('user-menu-trigger'));
+    await screen.findByRole('menu');
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
+      'Profile & Settings', 'Help Center', 'Send Feedback', 'Logout',
+    ]);
+  });
+
+  it('Help Center is a link to /help with help-center-link id', async () => {
+    const user = userEvent.setup();
+    mockAuth({});
+    render(<UserMenu />);
+    await user.click(screen.getByTestId('user-menu-trigger'));
+    const link = await screen.findByRole('menuitem', { name: 'Help Center' });
+    expect(link).toHaveAttribute('href', '/help');
+    expect(link).toHaveAttribute('data-testid', 'help-center-link');
+  });
+
+  it('Send Feedback calls openFeedback once and closes the menu', async () => {
+    const user = userEvent.setup();
+    mockAuth({});
+    render(<UserMenu />);
+    await user.click(screen.getByTestId('user-menu-trigger'));
+    const item = await screen.findByRole('menuitem', { name: 'Send Feedback' });
+    expect(item).toHaveAttribute('data-testid', 'feedback-button');
+    await user.click(item);
+    expect(openFeedback).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('Send Feedback is operable by keyboard only', async () => {
+    const user = userEvent.setup();
+    mockAuth({});
+    render(<UserMenu />);
+    screen.getByTestId('user-menu-trigger').focus();
+    await user.keyboard('{Enter}');
+    await screen.findByRole('menu');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Send Feedback' })).toHaveFocus());
+    await user.keyboard('{Enter}');
+    expect(openFeedback).toHaveBeenCalledTimes(1);
   });
 
   it('renders Profile & Settings link', async () => {
