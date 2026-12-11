@@ -129,4 +129,15 @@ describe("registry", () => {
     expect(spy.mock.calls.length).toBe(calls);
     expect(second.map((a) => a.slug)).toEqual(first.map((a) => a.slug));
   });
+
+  it("sanitizes malicious markup before it reaches article.html", () => {
+    const root = makeContentRoot({
+      "dm/evil.md": articleSource(
+        { slug: "dm/evil", roles: ["dm"] },
+        '<script>alert(1)</script>\n\n<img src=x onerror="alert(2)">\n\n[x](javascript:alert(3))\n\n<p style="position:fixed" onclick="alert(4)">hi</p>\n',
+      ),
+    });
+    const html = getArticleBySlug("dm/evil", root)?.html ?? "";
+    expect(html).not.toMatch(/<script|<img|onerror|onclick|javascript:|style=/i);
+  });
 });
