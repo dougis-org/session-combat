@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { FeedbackModal } from './FeedbackModal';
+import { useHelp } from './help/helpContext';
 import { UserMenu } from './UserMenu';
 
 export function NavBar() {
   const { isAuthenticated, loading } = useAuth();
   const [invitationCount, setInvitationCount] = useState(0);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { openHelp } = useHelp();
 
   useEffect(() => {
     if (!isAuthenticated || loading) return;
@@ -57,10 +57,12 @@ export function NavBar() {
         {isAuthenticated && !loading && (
           <>
             <button
-              data-testid="feedback-button"
-              onClick={() => setIsModalOpen(true)}
+              type="button"
+              data-testid="help-button"
+              onClick={() => openHelp()}
               className="ml-auto text-gray-400 hover:text-white transition-colors text-sm"
-              aria-label="Send feedback"
+              aria-label="Open help"
+              aria-haspopup="dialog"
             >
               ?
             </button>
@@ -68,7 +70,6 @@ export function NavBar() {
           </>
         )}
       </div>
-      <FeedbackModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </nav>
   );
 }

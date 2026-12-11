@@ -483,9 +483,14 @@ test.describe("Auth", () => {
     await page.keyboard.press("Enter");
 
     // Opening via keyboard focuses the first item ("Profile & Settings"); step
-    // down to "Logout" before activating it.
+    // down past Help Center and Send Feedback to "Logout" before activating it.
     const logoutItem = page.locator('[data-testid="logout-button"]');
     await expect(logoutItem).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Profile & Settings" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByTestId("help-center-link")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByTestId("feedback-button")).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(logoutItem).toBeFocused();
     await page.keyboard.press("Enter");

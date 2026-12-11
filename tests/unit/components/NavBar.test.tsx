@@ -10,13 +10,30 @@ jest.mock('@/lib/hooks/useAuth', () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: jest.fn(),
+}));
+
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NavBar } from '@/lib/components/NavBar';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { useHelp } from '@/lib/components/help/helpContext';
 
 const mockedUseAuth = jest.mocked(useAuth);
+const mockedUseHelp = jest.mocked(useHelp);
+const openHelp = jest.fn();
+const openFeedback = jest.fn();
+
+beforeEach(() => {
+  openHelp.mockReset();
+  openFeedback.mockReset();
+  mockedUseHelp.mockReturnValue({
+    isOpen: false, slug: null, anchor: null, feedbackOpen: false,
+    openHelp, closeHelp: jest.fn(), openFeedback, restoreFocus: jest.fn(),
+  } as ReturnType<typeof useHelp>);
+});
 
 function mockAuth(overrides: Partial<ReturnType<typeof useAuth>>) {
   mockedUseAuth.mockReturnValue({
@@ -87,9 +104,9 @@ describe('NavBar', () => {
     render(<NavBar />);
     // logout is only reachable after opening the account menu
     expect(screen.queryByTestId('logout-button')).not.toBeInTheDocument();
-    // ...but the account menu trigger and the feedback button both remain
+    // ...but the account menu trigger and the help button both remain
     expect(screen.getByTestId('user-menu-trigger')).toBeInTheDocument();
-    expect(screen.getByTestId('feedback-button')).toBeInTheDocument();
+    expect(screen.getByTestId('help-button')).toBeInTheDocument();
   });
 
   it('calls logout when logout is activated from the account menu', async () => {
@@ -102,30 +119,48 @@ describe('NavBar', () => {
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
-  it('shows feedback button when authenticated and not loading', () => {
+  it('shows help button when authenticated and not loading', () => {
     mockAuth({ isAuthenticated: true, user: { userId: 'u1', email: 'u@test.com' } });
     render(<NavBar />);
-    expect(screen.getByTestId('feedback-button')).toBeInTheDocument();
+    expect(screen.getByTestId('help-button')).toBeInTheDocument();
   });
 
-  it('does not show feedback button when not authenticated', () => {
+  it('does not show help button when not authenticated', () => {
     mockAuth({ isAuthenticated: false, loading: false });
     render(<NavBar />);
-    expect(screen.queryByTestId('feedback-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
   });
 
-  it('does not show feedback button while loading', () => {
+  it('does not show help button while loading', () => {
     mockAuth({ isAuthenticated: true, loading: true });
     render(<NavBar />);
-    expect(screen.queryByTestId('feedback-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
   });
 
-  it('clicking feedback button opens FeedbackModal', async () => {
+  it('help button exposes dialog popup semantics and "Open help" name', () => {
+    mockAuth({ isAuthenticated: true, user: { userId: 'u1', email: 'u@test.com' } });
+    render(<NavBar />);
+    const btn = screen.getByTestId('help-button');
+    expect(btn).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(btn).toHaveAttribute('aria-label', 'Open help');
+    expect(screen.getByRole('button', { name: 'Open help' })).toBe(btn);
+  });
+
+  it('clicking help button calls openHelp once with no args and not openFeedback', async () => {
     const user = userEvent.setup();
     mockAuth({ isAuthenticated: true, user: { userId: 'u1', email: 'u@test.com' } });
     render(<NavBar />);
-    await user.click(screen.getByTestId('feedback-button'));
-    expect(screen.getByText('Send Feedback')).toBeInTheDocument();
+    await user.click(screen.getByTestId('help-button'));
+    expect(openHelp).toHaveBeenCalledTimes(1);
+    expect(openHelp).toHaveBeenCalledWith();
+    expect(openFeedback).not.toHaveBeenCalled();
+  });
+
+  it('does not render a feedback dialog itself and keeps feedback-button off the nav row', async () => {
+    mockAuth({ isAuthenticated: true, user: { userId: 'u1', email: 'u@test.com' } });
+    render(<NavBar />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('feedback-button')).not.toBeInTheDocument();
   });
 });
 
