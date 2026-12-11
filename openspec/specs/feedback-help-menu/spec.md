@@ -40,7 +40,7 @@ The system SHALL open a feedback modal when the authenticated user activates Sen
 
 - **Given** the `FeedbackModal` is open
 - **When** the user clicks Cancel
-- **Then** the modal closes and focus returns to the account menu trigger
+- **Then** the modal closes and focus returns to the control that opened it: the account menu trigger when opened from the account menu, or the originating control when opened from the HelpDrawer footer (see `help-entry-points`)
 
 ---
 
