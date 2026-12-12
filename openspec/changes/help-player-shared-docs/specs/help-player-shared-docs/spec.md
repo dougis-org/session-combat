@@ -62,7 +62,7 @@ The system SHALL declare valid App Router `routes`, closed-set `related` slugs, 
 
 - **Given** all six new articles parsed by `HelpArticleMetaSchema`
 - **When** inspecting `anchors` frontmatter keys and rendered headings
-- **Then** `player/characters-and-dndbeyond` declares `dndbeyond-import` and `resync-overwrite`, `player/joining-campaigns-and-parties` declares `assign-party`, `shared/campaign-chat-and-dice` declares `visibility` and `dice-fab`, `player/quickstart` declares `join-and-play`, `shared/account-and-preferences` declares `username-rules` and `profile-settings`, `shared/spell-reference` declares `spell-filters`, and every anchor `tip` is 260 characters or fewer
+- **Then** `player/characters-and-dndbeyond` declares `dndbeyond-import` and `resync-overwrite`, `player/joining-campaigns-and-parties` declares `assign-party`, `shared/campaign-chat-and-dice` declares `visibility` and `dice-fab`, `player/quickstart` declares `join-and-play`, `shared/account-and-preferences` declares `username-rules` and `profile-settings`, `shared/spell-reference` declares `spell-filters`, every anchor `tip` is 260 characters or fewer, and every declared anchor key matches a heading ID in that article's rendered HTML
 
 #### Scenario: Player workflow articles chain cleanly in WorkflowStepper
 
