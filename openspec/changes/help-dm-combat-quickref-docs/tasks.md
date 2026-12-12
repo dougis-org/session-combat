@@ -2,7 +2,7 @@
 
 Process details (worktree, issue lifecycle, review, PR triage loop, archive) are defined in `skills/openspec-apply-change` and `skills/openspec-archive-change`. Follow them; do not restate them here.
 
-Ownership: Implementer: Apply Agent (`apply-904`) | Reviewer(s): Independent Reviewer Sub-Agent & Maintainer | Required approvals: 1 (zero unresolved review threads)
+Ownership: Implementer: Apply Agent (`apply-904`) | Reviewer(s): Independent Reviewer Sub-Agent & Maintainer | Required approvals: 0 (ci-gate + Codacy required; zero unresolved review threads)
 
 ## Preparation
 
@@ -23,7 +23,7 @@ One item per task: state how completion is verified and which `openspec/changes/
 - [ ] T4. Author `content/help/dm/combat-conditions-deathsaves-lair.md` (`order: 9`) verified against `lib/combat/conditionExpiry.ts`, `lib/combat/removedFromPlay.ts`, `lib/combat/deathSaves.ts`, `lib/combat/combatEnd.ts`, `lib/utils/combat.ts`, `lib/components/ActiveCombatView.tsx`, `lib/components/LairActionsSlot.tsx`, `lib/components/LegendaryActionsPanel.tsx`, and `lib/components/TargetActionModal.tsx` with `condition-expiry`, `death-saves`, and `lair-and-legendary` anchors — verify: `TC-5` and `TC-6` pass in `tests/unit/help/dmCombatQuickrefDocs.test.ts`; tests: `TC-5`, `TC-6`
 - [ ] T5. Author `content/help/reference/keyboard-shortcuts.md` (`order: 1`) verified against `lib/components/combatant-card/HpControls.tsx`, `lib/components/help/shortcuts.ts`, `lib/components/CampaignChat/`, and modal handlers with `combat-shortcuts` and `global-and-chat-shortcuts` anchors — verify: `TC-7` and `TC-8` pass in `tests/unit/help/dmCombatQuickrefDocs.test.ts`; tests: `TC-7`, `TC-8`
 - [ ] T6. Author `content/help/reference/monster-json-schema.md` (`order: 2`) verified against `app/api/monsters/upload/route.ts`, `lib/validation/monsterUploadSchema.ts`, `lib/validation/monsterUploadMetadata.ts`, and `lib/constants.ts` with `schema` and `legendary-and-lair` anchors — verify: `TC-9` and `TC-10` pass in `tests/unit/help/dmCombatQuickrefDocs.test.ts`; tests: `TC-9`, `TC-10`
-- [ ] T7. Regenerate `lib/help/topics.ts` by running `node scripts/generate-help-topics.js` so `HELP_TOPIC_IDS` and `HELP_TIPS` mirror all six articles on disk — verify: `tests/unit/help/topics.test.ts` passes with zero drift; tests: `TC-11`
+- [ ] T7. Regenerate `lib/help/topics.ts` by running `node scripts/generate-help-topics.js` so `HELP_TOPIC_IDS` and `HELP_TIPS` mirror every article discovered on disk (compared dynamically, not a fixed count) — verify: `tests/unit/help/topics.test.ts` passes with zero drift; tests: `TC-11`
 - [ ] T8. Verify independent content integrity, route context resolution, and sanitized HTML rendering across all authored articles — verify: `tests/unit/help/contentIntegrity.test.ts`, `tests/unit/help/topics.test.ts`, and `tests/unit/help/dmCombatQuickrefDocs.test.ts` all pass; tests: `TC-12`, `TC-13`, `TC-14`
 
 Reuse existing project code (`lib/help/registry.ts`, `lib/help/render.ts`, `lib/help/routeContext.ts`, `scripts/generate-help-topics.js`, `tests/unit/help/integrityRules.ts`) before writing new logic.
