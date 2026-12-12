@@ -44,6 +44,7 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
   const { ready, showInlineHints, isDismissed, dismissTip } = useHelpHints();
   const help = useOptionalHelp();
   const [open, setOpen] = useState(false);
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dismissingRef = useRef(false);
 
@@ -71,7 +72,16 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        // Inside a modal dialog, render the popover within it so assistive tech can reach it.
+        if (next) {
+          setPortalContainer(triggerRef.current?.closest<HTMLElement>('[aria-modal="true"]') ?? null);
+        }
+        setOpen(next);
+      }}
+    >
       <Popover.Trigger
         ref={triggerRef}
         type="button"
@@ -80,7 +90,7 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
       >
         ?
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content
           sideOffset={6}
           onCloseAutoFocus={(event) => {

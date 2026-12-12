@@ -200,4 +200,11 @@ describe('Campaign prep inline tips', () => {
     await mount()
     expect(allTipTriggers()).toHaveLength(0)
   })
+
+  it('renders the tip popover inside the aria-modal dialog', async () => {
+    renderImport()
+    await userEvent.click(getTipTrigger(DM_HELP_TIPS.monstersJsonLairLegendary))
+    const body = await screen.findByText(/legendaryActions and lairActions/)
+    expect(body.closest('[aria-modal="true"]')).not.toBeNull()
+  })
 })
