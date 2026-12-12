@@ -22,13 +22,13 @@ The system SHALL provide `content/help/troubleshooting/dndbeyond-import-and-sync
 
 ### Requirement: Dice and Session Chat Troubleshooting Article
 
-The system SHALL provide `content/help/troubleshooting/dice-and-session-chat.md` (`slug: troubleshooting/dice-and-session-chat`, `kind: troubleshooting`, `roles: [shared]`, `order: 2`) documenting the active-session gate for `"Send to session chat"`, instant `d%` rolls, the 15-die visual cap, WebGL/animation preferences, SSE `"Reconnecting..."` recovery, and `group` FAB roll visibility.
+The system SHALL provide `content/help/troubleshooting/dice-and-session-chat.md` (`slug: troubleshooting/dice-and-session-chat`, `kind: troubleshooting`, `roles: [shared]`, `order: 2`) documenting the active-session gate for `"Send to session chat"`, instant `d%` rolls, the 15-die visual cap, WebGL/animation preferences, SSE `"Reconnecting…"` recovery, and `group` FAB roll visibility.
 
 #### Scenario: Dice and chat troubleshooting article documents all six system boundaries
 
 - **Given** `content/help/troubleshooting/dice-and-session-chat.md` is loaded via `getArticleBySlug("troubleshooting/dice-and-session-chat")`
 - **When** the article body and frontmatter `anchors` are inspected
-- **Then** the article explains why `"Send to session chat"` requires an active session, why `d%` rolls immediately without a modifier, why pools over 15 dice show `+{N} more` while keeping an exact total, how WebGL fallback and `/profile` animation preferences work, how to recover from SSE `"Reconnecting..."`, and that FAB rolls currently post with `group` visibility.
+- **Then** the article explains why `"Send to session chat"` requires an active session, why `d%` rolls immediately without a modifier, why pools over 15 dice show `+{N} more` while keeping an exact total, how WebGL fallback and `/profile` animation preferences work, how to recover from SSE `"Reconnecting…"`, and that FAB rolls post with the pool's visibility, which defaults to `group` (confirm against `useDicePoolState` before authoring).
 
 #### Scenario: Dice and chat troubleshooting article resolves on session and profile routes
 

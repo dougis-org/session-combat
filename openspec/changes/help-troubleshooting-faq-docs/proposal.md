@@ -19,7 +19,7 @@
 ### In Scope
 
 - `content/help/troubleshooting/dndbeyond-import-and-sync.md` — Private character sheet failures, normalization warnings, duplicate-name conflict handling, and destructive re-sync (resets current/temp HP and local edits).
-- `content/help/troubleshooting/dice-and-session-chat.md` — Missing `"Send to session chat"` toggle (active session gate), instant `d%` roll without modifier, `>15` dice visual cap (`+{N} more` with exact total), WebGL fallback and animation preferences (`/profile`), SSE `"Reconnecting..."` recovery, and current FAB roll visibility (`group`).
+- `content/help/troubleshooting/dice-and-session-chat.md` — Missing `"Send to session chat"` toggle (active session gate), instant `d%` roll without modifier, `>15` dice visual cap (`+{N} more` with exact total), WebGL fallback and animation preferences (`/profile`), SSE `"Reconnecting…"` recovery, and current FAB roll visibility (`group`).
 - `content/help/troubleshooting/multiplayer-and-permissions.md` — Per-user combat state on `/campaigns/[id]/combat` vs live DM broadcast, newly accepted player missing from party (must attach character on `Members` tab via `PartyMembershipPanel`), `Force end (recovery)` for stuck sessions, and active network/offline requirements.
 - `content/help/troubleshooting/monsters-and-spells.md` — Global monsters read-only (`Copy` first), JSON upload validation errors & duplicate skipping (5 MB max, `[...]` or `{"monsters":[...]}`), authoring Legendary/Lair actions via JSON, and Admin-only Open5e sync.
 - Regenerated `lib/help/topics.ts` via `node scripts/generate-help-topics.js`.
@@ -60,7 +60,7 @@
 
 ## Open Questions
 
-- No unresolved ambiguity exists; all four article slugs, failure modes, route templates, frontmatter rules, and independent-validation constraints are specified by `#907`, `docs/help-platform-plan.md`, `lib/help/schema.ts`, and `tests/unit/help/integrityRules.ts`.
+- No unresolved ambiguity exists; all four article slugs, failure modes, route templates, frontmatter rules, and independent-validation constraints are specified by `#907`, `#896`, `lib/help/schema.ts`, and `tests/unit/help/integrityRules.ts`.
 
 ## Change Control
 
