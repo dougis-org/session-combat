@@ -23,7 +23,7 @@ const SPECS: Spec[] = [
     order: 11,
     roles: ["player", "shared"],
     anchors: ["private-sheet-fails-to-import", "normalization-warnings", "duplicate-name-conflict", "re-sync-resets-hp-and-edits"],
-    body: ["Public", "warning", "duplicate", "re-sync", "HP"],
+    body: ["Public", "Character already exists", "Overwrite Existing Character", "Sync from D&D Beyond", "Import from D&D Beyond"],
     routes: [
       ["/characters", PLAYER],
       ["/characters/char-1", PLAYER],
@@ -41,7 +41,7 @@ const SPECS: Spec[] = [
       "chat-shows-reconnecting",
       "who-sees-a-dice-roll",
     ],
-    body: ["Send to session chat", "d%", "+{N} more", "WebGL", "Reconnecting…", "group"],
+    body: ["Send to session chat", "d%", "+{N} more", "WebGL", "Reconnecting…", "Dice Animation", "Auto-send rolls to session chat"],
     routes: [
       ["/campaigns/c1/sessions", PLAYER],
       ["/campaigns/c1/sessions", DM],
@@ -56,7 +56,7 @@ const SPECS: Spec[] = [
     order: 13,
     roles: ["shared"],
     anchors: ["combat-is-per-user", "attach-a-character-to-the-party", "force-end-a-stuck-session", "you-need-to-be-online"],
-    body: ["/campaigns/[id]/combat", "Members", "Force end (recovery)", "online"],
+    body: ["/campaigns/[id]/combat", "Members", "Assign Your Characters to This Party", "Force end (recovery)", "online"],
     routes: [
       ["/campaigns", PLAYER],
       ["/campaigns/c1", PLAYER],
@@ -107,15 +107,42 @@ describe("troubleshooting docs (#907)", () => {
     it("satisfies schema limits and brand voice", () => {
       const { body, ...meta } = article as NonNullable<typeof article>;
       expect(HelpArticleMetaSchema.safeParse(meta).success).toBe(true);
-      expect(`${article?.title}\n${article?.summary}\n${body}`).not.toMatch(EMOJI);
-      const prose = body.replace(/\[![A-Z]+\]/g, "");
-      expect(prose).not.toContain("!");
+      const anchorText = Object.values(article?.anchors ?? {}).flatMap((a) => [a.title, a.tip]);
+      const all = [article?.title, article?.summary, body, ...anchorText].join("\n");
+      expect(all).not.toMatch(EMOJI);
+      expect(all.replace(/^> \[!(WARNING|NOTE|TIP)\]/gm, "")).not.toContain("!");
     });
 
     it("renders sanitized HTML with heading ids for each anchor", () => {
       const { html } = renderHelpMarkdown(article?.body ?? "");
       for (const id of spec.anchors) expect(html).toContain(`id="${id}"`);
       expect(html).not.toMatch(/<script|onerror=|onload=|javascript:/i);
+    });
+  });
+
+  describe("role visibility and ranking", () => {
+    const slugsFor = (route: string, viewer: Viewer) => {
+      const ctx = resolveContextualHelp(route, viewer, articles);
+      return [ctx.primary, ...ctx.secondary].flatMap((a) => (a ? [a.slug] : []));
+    };
+    const ADMIN: Viewer = { isDM: false, isAdmin: true };
+
+    it("monsters-and-spells shows for DM and admin, not for players", () => {
+      expect(slugsFor("/monsters", ADMIN)).toContain("troubleshooting/monsters-and-spells");
+      expect(slugsFor("/monsters", PLAYER)).not.toContain("troubleshooting/monsters-and-spells");
+    });
+
+    it("dndbeyond article shows for DM viewers too (shared role)", () => {
+      expect(slugsFor("/characters", DM)).toContain("troubleshooting/dndbeyond-import-and-sync");
+    });
+
+    it("workflow articles outrank troubleshooting on the same route", () => {
+      expect(resolveContextualHelp("/characters", PLAYER, articles).primary?.slug).toBe(
+        "player/characters-and-dndbeyond",
+      );
+      expect(resolveContextualHelp("/monsters/import", ADMIN, articles).primary?.slug).toBe(
+        "dm/monsters-and-encounters",
+      );
     });
   });
 });

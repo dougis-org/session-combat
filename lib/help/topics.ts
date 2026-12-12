@@ -175,7 +175,7 @@ export const HELP_TIPS = {
       },
       "dice-animation-does-not-play": {
         "title": "Dice animation does not play",
-        "tip": "Without WebGL, or with animation disabled on your profile, the result appears instantly with no tumble."
+        "tip": "Without WebGL, or with animation disabled in the dice panel or on Profile, the result appears instantly."
       },
       "only-15-dice-are-drawn": {
         "title": "Only 15 dice are drawn",
@@ -187,11 +187,11 @@ export const HELP_TIPS = {
       },
       "send-to-session-chat-does-nothing": {
         "title": "Send to session chat does nothing",
-        "tip": "Send to session chat needs an active session. Ask the DM to start one, then roll again."
+        "tip": "Send to session chat only appears during an active session with chat open. Ask the DM to start one."
       },
       "who-sees-a-dice-roll": {
         "title": "Who sees a dice roll",
-        "tip": "Rolls from the dice button post with the pool visibility, which defaults to group."
+        "tip": "Rolls shared from the dice button go to the whole group. The dice panel has no visibility control."
       }
     }
   },
