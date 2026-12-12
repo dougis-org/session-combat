@@ -21,15 +21,15 @@ Strict TDD per task: failing test first, minimal authoring to pass, refactor. Ev
 - [ ] T10 (task 6, scenario: `All troubleshooting articles satisfy brand voice and schema limits`): Every troubleshooting article satisfies `HelpArticleMetaSchema` (`title` 3–90 chars, `summary` 10–200 chars, anchor `tip` <= 260 chars) and passes `checkVoice` with zero emoji and zero non-callout exclamation marks.
 - [ ] T11 (task 5, scenario: `Regenerated lib/help/topics.ts matches disk slugs and frontmatter tips`): `tests/unit/help/topics.test.ts` passes with `{ missing: [], extra: [] }` from `findTopicDrift` and `HELP_TIPS` matching on-disk frontmatter titles, summaries, and anchors for all four troubleshooting slugs.
 - [ ] T12 (task 6, scenario: `Rendered troubleshooting HTML strips raw unsafe markup`): Rendering each of the four troubleshooting articles via `renderHelpMarkdown` produces HTML containing a heading `id` for every frontmatter `anchors` key (the same keys asserted in T1, T3, T5, T7) and no `<script`, `onerror=`, `onload=`, or `javascript:` URI sequences.
-- [ ] T13 (task 5, scenario: `Topic generation is deterministic and idempotent`): Running `node scripts/generate-help-topics.js` a second time without modifying `content/help/` leaves `git diff -- lib/help/topics.ts` empty.
+- [ ] T13 (task 5, scenario: `Topic generation is deterministic and idempotent`): Running `node scripts/generate-help-topics.js` a second time without modifying `content/help/` leaves the checksum of `lib/help/topics.ts` identical to its checksum captured before that second run.
 
 ### Assertion mechanism for T1, T3, T5, T7
 
 Each article's frontmatter `anchors` MUST have one key per failure mode (rendered as a heading id), and the body MUST contain one distinctive literal per mode, asserted with `toContain`:
 
-- T1: `Public`, `duplicate`, `re-sync`, `HP`
+- T1: `Public`, `warning` (normalization warnings), `duplicate`, `re-sync`, `HP`
 - T3: `Send to session chat`, `d%`, `+{N} more`, `WebGL`, `Reconnecting…`, `group`
 - T5: `/campaigns/[id]/combat`, `Members`, `Force end (recovery)`, `online`
-- T7: `Copy`, `5 MB`, `Legendary`, `Open5e`
+- T7: `Copy`, `5 MB`, `skipped` (duplicate skipping), `Legendary`, `Lair`, `Open5e`
 
 Final literals are confirmed against live copy during each article task.

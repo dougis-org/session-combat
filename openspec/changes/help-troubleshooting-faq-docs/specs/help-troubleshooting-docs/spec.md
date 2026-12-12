@@ -112,4 +112,4 @@ Regenerating `lib/help/topics.ts` via `node scripts/generate-help-topics.js` SHA
 
 - **Given** `lib/help/topics.ts` has been generated from `content/help/**/*.md`
 - **When** `node scripts/generate-help-topics.js` is executed a second time without modifying `content/help/`
-- **Then** `git diff -- lib/help/topics.ts` produces zero changes.
+- **Then** the bytes of `lib/help/topics.ts` after the second run are identical to its bytes captured immediately before that run (compare content, e.g. checksum, not `git diff` against the index).
