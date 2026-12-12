@@ -55,7 +55,7 @@ Only record what the proposal does not already say; write "see proposal" for goa
   - `lib/components/combatant-card/DamageEffectsPanel.tsx`: inside the expanded panel beside `"Custom:"` (`combatDamageEffects`), so collapsed cards add zero DOM elements.
   - `lib/components/combatant-card/CombatantCardHeader.tsx` (rendered by `lib/components/CombatantCard.tsx`): inline beside `data-testid="combatant-detail-toggle"` (`combatDetailConcentration`).
   - `lib/components/CombatantDetailPanel.tsx`: inline beside `"Concentration"` heading (`combatConcentrationPanel`).
-  - `lib/components/combatant-card/ConditionFormModal.tsx`: inline beside `"Add condition — {combatantName}"` heading (`combatConditions`).
+  - `lib/components/combatant-card/ConditionFormModal.tsx`: inline beside `"Add condition — {combatantName}"` heading (`combatConditions`). The tip popover portals to `body` at `z-50`; `ConditionFormModal` is a custom fixed-position modal, so apply MUST verify the popover renders above the overlay, is interactive, and that opening or dismissing it does not close the modal (Escape closes the popover first; outside-click inside the popover does not dismiss the modal).
   - `lib/components/DeathSaveTracker.tsx`: inline beside `"Death Saves"` label (`combatDeathSaves`).
   - `lib/components/LairActionsSlot.tsx`: inline beside `"Lair Actions"` when active and beside `"Lair — Init {combatant.initiative}"` when inactive (`combatLairActions`; mutually exclusive branches so only one renders).
   - `lib/components/LegendaryActionsPanel.tsx`: inline beside `"LEGENDARY ACTIONS"` heading (`combatLegendaryActions`).
@@ -68,7 +68,7 @@ Only record what the proposal does not already say; write "see proposal" for goa
 - Chosen: place one `HelpTip` per logical prep control so repeating lists never duplicate triggers:
   - `app/campaigns/CampaignEditor.tsx`: beside `"Current Chapter"` heading inside `data-testid="current-chapter-display"` (`campaignActiveChapter`).
   - `lib/components/SessionControl.tsx`: beside `"Force end (recovery)"` inside the active-session fragment (`sessionForceEnd`).
-  - `lib/components/ChapterGuide/ChapterGuide.tsx` + `lib/components/ChapterGuide/GuideSectionBlock.tsx`: `ChapterGuide` identifies the first pushable section (`kind === 'read-aloud' || kind === 'handout'`) and passes `showPushHelpTip?: boolean` to `GuideSectionBlock`, which renders `guidePushToPlayers` beside `"Push to players"` only when `showPushHelpTip` is true.
+  - `lib/components/ChapterGuide/ChapterGuide.tsx` + `lib/components/ChapterGuide/GuideSectionBlock.tsx`: `ChapterGuide` identifies the first pushable section (derived from the existing `KIND_STYLES[kind].pushable` flag via an exported helper so the two cannot drift) and passes `showPushHelpTip?: boolean` to `GuideSectionBlock`, which renders `guidePushToPlayers` beside the push button (whose label varies: `Push to players`, `Sending…`, `Sent ✓`, `Resend`) only when `showPushHelpTip` is true.
   - `app/campaigns/[id]/prompts/page.tsx`: beside `"Prompt Builder"` `<h1>` (`promptsWorkflow`).
   - `app/monsters/ImportMonstersModal.tsx`: beside `"Import Monster(s)"` `<h2>` (`monstersJsonLairLegendary`).
 - Alternatives considered: placing `HelpTip` on every `SortableChapterRow` and every `GuideSectionBlock`. Rejected because chapters with 10+ sections would flood the viewport with repeated `?` buttons.

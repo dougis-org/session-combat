@@ -6,7 +6,7 @@
 
 - Problem statement: The inline `HelpTip` primitive (#901) and contextual `HelpDrawer` (#902) are now in place, and DM workflow and combat guides are being authored (#903, #904), but none of the high-friction DM surfaces wire `HelpTip` triggers to those guides. DMs still hit undocumented mechanics mid-session (Quick Entry merge behavior, `Enter` vs `Shift+Enter` HP shortcuts, Temp HP non-stacking, coupled Damage Type dropdown for custom effects, Concentration hidden inside the `i` Detail Panel, round-wrap condition expiry and Banished exclusion, manual crit death-save failures, Lair Init 20 tie-break and Legendary auto-reset, active chapter toggles, `Force end (recovery)`, `Push to players`, Prompt Builder copy-to-AI workflow, and JSON Legendary/Lair authoring).
 - Why now / impact: Wiring lightweight `HelpTip` triggers directly beside these 15 high-friction DM controls completes Phase 3 (Core DM Documentation & Contextual Integration) and surfaces just-in-time answers without pulling the DM out of combat or prep.
-- Current vs desired behavior: Today these 13 DM surface components render no inline help triggers. Desired: each target surface renders a visually subordinate `HelpTip` trigger bound to a compile-time checked `HelpTopicId` and `HelpAnchorId<T>` from `lib/help/topics.ts` with a stable `tipId`, opening an accessible Radix popover with frontmatter copy and a "Read more" deep link into `HelpDrawer`, while respecting `preferences.help.showInlineHints` and per-tip dismissal.
+- Current vs desired behavior: Today these 14 DM surface component files (15 including `GuideSectionBlock.tsx`) render no inline help triggers. Desired: each target surface renders a visually subordinate `HelpTip` trigger bound to a compile-time checked `HelpTopicId` and `HelpAnchorId<T>` from `lib/help/topics.ts` with a stable `tipId`, opening an accessible Radix popover with frontmatter copy and a "Read more" deep link into `HelpDrawer`, while respecting `preferences.help.showInlineHints` and per-tip dismissal.
 - Constraints, assumptions, edge cases:
   - Assumes #903 (`content/help/dm/` workflow guides) and #904 (`content/help/dm/` combat guides and `content/help/reference/monster-json-schema.md`) are merged and `lib/help/topics.ts` is regenerated before apply starts. Apply halts if either is unmerged.
   - `HelpTip` currently calls `useHelp()`, which throws outside `HelpProvider`. Target DM components have ~29 existing isolated unit test suites that render without `HelpProvider`. Adding `useOptionalHelp()` in `lib/components/help/helpContext.ts` so `HelpTip` renders `null` when no `HelpProvider` is mounted keeps isolated tests passing without weakening `useHelp()` for `HelpDrawer`.
@@ -51,7 +51,7 @@
 ### Capabilities
 
 - New Capabilities: `dm-inline-help-tips`
-- Modified Capabilities: `inline-help-primitives` (adds graceful `null` render when `HelpTip` is mounted outside `HelpProvider`; existing requirements unchanged).
+- Modified Capabilities: `inline-help-primitives` (additive delta under `## ADDED Requirements`; adds graceful `null` render when `HelpTip` is mounted outside `HelpProvider`; existing requirements unchanged).
 
 ## Risks
 

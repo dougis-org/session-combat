@@ -62,7 +62,7 @@ The system SHALL render `HelpTip` triggers in `ConditionFormModal.tsx`, `DeathSa
 
 ### Requirement: Campaign Prep surfaces wire inline HelpTips
 
-The system SHALL render `HelpTip` triggers in `CampaignEditor.tsx` (Current Chapter header), `SessionControl.tsx` (`Force end (recovery)`), `ChapterGuide.tsx`/`GuideSectionBlock.tsx` (`Push to players`), `app/campaigns/[id]/prompts/page.tsx` (Prompt Builder workflow), and `ImportMonstersModal.tsx` (JSON Legendary/Lair authoring).
+The system SHALL render `HelpTip` triggers in `CampaignEditor.tsx` (Current Chapter header), `SessionControl.tsx` (`Force end (recovery)`), `ChapterGuide.tsx`/`GuideSectionBlock.tsx` (the push button), `app/campaigns/[id]/prompts/page.tsx` (Prompt Builder workflow), and `ImportMonstersModal.tsx` (JSON Legendary/Lair authoring).
 
 #### Scenario: Campaign Prep tips open and deep-link
 
