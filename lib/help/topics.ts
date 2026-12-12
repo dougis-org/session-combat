@@ -9,9 +9,15 @@ export const HELP_TOPIC_IDS = [
   "dm/prompts-library-and-guide",
   "dm/quickstart",
   "dm/running-live-sessions",
+  "player/characters-and-dndbeyond",
+  "player/joining-campaigns-and-parties",
+  "player/quickstart",
   "reference/keyboard-shortcuts",
   "reference/monster-json-schema",
+  "shared/account-and-preferences",
+  "shared/campaign-chat-and-dice",
   "shared/help-system-overview",
+  "shared/spell-reference",
 ] as const;
 
 export type HelpTopicId = (typeof HELP_TOPIC_IDS)[number];
@@ -128,6 +134,40 @@ export const HELP_TIPS = {
       }
     }
   },
+  "player/characters-and-dndbeyond": {
+    "title": "Characters and D&D Beyond",
+    "summary": "Build a character by hand, import one from D&D Beyond, and re-sync it safely.",
+    "anchors": {
+      "dndbeyond-import": {
+        "title": "Import from D&D Beyond",
+        "tip": "Set the D&D Beyond sheet to Public, paste its URL into Import from D&D Beyond, and review any warnings after import."
+      },
+      "resync-overwrite": {
+        "title": "Re-sync overwrites the character",
+        "tip": "Sync from D&D Beyond fully replaces the character. Current and temporary HP, local edits and active conditions are lost."
+      }
+    }
+  },
+  "player/joining-campaigns-and-parties": {
+    "title": "Joining Campaigns and Parties",
+    "summary": "Accept a DM invite, assign your characters to the party, and read session recaps.",
+    "anchors": {
+      "assign-party": {
+        "title": "Assign characters to the party",
+        "tip": "Open the campaign and use Assign Your Characters to This Party. No characters yet? Use Create or Import Character."
+      }
+    }
+  },
+  "player/quickstart": {
+    "title": "Player Quickstart",
+    "summary": "Go from a new account to rolling dice at the table in five steps.",
+    "anchors": {
+      "join-and-play": {
+        "title": "Join and play",
+        "tip": "Register, build or import a character, accept your invite, assign the character to the party, then open chat and roll dice."
+      }
+    }
+  },
   "reference/keyboard-shortcuts": {
     "title": "Keyboard Shortcuts",
     "summary": "Quick reference for combat, chat, dialog and help keyboard shortcuts.",
@@ -156,6 +196,34 @@ export const HELP_TIPS = {
       }
     }
   },
+  "shared/account-and-preferences": {
+    "title": "Account and Preferences",
+    "summary": "Username and password rules, account recovery, and the settings on your profile page.",
+    "anchors": {
+      "profile-settings": {
+        "title": "Profile settings",
+        "tip": "Open Profile from the user menu to change dice look and behavior, pin chat by default, auto-scroll combat and show inline help hints."
+      },
+      "username-rules": {
+        "title": "Username and password rules",
+        "tip": "Usernames are 4 to 20 characters from letters, numbers, underscore and hyphen. Passwords need 8 characters, upper and lower case, and a number."
+      }
+    }
+  },
+  "shared/campaign-chat-and-dice": {
+    "title": "Campaign Chat and Dice",
+    "summary": "Use campaign chat visibility and whispers, and roll 3D dice from anywhere.",
+    "anchors": {
+      "dice-fab": {
+        "title": "Dice button",
+        "tip": "The dice button rolls d4 to d20 pools with a Mod modifier. Tick Send to session chat to share, which needs an active session."
+      },
+      "visibility": {
+        "title": "Message visibility",
+        "tip": "Pick Group for everyone, DM-only for the DM, or Whisper to send to one person chosen in the recipient picker."
+      }
+    }
+  },
   "shared/help-system-overview": {
     "title": "Help System Overview",
     "summary": "How the in-app help articles are written, validated and searched.",
@@ -163,6 +231,16 @@ export const HELP_TIPS = {
       "searching": {
         "title": "Searching help",
         "tip": "Type a few words; titles and headings rank highest."
+      }
+    }
+  },
+  "shared/spell-reference": {
+    "title": "Spell Reference",
+    "summary": "Look up spells by name, school and Concentration from the nav bar.",
+    "anchors": {
+      "spell-filters": {
+        "title": "Spell filters",
+        "tip": "Filter by name, pick a school, or tick Concentration to show only concentration spells."
       }
     }
   }

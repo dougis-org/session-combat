@@ -30,20 +30,20 @@ Reuse existing project code (`scripts/generate-help-topics.js`, `lib/help/*`, `t
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
+- [x] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
 
 ## Validation
 
-- [ ] Run the repo's local equivalents of its CI checks (`npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, moving `.antigravitycli` aside with an EXIT trap per `WARNINGS.md`). All must pass before any push.
-- [ ] All tasks above marked complete
+- [x] Run the repo's local equivalents of its CI checks (`npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, moving `.antigravitycli` aside with an EXIT trap per `WARNINGS.md`). All must pass before any push.
+- [x] All tasks above marked complete
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #903` and `Part of #896`
-- [ ] Mark issue `#903` in-review (swap label from in-progress)
-- [ ] Run the apply skill's PR triage loop (independent reviewer plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
-- [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
-- [ ] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code or content; never waive, lower, skip, or disable a check.
+- [x] Commit, push, open PR to `main`; body includes `Closes #903` and `Part of #896`
+- [x] Mark issue `#903` in-review (swap label from in-progress)
+- [x] Run the apply skill's PR triage loop (independent reviewer plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
+- [x] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean, then watch until `MERGED`
+- [x] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code or content; never waive, lower, skip, or disable a check.
 
 Blocking: CI failure, security finding, or unresolved review comment -> fix -> validate locally -> push -> re-check.
 
