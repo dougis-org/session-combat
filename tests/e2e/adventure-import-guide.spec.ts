@@ -58,7 +58,7 @@ test("E2E-1: imported adventure copies into a DM-only guide", async ({ page }, t
     await expect(page.getByText(READ_ALOUD)).toBeVisible();
     await expect(page.getByText(DM_NOTES)).toBeVisible();
     await expect(page.getByText("DM only").first()).toBeVisible();
-    await page.getByLabel("Chapter").selectOption({ label: "The End" });
+    await page.getByLabel("Chapter", { exact: true }).selectOption({ label: "The End" });
     await expect(page.getByText(HANDOUT)).toBeVisible();
 
     await page.goto(`/campaigns/${campaign!.id}`);
