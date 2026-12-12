@@ -29,13 +29,13 @@ Your DM invites you by username. When an invite is waiting, the nav bar shows **
 
 Joining a campaign does not put a character in play by itself. Open the campaign and find the **Assign Your Characters to This Party** panel.
 
-1. Tick the characters you want in the party.
+1. Tick the characters you want in the party. Each tick takes effect straight away; there is no save button.
 2. No characters yet? Press **Create or Import Character** to go to `/characters`. See [Characters and D&D Beyond](/help/player/characters-and-dndbeyond).
-3. Come back and save your assignment.
+3. Come back and tick the new character.
 
 ## Campaign cards
 
-Each campaign on your **Campaigns** page has links for **Members**, to see who else is in the party, and **Session Log**, to open the session history.
+Each campaign on your **Campaigns** page has links for **Members**, which opens the campaign page where you assign characters to the party, and **Session Log**, to open the session history.
 
 ## Session Journal
 

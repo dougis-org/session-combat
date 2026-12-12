@@ -119,7 +119,7 @@ export const HELP_TIPS = {
     "anchors": {
       "profile-settings": {
         "title": "Profile settings",
-        "tip": "Open Profile from the user menu to change dice look and behavior, chat defaults, combat options and inline help hints."
+        "tip": "Open Profile from the user menu to change dice look and behavior, pin chat by default, auto-scroll combat and show inline help hints."
       },
       "username-rules": {
         "title": "Username and password rules",
@@ -137,7 +137,7 @@ export const HELP_TIPS = {
       },
       "visibility": {
         "title": "Message visibility",
-        "tip": "Pick Group for everyone, DM-Only for the DM, or Whisper to send to one person chosen in the recipient picker."
+        "tip": "Pick Group for everyone, DM-only for the DM, or Whisper to send to one person chosen in the recipient picker."
       }
     }
   },

@@ -40,7 +40,7 @@ The system SHALL provide three `kind: reference` help articles with `roles: [sha
 
 - **Given** `content/help/shared/campaign-chat-and-dice.md` is loaded by `getAllArticles()`
 - **When** inspecting its metadata and rendered body
-- **Then** its slug is `shared/campaign-chat-and-dice`, `roles` is `["shared"]`, `kind` is `"reference"`, `order` is `2`, and its body covers `CampaignChat` (expand, pin, resize, full-height side-panel mode, `Group` / `DM-Only` / `Whisper` with persistent recipient picker, fullscreen scene lightboxes), `GlobalDiceFab` (`d4`–`d20` pool up to 20/die + `Mod` flat modifier input vs instant `d%`, 15-die visual cap while summing all dice, active-session requirement for `"Send to session chat"`), and the per-user boundary of `/campaigns/[id]/combat`
+- **Then** its slug is `shared/campaign-chat-and-dice`, `roles` is `["shared"]`, `kind` is `"reference"`, `order` is `2`, and its body covers `CampaignChat` (expand, pin, resize, full-height side-panel mode, `Group` / `DM-only` / `Whisper` with persistent recipient picker, fullscreen scene lightboxes), `GlobalDiceFab` (`d4`–`d20` pool up to 20/die + `Mod` flat modifier input vs instant `d%`, 15-die visual cap while summing all dice, active-session requirement for `"Send to session chat"`), and the per-user boundary of `/campaigns/[id]/combat`
 
 #### Scenario: Spell reference guide coverage
 

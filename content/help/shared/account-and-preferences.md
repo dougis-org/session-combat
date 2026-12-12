@@ -16,7 +16,7 @@ anchors:
     tip: Usernames are 4 to 20 characters from letters, numbers, underscore and hyphen. Passwords need 8 characters, upper and lower case, and a number.
   profile-settings:
     title: Profile settings
-    tip: Open Profile from the user menu to change dice look and behavior, chat defaults, combat options and inline help hints.
+    tip: Open Profile from the user menu to change dice look and behavior, pin chat by default, auto-scroll combat and show inline help hints.
 ---
 
 ## Username rules
@@ -40,16 +40,16 @@ A live checklist shows which rules you meet. The same checklist appears on `/res
 
 ## Recovery
 
-Forgot your password? Open `/forgot-password` from the login page and enter your account details. Follow the link you are sent to `/reset-password` and choose a new password that meets the checklist.
+Forgot your password? Open `/forgot-password` from the login page and enter your email address. Follow the reset link you are emailed to `/reset-password` and choose a new password that meets the checklist.
 
 ## Profile settings
 
 Open `/profile` from the user menu. Settings are grouped by section.
 
-- **Dice**: Dice Animation, foreground and background colors, Dice Surface and Dice Material.
-- **Chat**: whether rolls are sent to chat, whether chat stays pinned, and auto-scroll.
-- **Combat**: combat display options.
-- **Help**: inline help hints.
+- **Dice Settings**: Dice Animation, foreground and background colors, Dice Surface, Dice Material, and Auto-send rolls to session chat.
+- **Chat Settings**: Pin chat by default.
+- **Combat Settings**: Auto-scroll to next combatant.
+- **Help & Onboarding**: Show inline help hints.
 
 > [!NOTE]
 > Dice Animation is an on switch. Turning it off disables the dice roll animation, which is the inverse of the stored setting.

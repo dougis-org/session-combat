@@ -14,7 +14,7 @@ related:
 anchors:
   visibility:
     title: Message visibility
-    tip: Pick Group for everyone, DM-Only for the DM, or Whisper to send to one person chosen in the recipient picker.
+    tip: Pick Group for everyone, DM-only for the DM, or Whisper to send to one person chosen in the recipient picker.
   dice-fab:
     title: Dice button
     tip: The dice button rolls d4 to d20 pools with a Mod modifier. Tick Send to session chat to share, which needs an active session.
@@ -34,8 +34,8 @@ Chat lives in a panel on campaign pages.
 The **Message visibility** control sits beside the message box.
 
 - **Group**: everyone in the campaign.
-- **DM-Only**: only the DM.
-- **Whisper**: one person. Pick them in the recipient picker, or type `@username`. The recipient stays selected until you clear it.
+- **DM-only**: only the DM.
+- **Whisper**: one person. Pick them in the **Whisper recipient** picker. The recipient stays selected until you clear it. Typing `@` in the message box suggests members to mention.
 
 ## Dice FAB
 

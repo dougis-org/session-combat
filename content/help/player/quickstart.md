@@ -22,7 +22,7 @@ anchors:
 
 Keep this page open as a checklist. Each step links to the full guide.
 
-1. **Create Account.** Register with a username and password. See [Account and preferences](/help/shared/account-and-preferences#username-rules).
+1. **Create Account.** Register with a username, email address and password. See [Account and preferences](/help/shared/account-and-preferences#username-rules).
 2. **Build or Import Character.** Open **Characters**, then add a character by hand or use **Import from D&D Beyond**. See [Characters and D&D Beyond](/help/player/characters-and-dndbeyond).
 3. **Accept Campaign Invite.** Your DM invites you by username. Open **Invitations** in the nav bar and accept. See [Joining campaigns and parties](/help/player/joining-campaigns-and-parties).
 4. **Assign Character to Party.** Open the campaign and choose which of your characters play in the party. See [Assign a character](/help/player/joining-campaigns-and-parties#assign-party).
