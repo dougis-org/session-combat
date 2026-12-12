@@ -12,7 +12,7 @@ The system SHALL provide three `kind: workflow` help articles with `roles: [play
 
 - **Given** `content/help/player/quickstart.md` is loaded by `getAllArticles()`
 - **When** inspecting its metadata and rendered body
-- **Then** its slug is `player/quickstart`, `roles` is `["player"]`, `kind` is `"workflow"`, `order` is `1`, it documents the five-step Join & Play checklist (Create Account -> Build or Import Character -> Accept Campaign Invite -> Assign Character to Party -> Open Chat & Roll Dice during Live Session), and `HelpLanding` resolves it as the "Player Quickstart" hero card
+- **Then** its slug is `player/quickstart`, `roles` is `["player"]`, `kind` is `"workflow"`, `order` is `1`, it documents the five-step Join & Play checklist (Create Account -> Build or Import Character -> Accept Campaign Invite -> Assign Character to Party -> Open Chat & Roll Dice during Live Session), and the slug is public and player-visible so `HelpLanding` can surface it as the "Player Quickstart" hero card
 
 #### Scenario: Characters and D&D Beyond guide coverage
 
@@ -24,7 +24,7 @@ The system SHALL provide three `kind: workflow` help articles with `roles: [play
 
 - **Given** `content/help/player/joining-campaigns-and-parties.md` is loaded by `getAllArticles()`
 - **When** inspecting its metadata and rendered body
-- **Then** its slug is `player/joining-campaigns-and-parties`, `roles` is `["player"]`, `kind` is `"workflow"`, `order` is `3`, and its body covers finding invites (`Invitations (N)` badge, `/invitations`, `/campaigns`), accepting invites with the post-accept `"Open Campaign ->"` link, assigning characters in `PartyMembershipPanel` (`"Assign Your Characters to This Party"` heading and `"Create or Import Character"` link to `/characters`), `PlayerCampaignCard` `Members` and `Session Log` links, and reading Session Journal recaps at `/campaigns/[id]/sessions`
+- **Then** its slug is `player/joining-campaigns-and-parties`, `roles` is `["player"]`, `kind` is `"workflow"`, `order` is `3`, and its body covers finding invites (`Invitations (N)` badge, `/invitations`, `/campaigns`), accepting invites with the post-accept `"Open Campaign" (rendered with a trailing arrow glyph; assert the label text only)` link, assigning characters in `PartyMembershipPanel` (`"Assign Your Characters to This Party"` heading and `"Create or Import Character"` link to `/characters`), `PlayerCampaignCard` `Members` and `Session Log` links, and reading Session Journal recaps at `/campaigns/[id]/sessions`
 
 ### Requirement: Shared Reference Guides
 
@@ -34,7 +34,7 @@ The system SHALL provide three `kind: reference` help articles with `roles: [sha
 
 - **Given** `content/help/shared/account-and-preferences.md` is loaded by `getAllArticles()`
 - **When** inspecting its metadata and rendered body
-- **Then** its slug is `shared/account-and-preferences`, `roles` is `["shared"]`, `kind` is `"reference"`, `order` is `1`, and its body covers `/register` inline username rules (4–20 chars, `[a-zA-Z0-9_-]`, reserved words) and password rules, password recovery (`/forgot-password` and `/reset-password` live checklist), and `/profile` settings (`dice.color`, `dice.surface`, `dice.material`, `dice.disableAnimation`, `dice.sendToChat`, `chat.pinned`, `combat.autoScrollToNextCombatant`, `help.showInlineHints`)
+- **Then** its slug is `shared/account-and-preferences`, `roles` is `["shared"]`, `kind` is `"reference"`, `order` is `1`, and its body covers `/register` inline username rules (4–20 chars, `[a-zA-Z0-9_-]`, reserved words) and password rules, password recovery (`/forgot-password` and `/reset-password` (live password checklist shared with `/register`)), and `/profile` settings (documented by the UI labels in `app/profile/page.tsx` — e.g. "Dice Animation", "Dice Surface", "Dice Material", foreground/background colors, send-to-chat, pinned chat, auto-scroll, inline help hints — never the dotted preference keys, and note "Dice Animation" is the inverse of the stored `dice.disableAnimation`)
 
 #### Scenario: Campaign chat and dice guide coverage
 

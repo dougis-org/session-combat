@@ -61,9 +61,9 @@ Only record what the proposal does not already say; see `openspec/changes/help-p
 ### Decision 4: Phase 5 UX Alignment and Explicit Product Boundaries
 
 - **Chosen:** Ground every documented UI label, workflow step, and limitation directly in the merged Phase 5 (`#909`–`#911`) code:
-  - Post-accept `"Open Campaign ->"` link on `/invitations` and `/campaigns` (`#911`).
+  - Post-accept `"Open Campaign" (rendered with a trailing arrow glyph; assert the label text only)` link on `/invitations` and `/campaigns` (`#911`).
   - `PartyMembershipPanel` heading `"Assign Your Characters to This Party"` and `"Create or Import Character"` link to `/characters`, plus `PlayerCampaignCard` `Members` and `Session Log` links (`#911`).
-  - Inline username rules on `/register` and live password checklist on `/reset-password` (`#911`).
+  - Inline username rules on `/register` and live password checklist (`PasswordRequirements`: 8+ chars, lowercase, uppercase, number; shared by `/register` and `/reset-password`) plus the `/register` strength meter (`#911`).
   - Persistent Whisper recipient picker / `@username` selection in `CampaignChat` and `Mod` label on `GlobalDiceFab` flat modifier input (`#910`).
   - Top `NavBar` `Spells` link to `/spells` (`#909`).
   - Explicit notes on current boundaries: `/campaigns/[id]/combat` tracks per-user combat state (not a live DM board mirror), and `/spells` is a standalone SRD reference.
@@ -103,9 +103,9 @@ Single home for requirement -> scenario -> task -> test mapping (`openspec valid
 
 ### help-player-shared-docs
 
-- Player Workflow Guides (Proposal: Player workflow guides; Design: Decisions 1, 4) -> scenarios: `Player quickstart checklist and hero card eligibility`, `Characters and D&D Beyond guide coverage`, `Joining campaigns and parties guide coverage` -> tasks: `T1`, `T2`, `T3`, `T4` -> tests: `TC-01`, `TC-02`, `TC-03`
-- Shared Reference Guides (Proposal: Shared reference guides; Design: Decisions 1, 4) -> scenarios: `Account and preferences guide coverage`, `Campaign chat and dice guide coverage`, `Spell reference guide coverage` -> tasks: `T1`, `T5`, `T6`, `T7` -> tests: `TC-04`, `TC-05`, `TC-06`
-- Contextual Route Resolution and Anchor Contracts (Proposal: Frontmatter routes, anchors, related closure & workflow stepper; Design: Decisions 1, 2) -> scenarios: `Contextual primary guide resolves on player and shared routes`, `Frontmatter anchors expose bounded inline tip copy`, `Player workflow articles chain cleanly in WorkflowStepper` -> tasks: `T1`, `T2`–`T7` -> tests: `TC-07`, `TC-08`, `TC-09`
-- Generated Topic Registry Synchronization (Proposal: Regenerated `lib/help/topics.ts`; Design: Decision 3) -> scenario: `Topic IDs and tips match disk frontmatter` -> task: `T8` -> test: `TC-10`
-- Content Integrity and Brand Voice Compliance (Proposal: Independent `contentIntegrity.test.ts` pass and brand voice; Design: Decisions 1, 2, 3) -> scenarios: `Independent content integrity validation`, `Brand voice excludes emoji and exclamation marks` -> tasks: `T2`–`T8` -> test: `TC-11`
-- Rendered HTML Safety (Proposal: Safe Markdown rendering; Design: Decision 4) -> scenario: `Rendered articles sanitize HTML and produce valid heading anchors` -> tasks: `T1`, `T2`–`T8` -> test: `TC-12`
+- Player Workflow Guides (Proposal: Capabilities (player guides); Design: Decisions 1, 4) -> scenarios: `Player quickstart checklist and hero card eligibility`, `Characters and D&D Beyond guide coverage`, `Joining campaigns and parties guide coverage` -> tasks: `T1`, `T2`, `T3`, `T4` -> tests: `TC-01`, `TC-02`, `TC-03`
+- Shared Reference Guides (Proposal: Capabilities (shared guides); Design: Decisions 1, 4) -> scenarios: `Account and preferences guide coverage`, `Campaign chat and dice guide coverage`, `Spell reference guide coverage` -> tasks: `T1`, `T5`, `T6`, `T7` -> tests: `TC-04`, `TC-05`, `TC-06`
+- Contextual Route Resolution and Anchor Contracts (Proposal: Why constraints (routes, anchors, related closure); Design: Decisions 1, 2) -> scenarios: `Contextual primary guide resolves on player and shared routes`, `Frontmatter anchors expose bounded inline tip copy`, `Player workflow articles chain cleanly in WorkflowStepper` -> tasks: `T1`, `T2`–`T7` -> tests: `TC-07`, `TC-08`, `TC-09`
+- Generated Topic Registry Synchronization (Proposal: Capabilities (topics registry regeneration); Design: Decision 3) -> scenario: `Topic IDs and tips match disk frontmatter` -> task: `T8` -> test: `TC-10`
+- Content Integrity and Brand Voice Compliance (Proposal: Why constraints (independent integrity pass, brand voice); Design: Decisions 1, 2, 3) -> scenarios: `Independent content integrity validation`, `Brand voice excludes emoji and exclamation marks` -> tasks: `T2`–`T8` -> test: `TC-11`
+- Rendered HTML Safety (Proposal: Capabilities (rendering safety); Design: Decision 4) -> scenario: `Rendered articles sanitize HTML and produce valid heading anchors` -> tasks: `T1`, `T2`–`T8` -> test: `TC-12`
