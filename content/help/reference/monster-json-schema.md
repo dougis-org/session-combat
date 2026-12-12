@@ -17,7 +17,7 @@ anchors:
     tip: Upload a JSON array of monsters, or an object with a monsters array. The file can be up to 5 MB and hold 1 to 1,000 monsters. Name, size, type, ac, maxHp, speed, abilityScores and challengeRating are required.
   legendary-and-lair:
     title: Legendary and lair fields
-    tip: Add legendaryActions, legendaryActionCount and lairActions as lists of abilities. Each needs a name and description. Set cost on a legendary action and usesRemaining on a limited lair action.
+    tip: Add legendaryActions and lairActions as lists of abilities, each with a name and description. Set legendaryActionCount to a number for the pool size. Use cost on legendary actions and usesRemaining on limited lair actions.
 ---
 
 ## Schema
@@ -73,7 +73,7 @@ Each example is a minimal valid monster with only the required fields. The impor
 | Name | 1 to 200 characters |
 | Ability scores | Whole numbers 1 to 30 |
 | Armor class (`ac`) | Whole number 0 to 30 |
-| Entries in any list or object | 500 |
+| Entries in any one list or object inside a monster, such as `actions` or `skills` | 500 each |
 | `type`, `speed`, `alignment`, `acNote`, `source` | 200 characters each |
 | Text in a list, such as a language or condition | 120 characters each |
 | Ability `name` | 200 characters |

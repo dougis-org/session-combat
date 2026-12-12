@@ -188,7 +188,7 @@ export const HELP_TIPS = {
     "anchors": {
       "legendary-and-lair": {
         "title": "Legendary and lair fields",
-        "tip": "Add legendaryActions, legendaryActionCount and lairActions as lists of abilities. Each needs a name and description. Set cost on a legendary action and usesRemaining on a limited lair action."
+        "tip": "Add legendaryActions and lairActions as lists of abilities, each with a name and description. Set legendaryActionCount to a number for the pool size. Use cost on legendary actions and usesRemaining on limited lair actions."
       },
       "schema": {
         "title": "Import schema",
