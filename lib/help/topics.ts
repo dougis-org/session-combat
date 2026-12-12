@@ -18,6 +18,10 @@ export const HELP_TOPIC_IDS = [
   "shared/campaign-chat-and-dice",
   "shared/help-system-overview",
   "shared/spell-reference",
+  "troubleshooting/dice-and-session-chat",
+  "troubleshooting/dndbeyond-import-and-sync",
+  "troubleshooting/monsters-and-spells",
+  "troubleshooting/multiplayer-and-permissions",
 ] as const;
 
 export type HelpTopicId = (typeof HELP_TOPIC_IDS)[number];
@@ -241,6 +245,102 @@ export const HELP_TIPS = {
       "spell-filters": {
         "title": "Spell filters",
         "tip": "Filter by name, pick a school, or tick Concentration to show only concentration spells."
+      }
+    }
+  },
+  "troubleshooting/dice-and-session-chat": {
+    "title": "Troubleshoot dice and session chat",
+    "summary": "Fix dice rolls that do not post, animations that do not play, and chat that keeps reconnecting.",
+    "anchors": {
+      "chat-shows-reconnecting": {
+        "title": "Chat shows reconnecting",
+        "tip": "Reconnecting means the live stream dropped. Wait for it to recover, or refresh the page if it stays."
+      },
+      "dice-animation-does-not-play": {
+        "title": "Dice animation does not play",
+        "tip": "Without WebGL, or with animation disabled in the dice panel or on Profile, the result appears instantly."
+      },
+      "only-15-dice-are-drawn": {
+        "title": "Only 15 dice are drawn",
+        "tip": "Pools above 15 dice show the first 15 plus a +N more label. The total still counts every die."
+      },
+      "percentile-dice-roll-instantly": {
+        "title": "Percentile dice roll instantly",
+        "tip": "d% rolls as soon as you press it and ignores the Mod field. Add any modifier yourself."
+      },
+      "send-to-session-chat-does-nothing": {
+        "title": "Send to session chat does nothing",
+        "tip": "Send to session chat only appears during an active session with chat open. Ask the DM to start one."
+      },
+      "who-sees-a-dice-roll": {
+        "title": "Who sees a dice roll",
+        "tip": "Rolls shared from the dice button go to the whole group. The dice panel has no visibility control."
+      }
+    }
+  },
+  "troubleshooting/dndbeyond-import-and-sync": {
+    "title": "Troubleshoot D&D Beyond import and sync",
+    "summary": "Fix failed D&D Beyond imports, read normalization warnings, resolve duplicate names, and re-sync safely.",
+    "anchors": {
+      "duplicate-name-conflict": {
+        "title": "Duplicate name conflict",
+        "tip": "A character with the same name already exists. Choose Abort to keep it, or Overwrite Existing Character to replace it."
+      },
+      "normalization-warnings": {
+        "title": "Normalization warnings",
+        "tip": "Warnings list values that were adjusted to fit this app. Review them and fix anything that looks wrong on the character."
+      },
+      "private-sheet-fails-to-import": {
+        "title": "Private sheet fails to import",
+        "tip": "Set the D&D Beyond character privacy to Public, then paste the character URL again."
+      },
+      "re-sync-resets-hp-and-edits": {
+        "title": "Re-sync resets HP and edits",
+        "tip": "Sync from D&D Beyond replaces the whole character. Current and temporary HP and local edits are lost."
+      }
+    }
+  },
+  "troubleshooting/monsters-and-spells": {
+    "title": "Troubleshoot monsters and spells",
+    "summary": "Fix read-only Global monsters, rejected JSON imports, boss actions, and Open5e sync access.",
+    "anchors": {
+      "global-monsters-are-read-only": {
+        "title": "Global monsters are read only",
+        "tip": "Global monsters cannot be edited. Press Copy to add one to your library, then edit your copy."
+      },
+      "json-import-is-rejected": {
+        "title": "JSON import is rejected",
+        "tip": "Use a file under 5 MB, shaped as a JSON array or an object with a monsters array. Duplicates are skipped."
+      },
+      "legendary-and-lair-actions": {
+        "title": "Legendary and Lair actions",
+        "tip": "Add Legendary and Lair actions to a monster through its JSON, then import the file."
+      },
+      "open5e-sync-is-admin-only": {
+        "title": "Open5e sync is Admin only",
+        "tip": "Only Admin accounts can run Sync from open5e. DMs should import JSON or copy Global monsters instead."
+      }
+    }
+  },
+  "troubleshooting/multiplayer-and-permissions": {
+    "title": "Troubleshoot multiplayer and permissions",
+    "summary": "Fix missing party members, a combat page that does not mirror the DM, stuck sessions, and connection problems.",
+    "anchors": {
+      "attach-a-character-to-the-party": {
+        "title": "Attach a character to the party",
+        "tip": "After accepting an invite, open the Members tab and assign a character before you appear in the party."
+      },
+      "combat-is-per-user": {
+        "title": "Combat is per user",
+        "tip": "The combat page shows your own combat state. It is not a live mirror of the DM board."
+      },
+      "force-end-a-stuck-session": {
+        "title": "Force end a stuck session",
+        "tip": "If a session will not end, the DM can use Force end (recovery) in the session header."
+      },
+      "you-need-to-be-online": {
+        "title": "You need to be online",
+        "tip": "Campaigns, chat and sessions need an online connection. Reconnect and refresh if pages stop updating."
       }
     }
   }
