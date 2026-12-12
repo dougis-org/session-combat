@@ -39,11 +39,11 @@ Reuse existing project code (`lib/help/registry.ts`, `lib/help/render.ts`, `lib/
 
 ## PR and Merge
 
-- [ ] Commit, push, open implementation PR to `main`; body includes `Closes #904`
-- [ ] Mark issue `#904` in-review
-- [ ] Run the apply skill's PR triage loop (review-pr sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
-- [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean and zero review threads remain unresolved, then watch until `MERGED`
-- [ ] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code; never waive, lower, skip, or disable a check.
+- [x] Commit, push, open implementation PR to `main`; body includes `Closes #904`
+- [x] Mark issue `#904` in-review
+- [x] Run the apply skill's PR triage loop (review-pr sub-agent plus `gh pr checks --required --watch --fail-fast`; at most two fix iterations, then escalate)
+- [x] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean and zero review threads remain unresolved, then watch until `MERGED`
+- [x] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code; never waive, lower, skip, or disable a check.
 
 Blocking: CI failure, security finding, or unresolved review comment -> fix -> validate locally -> push -> re-check (at most two iterations before escalating).
 
