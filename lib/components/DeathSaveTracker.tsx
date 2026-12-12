@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import type { DeathSaveKind, DeathSaveSlotIndex } from '@/lib/combat/deathSaves';
 
 export interface DeathSaveTrackerProps {
@@ -58,7 +60,10 @@ export function DeathSaveTracker({ successes, failures, onToggle, onRoll }: Deat
       data-testid="death-save-tracker"
     >
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-semibold text-gray-300">Death Saves</span>
+        <span className="flex items-center gap-1">
+          <span className="text-xs font-semibold text-gray-300">Death Saves</span>
+          <HelpTip {...DM_HELP_TIPS.combatDeathSaves} />
+        </span>
         <button
           type="button"
           onClick={() => setLastRoll(onRoll())}

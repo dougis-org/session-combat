@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import { ErrorBanner, LoadingState, FormField, textInputClass } from '@/lib/components/ui';
 import { useCampaignContext } from '@/lib/hooks/useCampaignContext';
 import { useIsDM } from '@/lib/hooks/useIsDM';
@@ -239,7 +241,10 @@ function PromptBuilderContent({ campaignId }: { campaignId: string }) {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Prompt Builder</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold">Prompt Builder</h1>
+            <HelpTip {...DM_HELP_TIPS.promptsWorkflow} />
+          </div>
           {context && <p className="text-gray-400 mt-1">{context.campaign.name}</p>}
         </div>
         <Link href="/campaigns" className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm">

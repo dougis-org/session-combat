@@ -5,6 +5,8 @@ import { lifeStateDisplay } from '@/lib/combat/deathSaves';
 import { isRemovedFromPlay } from '@/lib/combat/removedFromPlay';
 import { healthBarColor } from '@/lib/components/combatant-card/healthBarColor';
 import { formatInitiativeRoll } from '@/lib/components/combatant-card/formatInitiativeRoll';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 interface CombatantCardHeaderProps {
   combatant: CombatantState;
@@ -60,6 +62,7 @@ export function CombatantCardHeader({
             />
           </svg>
         </button>
+        <HelpTip {...DM_HELP_TIPS.combatDetailConcentration} />
         <h3 className="text-xl font-semibold">
           {combatant.name}
           {life.badge && (

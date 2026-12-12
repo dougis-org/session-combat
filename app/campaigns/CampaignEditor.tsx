@@ -21,6 +21,8 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 interface SortableChapterRowProps {
   id: string;
@@ -285,9 +287,12 @@ export function CampaignEditor({
                 data-testid="current-chapter-display"
                 className="mb-4 bg-gray-800/20 p-3 rounded-lg border border-gray-800/40"
               >
-                <p className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                  Current Chapter
-                </p>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <p className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                    Current Chapter
+                  </p>
+                  <HelpTip {...DM_HELP_TIPS.campaignActiveChapter} />
+                </div>
                 {activeChapter ? (
                   <p className="text-sm text-gray-200">
                     Ch. {activeChapterIndex + 1}: {activeChapter.title || 'Untitled Chapter'}

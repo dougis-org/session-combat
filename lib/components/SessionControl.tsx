@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useIsDM } from '@/lib/hooks/useIsDM'
 import { useActiveSessionId } from '@/lib/hooks/useActiveSessionId'
+import { HelpTip } from '@/lib/components/help/HelpTip'
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips'
 
 interface SessionControlProps {
   campaignId: string
@@ -112,7 +114,7 @@ export function SessionControl({ campaignId }: SessionControlProps) {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {activeSessionId === null ? (
         <button
           type="button"
@@ -140,6 +142,7 @@ export function SessionControl({ campaignId }: SessionControlProps) {
           >
             Force end (recovery)
           </button>
+          <HelpTip {...DM_HELP_TIPS.sessionForceEnd} />
         </>
       )}
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
