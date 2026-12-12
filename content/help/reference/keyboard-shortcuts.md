@@ -62,6 +62,6 @@ See [HP, damage and concentration](/help/dm/combat-hp-damage-and-concentration#h
 
 | Keys | Action |
 | ---- | ------ |
-| <kbd>Escape</kbd> | Close the top dialog. Only the newest dialog reacts |
+| <kbd>Escape</kbd> | Close the top dialog. Among dialogs built on the shared modal, only the newest reacts. The Set Initiative window and the Detail Panel handle Escape on their own |
 | <kbd>Tab</kbd> | Move to the next control. In a dialog that traps focus, it wraps from the last control to the first |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd> | Move to the previous control, wrapping from the first to the last in a focus-trapped dialog |

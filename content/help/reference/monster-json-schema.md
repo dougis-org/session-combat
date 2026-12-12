@@ -26,19 +26,43 @@ The importer accepts a JSON file in either of two shapes: a bare array `[...]` o
 
 ```json
 [
-  { "name": "Goblin", "size": "small" }
+  {
+    "name": "Goblin",
+    "size": "small",
+    "type": "humanoid",
+    "ac": 15,
+    "maxHp": 7,
+    "speed": "30 ft.",
+    "abilityScores": {
+      "strength": 8, "dexterity": 14, "constitution": 10,
+      "intelligence": 10, "wisdom": 8, "charisma": 8
+    },
+    "challengeRating": 0.25
+  }
 ]
 ```
 
 ```json
 {
   "monsters": [
-    { "name": "Goblin", "size": "small" }
+    {
+      "name": "Goblin",
+      "size": "small",
+      "type": "humanoid",
+      "ac": 15,
+      "maxHp": 7,
+      "speed": "30 ft.",
+      "abilityScores": {
+        "strength": 8, "dexterity": 14, "constitution": 10,
+        "intelligence": 10, "wisdom": 8, "charisma": 8
+      },
+      "challengeRating": 0.25
+    }
   ]
 }
 ```
 
-Those examples are cut short to show the shape. A real monster needs every required field below. The import window offers a downloadable example with every field filled in.
+Each example is a minimal valid monster with only the required fields. The import window offers a downloadable example with every field filled in.
 
 ### Limits
 
@@ -50,6 +74,10 @@ Those examples are cut short to show the shape. A real monster needs every requi
 | Ability scores | Whole numbers 1 to 30 |
 | Armor class (`ac`) | Whole number 0 to 30 |
 | Entries in any list or object | 500 |
+| `type`, `speed`, `alignment`, `acNote`, `source` | 200 characters each |
+| Text in a list, such as a language or condition | 120 characters each |
+| Ability `name` | 200 characters |
+| Ability `damageDescription`, `saveType`, `recharge` | 100 characters each |
 
 The whole file is checked before anything is saved. If one monster is invalid, nothing is imported and the errors name the failing field, such as `monsters[2].ac`. Unknown keys are ignored.
 
@@ -116,7 +144,7 @@ Legendary actions and lair actions use the same ability shape as actions and tra
 | `saveDC` | number | Optional |
 | `saveType` | string | Optional, for example `dexterity` |
 | `recharge` | string | Optional, for example `5-6` |
-| `cost` | number | Legendary actions only. How many actions it spends. Defaults to 1 |
+| `cost` | number | Legendary actions only. How many actions it spends. Defaults to 1, and values below 1 count as 1 |
 | `usesRemaining` | number | Charges for a limited action. Leave it out for unlimited use |
 
 Related monster fields:

@@ -3,6 +3,7 @@ import { getAllArticles } from "@/lib/help/registry";
 import { renderHelpMarkdown } from "@/lib/help/render";
 import { resolveContextualHelp } from "@/lib/help/routeContext";
 import { HELP_TIPS } from "@/lib/help/topics";
+import { MAX_UPLOAD_BYTES } from "@/app/api/monsters/upload/shared";
 
 const COMBAT_ROUTES = ["/combat", "/campaigns/*/combat"];
 
@@ -102,7 +103,9 @@ describe("DM combat guides and quick-reference cheat sheets (#904)", () => {
       /Player/,
       /Monster/,
       /Dexterity|DEX/,
-      /alphabetical/i,
+      /Lair, then Player, then Monster/,
+      /higher Dexterity goes first/i,
+      /names are sorted alphabetically/i,
       /renumber/i,
     ]);
   });
@@ -168,20 +171,26 @@ describe("DM combat guides and quick-reference cheat sheets (#904)", () => {
 
   it("TC-8 keyboard shortcuts cover Combat, Chat, Modals and Help", () => {
     const b = body(SHORTCUTS);
-    expectAll(b, [
-      /^\|.*\|\s*$/m,
-      /<kbd>Enter<\/kbd>/,
-      /<kbd>Shift<\/kbd>\s*\+\s*<kbd>Enter<\/kbd>/,
-      /<kbd>Arrow(Up|Down)?<\/kbd>|<kbd>Arrow/i,
+    const section = (heading: string) => {
+      const start = b.indexOf(heading);
+      expect(start).toBeGreaterThanOrEqual(0);
+      const rest = b.slice(start + heading.length);
+      const next = rest.search(/^#{2,3} /m);
+      return next === -1 ? rest : rest.slice(0, next);
+    };
+    const combat = section("## Combat Shortcuts");
+    expectAll(combat, [
+      /^\| <kbd>Enter<\/kbd> \|/m,
+      /<kbd>Shift<\/kbd> \+ <kbd>Enter<\/kbd>/,
+      /<kbd>ArrowDown<\/kbd>/,
       /<kbd>Home<\/kbd>/,
       /<kbd>End<\/kbd>/,
-      /<kbd>Escape<\/kbd>/,
-      /<kbd>Tab<\/kbd>/,
-      /<kbd>\?<\/kbd>/,
-      /Chat/,
-      /Modal/i,
-      /Help/,
     ]);
+    const chat = section("### Chat");
+    expectAll(chat, [/<kbd>Enter<\/kbd>/, /<kbd>Shift<\/kbd> \+ <kbd>Enter<\/kbd>/, /<kbd>Escape<\/kbd>/]);
+    const modals = section("### Modals");
+    expectAll(modals, [/<kbd>Escape<\/kbd>/, /<kbd>Tab<\/kbd>/, /<kbd>Shift<\/kbd> \+ <kbd>Tab<\/kbd>/]);
+    expectAll(section("### Help"), [/<kbd>\?<\/kbd>/]);
   });
 
   it("TC-9 monster JSON schema metadata and anchors", () => expectMetadata(SCHEMA));
@@ -192,7 +201,7 @@ describe("DM combat guides and quick-reference cheat sheets (#904)", () => {
       /\[\.\.\.\]/,
       /"monsters"/,
       /5 MB/,
-      /name\|source|name and source/i,
+      /`name\|source`/,
       /roll(ed)? back|rollback/i,
       /senses/,
       /conditionImmunities/,
@@ -200,6 +209,7 @@ describe("DM combat guides and quick-reference cheat sheets (#904)", () => {
       /legendaryActions/,
       /legendaryActionCount/,
     ]);
+    expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
     for (const t of [
       "acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic",
       "piercing", "poison", "psychic", "radiant", "slashing", "thunder",
@@ -255,6 +265,14 @@ describe("DM combat guides and quick-reference cheat sheets (#904)", () => {
       for (const m of html.matchAll(/<a\s[^>]*href="([^"]*)"/gi)) {
         expect(m[1]).toMatch(/^(\/help\/|#|https:|mailto:)/);
       }
+    });
+  });
+
+  describe("voice", () => {
+    it.each(ALL.map((x) => [x.slug, x] as const))("%s has no emoji or exclamation marks", (_slug, spec) => {
+      const text = body(spec).replace(/\[![A-Z]+\]/g, "");
+      expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(text).not.toContain("!");
     });
   });
 });

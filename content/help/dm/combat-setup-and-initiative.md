@@ -78,9 +78,9 @@ Press <kbd>Escape</kbd> or click outside the window to close it.
 
 The order is recomputed whenever an initiative changes. The rules, in order:
 
-1. Combatants with no initiative yet come first. Among those, monsters come before players.
-2. Higher initiative goes first.
-3. On a tie, Lair goes first, then Player, then Monster.
+1. Combatants with no initiative roll yet come first. Among those, monsters come before players.
+2. Among rolled combatants, higher initiative goes first. A lair slot counts as rolled, with a fixed 20.
+3. On a tie, the order is Lair, then Player, then Monster.
 4. On a further tie, higher Dexterity goes first.
 5. On a final tie, names are sorted alphabetically.
 
