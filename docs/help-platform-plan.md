@@ -179,7 +179,7 @@ export const HelpArticleMetaSchema = z.object({
 ```
 
 > [!TIP]
-> Notice the `anchors[anchorId].tip` field: inline `HelpTip` popovers read their terse 1–2 sentence copy directly from the same article frontmatter they deep-link into. Updating a rule in Markdown updates both the full article and the inline popover automatically.
+> The `anchors[anchorId].tip` field is a **separately authored** terse 1–2 sentence copy used by inline `HelpTip` popovers; it lives in the same frontmatter as the article it deep-links into but is NOT derived from the article body. Authors must update both the body section and the matching `tip` when a rule changes. This is enforced by review convention plus a build-time check that every `anchors` key matches a generated heading ID in the same article (see rendering pipeline), so a renamed or removed section fails the build rather than leaving a dead deep link.
 
 #### Directory Layout (`content/help/`)
 
@@ -541,6 +541,6 @@ flowchart LR
 
 ## 8. Confirmed Architecture & Sequencing Decisions
 
-1. **Markdown Rendering Pipeline (`#897`):** Confirmed build-time `gray-matter` + `unified` (`remark-parse`, `remark-gfm`, `remark-rehype`, `rehype-sanitize`, `rehype-stringify`) for safe static rendering with GFM tables and heading anchors.
+1. **Markdown Rendering Pipeline (`#897`):** Confirmed build-time `gray-matter` + `unified` (`remark-parse`, `remark-gfm`, `remark-rehype`, `rehype-sanitize`, `rehype-stringify`) for safe static rendering with GFM tables and heading anchors. Heading IDs are generated explicitly with `rehype-slug` (GitHub-style, deterministic, duplicates suffixed `-1`, `-2`) and run **before** `rehype-sanitize`; the sanitize schema is extended to allow only the `id` attribute on `h2`–`h4` and to keep `rehype-sanitize`'s default `user-content-` ID prefix disabled for these headings so `HelpTip` deep links (`#anchor-id`) and the TOC resolve to stable, safe anchors. `rehype-autolink-headings` is not used; the TOC is built from the heading tree.
 2. **NavBar `?` Trigger (`#900`):** Confirmed direct 1-click open of the contextual slide-over `HelpDrawer` (with "Send Feedback / Report Bug" pinned in the drawer footer and accessible from `UserMenu`).
 3. **Companion UX Fixes Sequencing (`#909`–`#911`):** Confirmed executing all Phase 5 UX/navigation/chat/role fixes alongside Phases 1–2 so Phase 3–4 documentation and checklists reflect clean, bug-free workflows from day one.
