@@ -114,7 +114,7 @@ export function SessionControl({ campaignId }: SessionControlProps) {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {activeSessionId === null ? (
         <button
           type="button"

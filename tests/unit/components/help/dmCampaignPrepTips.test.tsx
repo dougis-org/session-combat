@@ -189,4 +189,15 @@ describe('Campaign prep inline tips', () => {
     expect(screen.getByRole('heading', { name: 'Import Monster(s)' })).toBeInTheDocument()
     await waitFor(() => expect(allTipTriggers()).toHaveLength(0))
   })
+
+  it.each([
+    ['CampaignEditor', async () => { await renderEditor() }],
+    ['SessionControl', async () => { global.fetch = jest.fn() as unknown as typeof fetch; renderSession() }],
+    ['PromptBuilder', async () => { renderPrompts() }],
+    ['ImportMonsters', async () => { renderImport() }],
+  ])('T12: %s shows no tip when hints are off', async (_n, mount) => {
+    hints.showInlineHints = false
+    await mount()
+    expect(allTipTriggers()).toHaveLength(0)
+  })
 })

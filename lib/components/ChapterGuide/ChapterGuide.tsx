@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Campaign, CampaignGuideChapter } from '@/lib/types';
 import { useIsDM } from '@/lib/hooks/useIsDM';
-import { HelpTip } from '@/lib/components/help/HelpTip';
-import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import { GuideSectionBlock, isPushableSection } from './GuideSectionBlock';
 
 interface ChapterGuideProps {
