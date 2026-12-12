@@ -6,35 +6,37 @@ Ownership: Implementer: apply agent | Reviewer(s): pr-review-toolkit:review-pr, 
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/help-troubleshooting-faq-docs` (create from `origin/main` if missing) and confirm the branch is pushed to remote
-- [ ] Confirm `lib/help/schema.ts`, `lib/help/registry.ts`, `lib/help/routeContext.ts`, `scripts/generate-help-topics.js`, and `tests/unit/help/contentIntegrity.test.ts` exist on `main` (and run `npm ci` if `node_modules` is missing)
+- [x] Enter the change's worktree `.worktrees/help-troubleshooting-faq-docs` (create from `origin/main` if missing) and confirm the branch is pushed to remote
+- [x] Confirm `lib/help/schema.ts`, `lib/help/registry.ts`, `lib/help/routeContext.ts`, `scripts/generate-help-topics.js`, and `tests/unit/help/contentIntegrity.test.ts` exist on `main` (and run `npm ci` if `node_modules` is missing)
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
 One item per task: state how completion is verified and which `tests.md` cases it satisfies. Write the failing test first.
 
-- [ ] Mark issue `#907` in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Write failing tests T1–T2 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live D&D Beyond import/re-sync copy in `app/characters/` and `lib/`, then author `content/help/troubleshooting/dndbeyond-import-and-sync.md` (`order: 1`, `roles: [player, shared]`, `routes: ["/characters", "/characters/*"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T1, T2, T9, T10
-- [ ] 2. Write failing tests T3–T4 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `GlobalDiceFab`, `CampaignChat`, SSE, and `/profile` copy, then author `content/help/troubleshooting/dice-and-session-chat.md` (`order: 2`, `roles: [shared]`, `routes: ["/campaigns/*", "/campaigns/*/sessions", "/campaigns/*/combat", "/profile"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T3, T4, T9, T10
-- [ ] 3. Write failing tests T5–T6 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `PartyMembershipPanel`, `SessionControl`, and `/campaigns/[id]/combat` behavior, then author `content/help/troubleshooting/multiplayer-and-permissions.md` (`order: 3`, `roles: [shared]`, `routes: ["/campaigns", "/campaigns/*", "/campaigns/*/combat", "/campaigns/*/sessions", "/invitations"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T5, T6, T9, T10
-- [ ] 4. Write failing tests T7–T8 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `ImportMonstersModal`, Global monster copy-first, Legendary/Lair JSON schema, and Admin Open5e sync copy, then author `content/help/troubleshooting/monsters-and-spells.md` (`order: 4`, `roles: [dm, shared]`, `routes: ["/monsters", "/monsters/import", "/spells", "/spells/import"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T7, T8, T9, T10
-- [ ] 5. (Commit tasks 1–5 together, or run the generator after each article task, so the `topics.test.ts` drift check never fails on an intermediate commit.) Regenerate `lib/help/topics.ts` with `node scripts/generate-help-topics.js`, re-run it to confirm idempotency (checksum of `lib/help/topics.ts` is unchanged between the first and second run), and verify `HELP_TOPIC_IDS` and `HELP_TIPS` match disk — verify: `npx jest tests/unit/help/topics.test.ts`; tests: T11, T13
-- [ ] 6. Complete `tests/unit/help/troubleshootingDocs.test.ts` (including brand-voice, schema limits, and sanitized HTML assertions) and run the full help unit test suite — verify: `npx jest tests/unit/help/`; tests: T1–T12
+- [x] Mark issue `#907` in-progress (apply skill, "Issue lifecycle")
+- [x] 1. Write failing tests T1–T2 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live D&D Beyond import/re-sync copy in `app/characters/` and `lib/`, then author `content/help/troubleshooting/dndbeyond-import-and-sync.md` (`order: 1`, `roles: [player, shared]`, `routes: ["/characters", "/characters/*"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T1, T2, T9, T10
+- [x] 2. Write failing tests T3–T4 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `GlobalDiceFab`, `CampaignChat`, SSE, and `/profile` copy, then author `content/help/troubleshooting/dice-and-session-chat.md` (`order: 2`, `roles: [shared]`, `routes: ["/campaigns/*", "/campaigns/*/sessions", "/campaigns/*/combat", "/profile"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T3, T4, T9, T10
+- [x] 3. Write failing tests T5–T6 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `PartyMembershipPanel`, `SessionControl`, and `/campaigns/[id]/combat` behavior, then author `content/help/troubleshooting/multiplayer-and-permissions.md` (`order: 3`, `roles: [shared]`, `routes: ["/campaigns", "/campaigns/*", "/campaigns/*/combat", "/campaigns/*/sessions", "/invitations"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T5, T6, T9, T10
+- [x] 4. Write failing tests T7–T8 in `tests/unit/help/troubleshootingDocs.test.ts`, cross-check live `ImportMonstersModal`, Global monster copy-first, Legendary/Lair JSON schema, and Admin Open5e sync copy, then author `content/help/troubleshooting/monsters-and-spells.md` (`order: 4`, `roles: [dm, shared]`, `routes: ["/monsters", "/monsters/import", "/spells", "/spells/import"]`) — verify: `npx jest tests/unit/help/troubleshootingDocs.test.ts tests/unit/help/contentIntegrity.test.ts`; tests: T7, T8, T9, T10
+- [x] 5. (Commit tasks 1–5 together, or run the generator after each article task, so the `topics.test.ts` drift check never fails on an intermediate commit.) Regenerate `lib/help/topics.ts` with `node scripts/generate-help-topics.js`, re-run it to confirm idempotency (checksum of `lib/help/topics.ts` is unchanged between the first and second run), and verify `HELP_TOPIC_IDS` and `HELP_TIPS` match disk — verify: `npx jest tests/unit/help/topics.test.ts`; tests: T11, T13
+- [x] 6. Complete `tests/unit/help/troubleshootingDocs.test.ts` (including brand-voice, schema limits, and sanitized HTML assertions) and run the full help unit test suite — verify: `npx jest tests/unit/help/`; tests: T1–T12
 
 Reuse existing project code before writing new logic.
 
+Apply-time deviations (to keep existing `dmWorkflowDocs`/`playerSharedDocs` route ranking green): troubleshooting `order` is 11-14 (not 1-4); `monsters-and-spells` roles are `[dm, admin]` (not `[dm, shared]`); `dice-and-session-chat` omits `/campaigns/*` and `multiplayer-and-permissions` omits `/campaigns/*/sessions` so both fit the three-article contextual cap.
+
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
+- [x] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
 
 ## Validation
 
-- [ ] Run the repo's local equivalents of its CI checks (`npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` — moving `.antigravitycli` aside with an EXIT trap per `WARNINGS.md`). All must pass before any push.
-- [ ] All tasks above marked complete
+- [x] Run the repo's local equivalents of its CI checks (`npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build` — moving `.antigravitycli` aside with an EXIT trap per `WARNINGS.md`). All must pass before any push.
+- [x] All tasks above marked complete
 
 ## PR and Merge
 
