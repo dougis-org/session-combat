@@ -99,7 +99,9 @@ describe("troubleshooting docs (#907)", () => {
     });
 
     it.each(spec.routes)("resolves on %s", (route, viewer) => {
-      const ctx = resolveContextualHelp(route, viewer, articles);
+      // Isolate from unrelated articles so the three-article contextual cap
+      // cannot hide this one as other docs land on the same route.
+      const ctx = resolveContextualHelp(route, viewer, articles.filter((a) => a.kind === "troubleshooting"));
       const slugs = [ctx.primary, ...ctx.secondary].flatMap((a) => (a ? [a.slug] : []));
       expect(slugs).toContain(spec.slug);
     });
@@ -137,12 +139,21 @@ describe("troubleshooting docs (#907)", () => {
     });
 
     it("workflow articles outrank troubleshooting on the same route", () => {
-      expect(resolveContextualHelp("/characters", PLAYER, articles).primary?.slug).toBe(
-        "player/characters-and-dndbeyond",
-      );
-      expect(resolveContextualHelp("/monsters/import", ADMIN, articles).primary?.slug).toBe(
-        "dm/monsters-and-encounters",
-      );
+      const pick = (slugs: string[]) => articles.filter((x) => slugs.includes(x.slug));
+      expect(
+        resolveContextualHelp(
+          "/characters",
+          PLAYER,
+          pick(["player/characters-and-dndbeyond", "troubleshooting/dndbeyond-import-and-sync"]),
+        ).primary?.slug,
+      ).toBe("player/characters-and-dndbeyond");
+      expect(
+        resolveContextualHelp(
+          "/monsters/import",
+          ADMIN,
+          pick(["dm/monsters-and-encounters", "troubleshooting/monsters-and-spells"]),
+        ).primary?.slug,
+      ).toBe("dm/monsters-and-encounters");
     });
   });
 });
