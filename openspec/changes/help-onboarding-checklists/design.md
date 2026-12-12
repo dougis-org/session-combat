@@ -1,5 +1,3 @@
-Only record what the proposal does not already say; write "see proposal" for goals, non-goals, risks or questions it covers.
-
 ## Context
 
 - Relevant architecture / dependencies / interfaces touched:
@@ -10,6 +8,8 @@ Only record what the proposal does not already say; write "see proposal" for goa
   - `lib/preferences/schema.ts` — `HELP_TIP_ID_PATTERN` (`/^[A-Za-z0-9][A-Za-z0-9:_./#-]{0,79}$/`) and `HELP_DISMISSED_TIPS_MAX` (`50`), already validated and persisted via `PATCH /api/me/preferences`.
   - Target UI pages/components: `app/campaigns/page.tsx`, `app/invitations/page.tsx`, `app/characters/page.tsx`, `app/characters/[id]/page.tsx`, `app/parties/page.tsx`, `lib/components/PartyMembershipPanel.tsx`, `lib/components/GlobalDiceFab.tsx`, `lib/components/CampaignChat/Composer.tsx`, `app/profile/page.tsx`.
   - Content dependencies: `#906` (`player/quickstart`, `player/characters-and-dndbeyond`, `player/joining-campaigns-and-parties`, `shared/account-and-preferences`, `shared/campaign-chat-and-dice`), `#907` (troubleshooting cross-links), and `#903` (`dm/quickstart`, `dm/campaigns-and-parties`).
+
+> Anchor IDs named below (`assign-party`, `dice-fab`, `visibility`) are provisional: at apply preflight they MUST be replaced by the anchors actually declared by #906/#907 in `lib/help/topics.ts`.
 
 ## Goals / Non-Goals
 
@@ -39,9 +39,9 @@ Only record what the proposal does not already say; write "see proposal" for goa
   1. Create or Copy Campaign — `completed: dmCampaigns.length > 0`.
   2. Invite Players or Link Party — `completed: dmCampaigns.some((c) => parties.some((p) => p.campaignId === c.id))`.
   3. Add or Link Encounter — links to `/campaigns/${primaryDmId}/encounters` (or `/encounters`); remains actionable without extra N+1 encounter fetches.
-  4. Start Session — `completed: Object.values(sessionsByCampaign).some(Boolean)`.
+  4. Start Session — `completed: Object.values(sessionsByCampaign).some(Boolean)`. `sessionsByCampaign` is filled by the page's existing per-campaign `sessions?limit=1` fetch after the main load (active campaigns only), so the step may flip to complete after the main `loading` flag clears; tests must await that fetch. No new fetch is added.
   5. Run Combat — links to `/campaigns/${primaryDmId}/combat` (or `/combat`); remains actionable without extra combat fetches.
-- Alternatives considered: Firing extra `/api/campaigns/[id]/encounters` and `/api/combat` requests on `/campaigns` load. Rejected to avoid N+1 requests on the hub page.
+- Alternatives considered: Firing extra `/api/campaigns/[id]/encounters` and `/api/combat` requests on `/campaigns` load. Rejected to avoid adding further N+1 requests on the hub page (the existing per-campaign session fetch is reused as-is).
 - Rationale and trade-offs: Auto-checks the key milestones already loaded while keeping `/campaigns` fast.
 - Proposal element addressed: DM First-Session Checklist on `/campaigns`.
 - Requirements and testability (functional / non-functional), with spec scenario reference:
@@ -50,10 +50,12 @@ Only record what the proposal does not already say; write "see proposal" for goa
 ### Decision 3: Player Join & Play Checklist on `/campaigns` and `/invitations`
 
 - Chosen: Render `OnboardingChecklist` with `checklistId="onboarding:player-join-play"` on `app/campaigns/page.tsx` (when `playerCampaigns.length > 0 || invitedCampaigns.length > 0`) and on `app/invitations/page.tsx` (always until dismissed). Steps:
-  1. Create or Import Character — `completed: characters.length > 0` (on `/campaigns`); link `/characters`.
-  2. Accept Invite — `completed: playerCampaigns.length > 0` (on `/campaigns`) or `joined.length > 0` (on `/invitations`); link `/invitations`.
-  3. Assign Character to Party on Members tab — `completed` when any own character is an active member of a party linked to a `playerCampaign`; link `/campaigns/${primaryPlayerId}`.
-  4. Join Live Session Chat — link `/campaigns/${primaryPlayerId}` when available.
+  1. Create or Import Character — `completed: characters.length > 0` (on `/campaigns` only; unchecked on `/invitations`); link `/characters`.
+  2. Accept Invite — `completed: playerCampaigns.length > 0` (on `/campaigns` only; unchecked on `/invitations`); link `/invitations`.
+  3. Assign Character to Party on Members tab — always actionable (never auto-checked): `/campaigns` loads only the user's own `/api/parties` and `/api/characters`, which cannot prove membership in a campaign party. Links to `/campaigns/${primaryPlayerId}`.
+  4. Join Live Session Chat — always actionable (never auto-checked); links to `/campaigns/${primaryPlayerId}` when available.
+
+  On `/invitations`, step completion is not auto-checked: `joined` only holds invites accepted in the current page session and the page fetches no characters. All four steps render as unchecked, actionable links (Create/Import Character → `/characters`, Accept Invite → the pending invites on the page, remaining steps → `/campaigns`). The checklist is intentionally shown to every user on `/invitations` (including DM-only users) until dismissed; a user without invites is a plausible new player.
 - Alternatives considered: Separate checklist IDs for `/campaigns` and `/invitations`. Rejected because dismissing the Player Join & Play Checklist on one page should not nag the player again on the other.
 - Rationale and trade-offs: Single shared ID (`onboarding:player-join-play`) gives consistent cross-page dismissal; dual-role users (both DM and Player) can see and independently dismiss each checklist.
 - Proposal element addressed: Player Join & Play Checklist on `/campaigns` and `/invitations`.
@@ -75,11 +77,11 @@ Only record what the proposal does not already say; write "see proposal" for goa
 ### Decision 5: Inline `HelpTip` Popovers on Player & Shared Surfaces
 
 - Chosen: Wire `<HelpTip>` triggers adjacent to high-friction controls using build-time typed `topicId` and `anchor` values from `#906` / `#907`:
-  - `app/characters/page.tsx` (D&D Beyond Import panel heading/button) and `app/characters/[id]/page.tsx` (`Sync from D&D Beyond` control): `topicId="player/characters-and-dndbeyond"` (`anchor="dndbeyond-import"` / re-sync anchor from `#906`).
+  - `app/characters/page.tsx` (D&D Beyond Import panel heading/button) and `app/characters/[id]/page.tsx` (`Sync from D&D Beyond` control): `topicId="player/characters-and-dndbeyond"` (anchors are whatever `#906` declares for D&D Beyond import and re-sync; resolved at preflight).
   - `lib/components/PartyMembershipPanel.tsx` (`"Assign Your Characters to This Party"` heading): `topicId="player/joining-campaigns-and-parties"`, `anchor="assign-party"`.
   - `lib/components/GlobalDiceFab.tsx` (`"Roll dice"` dialog header): `topicId="shared/campaign-chat-and-dice"`, `anchor="dice-fab"`.
   - `lib/components/CampaignChat/Composer.tsx` (`Message visibility` select row): `topicId="shared/campaign-chat-and-dice"`, `anchor="visibility"`.
-  - `app/profile/page.tsx` (section headings and concise helper copy for Dice, Chat, Combat, and Help & Onboarding settings): `topicId="shared/account-and-preferences"` (plus setting anchors from `#906`).
+  - `app/profile/page.tsx` (section headings and concise helper copy for Dice, Chat, Combat, and Help & Onboarding settings): `topicId="shared/account-and-preferences"` (plus the setting anchors `#906` declares, resolved at preflight).
 - Alternatives considered: Adding inline paragraphs everywhere instead of popovers. Rejected because `GlobalDiceFab` (`w-72`) and `CampaignChat` composer are space-constrained live session controls; compact `?` `HelpTip` triggers keep controls unobstructed while `/profile` benefits from brief helper copy plus `HelpTip`.
 - Proposal element addressed: Wire `HelpTip` popovers into Player/Shared surfaces and `/profile` settings descriptions.
 - Requirements and testability (functional / non-functional), with spec scenario reference:
@@ -94,7 +96,7 @@ Only record what the proposal does not already say; write "see proposal" for goa
   - Mitigation: Verify during TDD whether `useDicePoolState`'s outside-click guard needs to ignore clicks inside `[data-radix-popper-content-wrapper]` (matching `HelpTip.tsx`'s existing Radix wrapper selector) and add a regression test.
 - Technical risk: `CampaignChat` closes/collapses on `Escape`.
   - Impact: Pressing `Escape` while `HelpTip` popover is open in `ChatComposer` could collapse the chat dock.
-  - Mitigation: Verify Radix Popover's `Escape` propagation against `CampaignChat` in unit tests and stop propagation if needed.
+  - Mitigation: `useDockState` already skips collapse when `e.defaultPrevented`; verify in a unit test that Radix Popover's Escape handling calls `preventDefault` so the dock stays open, and only add handling if it does not.
 
 ## Rollback / Mitigation
 
@@ -125,4 +127,4 @@ Only record what the proposal does not already say; write "see proposal" for goa
 | `player-shared-inline-help` | High-friction empty states use EmptyStateGuide | Characters empty state guides manual vs D&D Beyond; Parties empty state explains Combat Setup and campaigns; Invitations empty state explains invites and next step; PartyMembershipPanel empty state links to characters; PartyMembershipPanel preserves error state when characters fail to load | 3.3, 3.4, 3.5 | TC-11, TC-12, TC-13, TC-14, TC-15 |
 | `player-shared-inline-help` | Inline HelpTip popovers wire into Player and Shared surfaces | D&D Beyond import and re-sync HelpTip; PartyMembershipPanel opt-in HelpTip; GlobalDiceFab HelpTip without blocking rolls; CampaignChat composer visibility HelpTip; Profile settings descriptions and HelpTip | 3.5, 3.6, 3.7 | TC-16, TC-17, TC-18, TC-19, TC-20 |
 | `player-shared-inline-help` | Inline triggers do not obscure live session controls | Inline triggers do not obscure live controls | 3.5, 3.6 | TC-21 |
-| `player-shared-inline-help` | Wired help topics and anchors pass compile-time integrity | Typecheck enforces valid topic and anchor IDs | 5.1 | TC-22 |
+| `player-shared-inline-help` | Wired help topics and anchors pass compile-time integrity | Typecheck enforces valid topic and anchor IDs | 4.1 | TC-22 |

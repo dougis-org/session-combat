@@ -39,7 +39,7 @@ The system SHALL render the DM First-Session Checklist (`onboarding:dm-first-ses
 #### Scenario: DM First-Session Checklist auto-checks live progress
 
 - **Given** a DM on `/campaigns` with one active campaign, one linked party, and one logged session
-- **When** `/campaigns` finishes loading
+- **When** `/campaigns` finishes loading and the per-campaign session fetch resolves
 - **Then** the DM First-Session Checklist marks Create/Copy Campaign, Invite Players or Link Party, and Start Session complete while leaving Add/Link Encounter and Run Combat actionable
 
 #### Scenario: Pure player does not see DM checklist
@@ -56,13 +56,13 @@ The system SHALL render the Player Join & Play Checklist (`onboarding:player-joi
 
 - **Given** a player on `/campaigns` who owns one character, has an active player campaign, and has not yet assigned a character to that campaign's party
 - **When** `/campaigns` finishes loading
-- **Then** the Player Join & Play Checklist marks Create/Import Character and Accept Invite complete and links Assign Character to Party to `/campaigns/[id]`
+- **Then** the Player Join & Play Checklist marks Create/Import Character and Accept Invite complete and renders Assign Character to Party and Join Live Session Chat as always-actionable links to `/campaigns/[id]`
 
 #### Scenario: Player Join & Play Checklist on invitations
 
 - **Given** a user on `/invitations` whose `help.dismissedTips` does not contain `onboarding:player-join-play`
 - **When** `/invitations` finishes loading
-- **Then** the Player Join & Play Checklist renders with links to `/characters` and post-accept guidance
+- **Then** the Player Join & Play Checklist renders for every user with all steps unchecked and actionable (Create/Import Character links to `/characters`; later steps link to `/campaigns`), because no step completion is derivable from data loaded on `/invitations`
 
 #### Scenario: Dismissal syncs across campaigns and invitations
 

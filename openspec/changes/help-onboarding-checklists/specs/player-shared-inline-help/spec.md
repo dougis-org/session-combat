@@ -30,7 +30,7 @@ The system SHALL upgrade the empty states on `/characters`, `/parties`, `/invita
 
 - **Given** `PartyMembershipPanel` receives `characters=[]` and `charactersUnavailable=false` with `help.showInlineHints` enabled
 - **When** `PartyMembershipPanel` renders
-- **Then** `EmptyStateGuide` renders a direct link to `/characters` ("Create or Import Character") and its "How this works" trigger opens `HelpDrawer` to `player/joining-campaigns-and-parties` at anchor `assign-party`
+- **Then** `EmptyStateGuide` renders a direct link to `/characters` ("Create or Import Character") and its "How this works" trigger opens `HelpDrawer` to `player/joining-campaigns-and-parties` at the anchor declared by #906 for assigning characters to a party (provisionally `assign-party`)
 
 #### Scenario: PartyMembershipPanel preserves error state when characters fail to load
 
@@ -58,7 +58,7 @@ The system SHALL wire typed `HelpTip` triggers into D&D Beyond Import (`/charact
 
 - **Given** `GlobalDiceFab` dialog is open with `help.showInlineHints` enabled
 - **When** the user activates the `HelpTip` in the dice dialog header
-- **Then** the popover shows pool, modifier, `d%`, and active-session chat gate guidance from `shared/campaign-chat-and-dice#dice-fab`, and clicking inside the popover does not prematurely close the dice dialog
+- **Then** the popover shows pool, modifier, `d%`, and active-session chat gate guidance from `shared/campaign-chat-and-dice` at the anchor declared by #906 (provisionally `dice-fab`), and clicking inside the popover does not prematurely close the dice dialog
 
 #### Scenario: CampaignChat composer visibility HelpTip
 

@@ -23,7 +23,7 @@
 
 - Create `lib/components/help/OnboardingChecklist.tsx`: compact, dismissible, keyboard-accessible card component backed by `useHelpHints()` (`preferences.help.dismissedTips`), supporting step completion badges, action links/callbacks, optional help drawer link, and a Dismiss button.
 - Render **DM First-Session Checklist** (`onboarding:dm-first-session`) on `app/campaigns/page.tsx` covering: Create/Copy Campaign -> Invite Players or Link Party -> Add/Link Encounter -> Start Session -> Run Combat, auto-checking completed steps from live data already loaded on `/campaigns` (campaigns, linked parties, logged sessions) where available.
-- Render **Player Join & Play Checklist** (`onboarding:player-join-play`) on `app/campaigns/page.tsx` and `app/invitations/page.tsx` covering: Create/Import Character -> Accept Invite -> Assign Character to Party on Members tab -> Join Live Session Chat, auto-checking completed steps from live user data where available.
+- Render **Player Join & Play Checklist** (`onboarding:player-join-play`) on `app/campaigns/page.tsx` and `app/invitations/page.tsx` covering: Create/Import Character -> Accept Invite -> Assign Character to Party on Members tab -> Join Live Session Chat, auto-checking only the steps named in design.md Decisions 2–3 from data already loaded on `/campaigns`; on `/invitations` all steps are unchecked actionable links.
 - Upgrade high-friction empty states using `EmptyStateGuide`:
   - `app/characters/page.tsx`: Create manually vs D&D Beyond import guide link.
   - `app/parties/page.tsx`: Explain how parties filter Combat Setup + campaign linking.
@@ -54,7 +54,7 @@
 
 #### Modified Capabilities
 
-- None. Existing `inline-help-primitives`, `player-onboarding-ux`, and `profile-settings` contracts remain intact and are composed without breaking changes.
+- None. Existing contracts remain valid verbatim: `player-onboarding-ux` "Empty panel links to characters" is retained (the `/characters` link and heading stay, wrapped in `EmptyStateGuide`), and `profile-settings` "Help & Onboarding settings section" is unchanged (descriptions and `HelpTip` triggers are additive).
 
 ## Risks
 
@@ -69,7 +69,7 @@
   - Mitigation: Auto-check only from data already fetched by the page (`campaigns`, `parties`, `characters`, `sessionsByCampaign` on `/campaigns`; `invitations` and `joined` on `/invitations`); leave steps without local data unchecked as actionable links rather than adding N+1 fetches.
 - Risk: Popover or checklist interfering with live session controls (`GlobalDiceFab` dialog focus trap, `CampaignChat` `Escape` handler, or `PartyMembershipPanel` toggles).
   - Impact: Keyboard navigation regression or obscured controls during live play.
-  - Mitigation: Place `HelpTip` inside existing header/label rows using Radix Portal (`z-50`) and test focus/keyboard behavior alongside existing `GlobalDiceFab` and `CampaignChat` tests.
+  - Mitigation: Place `HelpTip` inside existing header/label rows using Radix Portal (`z-50`) and test focus/keyboard behavior extending existing page/component tests (`tests/unit/components/*Page.test.tsx`, `PartyMembershipPanel.test.tsx`, `CampaignChat/CampaignChat.*.test.tsx`).
 
 ## Open Questions
 
