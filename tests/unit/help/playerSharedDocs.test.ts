@@ -176,12 +176,17 @@ describe("contextual route resolution", () => {
     ["/characters/abc", "player/characters-and-dndbeyond"],
     ["/register", "shared/account-and-preferences"],
     ["/profile", "shared/account-and-preferences"],
-    ["/campaigns/abc/combat", "shared/campaign-chat-and-dice"],
+    ["/campaigns/abc/combat", "reference/keyboard-shortcuts"],
     ["/spells", "shared/spell-reference"],
   ];
 
   it.each(CASES)("%s -> %s", (path, primary) => {
     expect(resolveContextualHelp(path, PLAYER, articles()).primary?.slug).toBe(primary);
+  });
+
+  it("/campaigns/abc/combat lists the chat guide as secondary", () => {
+    const r = resolveContextualHelp("/campaigns/abc/combat", PLAYER, articles());
+    expect(r.secondary.map((a) => a.slug)).toContain("shared/campaign-chat-and-dice");
   });
 
   it("/campaigns lists the invite guide as secondary", () => {

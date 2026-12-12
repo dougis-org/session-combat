@@ -35,7 +35,7 @@ const ROUTES: [string, string, string | null][] = [
   ["/", "dm/quickstart", null],
   ["/parties", "dm/campaigns-and-parties", null],
   ["/campaigns/c1", "dm/inviting-players", null],
-  ["/monsters", "dm/monsters-and-encounters", null],
+  ["/monsters", "reference/monster-json-schema", "dm/monsters-and-encounters"],
   ["/encounters", "dm/monsters-and-encounters", null],
   ["/campaigns/c1/encounters", "dm/monsters-and-encounters", null],
   ["/campaigns/c1/prompts", "dm/prompts-library-and-guide", null],
@@ -51,24 +51,40 @@ describe("routes", () => {
     if (secondary) expect(r.secondary.map((a) => a.slug)).toContain(secondary);
   });
 
-  it.each(["/monsters/import", "/spells/import"])("T3/T4 %s for DM and admin", (path) => {
-    expect(resolveContextualHelp(path, DM, articles()).primary?.slug).toBe(
+  it("T3/T4 /spells/import for DM and admin", () => {
+    expect(resolveContextualHelp("/spells/import", DM, articles()).primary?.slug).toBe(
       "dm/monsters-and-encounters",
     );
     expect(
-      resolveContextualHelp(path, { isDM: false, isAdmin: true }, articles()).primary?.slug,
+      resolveContextualHelp("/spells/import", { isDM: false, isAdmin: true }, articles()).primary
+        ?.slug,
     ).toBe("dm/monsters-and-encounters");
+  });
+
+  it("T3/T4 /monsters/import for DM and admin lists both monster guides", () => {
+    for (const viewer of [DM, { isDM: false, isAdmin: true }]) {
+      const r = resolveContextualHelp("/monsters/import", viewer, articles());
+      const slugs = [r.primary?.slug, ...r.secondary.map((a) => a.slug)];
+      expect(slugs).toContain("dm/monsters-and-encounters");
+      expect(slugs).toContain("reference/monster-json-schema");
+    }
   });
 });
 
 describe("stepper", () => {
-  it("T2 chains the six guides in order", () => {
+  it("T2 chains the six guides in order, continuing into the combat guides", () => {
     const items = articles();
+    const chain = [
+      ...SLUGS,
+      "dm/combat-setup-and-initiative",
+      "dm/combat-hp-damage-and-concentration",
+      "dm/combat-conditions-deathsaves-lair",
+    ];
     SLUGS.forEach((slug, i) => {
       const a = items.find((x) => x.slug === slug)!;
       const n = getWorkflowNeighbors(items, a.slug);
-      expect(n.prev?.slug).toBe(SLUGS[i - 1]);
-      expect(n.next?.slug).toBe(SLUGS[i + 1]);
+      expect(n.prev?.slug).toBe(chain[i - 1]);
+      expect(n.next?.slug).toBe(chain[i + 1]);
     });
   });
 });
