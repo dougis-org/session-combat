@@ -7,6 +7,7 @@ import { HELP_TIPS } from '@/lib/help/topics'
 const openHelp = jest.fn()
 jest.mock('@/lib/components/help/helpContext', () => ({
   useHelp: () => ({ openHelp }),
+  useOptionalHelp: () => ({ openHelp }),
 }))
 
 const hints: {

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import type { ActiveDamageEffect, CombatantState } from '@/lib/types';
 import { mergeActiveDamageEffects, removeActiveDamageEffects } from '@/lib/utils/combat';
 import { DAMAGE_TYPE_GROUPS, DAMAGE_EFFECT_PRESETS, DamageType } from '@/lib/constants';
@@ -146,6 +148,7 @@ export function DamageEffectsPanel({
           )}
           <div className="flex items-center gap-2 pt-1">
             <span className="text-xs text-gray-400">Custom:</span>
+            <HelpTip {...DM_HELP_TIPS.combatDamageEffects} />
             {(['resistance', 'immunity', 'vulnerability'] as const).map(kind => (
               selectedDamageType ? (
                 <button

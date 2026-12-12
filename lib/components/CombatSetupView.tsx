@@ -8,6 +8,8 @@ import { UseCombatReturn } from '@/lib/hooks/useCombat';
 import { filterAndSortEncounters } from '@/lib/utils/encounterFilter';
 import { resolveCharactersForCombat } from '@/lib/utils/partySelection';
 import { AuthUser } from '@/lib/hooks/useAuth';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 export interface CombatSetupViewProps {
   combat: UseCombatReturn;
@@ -98,7 +100,10 @@ export function CombatSetupView({ combat, user }: CombatSetupViewProps) {
               </p>
               
               <div className="mb-4">
-                <label className="block text-sm mb-2">Select Encounter (Optional)</label>
+                <div className="flex items-center gap-2 mb-2">
+                  <label className="block text-sm">Select Encounter (Optional)</label>
+                  <HelpTip {...DM_HELP_TIPS.combatEncounterScope} />
+                </div>
                 {combat.campaignId && encounters.length === 0 ? (
                   <div className="bg-gray-700 rounded p-3 text-sm text-gray-300">
                     <p>No encounters linked to this campaign.</p>
@@ -186,7 +191,10 @@ export function CombatSetupView({ combat, user }: CombatSetupViewProps) {
 
             {/* Option 2: Quick entry */}
             <div className="border border-blue-700 border-2 rounded-lg p-4 bg-blue-900 bg-opacity-20">
-              <h3 className="text-lg font-semibold mb-3 text-blue-300">Quick Entry</h3>
+              <div className="flex items-center gap-2 mb-3">
+                <h3 className="text-lg font-semibold text-blue-300">Quick Entry</h3>
+                <HelpTip {...DM_HELP_TIPS.combatQuickEntry} />
+              </div>
               <p className="text-gray-400 text-sm mb-4">
                 Add combatants on the fly during session
               </p>

@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { HELP_TIPS, type HelpAnchorId, type HelpTopicId } from '@/lib/help/topics';
-import { useHelp } from './helpContext';
+import { useOptionalHelp } from './helpContext';
 import { useHelpHints } from './useHelpHints';
 
 interface TipCopy {
@@ -42,12 +42,12 @@ const actionClass =
  */
 export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpTipProps<T>) {
   const { ready, showInlineHints, isDismissed, dismissTip } = useHelpHints();
-  const { openHelp } = useHelp();
+  const help = useOptionalHelp();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dismissingRef = useRef(false);
 
-  if (!ready || !showInlineHints || (tipId !== undefined && isDismissed(tipId))) return null;
+  if (!help || !ready || !showInlineHints || (tipId !== undefined && isDismissed(tipId))) return null;
 
   const copy: TipCopy = HELP_TIPS[topicId];
   const entry = anchor === undefined ? undefined : copy.anchors[anchor];
@@ -58,7 +58,7 @@ export function HelpTip<T extends HelpTopicId>({ topicId, anchor, tipId }: HelpT
     // Put focus back on the trigger first so the drawer restores it there when it closes.
     triggerRef.current?.focus();
     setOpen(false);
-    openHelp(topicId, anchor);
+    help.openHelp(topicId, anchor);
   };
 
   const dismiss = () => {

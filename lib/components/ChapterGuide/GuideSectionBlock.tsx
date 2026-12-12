@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChapterSection, ChapterSectionKind } from '@/lib/types';
 import { postSceneMessage } from '@/lib/utils/sceneMessages';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 export const DEFAULT_RESEND_COOLDOWN_MS = 2000;
 
@@ -12,6 +14,8 @@ interface GuideSectionBlockProps {
   campaignId: string;
   section: ChapterSection;
   resendCooldownMs?: number;
+  /** Render the one-per-guide "Push to players" help tip beside the push button. */
+  showPushHelpTip?: boolean;
 }
 
 const KIND_STYLES: Record<
@@ -48,10 +52,16 @@ const BUTTON_LABELS: Record<PushState, string> = {
 
 const DISABLED_STATES: ReadonlySet<PushState> = new Set(['sending', 'sent-cooldown']);
 
+/** True for section kinds that show a "Push to players" button. */
+export function isPushableSection(section: ChapterSection): boolean {
+  return KIND_STYLES[section.kind].pushable;
+}
+
 export function GuideSectionBlock({
   campaignId,
   section,
   resendCooldownMs = DEFAULT_RESEND_COOLDOWN_MS,
+  showPushHelpTip = false,
 }: GuideSectionBlockProps) {
   const [pushState, setPushState] = useState<PushState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -98,14 +108,17 @@ export function GuideSectionBlock({
           {section.title && <h3 className="text-base font-semibold text-white">{section.title}</h3>}
         </div>
         {style.pushable && (
-          <button
-            type="button"
-            onClick={handlePush}
-            disabled={DISABLED_STATES.has(pushState)}
-            className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
-          >
-            {BUTTON_LABELS[pushState]}
-          </button>
+          <div className="flex items-center gap-2">
+            {showPushHelpTip && <HelpTip {...DM_HELP_TIPS.guidePushToPlayers} />}
+            <button
+              type="button"
+              onClick={handlePush}
+              disabled={DISABLED_STATES.has(pushState)}
+              className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
+            >
+              {BUTTON_LABELS[pushState]}
+            </button>
+          </div>
         )}
       </div>
 

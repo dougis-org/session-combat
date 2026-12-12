@@ -4,6 +4,8 @@ import type { CombatantState } from '@/lib/types';
 import { DAMAGE_TYPE_GROUPS, DamageType } from '@/lib/constants';
 import { healthBarColor } from '@/lib/components/combatant-card/healthBarColor';
 import type { UseCombatantHpResult } from '@/lib/hooks/useCombatantHp';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 type HpControlsProps = Pick<
   UseCombatantHpResult,
@@ -105,6 +107,7 @@ export function HpControls({
       >
         Undo HP
       </button>
+      <HelpTip {...DM_HELP_TIPS.combatHpControls} />
     </div>
   );
 }

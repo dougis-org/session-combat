@@ -21,3 +21,8 @@ export function useHelp(): HelpContextValue {
   if (!ctx) throw new Error('useHelp must be used within a HelpProvider');
   return ctx;
 }
+
+/** Like `useHelp`, but returns null outside a HelpProvider (for isolated component trees). */
+export function useOptionalHelp(): HelpContextValue | null {
+  return useContext(HelpContext);
+}

@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import type { CombatantState, CreatureAbility } from '@/lib/types';
 import { useCharge, restoreCharge, restoreAllCharges } from '@/lib/utils/combat';
 
@@ -20,6 +22,7 @@ export function LairActionsSlot({ combatant, onUpdate, onNextTurn, isActive }: L
         <span>🏰</span>
         <span className="font-semibold text-purple-300">{combatant.name}</span>
         <span className="text-gray-500 text-xs ml-auto">Lair — Init {combatant.initiative}</span>
+        <HelpTip {...DM_HELP_TIPS.combatLairActions} />
       </div>
     );
   }
@@ -39,6 +42,7 @@ export function LairActionsSlot({ combatant, onUpdate, onNextTurn, isActive }: L
           <span>🏰</span>
           <h3 className="font-bold text-purple-300 text-sm">{combatant.name}</h3>
           <span className="text-xs text-gray-400 uppercase tracking-wide">Lair Actions</span>
+          <HelpTip {...DM_HELP_TIPS.combatLairActions} />
         </div>
         <div className="flex gap-2">
           <button
