@@ -21,7 +21,7 @@ anchors:
 
 1. Open the campaign and go to the **Members** tab.
 2. Type a username in **Search username**.
-3. Press invite on the matching player.
+3. Press **Invite** on the matching player under **Invite a Player**.
 
 ## Invite states
 

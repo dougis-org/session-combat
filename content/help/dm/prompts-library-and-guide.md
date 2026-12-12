@@ -43,7 +43,7 @@ Each section carries one label:
 
 ## Advance the chapter
 
-Mark a chapter as the **Current chapter** when the table moves on. Prompts and the guide follow it.
+Press **Make current chapter** on the next chapter in the Chapter Guide when the table moves on. Prompts and the guide follow the **Current chapter**.
 
 ## Push to players
 

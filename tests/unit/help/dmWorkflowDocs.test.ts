@@ -85,6 +85,15 @@ describe("anchors and content", () => {
     expect(a["force-end"].tip.toLowerCase()).toMatch(/stuck/);
   });
 
+  it.each(SLUGS)("declared anchors on %s are exported in HELP_TIPS", (slug) => {
+    const declared = Object.keys(bySlug(slug)!.anchors ?? {});
+    expect(declared.length).toBeGreaterThan(0);
+    const tips = HELP_TIPS[slug].anchors as Record<string, { tip: string }>;
+    for (const id of declared) {
+      expect(tips[id].tip.length).toBeLessThanOrEqual(260);
+    }
+  });
+
   it("T6 documents Phase 5 behaviours", () => {
     const body = (s: string) => bySlug(s)!.body;
     expect(body("dm/campaigns-and-parties")).toMatch(/DM Notes/);
@@ -96,7 +105,8 @@ describe("anchors and content", () => {
     const l = body("dm/running-live-sessions");
     expect(l).toMatch(/Force end \(recovery\)/);
     expect(l).toMatch(/Whisper/);
-    expect(l).toMatch(/header/i);
+    expect(l).toMatch(/Start Session/);
+    expect(l).toMatch(/End Session/);
   });
 
   it("T9 search finds DM guides", () => {

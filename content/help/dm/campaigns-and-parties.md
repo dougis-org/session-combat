@@ -31,11 +31,11 @@ Every new campaign gets a Main Party automatically. Add players and characters t
 
 - Chapters split the campaign into acts, in order.
 - One chapter is the **Current chapter**. The campaign card, the Chapter Guide and the Prompt Builder all read from it.
-- Advance the active chapter from the Chapter Guide when the table moves on.
+- Advance it with **Make current chapter** in the Chapter Guide, or **Mark as current chapter** in the campaign editor.
 
 ## Status lifecycle
 
-A campaign moves through four statuses: `planning`, `active`, `on-hold` and `completed`. Active campaigns show session shortcuts such as Guide on their cards.
+A campaign moves through four statuses: Planning, Active, On Hold and Completed. Active campaigns show session shortcuts such as Guide on their cards.
 
 ## DM Notes
 

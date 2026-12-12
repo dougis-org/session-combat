@@ -40,4 +40,4 @@ Keep this page open as a clipboard. Each step links to the full guide.
 
 - The **Guide** button on an active campaign card jumps straight to the Chapter Guide.
 - **Spells** in the nav bar opens the spell tools.
-- Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search help from anywhere.
+- Press <kbd>?</kbd> to open help from anywhere.

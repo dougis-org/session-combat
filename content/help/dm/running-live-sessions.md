@@ -19,7 +19,7 @@ anchors:
 
 ## Start and end a session
 
-One **Session** control sits in the campaign header. Press it to start a session and again to end it.
+The campaign header holds one session control. Press **Start Session** to begin and **End Session** to finish.
 
 An active session unlocks chat sending and dice rolls for the table.
 
@@ -32,7 +32,7 @@ Use the scene composer to push an image to players. It accepts JPEG, PNG, WebP a
 Pick a recipient mode before you send:
 
 - **Group** goes to everyone.
-- **DM-Only** stays with you.
+- **DM-only** stays with you.
 - **Whisper** goes to one player. Your recipient choice persists between messages.
 
 ## Force end (recovery)
