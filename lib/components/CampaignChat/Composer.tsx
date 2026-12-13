@@ -2,6 +2,7 @@
 
 import type { MessageVisibility } from '@/lib/types'
 import { resolveUsername, type EnrichedMember } from './ChatFeed'
+import { HelpTip } from '@/lib/components/help/HelpTip'
 
 export const MENTION_LISTBOX_ID = 'campaign-chat-mention-listbox'
 export const mentionOptionId = (userId: string) => `campaign-chat-mention-${userId}`
@@ -94,6 +95,7 @@ export function ChatComposer({
           <option value="dm-only">DM-only</option>
           <option value="direct">Whisper</option>
         </select>
+        <HelpTip topicId="shared/campaign-chat-and-dice" anchor="visibility" />
         {visibility.scope === 'direct' && recipientId && (
           <span data-testid="whisper-recipient" className="inline-flex items-center gap-1 text-xs text-yellow-400 bg-gray-700 rounded px-1.5 py-0.5">
             → @{resolveUsername(members, recipientId)}

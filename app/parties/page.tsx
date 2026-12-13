@@ -7,6 +7,7 @@ import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, LoadingState, FormField, EditorShell, textInputClass } from '@/lib/components/ui';
 import { Party, Character, Campaign, CHARACTER_TYPE_ORDER, CHARACTER_TYPE_LABELS, getCharacterType, SharedCharacterEntry } from '@/lib/types';
 import { CharacterMiniSummary } from '@/lib/components/CharacterMiniSummary';
+import { EmptyStateGuide } from '@/lib/components/help/EmptyStateGuide';
 
 function PartiesContent() {
   const { confirm, dialog } = useConfirmDialog();
@@ -178,8 +179,21 @@ function PartiesContent() {
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
             {parties.length === 0 ? (
-              <div className="col-span-full text-center py-8 text-gray-400">
-                No parties yet. Create one to get started!
+              <div className="col-span-full">
+                <EmptyStateGuide
+                  title="No parties yet"
+                  body="Parties filter Combat Setup to the characters you pick, and link to a campaign so its players can be assigned."
+                  cta={
+                    <button
+                      type="button"
+                      onClick={addParty}
+                      className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded"
+                    >
+                      Create your first party
+                    </button>
+                  }
+                  topicId="dm/campaigns-and-parties"
+                />
               </div>
             ) : (
               parties.map(party => {

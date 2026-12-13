@@ -13,6 +13,7 @@ import { useRollSubmission } from '@/lib/dice/useRollSubmission'
 import { useDiceFabPreferences } from '@/lib/dice/useDiceFabPreferences'
 import { useDiceAnimation } from '@/lib/dice/useDiceAnimation'
 import { usePreferences } from '@/lib/preferences/usePreferences'
+import { HelpTip } from '@/lib/components/help/HelpTip'
 
 type SendState = 'idle' | 'pending' | 'sent' | 'failed'
 
@@ -157,7 +158,10 @@ export function GlobalDiceFab() {
             tabIndex={-1}
             className="absolute bottom-4 left-4 bg-gray-800 border border-gray-700 rounded-lg shadow-xl p-4 w-72 flex flex-col gap-3 outline-none"
           >
-            <p id="global-dice-fab-heading" className="text-sm font-semibold text-white">Roll dice</p>
+            <div className="flex items-center gap-2">
+              <p id="global-dice-fab-heading" className="text-sm font-semibold text-white">Roll dice</p>
+              <HelpTip topicId="shared/campaign-chat-and-dice" anchor="dice-fab" />
+            </div>
             <div className="flex flex-wrap gap-1 items-center">
               {DIE_SIDES.map(sides => (
                 <DiePoolButton

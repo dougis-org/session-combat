@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MockFetchResponse } from '@/tests/unit/helpers/mockFetchResponse';
 import { CampaignsContent } from '@/app/campaigns/page';
@@ -525,3 +525,116 @@ describe('Campaign Catalog UI', () => {
   });
 });
 
+
+describe('Onboarding checklists on /campaigns', () => {
+  const ACTIVE_DM = { ...MOCK_CAMPAIGN, id: 'dm-1', status: 'active' as const };
+  const PLAYER_CAMPAIGN = {
+    ...MOCK_CAMPAIGN,
+    id: 'pl-1',
+    name: 'Player Campaign',
+    memberRole: 'player',
+    memberStatus: 'active',
+  };
+  const INVITED_CAMPAIGN = { ...PLAYER_CAMPAIGN, id: 'inv-1', name: 'Invited Campaign', memberStatus: 'invited' };
+
+  function setupData(data: {
+    campaigns?: unknown[];
+    parties?: unknown[];
+    characters?: unknown[];
+    session?: unknown | null;
+  }) {
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = input.toString();
+      if (url === '/api/campaigns') return jsonResponse(data.campaigns ?? []);
+      if (url === '/api/campaigns/global') return jsonResponse([]);
+      if (url === '/api/parties') return jsonResponse(data.parties ?? []);
+      if (url === '/api/characters') return jsonResponse(data.characters ?? []);
+      if (/^\/api\/campaigns\/[^/]+\/sessions\?limit=1$/.test(url)) {
+        return jsonResponse(data.session ? [data.session] : []);
+      }
+      return jsonResponse({ error: 'not found' }, 404);
+    }) as typeof fetch;
+  }
+
+  const calledUrls = () => (global.fetch as jest.Mock).mock.calls.map((c) => String(c[0]));
+  const DM_TITLE = 'DM First-Session Checklist';
+  const PLAYER_TITLE = 'Player Join & Play Checklist';
+  const stepBadge = (region: HTMLElement, label: string) =>
+    within(region)
+      .getAllByRole('listitem')
+      .find((li) => li.textContent?.includes(label))!;
+
+  it('TC-06: DM checklist shows 5 steps, auto-checks from live data, adds no fetches', async () => {
+    setupData({
+      campaigns: [ACTIVE_DM],
+      parties: [{ id: 'p1', name: 'Party', campaignId: 'dm-1', members: [] }],
+      session: { id: 's1', sessionNumber: 1, datePlayed: new Date().toISOString() },
+    });
+    renderPage();
+    const region = await screen.findByRole('region', { name: DM_TITLE });
+    expect(within(region).getAllByRole('listitem')).toHaveLength(5);
+    await waitFor(() =>
+      expect(within(stepBadge(region, 'Start Session')).getByText('Complete')).toBeInTheDocument(),
+    );
+    expect(within(stepBadge(region, 'Create or Copy Campaign')).getByText('Complete')).toBeInTheDocument();
+    expect(within(stepBadge(region, 'Invite Players or Link Party')).getByText('Complete')).toBeInTheDocument();
+    expect(within(stepBadge(region, 'Add or Link Encounter')).getByText('To do')).toBeInTheDocument();
+    expect(within(stepBadge(region, 'Run Combat')).getByText('To do')).toBeInTheDocument();
+    expect(within(region).getByRole('link', { name: 'Add or Link Encounter' })).toHaveAttribute(
+      'href',
+      '/campaigns/dm-1/encounters',
+    );
+    expect(within(region).getByRole('link', { name: 'Run Combat' })).toHaveAttribute(
+      'href',
+      '/campaigns/dm-1/combat',
+    );
+    expect([...new Set(calledUrls())].sort()).toEqual(
+      [
+        '/api/campaigns',
+        '/api/campaigns/dm-1/sessions?limit=1',
+        '/api/campaigns/global',
+        '/api/characters',
+        '/api/parties',
+      ].sort(),
+    );
+    expect(screen.queryByRole('region', { name: PLAYER_TITLE })).not.toBeInTheDocument();
+  });
+
+  it('DM checklist shows for a brand-new user with nothing yet', async () => {
+    setupData({});
+    renderPage();
+    const region = await screen.findByRole('region', { name: DM_TITLE });
+    expect(within(region).getByRole('link', { name: 'Run Combat' })).toHaveAttribute('href', '/combat');
+    expect(within(stepBadge(region, 'Create or Copy Campaign')).getByText('To do')).toBeInTheDocument();
+  });
+
+  it('TC-07: a pure player does not see the DM checklist', async () => {
+    setupData({ campaigns: [PLAYER_CAMPAIGN] });
+    renderPage();
+    await screen.findByRole('region', { name: PLAYER_TITLE });
+    expect(screen.queryByRole('region', { name: DM_TITLE })).not.toBeInTheDocument();
+  });
+
+  it('TC-08: player checklist auto-checks character and invite, leaves assign/chat actionable', async () => {
+    setupData({ campaigns: [PLAYER_CAMPAIGN], characters: [{ id: 'c1', name: 'Hero' }] });
+    renderPage();
+    const region = await screen.findByRole('region', { name: PLAYER_TITLE });
+    expect(within(region).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(stepBadge(region, 'Create or Import Character')).getByText('Complete')).toBeInTheDocument();
+    expect(within(stepBadge(region, 'Accept Invite')).getByText('Complete')).toBeInTheDocument();
+    const assign = stepBadge(region, 'Assign Character to Party');
+    expect(within(assign).getByText('To do')).toBeInTheDocument();
+    expect(within(assign).getByRole('link')).toHaveAttribute('href', '/campaigns/pl-1');
+    const chat = stepBadge(region, 'Join Live Session Chat');
+    expect(within(chat).getByText('To do')).toBeInTheDocument();
+    expect(within(chat).getByRole('link')).toHaveAttribute('href', '/campaigns/pl-1');
+  });
+
+  it('player checklist shows for an invited-only user with unchecked invite step', async () => {
+    setupData({ campaigns: [INVITED_CAMPAIGN] });
+    renderPage();
+    const region = await screen.findByRole('region', { name: PLAYER_TITLE });
+    expect(within(stepBadge(region, 'Accept Invite')).getByText('To do')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: DM_TITLE })).not.toBeInTheDocument();
+  });
+});
