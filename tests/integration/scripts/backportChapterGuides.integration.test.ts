@@ -143,9 +143,9 @@ describe("backportChapterGuides integration (#855)", () => {
     const userOwnedTplId = `tpl-user-${randomUUID()}`;
     const invalidTplId = `tpl-invalid-${randomUUID()}`;
 
-    const secretSectionText = "TOP_SECRET_GUIDE_PROSE_NEVER_PRINT";
-    const campaignSecretName = "SECRET_CAMPAIGN_TITLE_NEVER_PRINT";
-    const chapterSecretTitle = "Chapter One Secret";
+    const privateSectionText = "PRIVATE_GUIDE_PROSE_NEVER_PRINT";
+    const sampleCampaignTitle = "PRIVATE_CAMPAIGN_TITLE_NEVER_PRINT";
+    const sampleChapterTitle = "Chapter One Private";
 
     await seedTemplate({
       id: tplId,
@@ -157,9 +157,9 @@ describe("backportChapterGuides integration (#855)", () => {
         {
           id: randomUUID(),
           order: 1,
-          title: chapterSecretTitle,
+          title: sampleChapterTitle,
           sections: [
-            { id: "sec-1", kind: "read-aloud", title: "Opening", text: secretSectionText },
+            { id: "sec-1", kind: "read-aloud", title: "Opening", text: privateSectionText },
             { id: "sec-2", kind: "dm-notes", text: "DM note" },
           ],
         },
@@ -224,7 +224,7 @@ describe("backportChapterGuides integration (#855)", () => {
       overrides: Partial<Campaign> & { id: string; chapters: Campaign["chapters"] },
     ): Campaign => ({
       userId: dmUserId,
-      name: campaignSecretName,
+      name: sampleCampaignTitle,
       moduleName: "MOD",
       partyIds: [],
       status: "active",
@@ -256,7 +256,7 @@ describe("backportChapterGuides integration (#855)", () => {
         id: exactId,
         templateId: tplId,
         chapters: [
-          { id: exactCh1Id, order: 1, title: `  ${chapterSecretTitle}  ` },
+          { id: exactCh1Id, order: 1, title: `  ${sampleChapterTitle}  ` },
           { id: exactCh2Id, order: 2, title: "Chapter Two Unsectioned" },
         ],
       }),
@@ -266,7 +266,7 @@ describe("backportChapterGuides integration (#855)", () => {
         id: exactSecondId,
         templateId: tplId,
         chapters: [
-          { id: exactSecondCh1Id, order: 1, title: chapterSecretTitle },
+          { id: exactSecondCh1Id, order: 1, title: sampleChapterTitle },
           { id: randomUUID(), order: 2, title: "Chapter Two Unsectioned" },
         ],
       }),
@@ -277,7 +277,7 @@ describe("backportChapterGuides integration (#855)", () => {
         templateId: tplId,
         chapters: [
           { id: randomUUID(), order: 1, title: "Chapter Two Unsectioned" },
-          { id: randomUUID(), order: 2, title: chapterSecretTitle },
+          { id: randomUUID(), order: 2, title: sampleChapterTitle },
         ],
       }),
     );
@@ -295,7 +295,7 @@ describe("backportChapterGuides integration (#855)", () => {
       mkCampaign({
         id: deletedId,
         templateId: tplId,
-        chapters: [{ id: randomUUID(), order: 1, title: chapterSecretTitle }],
+        chapters: [{ id: randomUUID(), order: 1, title: sampleChapterTitle }],
       }),
     );
     await seedCampaign(
@@ -303,7 +303,7 @@ describe("backportChapterGuides integration (#855)", () => {
         id: extraId,
         templateId: tplId,
         chapters: [
-          { id: randomUUID(), order: 1, title: chapterSecretTitle },
+          { id: randomUUID(), order: 1, title: sampleChapterTitle },
           { id: randomUUID(), order: 2, title: "Chapter Two Unsectioned" },
           { id: randomUUID(), order: 3, title: "Bonus Chapter" },
         ],
@@ -314,7 +314,7 @@ describe("backportChapterGuides integration (#855)", () => {
         id: existingGuideId,
         templateId: tplId,
         chapters: [
-          { id: existingGuideCh1, order: 1, title: chapterSecretTitle },
+          { id: existingGuideCh1, order: 1, title: sampleChapterTitle },
           { id: randomUUID(), order: 2, title: "Chapter Two Unsectioned" },
         ],
       }),
@@ -415,7 +415,7 @@ describe("backportChapterGuides integration (#855)", () => {
       {
         chapterId: exactCh1Id,
         sections: [
-          { id: "sec-1", kind: "read-aloud", title: "Opening", text: secretSectionText },
+          { id: "sec-1", kind: "read-aloud", title: "Opening", text: privateSectionText },
           { id: "sec-2", kind: "dm-notes", text: "DM note" },
         ],
       },
@@ -463,7 +463,7 @@ describe("backportChapterGuides integration (#855)", () => {
         id: raceId,
         templateId: tplId,
         chapters: [
-          { id: raceCh1, order: 1, title: chapterSecretTitle },
+          { id: raceCh1, order: 1, title: sampleChapterTitle },
           { id: randomUUID(), order: 2, title: "Chapter Two Unsectioned" },
         ],
       }),

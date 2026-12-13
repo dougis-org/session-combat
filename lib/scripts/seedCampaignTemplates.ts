@@ -16,6 +16,10 @@ import {
 import { vecnaChapters } from "../data/vecnaChapters";
 import { cosChapters } from "../data/chapters/curse-of-strahd";
 import { toaChapters } from "../data/chapters/tomb-of-annihilation";
+import { lmopChapters } from "../data/chapters/lost-mine-of-phandelver";
+import { rotrChapters } from "../data/chapters/rise-of-the-runelords";
+import { wdhChapters } from "../data/chapters/waterdeep-dragon-heist";
+import { sktChapters } from "../data/chapters/storm-kings-thunder";
 
 const now = new Date();
 
@@ -3527,12 +3531,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Lost Mine of Phandelver",
     "LMoP",
     "An introductory adventure set in the Forgotten Realms. Heroes escort a wagon to Phandalin and uncover a conspiracy involving the lost Wave Echo Cave.",
-    [
-      { title: "Goblin Arrows", order: 1, levelRange: "1-2", location: "Triboar Trail" },
-      { title: "Phandalin", order: 2, levelRange: "2-3", location: "Phandalin" },
-      { title: "The Spider's Web", order: 3, levelRange: "3-4", location: "Sword Coast Frontier" },
-      { title: "Wave Echo Cave", order: 4, levelRange: "4-5", location: "Wave Echo Cave" },
-    ],
+    lmopChapters(),
     lmopEncounters()
   ),
 
@@ -3540,14 +3539,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Rise of the Runelords",
     "RotR",
     "An ancient Thassilonian evil stirs beneath Varisia. Heroes defend the frontier town of Sandpoint and unravel a conspiracy reaching back ten thousand years.",
-    [
-      { title: "Burnt Offerings", order: 1, levelRange: "1-4", location: "Sandpoint, Thistletop" },
-      { title: "The Skinsaw Murders", order: 2, levelRange: "5-7", location: "Sandpoint, Foxglove Manor, Magnimar" },
-      { title: "The Hook Mountain Massacre", order: 3, levelRange: "8-10", location: "Fort Rannick, Hook Mountain" },
-      { title: "Fortress of the Stone Giants", order: 4, levelRange: "11-13", location: "Sandpoint, Jorgenfist" },
-      { title: "Sins of the Saviors", order: 5, levelRange: "13-15", location: "Runeforge" },
-      { title: "The Spires of Xin-Shalast", order: 6, levelRange: "15-17", location: "Xin-Shalast, Pinnacle of Avarice" },
-    ],
+    rotrChapters(),
     runelordsEncounters()
   ),
 
@@ -3555,17 +3547,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Waterdeep: Dragon Heist",
     "WDH",
     "An urban treasure hunt through the City of Splendors. Heroes search for half a million gold dragons while navigating warring criminal factions.",
-    [
-      { title: "A Friend in Need", order: 1, levelRange: "1-2", location: "Yawning Portal, Waterdeep" },
-      { title: "Trollskull Alley", order: 2, levelRange: "2-3", location: "North Ward, Waterdeep" },
-      { title: "Fireball", order: 3, levelRange: "3-4", location: "Trollskull Alley" },
-      { title: "Dragon Season", order: 4, levelRange: "4-5", location: "Waterdeep" },
-      { title: "Spring: The Zhentarim Villain", order: 5, levelRange: "4-5", location: "Waterdeep" },
-      { title: "Summer: The Xanathar Villain", order: 6, levelRange: "4-5", location: "Waterdeep" },
-      { title: "Autumn: The Cassalanters Villain", order: 7, levelRange: "4-5", location: "Waterdeep" },
-      { title: "Winter: Jarlaxle's Villain", order: 8, levelRange: "4-5", location: "Waterdeep" },
-      { title: "Volo's Waterdeep Enchiridion", order: 9, levelRange: "5", location: "Waterdeep" },
-    ],
+    wdhChapters(),
     wdhEncounters()
   ),
 
@@ -3573,18 +3555,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Storm King's Thunder",
     "SKT",
     "The giant lords have abandoned their ancient ordning and chaos erupts across the Savage Frontier. Heroes must end the giant threat and restore order.",
-    [
-      { title: "A Great Upheaval", order: 1, levelRange: "1-5", location: "Nightstone, Sword Coast Frontier" },
-      { title: "Rumblings", order: 2, levelRange: "5-6", location: "Sword Coast Frontier" },
-      { title: "The Savage Frontier", order: 3, levelRange: "6-7", location: "Sword Coast North" },
-      { title: "The Herald of Doom", order: 4, levelRange: "7-8", location: "Blistercoil" },
-      { title: "Den of the Hill Giants", order: 5, levelRange: "8-9", location: "Grudd Haug" },
-      { title: "Glacial Rift of the Frost Giants", order: 6, levelRange: "9", location: "Ice Road" },
-      { title: "Forge of the Fire Giants", order: 7, levelRange: "9-10", location: "Ironslag" },
-      { title: "Maelstrom", order: 8, levelRange: "10-11", location: "Maelstrom, Trackless Sea" },
-      { title: "Citadel Felbarr", order: 9, levelRange: "10-11", location: "Citadel Felbarr" },
-      { title: "Hold of the Storm Giant King", order: 10, levelRange: "11", location: "Maelstrom" },
-    ],
+    sktChapters(),
     sktEncounters()
   ),
 

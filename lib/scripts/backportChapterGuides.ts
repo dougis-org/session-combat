@@ -81,29 +81,33 @@ export interface Report {
 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { apply: false, json: false, help: false };
+  const flags: Record<string, () => void> = {
+    "--apply": () => { args.apply = true; },
+    "--json": () => { args.json = true; },
+    "--help": () => { args.help = true; },
+    "-h": () => { args.help = true; },
+  };
   for (let i = 0; i < argv.length; i++) {
-    const token = argv[i];
-    if (token === "--apply") {
-      args.apply = true;
-    } else if (token === "--json") {
-      args.json = true;
-    } else if (token === "--help" || token === "-h") {
-      args.help = true;
-    } else if (token === "--campaign") {
+    const arg = argv[i];
+    const handler = flags[arg];
+    if (handler) {
+      handler();
+      continue;
+    }
+    if (arg === "--campaign") {
       if (args.campaignId !== undefined) {
         throw new UsageError("--campaign may only be specified once");
       }
-      const next = argv[i + 1];
+      const next = argv[++i];
       if (!next || next.startsWith("-")) {
         throw new UsageError("--campaign requires a <campaignId> value");
       }
       args.campaignId = next;
-      i++;
-    } else if (token.startsWith("-")) {
-      throw new UsageError(`Unknown option: ${token}`);
-    } else {
-      throw new UsageError(`Unexpected positional argument: ${token}`);
+      continue;
     }
+    throw new UsageError(
+      arg.startsWith("-") ? `Unknown option: ${arg}` : `Unexpected positional argument: ${arg}`,
+    );
   }
   return args;
 }
@@ -163,13 +167,12 @@ export async function runBackport(opts: {
     const campaignId = campaign.id;
 
     try {
-      if (!campaign.templateId || campaign.templateId.trim() === "") {
+      if (!campaign.templateId?.trim()) {
         report.skipped.push({ campaignId, reason: "no-template" });
         continue;
       }
 
-      const existingGuide = await loadCampaignGuide(campaignId);
-      if (existingGuide !== null) {
+      if ((await loadCampaignGuide(campaignId)) !== null) {
         report.skipped.push({ campaignId, reason: "guide-exists" });
         continue;
       }
@@ -180,10 +183,7 @@ export async function runBackport(opts: {
         continue;
       }
 
-      const hasSections = template.chapters.some(
-        (ch) => Array.isArray(ch.sections) && ch.sections.length > 0,
-      );
-      if (!hasSections) {
+      if (!template.chapters.some((ch) => (ch.sections?.length ?? 0) > 0)) {
         report.skipped.push({ campaignId, reason: "template-no-sections" });
         continue;
       }
@@ -205,18 +205,12 @@ export async function runBackport(opts: {
         throw err;
       }
 
-      if (opts.apply) {
-        const created = await createCampaignGuideIfAbsent(guide);
-        if (!created) {
-          report.skipped.push({ campaignId, reason: "guide-exists" });
-          continue;
-        }
+      if (opts.apply && !(await createCampaignGuideIfAbsent(guide))) {
+        report.skipped.push({ campaignId, reason: "guide-exists" });
+        continue;
       }
 
-      const sectionCount = guide.chapters.reduce(
-        (sum, ch) => sum + ch.sections.length,
-        0,
-      );
+      const sectionCount = guide.chapters.reduce((sum, ch) => sum + ch.sections.length, 0);
       report.backported.push({
         campaignId,
         chapters: guide.chapters.length,
@@ -241,36 +235,29 @@ export async function runBackport(opts: {
 }
 
 export function formatReport(report: Report): string {
-  const lines: string[] = [];
-  if (report.mode === "dry-run") {
-    lines.push("Mode: dry-run (nothing written; pass --apply to write)");
-  } else {
-    lines.push("Mode: apply");
-  }
-
-  const actionLabel = report.mode === "apply" ? "created " : "backport";
-  for (const entry of report.backported) {
-    lines.push(
-      `${actionLabel} ${entry.campaignId} chapters=${entry.chapters} sections=${entry.sections}`,
-    );
-  }
-  for (const entry of report.skipped) {
-    lines.push(`skip     ${entry.campaignId} reason=${entry.reason}`);
-  }
-  for (const entry of report.failed) {
-    lines.push(`FAILED   ${entry.campaignId} error=${entry.error}`);
-  }
+  const modeLine =
+    report.mode === "dry-run"
+      ? "Mode: dry-run (nothing written; pass --apply to write)"
+      : "Mode: apply";
+  const label = report.mode === "apply" ? "created " : "backport";
+  const lines: string[] = [
+    modeLine,
+    ...report.backported.map(
+      (e) => `${label} ${e.campaignId} chapters=${e.chapters} sections=${e.sections}`,
+    ),
+    ...report.skipped.map((e) => `skip     ${e.campaignId} reason=${e.reason}`),
+    ...report.failed.map((e) => `FAILED   ${e.campaignId} error=${e.error}`),
+  ];
 
   const reasonCounts = new Map<SkipReason, number>();
-  for (const s of report.skipped) {
-    reasonCounts.set(s.reason, (reasonCounts.get(s.reason) ?? 0) + 1);
-  }
-  const breakdown =
-    reasonCounts.size > 0
-      ? ` (${Array.from(reasonCounts.entries())
-          .map(([r, c]) => `${r}=${c}`)
-          .join(", ")})`
-      : "";
+  report.skipped.forEach((s) =>
+    reasonCounts.set(s.reason, (reasonCounts.get(s.reason) ?? 0) + 1),
+  );
+  const breakdown = reasonCounts.size
+    ? ` (${Array.from(reasonCounts.entries())
+        .map(([r, c]) => `${r}=${c}`)
+        .join(", ")})`
+    : "";
 
   lines.push(
     `Summary: scanned=${report.scanned} backported=${report.backported.length} skipped=${report.skipped.length}${breakdown} failed=${report.failed.length}`,
@@ -284,28 +271,18 @@ export async function runCli(
   io: CliIo = defaultIo,
 ): Promise<number> {
   let args: CliArgs;
-  try {
-    args = parseArgs(argv);
-  } catch (error) {
-    if (error instanceof UsageError) {
-      io.err(`${error.message}\n${USAGE}`);
-      return 1;
-    }
-    throw error;
-  }
-
-  if (args.help) {
-    io.out(HELP);
-    return 0;
-  }
-
   let mongoEnv: { uri: string; db: string };
   try {
+    args = parseArgs(argv);
+    if (args.help) {
+      io.out(HELP);
+      return 0;
+    }
     mongoEnv = requireMongoEnv(env);
     applyDnsServers(env);
   } catch (error) {
     if (error instanceof UsageError) {
-      io.err(error.message);
+      io.err(argv.length ? `${error.message}\n${USAGE}` : error.message);
       return 1;
     }
     throw error;
@@ -322,16 +299,9 @@ export async function runCli(
     campaignId: args.campaignId,
   });
 
-  if (args.json) {
-    io.out(JSON.stringify(report, null, 2));
-  } else {
-    io.out(formatReport(report));
-  }
-
-  const hasUnknownCampaign = report.skipped.some(
-    (s) => s.reason === "campaign-not-found",
-  );
-  return report.failed.length > 0 || hasUnknownCampaign ? 1 : 0;
+  io.out(args.json ? JSON.stringify(report, null, 2) : formatReport(report));
+  const hasUnknown = report.skipped.some((s) => s.reason === "campaign-not-found");
+  return report.failed.length > 0 || hasUnknown ? 1 : 0;
 }
 
 /* istanbul ignore next */

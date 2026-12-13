@@ -38,41 +38,28 @@ export function normalizeTitle(title: string): string {
 
 function indexByKey(
   chapters: ChapterKey[],
-): { ok: true; byOrder: Map<number, Map<string, ChapterKey>> } | { ok: false; reason: "duplicate-key" } {
-  const byOrder = new Map<number, Map<string, ChapterKey>>();
+): Map<string, ChapterKey> | null {
+  const map = new Map<string, ChapterKey>();
   for (const ch of chapters) {
-    const normTitle = normalizeTitle(ch.title);
-    let byTitle = byOrder.get(ch.order);
-    if (!byTitle) {
-      byTitle = new Map<string, ChapterKey>();
-      byOrder.set(ch.order, byTitle);
-    }
-    if (byTitle.has(normTitle)) {
-      return { ok: false, reason: "duplicate-key" };
-    }
-    byTitle.set(normTitle, ch);
+    const key = `${ch.order}\0${normalizeTitle(ch.title)}`;
+    if (map.has(key)) return null;
+    map.set(key, ch);
   }
-  return { ok: true, byOrder };
+  return map;
 }
 
 function tryPairWithOffset(
   templateChapters: ChapterKey[],
-  cmpByOrder: Map<number, Map<string, ChapterKey>>,
+  cmpIndex: Map<string, ChapterKey>,
   orderOffset: number,
 ): ChapterPair[] | null {
   const pairs: ChapterPair[] = [];
   for (const tpl of templateChapters) {
     if (Number.isNaN(tpl.order)) return null;
-    const expectedCampaignOrder = tpl.order - orderOffset;
-    const normTitle = normalizeTitle(tpl.title);
-    const match = cmpByOrder.get(expectedCampaignOrder)?.get(normTitle);
-    if (!match || match.order !== expectedCampaignOrder) {
-      return null;
-    }
-    pairs.push({
-      templateChapterId: tpl.id,
-      campaignChapterId: match.id,
-    });
+    const expectedOrder = tpl.order - orderOffset;
+    const match = cmpIndex.get(`${expectedOrder}\0${normalizeTitle(tpl.title)}`);
+    if (!match) return null;
+    pairs.push({ templateChapterId: tpl.id, campaignChapterId: match.id });
   }
   return pairs;
 }
@@ -88,27 +75,16 @@ export function matchChapters(
   campaignChapters: ChapterKey[],
 ): MatchResult {
   const tplIndex = indexByKey(templateChapters);
-  if (!tplIndex.ok) return tplIndex;
-
   const cmpIndex = indexByKey(campaignChapters);
-  if (!cmpIndex.ok) return cmpIndex;
-
+  if (!tplIndex || !cmpIndex) return { ok: false, reason: "duplicate-key" };
   if (templateChapters.length !== campaignChapters.length) {
     return { ok: false, reason: "count-differs" };
   }
 
-  const exactPairs = tryPairWithOffset(templateChapters, cmpIndex.byOrder, 0);
-  if (exactPairs) {
-    return { ok: true, pairs: exactPairs };
-  }
-
-  // Handle campaigns re-indexed 0..N-1 against 1..N seeded templates
-  const zeroIndexedPairs = tryPairWithOffset(templateChapters, cmpIndex.byOrder, 1);
-  if (zeroIndexedPairs) {
-    return { ok: true, pairs: zeroIndexedPairs };
-  }
-
-  return { ok: false, reason: "no-match" };
+  const pairs =
+    tryPairWithOffset(templateChapters, cmpIndex, 0) ??
+    tryPairWithOffset(templateChapters, cmpIndex, 1);
+  return pairs ? { ok: true, pairs } : { ok: false, reason: "no-match" };
 }
 
 /** Deterministic guide id for backported guides (used for safe rollback). */

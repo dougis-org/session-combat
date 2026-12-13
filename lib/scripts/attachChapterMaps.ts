@@ -36,11 +36,11 @@ interface CliArgs {
 export function parseAttachArgs(argv: string[]): CliArgs {
   const args: CliArgs = { apply: false, help: false };
   const positional: string[] = [];
-  for (const token of argv) {
-    if (token === "--apply") args.apply = true;
-    else if (token === "--help" || token === "-h") args.help = true;
-    else if (token.startsWith("-")) throw new UsageError(`Unknown option: ${token}`);
-    else positional.push(token);
+  for (const arg of argv) {
+    if (arg === "--apply") args.apply = true;
+    else if (arg === "--help" || arg === "-h") args.help = true;
+    else if (arg.startsWith("-")) throw new UsageError(`Unknown option: ${arg}`);
+    else positional.push(arg);
   }
   if (args.help) return args;
   if (positional.length !== 2) {
@@ -63,28 +63,18 @@ export async function runAttachCli(
   io: CliIo = defaultIo,
 ): Promise<number> {
   let args: CliArgs;
-  try {
-    args = parseAttachArgs(argv);
-  } catch (error) {
-    if (error instanceof UsageError) {
-      io.err(`${error.message}\n${USAGE}`);
-      return 1;
-    }
-    throw error;
-  }
-
-  if (args.help) {
-    io.out(HELP);
-    return 0;
-  }
-
   let mongoEnv: { uri: string; db: string };
   try {
+    args = parseAttachArgs(argv);
+    if (args.help) {
+      io.out(HELP);
+      return 0;
+    }
     mongoEnv = requireMongoEnv(env);
     applyDnsServers(env);
   } catch (error) {
     if (error instanceof UsageError) {
-      io.err(error.message);
+      io.err(`${error.message}\n${USAGE}`);
       return 1;
     }
     throw error;
@@ -106,29 +96,29 @@ export async function runAttachCli(
     return 1;
   }
 
+  const urlPrefix = `/${relFromPublic.split(path.sep).join("/")}`;
   const mapsByChapterNum = new Map<number, Array<{ file: string; title: string; imageUrl: string }>>();
   for (const file of entries) {
     const match = MAP_FILE_RE.exec(file);
     if (!match) continue;
     const chNum = Number.parseInt(match[1], 10);
-    const title = `Map: ${formatMapTitle(match[3])}`;
-    const urlPath = `/${relFromPublic.split(path.sep).join("/")}/${encodeURIComponent(file)}`;
     const list = mapsByChapterNum.get(chNum) ?? [];
-    list.push({ file, title, imageUrl: urlPath });
+    list.push({
+      file,
+      title: `Map: ${formatMapTitle(match[3])}`,
+      imageUrl: `${urlPrefix}/${encodeURIComponent(file)}`,
+    });
     mapsByChapterNum.set(chNum, list);
   }
 
   printTarget(io, mongoEnv.uri, mongoEnv.db);
-  io.out(
-    args.apply
-      ? "Mode: apply"
-      : "Mode: dry-run (nothing written; pass --apply to write)",
-  );
+  io.out(args.apply ? "Mode: apply" : "Mode: dry-run (nothing written; pass --apply to write)");
 
   const db = await getDatabase();
+  const campaignId = String(args.campaignId ?? "").trim();
   const campaign = await db
     .collection<Campaign>("campaigns")
-    .findOne({ id: args.campaignId! });
+    .findOne({ id: { $eq: campaignId } });
   if (!campaign) {
     io.err(`Campaign not found: ${args.campaignId}`);
     return 1;
@@ -145,11 +135,9 @@ export async function runAttachCli(
     const chapter = sortedChapters[i];
     const chNum = i + 1;
     const maps = mapsByChapterNum.get(chNum);
-    if (!maps || maps.length === 0) continue;
+    if (!maps?.length) continue;
 
-    const currentSections = guideByChapterId.get(chapter.id) ?? [];
-    const nextSections: ChapterSection[] = [...currentSections];
-
+    const nextSections: ChapterSection[] = [...(guideByChapterId.get(chapter.id) ?? [])];
     for (const map of maps) {
       const sectionId = `local-map-ch${chNum}-${map.file.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
       const newSection: ChapterSection = {
@@ -160,11 +148,8 @@ export async function runAttachCli(
         imageUrl: map.imageUrl,
       };
       const existingIdx = nextSections.findIndex((s) => s.id === sectionId);
-      if (existingIdx >= 0) {
-        nextSections[existingIdx] = newSection;
-      } else {
-        nextSections.push(newSection);
-      }
+      if (existingIdx >= 0) nextSections[existingIdx] = newSection;
+      else nextSections.push(newSection);
       attachedCount++;
       io.out(`  ${args.apply ? "attached" : "plan    "} ch${chNum} (${chapter.id}) -> ${map.imageUrl}`);
     }

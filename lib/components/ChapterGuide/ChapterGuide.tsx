@@ -144,21 +144,27 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         method: 'POST',
         body: formData,
       });
-      if (!uploadRes.ok) {
-        const data = (await uploadRes.json().catch(() => ({}))) as { error?: string };
-        setUploadError(data.error ?? 'Failed to upload map image.');
+      const uploadBody = (await uploadRes.json().catch(() => ({}))) as {
+        attachmentId?: string;
+        error?: string;
+      };
+      if (!uploadRes.ok || !uploadBody.attachmentId) {
+        setUploadError(uploadBody.error ?? 'Failed to upload map image.');
         return;
       }
-      const { attachmentId } = (await uploadRes.json()) as { attachmentId: string };
+
+      const attachmentId = uploadBody.attachmentId;
       const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
-      const newMapSection: ChapterSection = {
-        id: `uploaded-map-${attachmentId}`,
-        kind: 'dm-notes',
-        title: `Map: ${baseName || 'Uploaded Map'}`,
-        text: `Uploaded battlemap (${file.name}). Click the map to open full size or push to players.`,
-        imageUrl: `/api/campaigns/${encodedId}/attachments/${encodeURIComponent(attachmentId)}`,
-      };
-      const updatedSections = [...sections, newMapSection];
+      const updatedSections: ChapterSection[] = [
+        ...sections,
+        {
+          id: `uploaded-map-${attachmentId}`,
+          kind: 'dm-notes',
+          title: `Map: ${baseName || 'Uploaded Map'}`,
+          text: `Uploaded battlemap (${file.name}). Click the map to open full size or push to players.`,
+          imageUrl: `/api/campaigns/${encodedId}/attachments/${encodeURIComponent(attachmentId)}`,
+        },
+      ];
 
       const saveRes = await fetch(
         `/api/campaigns/${encodedId}/guide/${encodeURIComponent(selectedChapter.id)}`, // nosemgrep
@@ -169,16 +175,12 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         },
       );
       if (!saveRes.ok) {
-        const data = (await saveRes.json().catch(() => ({}))) as { error?: string };
-        setUploadError(data.error ?? 'Failed to save map to chapter guide.');
+        const errBody = (await saveRes.json().catch(() => ({}))) as { error?: string };
+        setUploadError(errBody.error ?? 'Failed to save map to chapter guide.');
         return;
       }
 
-      setGuideMap((prev) => {
-        const next = new Map(prev);
-        next.set(selectedChapter.id, updatedSections);
-        return next;
-      });
+      setGuideMap((prev) => new Map(prev).set(selectedChapter.id, updatedSections));
     } catch {
       setUploadError('Failed to upload map image.');
     } finally {
