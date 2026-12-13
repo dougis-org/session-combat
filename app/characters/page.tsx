@@ -361,7 +361,8 @@ export function CharactersContent() {
                 <button
                   type="button"
                   onClick={toggleImportPanel}
-                  className="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded"
+                  disabled={isImporting}
+                  className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 px-4 py-2 rounded"
                 >
                   Import your first character
                 </button>

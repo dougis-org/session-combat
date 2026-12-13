@@ -52,6 +52,22 @@ describe('GlobalDiceFab — HelpTip', () => {
     expect(screen.getByRole('dialog', { name: 'Roll dice' })).toBeInTheDocument()
   })
 
+  it('TC-18: Escape dismisses the popover only; Escape again closes the dice panel', async () => {
+    const user = userEvent.setup()
+    render(<GlobalDiceFab />)
+    await open(user)
+    await user.click(screen.getByRole('button', { name: 'Add d20' }))
+    await user.click(screen.getByRole('button', { name: triggerName }))
+    await screen.findByText(tip.tip)
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByText(tip.tip)).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Roll dice' })).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Roll dice' })).not.toBeInTheDocument()
+  })
+
   it('TC-18: dice pool and roll controls remain interactive while the tip is open', async () => {
     const user = userEvent.setup()
     render(<GlobalDiceFab />)

@@ -140,4 +140,19 @@ describe('OnboardingChecklist', () => {
     await userEvent.tab()
     expect(document.body).toHaveFocus()
   })
+
+  it('moves focus to a surviving control when dismissed via the keyboard', async () => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <OnboardingChecklist checklistId="onboarding:dm-first-session" title="DM First Session" steps={steps} />
+        <button type="button">After</button>
+      </>,
+    )
+    const dismiss = screen.getByRole('button', { name: 'Dismiss checklist' })
+    dismiss.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(hints.dismissTip).toHaveBeenCalledWith('onboarding:dm-first-session')
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
+  })
 })

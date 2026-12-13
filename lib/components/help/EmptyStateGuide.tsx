@@ -31,7 +31,7 @@ export function EmptyStateGuide<T extends HelpTopicId>({
     <div className="rounded-lg border border-gray-800 p-6 text-center">
       <h3 className="text-lg font-semibold text-white">{title}</h3>
       <p className="mt-1 text-gray-400">{body}</p>
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         {cta}
         {help && ready && showInlineHints && (
           <button

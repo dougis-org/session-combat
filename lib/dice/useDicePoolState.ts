@@ -46,7 +46,9 @@ export function useDicePoolState({ triggerRef, panelRef }: UseDicePoolStateArgs)
       setIsOpen(false)
     }
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') setIsOpen(false)
+      // A nested popover (e.g. a HelpTip) handles Escape first and marks it defaultPrevented;
+      // that press dismisses the popover only, not the dice panel.
+      if (e.key === 'Escape' && !e.defaultPrevented) setIsOpen(false)
     }
     document.addEventListener('mousedown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)

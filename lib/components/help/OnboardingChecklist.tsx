@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import type { HelpAnchorId, HelpTopicId } from '@/lib/help/topics';
 import { useOptionalHelp } from './helpContext';
@@ -25,6 +25,21 @@ export interface OnboardingChecklistProps<T extends HelpTopicId> {
   steps: readonly OnboardingChecklistStep[];
   guideTopicId?: T;
   guideAnchor?: HelpAnchorId<T>;
+}
+
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/** The nearest tabbable control after `section` in document order, else the one before it. */
+function neighbourControl(section: HTMLElement | null): HTMLElement | null {
+  if (!section) return null;
+  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (node) => !section.contains(node),
+  );
+  const after = all.find(
+    (node) => section.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  return after ?? all[all.length - 1] ?? null;
 }
 
 const actionClass =
@@ -64,12 +79,14 @@ export function OnboardingChecklist<T extends HelpTopicId>({
 }: OnboardingChecklistProps<T>) {
   const { ready, isDismissed, dismissTip } = useHelpHints();
   const help = useOptionalHelp();
+  const sectionRef = useRef<HTMLElement>(null);
   if (!ready || isDismissed(checklistId)) return null;
 
   const headingId = `${checklistId.replace(/[^A-Za-z0-9_-]/g, '-')}-title`;
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
       className="mb-8 rounded-lg border border-gray-700 bg-gray-800 p-4"
     >
@@ -82,7 +99,11 @@ export function OnboardingChecklist<T extends HelpTopicId>({
         </div>
         <button
           type="button"
-          onClick={() => dismissTip(checklistId)}
+          onClick={() => {
+            // The card unmounts once dismissed; hand focus to a surviving control first.
+            neighbourControl(sectionRef.current)?.focus();
+            dismissTip(checklistId);
+          }}
           className="rounded px-2 py-1 text-xs text-gray-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Dismiss checklist"
         >
