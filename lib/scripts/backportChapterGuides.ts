@@ -89,25 +89,18 @@ export function parseArgs(argv: string[]): CliArgs {
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    const handler = flags[arg];
-    if (handler) {
-      handler();
-      continue;
-    }
-    if (arg === "--campaign") {
-      if (args.campaignId !== undefined) {
-        throw new UsageError("--campaign may only be specified once");
-      }
+    if (flags[arg]) {
+      flags[arg]();
+    } else if (arg === "--campaign") {
       const next = argv[++i];
-      if (!next || next.startsWith("-")) {
-        throw new UsageError("--campaign requires a <campaignId> value");
-      }
+      if (args.campaignId !== undefined) throw new UsageError("--campaign may only be specified once");
+      if (!next || next.startsWith("-")) throw new UsageError("--campaign requires a <campaignId> value");
       args.campaignId = next;
-      continue;
+    } else {
+      throw new UsageError(
+        arg.startsWith("-") ? `Unknown option: ${arg}` : `Unexpected positional argument: ${arg}`,
+      );
     }
-    throw new UsageError(
-      arg.startsWith("-") ? `Unknown option: ${arg}` : `Unexpected positional argument: ${arg}`,
-    );
   }
   return args;
 }
@@ -116,6 +109,51 @@ interface CampaignCandidate {
   id: string;
   templateId?: string;
   chapters?: ChapterKey[];
+}
+
+async function processCampaign(
+  campaign: CampaignCandidate,
+  apply: boolean,
+  loadTemplate: (id: string) => Promise<CampaignTemplate | null>,
+): Promise<
+  | { status: "backported"; entry: BackportedEntry }
+  | { status: "skipped"; reason: SkipReason }
+> {
+  const templateId = campaign.templateId?.trim();
+  if (!templateId) return { status: "skipped", reason: "no-template" };
+  if (await loadCampaignGuide(campaign.id)) return { status: "skipped", reason: "guide-exists" };
+
+  const template = await loadTemplate(templateId);
+  if (!template) return { status: "skipped", reason: "template-not-found" };
+  if (!template.chapters.some((ch) => (ch.sections?.length ?? 0) > 0)) {
+    return { status: "skipped", reason: "template-no-sections" };
+  }
+
+  const match = matchChapters(template.chapters, campaign.chapters ?? []);
+  if (!match.ok) return { status: "skipped", reason: match.reason };
+
+  const guide = buildBackportGuide(campaign.id, template.chapters, match.pairs);
+  try {
+    validateGuideChapters(guide.chapters);
+  } catch (err) {
+    if (err instanceof CampaignGuideValidationError) {
+      return { status: "skipped", reason: "invalid-sections" };
+    }
+    throw err;
+  }
+
+  if (apply && !(await createCampaignGuideIfAbsent(guide))) {
+    return { status: "skipped", reason: "guide-exists" };
+  }
+
+  return {
+    status: "backported",
+    entry: {
+      campaignId: campaign.id,
+      chapters: guide.chapters.length,
+      sections: guide.chapters.reduce((sum, ch) => sum + ch.sections.length, 0),
+    },
+  };
 }
 
 export async function runBackport(opts: {
@@ -150,87 +188,33 @@ export async function runBackport(opts: {
     .sort({ id: 1 });
 
   const templateCache = new Map<string, CampaignTemplate | null>();
-
-  const loadTemplateCached = async (
-    templateId: string,
-  ): Promise<CampaignTemplate | null> => {
-    if (templateCache.has(templateId)) {
-      return templateCache.get(templateId) ?? null;
+  const loadTemplate = async (id: string) => {
+    if (!templateCache.has(id)) {
+      templateCache.set(id, await loadGlobalCampaignTemplateById(id));
     }
-    const tpl = await loadGlobalCampaignTemplateById(templateId);
-    templateCache.set(templateId, tpl);
-    return tpl;
+    return templateCache.get(id) ?? null;
   };
 
   for await (const campaign of cursor) {
     report.scanned++;
-    const campaignId = campaign.id;
-
     try {
-      if (!campaign.templateId?.trim()) {
-        report.skipped.push({ campaignId, reason: "no-template" });
-        continue;
+      const outcome = await processCampaign(campaign, opts.apply, loadTemplate);
+      if (outcome.status === "skipped") {
+        report.skipped.push({ campaignId: campaign.id, reason: outcome.reason });
+      } else {
+        report.backported.push(outcome.entry);
       }
-
-      if ((await loadCampaignGuide(campaignId)) !== null) {
-        report.skipped.push({ campaignId, reason: "guide-exists" });
-        continue;
-      }
-
-      const template = await loadTemplateCached(campaign.templateId);
-      if (!template) {
-        report.skipped.push({ campaignId, reason: "template-not-found" });
-        continue;
-      }
-
-      if (!template.chapters.some((ch) => (ch.sections?.length ?? 0) > 0)) {
-        report.skipped.push({ campaignId, reason: "template-no-sections" });
-        continue;
-      }
-
-      const match = matchChapters(template.chapters, campaign.chapters ?? []);
-      if (!match.ok) {
-        report.skipped.push({ campaignId, reason: match.reason });
-        continue;
-      }
-
-      const guide = buildBackportGuide(campaignId, template.chapters, match.pairs);
-      try {
-        validateGuideChapters(guide.chapters);
-      } catch (err) {
-        if (err instanceof CampaignGuideValidationError) {
-          report.skipped.push({ campaignId, reason: "invalid-sections" });
-          continue;
-        }
-        throw err;
-      }
-
-      if (opts.apply && !(await createCampaignGuideIfAbsent(guide))) {
-        report.skipped.push({ campaignId, reason: "guide-exists" });
-        continue;
-      }
-
-      const sectionCount = guide.chapters.reduce((sum, ch) => sum + ch.sections.length, 0);
-      report.backported.push({
-        campaignId,
-        chapters: guide.chapters.length,
-        sections: sectionCount,
-      });
     } catch (error) {
       report.failed.push({
-        campaignId,
+        campaignId: campaign.id,
         error: error instanceof Error ? error.message : String(error),
       });
     }
   }
 
   if (opts.campaignId && report.scanned === 0) {
-    report.skipped.push({
-      campaignId: opts.campaignId,
-      reason: "campaign-not-found",
-    });
+    report.skipped.push({ campaignId: opts.campaignId, reason: "campaign-not-found" });
   }
-
   return report;
 }
 

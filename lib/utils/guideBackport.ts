@@ -103,21 +103,9 @@ export function buildBackportGuide(
   pairs: ChapterPair[],
 ): Omit<CampaignGuide, "createdAt" | "updatedAt"> {
   const pairMap = new Map(pairs.map((p) => [p.templateChapterId, p.campaignChapterId]));
-  const chapters: CampaignGuideChapter[] = [];
-
-  for (const ch of templateChapters) {
-    if (!Array.isArray(ch.sections) || ch.sections.length === 0) continue;
-    const campaignChapterId = pairMap.get(ch.id);
-    if (!campaignChapterId) continue;
-    chapters.push({
-      chapterId: campaignChapterId,
-      sections: ch.sections,
-    });
-  }
-
-  return {
-    id: backportGuideId(campaignId),
-    campaignId,
-    chapters,
-  };
+  const chapters: CampaignGuideChapter[] = templateChapters.flatMap((ch) => {
+    const chapterId = pairMap.get(ch.id);
+    return chapterId && ch.sections?.length ? [{ chapterId, sections: ch.sections }] : [];
+  });
+  return { id: backportGuideId(campaignId), campaignId, chapters };
 }

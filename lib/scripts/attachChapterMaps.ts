@@ -42,19 +42,53 @@ export function parseAttachArgs(argv: string[]): CliArgs {
     else if (arg.startsWith("-")) throw new UsageError(`Unknown option: ${arg}`);
     else positional.push(arg);
   }
-  if (args.help) return args;
-  if (positional.length !== 2) {
+  if (!args.help && positional.length !== 2) {
     throw new UsageError("Expected <campaignId> and <mapsDir> arguments");
   }
   [args.campaignId, args.mapsDir] = positional;
   return args;
 }
 
-function formatMapTitle(rawLabel: string): string {
-  return rawLabel
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .trim();
+const formatMapTitle = (rawLabel: string): string =>
+  rawLabel.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
+
+function collectMapsByChapter(entries: string[], urlPrefix: string) {
+  const byChapter = new Map<number, Array<{ file: string; title: string; imageUrl: string }>>();
+  entries.forEach((file) => {
+    const match = MAP_FILE_RE.exec(file);
+    if (!match) return;
+    const chNum = Number.parseInt(match[1], 10);
+    const list = byChapter.get(chNum) ?? [];
+    list.push({
+      file,
+      title: `Map: ${formatMapTitle(match[3])}`,
+      imageUrl: `${urlPrefix}/${encodeURIComponent(file)}`,
+    });
+    byChapter.set(chNum, list);
+  });
+  return byChapter;
+}
+
+function mergeMapSections(
+  current: ChapterSection[],
+  chNum: number,
+  maps: Array<{ file: string; title: string; imageUrl: string }>,
+): ChapterSection[] {
+  const next = [...current];
+  maps.forEach((map) => {
+    const id = `local-map-ch${chNum}-${map.file.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const section: ChapterSection = {
+      id,
+      kind: "dm-notes",
+      title: map.title,
+      text: `Local battlemap artifact (${map.file}). Click the map to open full size.`,
+      imageUrl: map.imageUrl,
+    };
+    const idx = next.findIndex((s) => s.id === id);
+    if (idx >= 0) next[idx] = section;
+    else next.push(section);
+  });
+  return next;
 }
 
 export async function runAttachCli(
@@ -88,28 +122,16 @@ export async function runAttachCli(
     return 1;
   }
 
-  let entries: string[];
-  try {
-    entries = (await fs.readdir(resolvedDir)).sort();
-  } catch {
+  const entries = await fs.readdir(resolvedDir).then((list) => list.sort()).catch(() => null);
+  if (!entries) {
     io.err(`Cannot read maps directory: ${args.mapsDir}`);
     return 1;
   }
 
-  const urlPrefix = `/${relFromPublic.split(path.sep).join("/")}`;
-  const mapsByChapterNum = new Map<number, Array<{ file: string; title: string; imageUrl: string }>>();
-  for (const file of entries) {
-    const match = MAP_FILE_RE.exec(file);
-    if (!match) continue;
-    const chNum = Number.parseInt(match[1], 10);
-    const list = mapsByChapterNum.get(chNum) ?? [];
-    list.push({
-      file,
-      title: `Map: ${formatMapTitle(match[3])}`,
-      imageUrl: `${urlPrefix}/${encodeURIComponent(file)}`,
-    });
-    mapsByChapterNum.set(chNum, list);
-  }
+  const mapsByChapterNum = collectMapsByChapter(
+    entries,
+    `/${relFromPublic.split(path.sep).join("/")}`,
+  );
 
   printTarget(io, mongoEnv.uri, mongoEnv.db);
   io.out(args.apply ? "Mode: apply" : "Mode: dry-run (nothing written; pass --apply to write)");
@@ -135,30 +157,15 @@ export async function runAttachCli(
   let attachedCount = 0;
   for (let i = 0; i < sortedChapters.length; i++) {
     const chapter = sortedChapters[i];
-    const chNum = i + 1;
-    const maps = mapsByChapterNum.get(chNum);
+    const maps = mapsByChapterNum.get(i + 1);
     if (!maps?.length) continue;
 
-    const nextSections: ChapterSection[] = [...(guideByChapterId.get(chapter.id) ?? [])];
-    for (const map of maps) {
-      const sectionId = `local-map-ch${chNum}-${map.file.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-      const newSection: ChapterSection = {
-        id: sectionId,
-        kind: "dm-notes",
-        title: map.title,
-        text: `Local battlemap artifact (${map.file}). Click the map to open full size.`,
-        imageUrl: map.imageUrl,
-      };
-      const existingIdx = nextSections.findIndex((s) => s.id === sectionId);
-      if (existingIdx >= 0) nextSections[existingIdx] = newSection;
-      else nextSections.push(newSection);
-      attachedCount++;
-      io.out(`  ${args.apply ? "attached" : "plan    "} ch${chNum} (${chapter.id}) -> ${map.imageUrl}`);
-    }
-
-    if (args.apply) {
-      await saveGuideChapter(campaign.id, chapter.id, nextSections);
-    }
+    const nextSections = mergeMapSections(guideByChapterId.get(chapter.id) ?? [], i + 1, maps);
+    attachedCount += maps.length;
+    maps.forEach((m) =>
+      io.out(`  ${args.apply ? "attached" : "plan    "} ch${i + 1} (${chapter.id}) -> ${m.imageUrl}`),
+    );
+    if (args.apply) await saveGuideChapter(campaign.id, chapter.id, nextSections);
   }
 
   io.out(`Summary: matchedMaps=${attachedCount} mode=${args.apply ? "apply" : "dry-run"}`);

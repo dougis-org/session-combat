@@ -20,6 +20,8 @@ import { lmopChapters } from "../data/chapters/lost-mine-of-phandelver";
 import { rotrChapters } from "../data/chapters/rise-of-the-runelords";
 import { wdhChapters } from "../data/chapters/waterdeep-dragon-heist";
 import { sktChapters } from "../data/chapters/storm-kings-thunder";
+import { gosChapters } from "../data/chapters/ghosts-of-saltmarsh";
+import { ootaChapters } from "../data/chapters/out-of-the-abyss";
 
 const now = new Date();
 
@@ -3563,25 +3565,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Out of the Abyss",
     "OotA",
     "Captured by the drow, heroes must escape the Underdark as demon lords run rampant in the depths. A two-part descent into darkness and madness.",
-    [
-      { title: "Prisoner of the Drow", order: 1, levelRange: "1-2", location: "Velkenvelve" },
-      { title: "Into Darkness", order: 2, levelRange: "2-3", location: "Underdark" },
-      { title: "The Darklake", order: 3, levelRange: "3-4", location: "Darklake" },
-      { title: "Gracklstugh", order: 4, levelRange: "4-5", location: "Gracklstugh" },
-      { title: "Neverlight Grove", order: 5, levelRange: "4-5", location: "Neverlight Grove" },
-      { title: "Blingdenstone", order: 6, levelRange: "5-6", location: "Blingdenstone" },
-      { title: "Escape from the Underdark", order: 7, levelRange: "6-7", location: "Underdark" },
-      { title: "Audience in Gauntlgrym", order: 8, levelRange: "7-8", location: "Gauntlgrym" },
-      { title: "Mantol-Derith", order: 9, levelRange: "8-9", location: "Mantol-Derith" },
-      { title: "Descent into the Depths", order: 10, levelRange: "9-10", location: "Underdark" },
-      { title: "Gravenhollow", order: 11, levelRange: "10-11", location: "Gravenhollow" },
-      { title: "The Tower of Vengeance", order: 12, levelRange: "11-12", location: "Underdark" },
-      { title: "The Wormwrithings", order: 13, levelRange: "12-13", location: "The Wormwrithings" },
-      { title: "The Labyrinth", order: 14, levelRange: "13-14", location: "The Labyrinth" },
-      { title: "The City of Spiders", order: 15, levelRange: "14", location: "Menzoberranzan" },
-      { title: "The Fetid Wedding", order: 16, levelRange: "14-15", location: "Sloobludop" },
-      { title: "Against the Demon Lords", order: 17, levelRange: "15", location: "Underdark" },
-    ],
+    ootaChapters(),
     ootEncounters()
   ),
 
@@ -3589,16 +3573,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Ghosts of Saltmarsh",
     "GoS",
     "A maritime anthology of seven connected adventures set in and around the port town of Saltmarsh. Seafaring, smugglers, and sea monsters await.",
-    [
-      { title: "Saltmarsh", order: 1, levelRange: "1", location: "Saltmarsh" },
-      { title: "The Sinister Secret of Saltmarsh", order: 2, levelRange: "1-3", location: "Haunted House, Saltmarsh" },
-      { title: "Danger at Dunwater", order: 3, levelRange: "3-5", location: "Dunwater River" },
-      { title: "Salvage Operation", order: 4, levelRange: "4-6", location: "Emperor of the Waves" },
-      { title: "Isle of the Abbey", order: 5, levelRange: "5-7", location: "Abyss Isle" },
-      { title: "The Final Enemy", order: 6, levelRange: "7-9", location: "Sahuagin Fortress" },
-      { title: "Tammeraut's Fate", order: 7, levelRange: "9-11", location: "Firewatch Island" },
-      { title: "The Styes", order: 8, levelRange: "11-12", location: "The Styes" },
-    ],
+    gosChapters(),
     saltmarshEncounters()
   ),
 
