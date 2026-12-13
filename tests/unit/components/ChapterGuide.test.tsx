@@ -493,4 +493,45 @@ describe("GuideSectionBlock push state machine", () => {
     expect(errorSpy).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });
+
+  it("renders optional section imageUrl with link and graceful error fallback", () => {
+    render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{
+          id: "sec-map",
+          kind: "dm-notes",
+          title: "Dolindar Tomb Map",
+          text: "Lower vault layout.",
+          imageUrl: "/maps/local/veor/ch01-dolindar.webp",
+        }}
+      />,
+    );
+
+    const img = screen.getByRole("img", { name: "Dolindar Tomb Map" });
+    expect(img).toHaveAttribute("src", "/maps/local/veor/ch01-dolindar.webp");
+    expect(img.closest("a")).toHaveAttribute("href", "/maps/local/veor/ch01-dolindar.webp");
+
+    fireEvent.error(img);
+    expect(screen.getByText(/Map image unavailable: \/maps\/local\/veor\/ch01-dolindar\.webp/)).toBeInTheDocument();
+  });
+
+  it("renders ASCII art map sections in a monospace pre block", () => {
+    render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{
+          id: "veor-ch1-map",
+          kind: "dm-notes",
+          title: "ASCII Map — Dolindar Tomb",
+          text: "+-------+\n| B1    |\n+-------+",
+        }}
+      />,
+    );
+
+    const pre = screen.getByTestId("guide-ascii-map");
+    expect(pre.tagName).toBe("PRE");
+    expect(pre).toHaveClass("font-mono");
+    expect(pre).toHaveTextContent("+-------+");
+  });
 });

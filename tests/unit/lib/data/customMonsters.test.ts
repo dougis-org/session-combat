@@ -71,6 +71,26 @@ describe('customMonsters', () => {
     expect(ids).toContain('cm-tiamat-servant');
     expect(ids).toContain('cm-necromancer-wizard');
   });
+
+  it('includes the Vecna: Eve of Ruin chapter-specific custom monsters (TC-1)', () => {
+    const veorIds = [
+      'cm-veor-lost-sorrowsworn',
+      'cm-veor-star-angler',
+      'cm-veor-blade-scout',
+      'cm-veor-eye-monger',
+      'cm-veor-false-lich',
+      'cm-veor-spyder-fiend',
+    ];
+    for (const id of veorIds) {
+      const m = findCustomMonsterById(id);
+      expect(m).toBeDefined();
+      expect(m?.userId).toBe(GLOBAL_USER_ID);
+      expect(m?.isGlobal).toBe(true);
+      expect(m?.source).toBe('Vecna: Eve of Ruin');
+      expect(typeof m?.senses?.['passive Perception']).toBe('string');
+      expect(m?.hp).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('populate-campaigns-g3 monsters', () => {

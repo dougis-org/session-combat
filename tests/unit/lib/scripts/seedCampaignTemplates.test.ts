@@ -2,6 +2,7 @@ import { runCli, handleCliError, seedCampaignTemplates } from "../../../../lib/s
 import { getDatabase } from "../../../../lib/db";
 import { GLOBAL_USER_ID } from "../../../../lib/constants";
 import { CUSTOM_MONSTERS, requireCustomMonsterById } from "../../../../lib/data/customMonsters";
+import { validateChapterSections } from "../../../../lib/utils/campaignGuide";
 
 jest.mock("../../../../lib/db", () => ({
   getDatabase: jest.fn(),
@@ -49,8 +50,17 @@ describe("seedCampaignTemplates", () => {
     expect(logSpy).toHaveBeenCalledWith(expect.stringContaining("Skipping (exists): Curse of Strahd"));
   });
 
-  it("force-updates existing templates when force=true", async () => {
-    const mockDb = makeDb([{ name: "Curse of Strahd", userId: "GLOBAL" }]);
+  it("force-updates existing templates when force=true while preserving existing id and createdAt", async () => {
+    const existingId = "stable-existing-template-id";
+    const existingCreatedAt = new Date("2025-01-01T00:00:00.000Z");
+    const mockDb = makeDb([
+      {
+        name: "Curse of Strahd",
+        userId: "GLOBAL",
+        id: existingId,
+        createdAt: existingCreatedAt,
+      } as { name: string; userId: string },
+    ]);
     (getDatabase as jest.Mock).mockResolvedValue(mockDb);
     const col = mockDb.collection("campaignTemplates");
 
@@ -58,7 +68,16 @@ describe("seedCampaignTemplates", () => {
 
     expect(result.updated).toBe(1);
     expect(result.skipped).toBe(0);
-    expect(col.updateOne).toHaveBeenCalled();
+    expect(col.updateOne).toHaveBeenCalledWith(
+      { name: "Curse of Strahd", userId: "GLOBAL" },
+      {
+        $set: expect.objectContaining({
+          id: existingId,
+          createdAt: existingCreatedAt,
+        }),
+      },
+      { upsert: true }
+    );
     expect(logSpy).toHaveBeenCalledWith(expect.stringContaining("Force updated: Curse of Strahd"));
   });
 
@@ -146,6 +165,65 @@ describe("seedCampaignTemplates", () => {
     // Every monster instance across all encounters must have a unique id
     const allIds = seededTemplate.encounters.flatMap((e: any) => e.monsters.map((m: any) => m.id));
     expect(new Set(allIds).size).toBe(allIds.length);
+  });
+
+  it("Vecna template chapters include valid descriptions, guide sections, and preserved canonical titles/orders (TC-2, TC-3)", async () => {
+    let seededTemplate: any = null;
+    const col = {
+      findOne: jest.fn().mockResolvedValue(null),
+      insertOne: jest.fn().mockImplementation(async (doc: any) => {
+        if (doc.name === "Vecna: Eve of Ruin") seededTemplate = doc;
+        return { insertedId: "some-id" };
+      }),
+      updateOne: jest.fn().mockResolvedValue({ modifiedCount: 1 }),
+    };
+    (getDatabase as jest.Mock).mockResolvedValue({ collection: jest.fn().mockReturnValue(col) });
+
+    await seedCampaignTemplates();
+
+    expect(seededTemplate).not.toBeNull();
+    const expectedChapters = [
+      [1, "Return from Neverdeath Graveyard"],
+      [2, "The Wizards Three"],
+      [3, "The Lambent Zenith's Last Voyage"],
+      [4, "The Ruined Colossus"],
+      [5, "Death House"],
+      [6, "Night of Blue Fire"],
+      [7, "Tomb of Wayward Souls"],
+      [8, "The Dragon Queen's Pride"],
+      [9, "The Betrayer Revealed"],
+      [10, "The War of Pandesmos"],
+      [11, "Eve of Ruin"],
+    ] as const;
+
+    expect(seededTemplate.chapters).toHaveLength(11);
+    for (let i = 0; i < expectedChapters.length; i++) {
+      const ch = seededTemplate.chapters[i];
+      expect(ch.order).toBe(expectedChapters[i][0]);
+      expect(ch.title).toBe(expectedChapters[i][1]);
+      expect(typeof ch.description).toBe("string");
+      expect(ch.description.trim().length).toBeGreaterThan(20);
+      expect(Array.isArray(ch.sections)).toBe(true);
+      expect(ch.sections.length).toBeGreaterThanOrEqual(5);
+      expect(() => validateChapterSections(ch.sections, ch.title)).not.toThrow();
+    }
+
+    // TC-3: upgraded encounters include new chapter-specific custom monsters
+    const templateIds = new Set(
+      seededTemplate.encounters.flatMap((e: any) => e.monsters.map((m: any) => m.templateId))
+    );
+    for (const expectedId of [
+      "cm-veor-lost-sorrowsworn",
+      "cm-veor-star-angler",
+      "cm-veor-blade-scout",
+      "cm-veor-eye-monger",
+      "cm-veor-false-lich",
+      "cm-veor-spyder-fiend",
+      "cm-strahd-master-of-death-house",
+      "cm-vecna",
+    ]) {
+      expect(templateIds.has(expectedId)).toBe(true);
+    }
   });
 });
 

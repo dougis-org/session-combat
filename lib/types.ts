@@ -628,6 +628,7 @@ export interface ChapterSection {
   kind: ChapterSectionKind;
   title?: string;
   text: string;
+  imageUrl?: string;
 }
 
 export interface TemplateChapter extends CampaignChapter {
