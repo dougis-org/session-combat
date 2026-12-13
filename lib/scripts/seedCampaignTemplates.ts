@@ -22,6 +22,7 @@ import { wdhChapters } from "../data/chapters/waterdeep-dragon-heist";
 import { sktChapters } from "../data/chapters/storm-kings-thunder";
 import { gosChapters } from "../data/chapters/ghosts-of-saltmarsh";
 import { ootaChapters } from "../data/chapters/out-of-the-abyss";
+import { wbtwChapters } from "../data/chapters/wild-beyond-witchlight";
 
 const now = new Date();
 
@@ -3581,13 +3582,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Wild Beyond the Witchlight",
     "WBtW",
     "A whimsical Feywild adventure through a traveling carnival and a fractured fairytale realm. Combat is optional — every problem has a clever solution.",
-    [
-      { title: "The Witchlight Carnival", order: 1, levelRange: "1-2", location: "Witchlight Carnival" },
-      { title: "Hither", order: 2, levelRange: "2-4", location: "Hither, Prismeer" },
-      { title: "Thither", order: 3, levelRange: "4-6", location: "Thither, Prismeer" },
-      { title: "Yon", order: 4, levelRange: "6-7", location: "Yon, Prismeer" },
-      { title: "Palace of Heart's Desire", order: 5, levelRange: "7-8", location: "Palace of Heart's Desire" },
-    ],
+    wbtwChapters(),
     wbtwEncounters()
   ),
 

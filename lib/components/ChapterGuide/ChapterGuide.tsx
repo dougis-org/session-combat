@@ -329,11 +329,11 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         )}
       </section>
 
-      {textSections.length === 0 && imageMapSections.length === 0 ? (
+      {imageMapSections.length === 0 && textSections.length === 0 ? (
         <div className="bg-gray-800/40 border border-gray-700 rounded-lg p-6 text-center text-gray-400 text-sm">
           No guide content is available for this chapter.
         </div>
-      ) : textSections.length > 0 ? (
+      ) : (
         <div className="space-y-4">
           {textSections.map((section) => (
             <GuideSectionBlock
@@ -343,7 +343,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
             />
           ))}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
