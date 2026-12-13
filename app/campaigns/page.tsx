@@ -11,6 +11,10 @@ import { CampaignEditor } from './CampaignEditor';
 import { CharacterRosterCard } from '@/lib/components/CharacterRosterCard';
 import { CampaignCardHeader } from '@/lib/components/CampaignCardHeader';
 import { PlayerCampaignCard } from '@/lib/components/PlayerCampaignCard';
+import {
+  OnboardingChecklist,
+  type OnboardingChecklistStep,
+} from '@/lib/components/help/OnboardingChecklist';
 
 // GET /api/campaigns always annotates each campaign with the caller's membership.
 type CampaignListItem = CampaignWithMembership;
@@ -238,6 +242,70 @@ export function CampaignsContent() {
     }
   };
 
+  // Checklist progress is derived from state this page already loads (no extra fetches).
+  const primaryDmId = activeCampaigns[0]?.id ?? dmCampaigns[0]?.id;
+  const dmSteps: OnboardingChecklistStep[] = [
+    {
+      id: 'create-campaign',
+      label: 'Create or Copy Campaign',
+      completed: dmCampaigns.length > 0,
+      actionLabel: 'New Campaign',
+      onAction: addCampaign,
+    },
+    {
+      id: 'invite-or-link-party',
+      label: 'Invite Players or Link Party',
+      completed: dmCampaigns.some((c) => parties.some((p) => p.campaignId === c.id)),
+      href: primaryDmId ? `/campaigns/${primaryDmId}` : '/parties',
+    },
+    {
+      id: 'add-encounter',
+      label: 'Add or Link Encounter',
+      completed: false,
+      href: primaryDmId ? `/campaigns/${primaryDmId}/encounters` : '/encounters',
+    },
+    {
+      id: 'start-session',
+      label: 'Start Session',
+      completed: Object.values(sessionsByCampaign).some(Boolean),
+      href: primaryDmId ? `/campaigns/${primaryDmId}/sessions` : '/campaigns',
+    },
+    {
+      id: 'run-combat',
+      label: 'Run Combat',
+      completed: false,
+      href: primaryDmId ? `/campaigns/${primaryDmId}/combat` : '/combat',
+    },
+  ];
+  const primaryPlayerId = playerCampaigns[0]?.id;
+  const playerCampaignHref = primaryPlayerId ? `/campaigns/${primaryPlayerId}` : '/campaigns';
+  const playerSteps: OnboardingChecklistStep[] = [
+    {
+      id: 'create-character',
+      label: 'Create or Import Character',
+      completed: characters.length > 0,
+      href: '/characters',
+    },
+    {
+      id: 'accept-invite',
+      label: 'Accept Invite',
+      completed: playerCampaigns.length > 0,
+      href: '/invitations',
+    },
+    {
+      id: 'assign-party',
+      label: 'Assign Character to Party',
+      completed: false,
+      href: playerCampaignHref,
+    },
+    {
+      id: 'join-chat',
+      label: 'Join Live Session Chat',
+      completed: false,
+      href: playerCampaignHref,
+    },
+  ];
+
   const filteredTemplates = templates.filter(t => t.name.toLowerCase().includes(catalogSearch.trim().toLowerCase()));
 
   return (
@@ -257,6 +325,25 @@ export function CampaignsContent() {
             </Link>{' '}
             to assign your character.
           </div>
+        )}
+
+        {!loading && showActiveCampaigns && (
+          <OnboardingChecklist
+            checklistId="onboarding:dm-first-session"
+            title="DM First-Session Checklist"
+            subtitle="Get from an empty account to your first session."
+            steps={dmSteps}
+            guideTopicId="dm/quickstart"
+          />
+        )}
+        {!loading && (playerCampaigns.length > 0 || invitedCampaigns.length > 0) && (
+          <OnboardingChecklist
+            checklistId="onboarding:player-join-play"
+            title="Player Join & Play Checklist"
+            subtitle="Join your party and get ready to roll."
+            steps={playerSteps}
+            guideTopicId="player/quickstart"
+          />
         )}
 
         {/* Active Campaigns Dashboard (hidden for users who only play) */}

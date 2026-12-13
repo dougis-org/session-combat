@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { HelpAnchorId, HelpTopicId } from '@/lib/help/topics';
-import { useHelp } from './helpContext';
+import { useOptionalHelp } from './helpContext';
 import { useHelpHints } from './useHelpHints';
 
 export interface EmptyStateGuideProps<T extends HelpTopicId> {
@@ -14,7 +14,10 @@ export interface EmptyStateGuideProps<T extends HelpTopicId> {
   anchor?: HelpAnchorId<T>;
 }
 
-/** Empty-state message with a CTA and, when hints are on, a "How this works" help trigger. */
+/**
+ * Empty-state message with a CTA and, when hints are on and a HelpProvider is present,
+ * a "How this works" help trigger.
+ */
 export function EmptyStateGuide<T extends HelpTopicId>({
   title,
   body,
@@ -22,7 +25,7 @@ export function EmptyStateGuide<T extends HelpTopicId>({
   topicId,
   anchor,
 }: EmptyStateGuideProps<T>) {
-  const { openHelp } = useHelp();
+  const help = useOptionalHelp();
   const { ready, showInlineHints } = useHelpHints();
   return (
     <div className="rounded-lg border border-gray-800 p-6 text-center">
@@ -30,10 +33,10 @@ export function EmptyStateGuide<T extends HelpTopicId>({
       <p className="mt-1 text-gray-400">{body}</p>
       <div className="mt-4 flex items-center justify-center gap-3">
         {cta}
-        {ready && showInlineHints && (
+        {help && ready && showInlineHints && (
           <button
             type="button"
-            onClick={() => openHelp(topicId, anchor)}
+            onClick={() => help.openHelp(topicId, anchor)}
             className="text-sm text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             How this works

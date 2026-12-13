@@ -1,6 +1,13 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import CharactersPage from '@/app/characters/page';
+
+const mockOpenHelp = jest.fn();
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}));
 
 jest.mock('@/lib/components/ProtectedRoute', () => ({
   ProtectedRoute: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -76,5 +83,45 @@ describe('CharactersPage', () => {
 
     expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
     expect(deleteCalls()).toHaveLength(0);
+  });
+});
+
+describe('CharactersPage help', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    mockOpenHelp.mockClear();
+  });
+
+  function mockCharacters(list: unknown[]) {
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve(list) }),
+    ) as jest.Mock;
+  }
+
+  it('TC-11: empty state guides manual vs D&D Beyond and opens the topic', async () => {
+    mockCharacters([]);
+    render(<CharactersPage />);
+    expect(await screen.findByText('No characters yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create your first character' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Import your first character' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'How this works' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('player/characters-and-dndbeyond', undefined);
+  });
+
+  it('TC-11: the empty-state import CTA opens the import panel', async () => {
+    mockCharacters([]);
+    render(<CharactersPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Import your first character' }));
+    expect(screen.getByLabelText('Publicly Available Character URL')).toBeInTheDocument();
+  });
+
+  it('TC-17: D&D Beyond import renders a HelpTip that deep-links to the topic', async () => {
+    mockCharacters([]);
+    render(<CharactersPage />);
+    await screen.findByText('No characters yet');
+    await userEvent.click(screen.getByRole('button', { name: 'Help: Import from D&D Beyond' }));
+    expect(await screen.findByText(/Set the D&D Beyond sheet to Public/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Read more' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('player/characters-and-dndbeyond', 'dndbeyond-import');
   });
 });

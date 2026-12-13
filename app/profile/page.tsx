@@ -4,6 +4,7 @@ import React from 'react';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { usePreferences } from '@/lib/preferences/usePreferences';
 import { useHelpHints } from '@/lib/components/help/useHelpHints';
+import { HelpTip } from '@/lib/components/help/HelpTip';
 import {
   DICE_SURFACE_VALUES,
   DICE_MATERIAL_VALUES,
@@ -31,6 +32,18 @@ const MATERIAL_LABELS: Record<DiceMaterial, string> = {
   metal: 'Metal',
   wood: 'Wood',
 };
+
+function SettingsHeading({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="mb-4 border-b border-gray-800 pb-2">
+      <div className="flex items-center gap-2">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        <HelpTip topicId="shared/account-and-preferences" anchor="profile-settings" />
+      </div>
+      <p className="mt-1 text-sm text-gray-400">{description}</p>
+    </div>
+  );
+}
 
 export default function ProfilePage() {
   const { preferences, setPreference } = usePreferences();
@@ -86,7 +99,7 @@ export default function ProfilePage() {
           
           <div className="space-y-8">
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Dice Settings</h2>
+              <SettingsHeading title="Dice Settings" description="Choose how your dice look and whether rolls post to session chat." />
               
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -202,7 +215,7 @@ export default function ProfilePage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Chat Settings</h2>
+              <SettingsHeading title="Chat Settings" description="Control how the session chat dock behaves when it opens." />
               
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -218,7 +231,7 @@ export default function ProfilePage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Combat Settings</h2>
+              <SettingsHeading title="Combat Settings" description="Adjust how the combat tracker behaves during a fight." />
 
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -234,7 +247,7 @@ export default function ProfilePage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Help & Onboarding</h2>
+              <SettingsHeading title="Help & Onboarding" description="Control inline hints, and bring back tips and checklists you dismissed." />
 
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">

@@ -10,6 +10,7 @@ import { CharacterDescription } from '@/lib/components/CharacterDescription';
 import { Character } from '@/lib/types';
 import { Modal } from '@/lib/components/Modal';
 import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
+import { HelpTip } from '@/lib/components/help/HelpTip';
 
 function CharacterDetailContent() {
   const params = useParams();
@@ -164,6 +165,11 @@ function CharacterDetailContent() {
               >
                 Sync from D&D Beyond
               </button>
+            )}
+            {character.externalSync?.provider === 'dndbeyond' && character.externalSync?.url && (
+              <span className="self-center">
+                <HelpTip topicId="player/characters-and-dndbeyond" anchor="resync-overwrite" />
+              </span>
             )}
             {!isEditing && (
               <>

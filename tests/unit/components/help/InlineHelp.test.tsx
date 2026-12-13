@@ -6,6 +6,7 @@ import { EmptyStateGuide } from '@/lib/components/help/EmptyStateGuide'
 const openHelp = jest.fn()
 jest.mock('@/lib/components/help/helpContext', () => ({
   useHelp: () => ({ openHelp }),
+  useOptionalHelp: () => ({ openHelp }),
 }))
 
 const hints = { ready: true, showInlineHints: true }

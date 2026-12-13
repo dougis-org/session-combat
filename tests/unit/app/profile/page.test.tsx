@@ -16,6 +16,12 @@ jest.mock('@/lib/components/ProtectedRoute', () => ({
   }
 }));
 
+const mockOpenHelp = jest.fn();
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}));
+
 jest.mock('@/lib/components/NavBar', () => ({
   NavBar: () => <div data-testid="navbar">Mock NavBar</div>
 }));
@@ -352,5 +358,39 @@ describe('ProfilePage', () => {
       render(<ProfilePage />);
       expect(screen.getByRole('button', { name: 'Reset dismissed tips' })).toBeDisabled();
     });
+  });
+});
+
+describe('ProfilePage help', () => {
+  beforeEach(() => {
+    mockAuth({});
+    mockPreferences();
+    mockOpenHelp.mockClear();
+  });
+
+  it('TC-20: each settings section has a description and a HelpTip for account-and-preferences', async () => {
+    const user = userEvent.setup();
+    render(<ProfilePage />);
+    for (const heading of ['Dice Settings', 'Chat Settings', 'Combat Settings', 'Help & Onboarding']) {
+      expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/how your dice look/i)).toBeInTheDocument();
+    expect(screen.getByText(/session chat dock/i)).toBeInTheDocument();
+    expect(screen.getByText(/combat tracker/i)).toBeInTheDocument();
+    expect(screen.getByText(/bring back tips and checklists/i)).toBeInTheDocument();
+
+    const tips = screen.getAllByRole('button', { name: 'Help: Profile settings' });
+    expect(tips).toHaveLength(4);
+    await user.click(tips[0]);
+    expect(await screen.findByText(/Open Profile from the user menu/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Read more' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('shared/account-and-preferences', 'profile-settings');
+  });
+
+  it('omits the HelpTips but keeps descriptions when inline hints are off', () => {
+    mockPreferences({ help: { showInlineHints: false } });
+    render(<ProfilePage />);
+    expect(screen.queryByRole('button', { name: 'Help: Profile settings' })).not.toBeInTheDocument();
+    expect(screen.getByText(/how your dice look/i)).toBeInTheDocument();
   });
 });

@@ -35,6 +35,12 @@ jest.mock('@/lib/components/ui', () => ({
   textInputClass: () => '',
 }));
 
+const mockOpenHelp = jest.fn();
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}));
+
 const PC = {
   id: 'c1', name: 'Thorin', characterType: 'character', userId: 'u1',
   classes: [{ class: 'Fighter', level: 5 }], race: 'Dwarf',
@@ -210,5 +216,19 @@ describe('PartiesPage — delete confirmation', () => {
 
     expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
     expect(deleteCalls()).toHaveLength(0);
+  });
+});
+
+describe('PartiesPage — empty state guide', () => {
+  test('TC-12: zero parties renders EmptyStateGuide with CTA and How this works', async () => {
+    mockOpenHelp.mockClear();
+    await renderWithData([], []);
+
+    expect(await screen.findByText('No parties yet')).toBeInTheDocument();
+    expect(screen.getByText(/filter Combat Setup/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Create your first party' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'How this works' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('dm/campaigns-and-parties', undefined);
   });
 });

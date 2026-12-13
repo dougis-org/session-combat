@@ -6,12 +6,12 @@ Ownership: Implementer: Stage 2 apply agent | Reviewer(s): Independent PR review
 
 ## Preparation
 
-- [ ] Enter the change's worktree `.worktrees/help-onboarding-checklists` (create from `origin/main` if missing) and confirm the branch is pushed to remote
-- [ ] Confirm prerequisite help content PRs (`#906`, `#907`, `#903`) are merged on `origin/main` and inspect `lib/help/topics.ts` for exact topic and anchor IDs before implementing
+- [x] Enter the change's worktree `.worktrees/help-onboarding-checklists` (create from `origin/main` if missing) and confirm the branch is pushed to remote
+- [x] Confirm prerequisite help content PRs (`#906`, `#907`, `#903`) are merged on `origin/main` and inspect `lib/help/topics.ts` for exact topic and anchor IDs before implementing
 
 ## Preflight
 
-- [ ] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
+- [x] Verify `pr-review-toolkit:review-pr` is available; if not, halt, tell the user the plugin is required with install guidance, and wait for confirmation
 
 ## Execution
 
@@ -19,23 +19,23 @@ Test locations: extend existing files where they exist (`tests/unit/components/C
 
 One item per task: state how completion is verified and which `tests.md` cases it satisfies. Write the failing test first (strict BDD/TDD). Reuse existing project code (`useHelpHints`, `EmptyStateGuide`, `HelpTip`, `InlineHelpLink`) before writing new logic.
 
-- [ ] Mark issue `#908` in-progress (apply skill, "Issue lifecycle")
-- [ ] 3.1 Build `lib/components/help/OnboardingChecklist.tsx` (compact inline `<section>` card backed by `useHelpHints()` with step completion badges, action links/callbacks, optional guide link, `ready` hydration guard, and Dismiss button persisting `checklistId` via `dismissTip`) — verify: unit test suite passes for `tests/unit/help/OnboardingChecklist.test.tsx`; tests: TC-01, TC-02, TC-03, TC-04, TC-05
-- [ ] 3.2 Wire DM First-Session Checklist (`onboarding:dm-first-session`) and Player Join & Play Checklist (`onboarding:player-join-play`) into `app/campaigns/page.tsx` using live state (`dmCampaigns`, `playerCampaigns`, `invitedCampaigns`, `parties`, `characters`, `sessionsByCampaign`) with zero extra fetches — verify: unit test suite passes for `tests/unit/components/CampaignsPage.test.tsx`; tests: TC-06, TC-07, TC-08
-- [ ] 3.3 Wire Player Join & Play Checklist (`onboarding:player-join-play`) and `EmptyStateGuide` into `app/invitations/page.tsx` (sharing dismissal with `/campaigns`, zero extra fetches) — verify: unit test suite passes for `tests/unit/components/InvitationsPage.test.tsx`; tests: TC-09, TC-10, TC-13
-- [ ] 3.4 Upgrade empty states with `EmptyStateGuide` in `app/characters/page.tsx` (manual vs D&D Beyond import) and `app/parties/page.tsx` (Combat Setup filtering + campaign linking) — verify: unit test suites pass for `tests/unit/components/CharactersPage.test.tsx` and `tests/unit/components/PartiesPage.test.tsx`; tests: TC-11, TC-12
-- [ ] 3.5 Upgrade `lib/components/PartyMembershipPanel.tsx` empty state with `EmptyStateGuide` (preserving `charactersUnavailable` error state and `/characters` link) and add `HelpTip` beside the heading (`player/joining-campaigns-and-parties#assign-party`) — verify: unit test suite passes for `tests/unit/components/PartyMembershipPanel.test.tsx`; tests: TC-14, TC-15, TC-16, TC-21
-- [ ] 3.6 Wire `HelpTip` popovers into `app/characters/page.tsx` (D&D Beyond Import), `app/characters/[id]/page.tsx` (D&D Beyond Re-Sync), `lib/components/GlobalDiceFab.tsx` (dice pool / `d%` / active-session chat gate, ensuring Radix popover clicks do not close the dice dialog), and `lib/components/CampaignChat/Composer.tsx` (visibility modes & `@mention` whisper guide, ensuring Escape closes popover without collapsing chat) — verify: unit test suites pass for `tests/unit/components/CharactersPage.test.tsx`, `tests/unit/components/CharacterDetailPage.test.tsx`, a new `tests/unit/components/GlobalDiceFab.test.tsx`, and `tests/unit/components/CampaignChat/CampaignChat.composer.test.tsx`; tests: TC-17, TC-18, TC-19, TC-21
-- [ ] 3.7 Add concise setting descriptions and `HelpTip` triggers (`shared/account-and-preferences`) across Dice, Chat, Combat, and Help & Onboarding sections in `app/profile/page.tsx` — verify: unit test suite passes for `tests/unit/components/ProfilePage.test.tsx`; tests: TC-20
+- [x] Mark issue `#908` in-progress (apply skill, "Issue lifecycle")
+- [x] 3.1 Build `lib/components/help/OnboardingChecklist.tsx` (compact inline `<section>` card backed by `useHelpHints()` with step completion badges, action links/callbacks, optional guide link, `ready` hydration guard, and Dismiss button persisting `checklistId` via `dismissTip`) — verify: unit test suite passes for `tests/unit/help/OnboardingChecklist.test.tsx`; tests: TC-01, TC-02, TC-03, TC-04, TC-05
+- [x] 3.2 Wire DM First-Session Checklist (`onboarding:dm-first-session`) and Player Join & Play Checklist (`onboarding:player-join-play`) into `app/campaigns/page.tsx` using live state (`dmCampaigns`, `playerCampaigns`, `invitedCampaigns`, `parties`, `characters`, `sessionsByCampaign`) with zero extra fetches — verify: unit test suite passes for `tests/unit/components/CampaignsPage.test.tsx`; tests: TC-06, TC-07, TC-08
+- [x] 3.3 Wire Player Join & Play Checklist (`onboarding:player-join-play`) and `EmptyStateGuide` into `app/invitations/page.tsx` (sharing dismissal with `/campaigns`, zero extra fetches) — verify: unit test suite passes for `tests/unit/components/InvitationsPage.test.tsx`; tests: TC-09, TC-10, TC-13
+- [x] 3.4 Upgrade empty states with `EmptyStateGuide` in `app/characters/page.tsx` (manual vs D&D Beyond import) and `app/parties/page.tsx` (Combat Setup filtering + campaign linking) — verify: unit test suites pass for `tests/unit/components/CharactersPage.test.tsx` and `tests/unit/components/PartiesPage.test.tsx`; tests: TC-11, TC-12
+- [x] 3.5 Upgrade `lib/components/PartyMembershipPanel.tsx` empty state with `EmptyStateGuide` (preserving `charactersUnavailable` error state and `/characters` link) and add `HelpTip` beside the heading (`player/joining-campaigns-and-parties#assign-party`) — verify: unit test suite passes for `tests/unit/components/PartyMembershipPanel.test.tsx`; tests: TC-14, TC-15, TC-16, TC-21
+- [x] 3.6 Wire `HelpTip` popovers into `app/characters/page.tsx` (D&D Beyond Import), `app/characters/[id]/page.tsx` (D&D Beyond Re-Sync), `lib/components/GlobalDiceFab.tsx` (dice pool / `d%` / active-session chat gate, ensuring Radix popover clicks do not close the dice dialog), and `lib/components/CampaignChat/Composer.tsx` (visibility modes & `@mention` whisper guide, ensuring Escape closes popover without collapsing chat) — verify: unit test suites pass for `tests/unit/components/CharactersPage.test.tsx`, `tests/unit/components/CharacterDetailPage.test.tsx`, a new `tests/unit/components/GlobalDiceFab.test.tsx`, and `tests/unit/components/CampaignChat/CampaignChat.composer.test.tsx`; tests: TC-17, TC-18, TC-19, TC-21
+- [x] 3.7 Add concise setting descriptions and `HelpTip` triggers (`shared/account-and-preferences`) across Dice, Chat, Combat, and Help & Onboarding sections in `app/profile/page.tsx` — verify: unit test suite passes for `tests/unit/components/ProfilePage.test.tsx`; tests: TC-20
 
 ## Pre-Commit Code Review
 
-- [ ] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
+- [x] Before every commit, run the `openspec-review-code` sub-agent and silently apply all clearly-correct findings, then re-run tests (first review covers the branch; later ones only changes since the last reviewed commit)
 
 ## Validation
 
-- [ ] 4.1 Run the repo's local equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Use commands from `README.md`, `AGENTS.md`, `WARNINGS.md`, and `.github/workflows/`. All must pass before any push.
-- [ ] 4.2 All tasks above marked complete
+- [x] 4.1 Run the repo's local equivalents of its CI checks: tests, build, lint/static analysis/type checks, security checks, and coverage requirements. Use commands from `README.md`, `AGENTS.md`, `WARNINGS.md`, and `.github/workflows/`. All must pass before any push.
+- [x] 4.2 All tasks above marked complete
 
 ## PR and Merge
 
