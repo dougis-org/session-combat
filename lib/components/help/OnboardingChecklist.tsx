@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useRef } from 'react';
-import Link from 'next/link';
-import type { HelpAnchorId, HelpTopicId } from '@/lib/help/topics';
-import { useOptionalHelp } from './helpContext';
-import { useHelpHints } from './useHelpHints';
+import React, { useRef, useState } from "react";
+import Link from "next/link";
+import type { HelpAnchorId, HelpTopicId } from "@/lib/help/topics";
+import { useOptionalHelp } from "./helpContext";
+import { useHelpHints } from "./useHelpHints";
 
 export interface OnboardingChecklistStep {
   id: string;
@@ -33,17 +33,18 @@ const FOCUSABLE =
 /** The nearest tabbable control after `section` in document order, else the one before it. */
 function neighbourControl(section: HTMLElement | null): HTMLElement | null {
   if (!section) return null;
-  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (node) => !section.contains(node),
-  );
+  const all = Array.from(
+    document.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter((node) => !section.contains(node));
   const after = all.find(
-    (node) => section.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    (node) =>
+      section.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
   );
   return after ?? all[all.length - 1] ?? null;
 }
 
 const actionClass =
-  'text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+  "text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500";
 
 function StepAction({ step }: { step: OnboardingChecklistStep }) {
   const text = step.actionLabel ?? step.label;
@@ -80,23 +81,39 @@ export function OnboardingChecklist<T extends HelpTopicId>({
   const { ready, isDismissed, dismissTip } = useHelpHints();
   const help = useOptionalHelp();
   const sectionRef = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
   if (!ready || isDismissed(checklistId)) return null;
 
-  const headingId = `${checklistId.replace(/[^A-Za-z0-9_-]/g, '-')}-title`;
+  const done = steps.filter((st) => st.completed).length;
+  const panelId = `${checklistId.replace(/[^A-Za-z0-9_-]/g, "-")}-panel`;
+  const headingId = `${checklistId.replace(/[^A-Za-z0-9_-]/g, "-")}-title`;
 
   return (
-    <section
-      ref={sectionRef}
-      aria-labelledby={headingId}
-      className="mb-8 rounded-lg border border-gray-700 bg-gray-800 p-4"
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id={headingId} className="text-lg font-semibold text-white">
+    <section ref={sectionRef} aria-labelledby={headingId} className="mb-6">
+      <div className="inline-flex items-center rounded-full border border-gray-700 bg-gray-800 text-sm">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => setExpanded((v) => !v)}
+          className="flex items-center gap-2 rounded-l-full py-1 pl-3 pr-2 text-gray-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <span aria-hidden="true" className="text-xs text-gray-400">
+            {expanded ? "▾" : "▸"}
+          </span>
+          <span id={headingId} className="font-medium">
             {title}
-          </h2>
-          {subtitle && <p className="text-sm text-gray-400">{subtitle}</p>}
-        </div>
+          </span>
+          <span
+            className={`rounded-full px-2 text-xs ${
+              done === steps.length
+                ? "bg-green-900 text-green-200"
+                : "bg-gray-700 text-gray-300"
+            }`}
+          >
+            {done}/{steps.length}
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -104,37 +121,49 @@ export function OnboardingChecklist<T extends HelpTopicId>({
             neighbourControl(sectionRef.current)?.focus();
             dismissTip(checklistId);
           }}
-          className="rounded px-2 py-1 text-xs text-gray-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="rounded-r-full py-1 pl-1 pr-3 text-gray-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Dismiss checklist"
+          title="Dismiss"
         >
-          Dismiss
+          ×
         </button>
       </div>
-      <ol className="mt-3 space-y-2">
-        {steps.map((step) => (
-          <li key={step.id} className="flex items-center gap-3 text-sm text-gray-200">
-            <span
-              className={
-                step.completed
-                  ? 'rounded bg-green-900 px-2 py-0.5 text-xs text-green-200'
-                  : 'rounded bg-gray-700 px-2 py-0.5 text-xs text-gray-300'
-              }
-            >
-              {step.completed ? 'Complete' : 'To do'}
-            </span>
-            {step.actionLabel !== undefined && <span>{step.label}</span>}
-            <StepAction step={step} />
-          </li>
-        ))}
-      </ol>
-      {help && guideTopicId !== undefined && (
-        <button
-          type="button"
-          onClick={() => help.openHelp(guideTopicId, guideAnchor)}
-          className={`mt-3 text-sm ${actionClass}`}
+      {expanded && (
+        <div
+          id={panelId}
+          className="mt-2 rounded-lg border border-gray-700 bg-gray-800 p-4"
         >
-          Open the guide
-        </button>
+          {subtitle && <p className="text-sm text-gray-400">{subtitle}</p>}
+          <ol className="mt-3 space-y-2">
+            {steps.map((step) => (
+              <li
+                key={step.id}
+                className="flex items-center gap-3 text-sm text-gray-200"
+              >
+                <span
+                  className={
+                    step.completed
+                      ? "rounded bg-green-900 px-2 py-0.5 text-xs text-green-200"
+                      : "rounded bg-gray-700 px-2 py-0.5 text-xs text-gray-300"
+                  }
+                >
+                  {step.completed ? "Complete" : "To do"}
+                </span>
+                {step.actionLabel !== undefined && <span>{step.label}</span>}
+                <StepAction step={step} />
+              </li>
+            ))}
+          </ol>
+          {help && guideTopicId !== undefined && (
+            <button
+              type="button"
+              onClick={() => help.openHelp(guideTopicId, guideAnchor)}
+              className={`mt-3 text-sm ${actionClass}`}
+            >
+              Open the guide
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

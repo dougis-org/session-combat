@@ -327,6 +327,7 @@ export function CampaignsContent() {
           </div>
         )}
 
+        <div className="flex flex-wrap items-start gap-x-3">
         {!loading && showActiveCampaigns && (
           <OnboardingChecklist
             checklistId="onboarding:dm-first-session"
@@ -345,6 +346,7 @@ export function CampaignsContent() {
             guideTopicId="player/quickstart"
           />
         )}
+        </div>
 
         {/* Active Campaigns Dashboard (hidden for users who only play) */}
         {showActiveCampaigns && (

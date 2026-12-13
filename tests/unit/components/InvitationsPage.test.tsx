@@ -218,6 +218,8 @@ describe('InvitationsPage onboarding', () => {
     ) as unknown as jest.MockedFunction<typeof fetch>;
     render(<InvitationsPage />);
     const region = await screen.findByRole('region', { name: PLAYER_TITLE });
+    expect(within(region).queryAllByRole('listitem')).toHaveLength(0);
+    await userEvent.click(within(region).getByRole('button', { expanded: false }));
     const items = within(region).getAllByRole('listitem');
     expect(items).toHaveLength(4);
     items.forEach((li) => expect(within(li).getByText('To do')).toBeInTheDocument());
