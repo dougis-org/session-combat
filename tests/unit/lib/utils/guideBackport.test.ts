@@ -24,104 +24,57 @@ describe("guideBackport pure helpers", () => {
       title,
     });
 
-    it("matches exact chapters with different ids", () => {
-      const tpl = [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")];
-      const cmp = [ch("c1", 1, "A"), ch("c2", 2, "B"), ch("c3", 3, "C")];
-      expect(matchChapters(tpl, cmp)).toEqual({
-        ok: true,
-        pairs: [
-          { templateChapterId: "t1", campaignChapterId: "c1" },
-          { templateChapterId: "t2", campaignChapterId: "c2" },
-          { templateChapterId: "t3", campaignChapterId: "c3" },
-        ],
-      });
-    });
-
-    it("matches when titles differ only by whitespace or Unicode NFC/NFD", () => {
-      const tpl = [ch("t1", 1, "A  B\u00e9")];
-      const cmp = [ch("c1", 1, " A B\u0065\u0301 ")];
-      expect(matchChapters(tpl, cmp)).toEqual({
-        ok: true,
-        pairs: [{ templateChapterId: "t1", campaignChapterId: "c1" }],
-      });
-    });
-
-    it("matches 0-indexed campaign chapters against 1-indexed template chapters when all titles match in order", () => {
-      const tpl = [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")];
-      const cmp = [ch("c1", 0, "A"), ch("c2", 1, "B"), ch("c3", 2, "C")];
-      expect(matchChapters(tpl, cmp)).toEqual({
-        ok: true,
-        pairs: [
-          { templateChapterId: "t1", campaignChapterId: "c1" },
-          { templateChapterId: "t2", campaignChapterId: "c2" },
-          { templateChapterId: "t3", campaignChapterId: "c3" },
-        ],
-      });
-    });
-
-    it("rejects mixed/non-uniform order offsets", () => {
-      const tpl = [ch("t1", 1, "A"), ch("t2", 2, "B")];
-      const cmp = [ch("c1", 0, "A"), ch("c2", 2, "B")];
-      expect(matchChapters(tpl, cmp)).toEqual({ ok: false, reason: "no-match" });
-    });
-
-    it("matches empty chapter lists", () => {
-      expect(matchChapters([], [])).toEqual({ ok: true, pairs: [] });
-    });
-
-    it("matches non-integer numeric order when equal", () => {
-      const tpl = [ch("t1", 1.5, "Interlude")];
-      const cmp = [ch("c1", 1.5, "Interlude")];
-      expect(matchChapters(tpl, cmp)).toEqual({
-        ok: true,
-        pairs: [{ templateChapterId: "t1", campaignChapterId: "c1" }],
-      });
-    });
-
-    it("returns no-match when order is NaN", () => {
-      expect(matchChapters([ch("t1", Number.NaN, "A")], [ch("c1", Number.NaN, "A")])).toEqual({
-        ok: false,
-        reason: "no-match",
-      });
-    });
-
-    it("returns no-match for reordered chapters", () => {
-      const tpl = [ch("t1", 1, "A"), ch("t2", 2, "B")];
-      const cmp = [ch("c1", 1, "B"), ch("c2", 2, "A")];
-      expect(matchChapters(tpl, cmp)).toEqual({ ok: false, reason: "no-match" });
-    });
-
-    it("returns no-match for renamed chapters", () => {
-      const tpl = [ch("t1", 1, "A"), ch("t2", 2, "B")];
-      const cmp = [ch("c1", 1, "A"), ch("c2", 2, "B2")];
-      expect(matchChapters(tpl, cmp)).toEqual({ ok: false, reason: "no-match" });
-    });
-
-    it("returns no-match for case changes", () => {
-      expect(matchChapters([ch("t1", 1, "A")], [ch("c1", 1, "a")])).toEqual({
-        ok: false,
-        reason: "no-match",
-      });
-    });
-
-    it("returns count-differs for deleted or extra chapters", () => {
-      const tpl3 = [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")];
-      const cmp2 = [ch("c1", 1, "A"), ch("c3", 3, "C")];
-      expect(matchChapters(tpl3, cmp2)).toEqual({ ok: false, reason: "count-differs" });
-
-      const tpl2 = [ch("t1", 1, "A"), ch("t2", 2, "B")];
-      const cmp3 = [ch("c1", 1, "A"), ch("c2", 2, "B"), ch("c3", 3, "X")];
-      expect(matchChapters(tpl2, cmp3)).toEqual({ ok: false, reason: "count-differs" });
-    });
-
-    it("returns duplicate-key when either list has duplicate (order, normalizedTitle)", () => {
-      const dupTpl = [ch("t1", 1, "A"), ch("t2", 1, " A ")];
-      const cmp = [ch("c1", 1, "A")];
-      expect(matchChapters(dupTpl, cmp)).toEqual({ ok: false, reason: "duplicate-key" });
-
-      const tpl = [ch("t1", 1, "A")];
-      const dupCmp = [ch("c1", 1, "A"), ch("c2", 1, "A")];
-      expect(matchChapters(tpl, dupCmp)).toEqual({ ok: false, reason: "duplicate-key" });
+    it.each<[string, ChapterKey[], ChapterKey[], ReturnType<typeof matchChapters>]>([
+      [
+        "exact chapters with different ids",
+        [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")],
+        [ch("c1", 1, "A"), ch("c2", 2, "B"), ch("c3", 3, "C")],
+        {
+          ok: true,
+          pairs: [
+            { templateChapterId: "t1", campaignChapterId: "c1" },
+            { templateChapterId: "t2", campaignChapterId: "c2" },
+            { templateChapterId: "t3", campaignChapterId: "c3" },
+          ],
+        },
+      ],
+      [
+        "whitespace and Unicode NFC/NFD differences",
+        [ch("t1", 1, "A  B\u00e9")],
+        [ch("c1", 1, " A B\u0065\u0301 ")],
+        { ok: true, pairs: [{ templateChapterId: "t1", campaignChapterId: "c1" }] },
+      ],
+      [
+        "0-indexed campaign vs 1-indexed template",
+        [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")],
+        [ch("c1", 0, "A"), ch("c2", 1, "B"), ch("c3", 2, "C")],
+        {
+          ok: true,
+          pairs: [
+            { templateChapterId: "t1", campaignChapterId: "c1" },
+            { templateChapterId: "t2", campaignChapterId: "c2" },
+            { templateChapterId: "t3", campaignChapterId: "c3" },
+          ],
+        },
+      ],
+      ["empty chapter lists", [], [], { ok: true, pairs: [] }],
+      [
+        "non-integer numeric order",
+        [ch("t1", 1.5, "Interlude")],
+        [ch("c1", 1.5, "Interlude")],
+        { ok: true, pairs: [{ templateChapterId: "t1", campaignChapterId: "c1" }] },
+      ],
+      ["mixed order offsets", [ch("t1", 1, "A"), ch("t2", 2, "B")], [ch("c1", 0, "A"), ch("c2", 2, "B")], { ok: false, reason: "no-match" }],
+      ["NaN order", [ch("t1", Number.NaN, "A")], [ch("c1", Number.NaN, "A")], { ok: false, reason: "no-match" }],
+      ["reordered chapters", [ch("t1", 1, "A"), ch("t2", 2, "B")], [ch("c1", 1, "B"), ch("c2", 2, "A")], { ok: false, reason: "no-match" }],
+      ["renamed chapters", [ch("t1", 1, "A"), ch("t2", 2, "B")], [ch("c1", 1, "A"), ch("c2", 2, "B2")], { ok: false, reason: "no-match" }],
+      ["case changes", [ch("t1", 1, "A")], [ch("c1", 1, "a")], { ok: false, reason: "no-match" }],
+      ["deleted chapter", [ch("t1", 1, "A"), ch("t2", 2, "B"), ch("t3", 3, "C")], [ch("c1", 1, "A"), ch("c3", 3, "C")], { ok: false, reason: "count-differs" }],
+      ["extra chapter", [ch("t1", 1, "A"), ch("t2", 2, "B")], [ch("c1", 1, "A"), ch("c2", 2, "B"), ch("c3", 3, "X")], { ok: false, reason: "count-differs" }],
+      ["duplicate template key", [ch("t1", 1, "A"), ch("t2", 1, " A ")], [ch("c1", 1, "A")], { ok: false, reason: "duplicate-key" }],
+      ["duplicate campaign key", [ch("t1", 1, "A")], [ch("c1", 1, "A"), ch("c2", 1, "A")], { ok: false, reason: "duplicate-key" }],
+    ])("handles %s", (_label, tpl, cmp, expected) => {
+      expect(matchChapters(tpl, cmp)).toEqual(expected);
     });
   });
 

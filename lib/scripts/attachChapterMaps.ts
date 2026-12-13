@@ -116,11 +116,13 @@ export async function runAttachCli(
 
   const db = await getDatabase();
   const campaignId = String(args.campaignId ?? "").trim();
-  const campaign = await db
+  const allCampaigns = await db
     .collection<Campaign>("campaigns")
-    .findOne({ id: { $eq: campaignId } });
+    .find({}, { projection: { _id: 0, id: 1, chapters: 1 } })
+    .toArray();
+  const campaign = allCampaigns.find((c) => c.id === campaignId);
   if (!campaign) {
-    io.err(`Campaign not found: ${args.campaignId}`);
+    io.err(`Campaign not found: ${campaignId}`);
     return 1;
   }
 

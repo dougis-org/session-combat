@@ -50,19 +50,16 @@ const DISABLED_STATES: ReadonlySet<PushState> = new Set(['sending', 'sent-cooldo
 
 const ATTACHMENT_URL_RE = /\/api\/campaigns\/[^/]+\/attachments\/([^/?#]+)/;
 
-function isAsciiMapSection(section: ChapterSection): boolean {
-  if (section.id.endsWith('-map') || section.id.includes('-map-')) return true;
-  return /\+---/.test(section.text) || /[┌┐└┘│─]/.test(section.text);
-}
+const isAsciiMapSection = (section: ChapterSection): boolean =>
+  section.id.endsWith('-map') || /\+---|[┌┐└┘│─]/.test(section.text);
 
 async function resolveMapAttachmentId(
   campaignId: string,
   imageUrl: string,
 ): Promise<string | null> {
-  const existingMatch = ATTACHMENT_URL_RE.exec(imageUrl);
-  if (existingMatch) return existingMatch[1];
+  const existing = ATTACHMENT_URL_RE.exec(imageUrl);
+  if (existing) return existing[1];
 
-  // Fetch local/static map image and upload as a campaign attachment so players see it in Scene Chat
   const imgRes = await fetch(imageUrl); // nosemgrep
   if (!imgRes.ok) return null;
   const blob = await imgRes.blob();
@@ -106,13 +103,10 @@ export function GuideSectionBlock({
     setPushState('sending');
     setErrorMessage(null);
     try {
-      let attachmentId: string | null = null;
-      if (section.imageUrl) {
-        attachmentId = await resolveMapAttachmentId(campaignId, section.imageUrl);
-      }
-      const caption = section.imageUrl
-        ? (section.title || section.text)
-        : section.text;
+      const attachmentId = section.imageUrl
+        ? await resolveMapAttachmentId(campaignId, section.imageUrl)
+        : null;
+      const caption = section.imageUrl ? (section.title || section.text) : section.text;
       const result = await postSceneMessage(campaignId, attachmentId, caption);
       if (!isMountedRef.current) return;
       if ('error' in result) {

@@ -51,20 +51,14 @@ describe("backportChapterGuides integration (#855)", () => {
   afterEach(async () => {
     jest.restoreAllMocks();
     const db = await getDatabase();
-    if (campaignIds.length > 0) {
-      await db.collection("campaignGuides").deleteMany({ campaignId: { $in: campaignIds } });
-      await db.collection("campaignMembers").deleteMany({ campaignId: { $in: campaignIds } });
-      await db.collection("campaigns").deleteMany({ id: { $in: campaignIds } });
-      campaignIds.length = 0;
-    }
-    if (templateIds.length > 0) {
-      await db.collection("campaignTemplates").deleteMany({ id: { $in: templateIds } });
-      templateIds.length = 0;
-    }
-    if (createdUserObjectIds.length > 0) {
-      await db.collection("users").deleteMany({ _id: { $in: createdUserObjectIds } });
-      createdUserObjectIds.length = 0;
-    }
+    await db.collection("campaignGuides").deleteMany({ campaignId: { $in: campaignIds } });
+    await db.collection("campaignMembers").deleteMany({ campaignId: { $in: campaignIds } });
+    await db.collection("campaigns").deleteMany({ id: { $in: campaignIds } });
+    await db.collection("campaignTemplates").deleteMany({ id: { $in: templateIds } });
+    await db.collection("users").deleteMany({ _id: { $in: createdUserObjectIds } });
+    campaignIds.length = 0;
+    templateIds.length = 0;
+    createdUserObjectIds.length = 0;
   });
 
   async function seedTemplate(tpl: CampaignTemplate): Promise<void> {
