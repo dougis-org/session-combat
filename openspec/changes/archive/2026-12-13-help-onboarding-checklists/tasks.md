@@ -39,11 +39,11 @@ One item per task: state how completion is verified and which `tests.md` cases i
 
 ## PR and Merge
 
-- [ ] Commit, push, open PR to `main`; body includes `Closes #908` and references `#896`
-- [ ] Mark issue `#908` in-review
-- [ ] Run the apply skill's PR triage loop (review-pr sub-agent plus required CI checks watch; at most two fix iterations, then escalate)
-- [ ] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean and zero review threads remain unresolved, then watch until `MERGED`
-- [ ] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code; never waive, lower, skip, or disable a check.
+- [x] Commit, push, open PR to `main`; body includes `Closes #908` and references `#896`
+- [x] Mark issue `#908` in-review
+- [x] Run the apply skill's PR triage loop (review-pr sub-agent plus required CI checks watch; at most two fix iterations, then escalate)
+- [x] Enable auto-merge (`gh pr merge <PR-URL> --auto --squash`, never `--admin`) only after the triage loop is clean and zero review threads remain unresolved, then watch until `MERGED`
+- [x] Apply is complete only when the PR is merged with every required CI check and quality gate passing. Fix failures in code; never waive, lower, skip, or disable a check.
 
 Blocking: CI failure, security finding, or unresolved review comment -> fix -> validate locally -> push -> re-check.
 
