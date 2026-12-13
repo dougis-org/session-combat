@@ -559,6 +559,8 @@ describe('Onboarding checklists on /campaigns', () => {
   const calledUrls = () => (global.fetch as jest.Mock).mock.calls.map((c) => String(c[0]));
   const DM_TITLE = 'DM First-Session Checklist';
   const PLAYER_TITLE = 'Player Join & Play Checklist';
+  const expand = async (region: HTMLElement) =>
+    userEvent.click(within(region).getByRole('button', { expanded: false }));
   const stepBadge = (region: HTMLElement, label: string) =>
     within(region)
       .getAllByRole('listitem')
@@ -572,6 +574,7 @@ describe('Onboarding checklists on /campaigns', () => {
     });
     renderPage();
     const region = await screen.findByRole('region', { name: DM_TITLE });
+    await expand(region);
     expect(within(region).getAllByRole('listitem')).toHaveLength(5);
     await waitFor(() =>
       expect(within(stepBadge(region, 'Start Session')).getByText('Complete')).toBeInTheDocument(),
@@ -604,6 +607,7 @@ describe('Onboarding checklists on /campaigns', () => {
     setupData({});
     renderPage();
     const region = await screen.findByRole('region', { name: DM_TITLE });
+    await expand(region);
     expect(within(region).getByRole('link', { name: 'Run Combat' })).toHaveAttribute('href', '/combat');
     expect(within(stepBadge(region, 'Create or Copy Campaign')).getByText('To do')).toBeInTheDocument();
   });
@@ -619,6 +623,7 @@ describe('Onboarding checklists on /campaigns', () => {
     setupData({ campaigns: [PLAYER_CAMPAIGN], characters: [{ id: 'c1', name: 'Hero' }] });
     renderPage();
     const region = await screen.findByRole('region', { name: PLAYER_TITLE });
+    await expand(region);
     expect(within(region).getAllByRole('listitem')).toHaveLength(4);
     expect(within(stepBadge(region, 'Create or Import Character')).getByText('Complete')).toBeInTheDocument();
     expect(within(stepBadge(region, 'Accept Invite')).getByText('Complete')).toBeInTheDocument();
@@ -634,6 +639,7 @@ describe('Onboarding checklists on /campaigns', () => {
     setupData({ campaigns: [INVITED_CAMPAIGN] });
     renderPage();
     const region = await screen.findByRole('region', { name: PLAYER_TITLE });
+    await expand(region);
     expect(within(stepBadge(region, 'Accept Invite')).getByText('To do')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: DM_TITLE })).not.toBeInTheDocument();
   });

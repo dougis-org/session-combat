@@ -35,6 +35,10 @@ const steps = [
   { id: 'c', label: 'Do it inline', completed: false, onAction, actionLabel: 'Do it' },
 ]
 
+async function expand() {
+  await userEvent.click(screen.getByRole('button', { expanded: false }))
+}
+
 function renderChecklist(extra: Partial<React.ComponentProps<typeof OnboardingChecklist>> = {}) {
   return render(
     <OnboardingChecklist
@@ -57,8 +61,26 @@ beforeEach(() => {
 })
 
 describe('OnboardingChecklist', () => {
-  it('TC-01: renders an inline section card with steps, actions and Dismiss', () => {
+  it('is collapsed by default as a chiclet with a progress count', () => {
     renderChecklist({ subtitle: 'Get set up' })
+    const toggle = screen.getByRole('button', { name: /DM First Session/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveTextContent('1/3')
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+    expect(screen.queryByText('Get set up')).not.toBeInTheDocument()
+  })
+
+  it('toggles open and closed', async () => {
+    renderChecklist()
+    await expand()
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    await userEvent.click(screen.getByRole('button', { expanded: true }))
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+  })
+
+  it('TC-01: renders an inline section card with steps, actions and Dismiss', async () => {
+    renderChecklist({ subtitle: 'Get set up' })
+    await expand()
     const card = screen.getByRole('region', { name: 'DM First Session' })
     expect(card.tagName).toBe('SECTION')
     expect(screen.getByText('Get set up')).toBeInTheDocument()
@@ -81,12 +103,14 @@ describe('OnboardingChecklist', () => {
 
   it('runs onAction for callback steps', async () => {
     renderChecklist()
+    await expand()
     await userEvent.click(screen.getByRole('button', { name: 'Do it' }))
     expect(onAction).toHaveBeenCalledTimes(1)
   })
 
   it('renders the optional guide trigger and opens the help topic', async () => {
     renderChecklist({ guideTopicId: 'dm/quickstart' })
+    await expand()
     await userEvent.click(screen.getByRole('button', { name: 'Open the guide' }))
     expect(openHelp).toHaveBeenCalledWith('dm/quickstart', undefined)
   })
@@ -129,6 +153,7 @@ describe('OnboardingChecklist', () => {
 
   it('TC-05: step links and Dismiss are tabbable with no focus trap', async () => {
     renderChecklist()
+    await expand()
     await userEvent.tab()
     expect(screen.getByRole('button', { name: 'Dismiss checklist' })).toHaveFocus()
     await userEvent.tab()
