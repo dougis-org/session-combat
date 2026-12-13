@@ -2,7 +2,7 @@
 
 Define the six Player and Shared in-app help articles under `content/help/player/` and `content/help/shared/`, their Phase 5 UX accuracy, contextual route and anchor contracts, independent content integrity, and synchronized topic registry generation.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Player Workflow Guides
 
