@@ -45,6 +45,10 @@ import { b2Chapters } from "../data/chapters/keep-on-the-borderlands";
 import { kingmakerChapters } from "../data/chapters/kingmaker";
 import { wotrChapters } from "../data/chapters/wrath-of-the-righteous";
 import { hotsiChapters } from "../data/chapters/hot-springs-island";
+import { polChapters } from "../data/chapters/points-of-light";
+import { b4Chapters } from "../data/chapters/the-lost-city";
+import { dodrakChapters } from "../data/chapters/dungeons-of-drakkenheim";
+import { stChapters } from "../data/chapters/savage-tide";
 
 const now = new Date();
 
@@ -3780,11 +3784,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Points of Light",
     "PoL",
     "The classic 4th edition heroic-to-epic adventure arc through the dark world of the Nentir Vale — from the Keep on the Shadowfell to the Pyramid of Shadows.",
-    [
-      { title: "Keep on the Shadowfell", order: 1, levelRange: "1-3", location: "Winterhaven, Shadowfell Keep" },
-      { title: "Thunderspire Labyrinth", order: 2, levelRange: "4-6", location: "Thunderspire Mountain" },
-      { title: "Pyramid of Shadows", order: 3, levelRange: "7-10", location: "Pyramid of Shadows" },
-    ],
+    polChapters(),
     polEncounters()
   ),
 
@@ -3792,12 +3792,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Lost City",
     "B4",
     "A psychedelic buried pyramid adventure for Basic D&D. Heroes descend into the city of Cynidicea, battling monster-filled dungeon levels and warring masked cults.",
-    [
-      { title: "The Desert Journey", order: 1, levelRange: "1", location: "Desert" },
-      { title: "The Pyramid Exterior", order: 2, levelRange: "1-2", location: "Lost City Pyramid" },
-      { title: "The Upper Pyramid Levels", order: 3, levelRange: "2-3", location: "Pyramid Interior" },
-      { title: "The Lower City of Cynidicea", order: 4, levelRange: "3", location: "Cynidicea" },
-    ],
+    b4Chapters(),
     b4Encounters()
   ),
 
@@ -3805,15 +3800,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dungeons of Drakkenheim",
     "DoDrak",
     "A meteor struck the city of Drakkenheim fifteen years ago, unleashing arcane chaos. Five factions fight over the ruins and the dangerous delerium crystals within.",
-    [
-      { title: "Introduction to Drakkenheim", order: 1, levelRange: "1-2", location: "Drakkenheim Outskirts" },
-      { title: "The Outer City", order: 2, levelRange: "2-4", location: "Outer Drakkenheim" },
-      { title: "Faction Intrigue", order: 3, levelRange: "4-6", location: "Drakkenheim" },
-      { title: "Inside the Walls", order: 4, levelRange: "6-8", location: "Inner Drakkenheim" },
-      { title: "Heart of Chaos", order: 5, levelRange: "8-10", location: "Crater District" },
-      { title: "The Cathedral", order: 6, levelRange: "10-11", location: "Cathedral of Saint Vitruvio" },
-      { title: "The Cosmos Shrine", order: 7, levelRange: "11-13", location: "Cosmos Shrine" },
-    ],
+    dodrakChapters(),
     dodrakEncounters()
   ),
 
@@ -3821,20 +3808,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Savage Tide",
     "ST",
     "From city thieves to planar pirates — twelve-part 3.5e epic spanning from the city of Sasserine to the Isle of Dread and the Abyss itself.",
-    [
-      { title: "There Is No Honor", order: 1, levelRange: "1-3", location: "Sasserine" },
-      { title: "The Bullywug Gambit", order: 2, levelRange: "3-5", location: "Sasserine" },
-      { title: "The Sea Wyvern's Wake", order: 3, levelRange: "5-7", location: "Trackless Sea" },
-      { title: "Here There Be Monsters", order: 4, levelRange: "7-9", location: "Isle of Dread" },
-      { title: "Tides of Dread", order: 5, levelRange: "9-11", location: "Isle of Dread" },
-      { title: "The Lightless Depths", order: 6, levelRange: "11-13", location: "Isle of Dread Underdark" },
-      { title: "City of Broken Idols", order: 7, levelRange: "13-15", location: "Thanaclan" },
-      { title: "Serpents of Scuttlecove", order: 8, levelRange: "15-16", location: "Scuttlecove" },
-      { title: "Into the Maw", order: 9, levelRange: "16-17", location: "Abyss" },
-      { title: "Wells of Darkness", order: 10, levelRange: "18-19", location: "Wells of Darkness, Abyss" },
-      { title: "Enemies of My Enemy", order: 11, levelRange: "19-20", location: "Abyss" },
-      { title: "Prince of Demons", order: 12, levelRange: "20", location: "Gaping Maw, Abyss" },
-    ],
+    stChapters(),
     stEncounters()
   ),
 
