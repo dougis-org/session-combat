@@ -49,6 +49,11 @@ import { polChapters } from "../data/chapters/points-of-light";
 import { b4Chapters } from "../data/chapters/the-lost-city";
 import { dodrakChapters } from "../data/chapters/dungeons-of-drakkenheim";
 import { stChapters } from "../data/chapters/savage-tide";
+import { nbChapters } from "../data/chapters/night-below";
+import { rttoeeChapters } from "../data/chapters/return-to-temple-of-elemental-evil";
+import { i35Chapters } from "../data/chapters/desert-of-desolation";
+import { qotsChapters } from "../data/chapters/queen-of-the-spiders";
+import { n1Chapters } from "../data/chapters/cult-of-the-reptile-god";
 
 const now = new Date();
 
@@ -3816,11 +3821,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Night Below: An Underdark Campaign",
     "NB",
     "A sweeping 2nd edition Underdark campaign. Heroes investigate kidnappings that pull them into the vast underworld, culminating in a final battle in the Sunless Sea.",
-    [
-      { title: "The Evils of Haranshire", order: 1, levelRange: "1-5", location: "Haranshire" },
-      { title: "Perils of the Underdark", order: 2, levelRange: "5-10", location: "Underdark" },
-      { title: "The Sunless Sea", order: 3, levelRange: "10-14", location: "Sunless Sea, Underdark" },
-    ],
+    nbChapters(),
     nbEncounters()
   ),
 
@@ -3828,12 +3829,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Return to the Temple of Elemental Evil",
     "RttToEE",
     "A 3rd edition sequel to the classic. The Elder Elemental Eye cult has rebuilt its power in the Crater Ridge Mines. Heroes must stop the summoning of an Elemental Prince.",
-    [
-      { title: "Hommlet and Surrounds", order: 1, levelRange: "4-6", location: "Hommlet" },
-      { title: "Rastor and the Crater Ridge Mines", order: 2, levelRange: "6-9", location: "Crater Ridge Mines" },
-      { title: "The Inner Temple", order: 3, levelRange: "9-11", location: "Temple of All-Consumption" },
-      { title: "The Fire Node", order: 4, levelRange: "11-14", location: "Fire Node" },
-    ],
+    rttoeeChapters(),
     rtteeEncounters()
   ),
 
@@ -3841,11 +3837,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Desert of Desolation",
     "I3-5",
     "An Arabian-nights trilogy across sun-scorched deserts and ancient pharaoh tombs. Three modules — Pharaoh, Oasis of the White Palm, and Lost Tomb of Martek.",
-    [
-      { title: "Pharaoh", order: 1, levelRange: "5-7", location: "Desert of Desolation" },
-      { title: "Oasis of the White Palm", order: 2, levelRange: "7-9", location: "Desert Oasis" },
-      { title: "Lost Tomb of Martek", order: 3, levelRange: "9-10", location: "Tomb of Martek" },
-    ],
+    i35Chapters(),
     i35Encounters()
   ),
 
@@ -3853,15 +3845,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Queen of the Spiders",
     "GDQ1-7",
     "The legendary 1st edition supermodule linking the Against the Giants and Drow series. From giant steading to the depths of the Underdark and the Abyss itself.",
-    [
-      { title: "Steading of the Hill Giant Chief", order: 1, levelRange: "8-9", location: "Hill Giant Steading" },
-      { title: "Glacial Rift of the Frost Giant Jarl", order: 2, levelRange: "9-10", location: "Frost Giant Glacial Rift" },
-      { title: "Hall of the Fire Giant King", order: 3, levelRange: "10-11", location: "Fire Giant Hall" },
-      { title: "Descent into the Depths of the Earth", order: 4, levelRange: "10-11", location: "Underdark" },
-      { title: "Shrine of the Kuo-Toa", order: 5, levelRange: "11-12", location: "Underdark" },
-      { title: "Vault of the Drow", order: 6, levelRange: "12-13", location: "Erelhei-Cinlu" },
-      { title: "Queen of the Demonweb Pits", order: 7, levelRange: "13-14", location: "Demonweb Pits, Abyss" },
-    ],
+    qotsChapters(),
     qotsEncounters()
   ),
 
@@ -3869,11 +3853,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Against the Cult of the Reptile God",
     "N1",
     "A low-level mystery module for novice adventurers. The village of Orlane is gripped by a sinister cult. Heroes must investigate before the whole town falls under its sway.",
-    [
-      { title: "Orlane Village Investigation", order: 1, levelRange: "1-2", location: "Orlane" },
-      { title: "Trail to the Lair", order: 2, levelRange: "2-3", location: "Wilderness" },
-      { title: "Lair of the Reptile God", order: 3, levelRange: "3", location: "Dungeon Lair" },
-    ],
+    n1Chapters(),
     n1Encounters()
   ),
 
