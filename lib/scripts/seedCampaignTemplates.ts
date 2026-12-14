@@ -49,6 +49,21 @@ import { polChapters } from "../data/chapters/points-of-light";
 import { b4Chapters } from "../data/chapters/the-lost-city";
 import { dodrakChapters } from "../data/chapters/dungeons-of-drakkenheim";
 import { stChapters } from "../data/chapters/savage-tide";
+import { nbChapters } from "../data/chapters/night-below";
+import { rttoeeChapters } from "../data/chapters/return-to-temple-of-elemental-evil";
+import { i35Chapters } from "../data/chapters/desert-of-desolation";
+import { qotsChapters } from "../data/chapters/queen-of-the-spiders";
+import { n1Chapters } from "../data/chapters/cult-of-the-reptile-god";
+import { loxChapters } from "../data/chapters/light-of-xaryxis";
+import { scChapters } from "../data/chapters/scarlet-citadel";
+import { cotsfChapters } from "../data/chapters/courts-of-the-shadow-fey";
+import { d3Chapters } from "../data/chapters/vault-of-the-drow";
+import { todChapters } from "../data/chapters/tyranny-of-dragons";
+import { s3Chapters } from "../data/chapters/barrier-peaks";
+import { rtohChapters } from "../data/chapters/return-to-tomb-of-horrors";
+import { scapChapters } from "../data/chapters/shackled-city";
+import { rohChapters } from "../data/chapters/reavers-of-harkenwold";
+import { dipChapters } from "../data/chapters/dragon-of-icespire-peak";
 
 const now = new Date();
 
@@ -3816,11 +3831,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Night Below: An Underdark Campaign",
     "NB",
     "A sweeping 2nd edition Underdark campaign. Heroes investigate kidnappings that pull them into the vast underworld, culminating in a final battle in the Sunless Sea.",
-    [
-      { title: "The Evils of Haranshire", order: 1, levelRange: "1-5", location: "Haranshire" },
-      { title: "Perils of the Underdark", order: 2, levelRange: "5-10", location: "Underdark" },
-      { title: "The Sunless Sea", order: 3, levelRange: "10-14", location: "Sunless Sea, Underdark" },
-    ],
+    nbChapters(),
     nbEncounters()
   ),
 
@@ -3828,12 +3839,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Return to the Temple of Elemental Evil",
     "RttToEE",
     "A 3rd edition sequel to the classic. The Elder Elemental Eye cult has rebuilt its power in the Crater Ridge Mines. Heroes must stop the summoning of an Elemental Prince.",
-    [
-      { title: "Hommlet and Surrounds", order: 1, levelRange: "4-6", location: "Hommlet" },
-      { title: "Rastor and the Crater Ridge Mines", order: 2, levelRange: "6-9", location: "Crater Ridge Mines" },
-      { title: "The Inner Temple", order: 3, levelRange: "9-11", location: "Temple of All-Consumption" },
-      { title: "The Fire Node", order: 4, levelRange: "11-14", location: "Fire Node" },
-    ],
+    rttoeeChapters(),
     rtteeEncounters()
   ),
 
@@ -3841,11 +3847,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Desert of Desolation",
     "I3-5",
     "An Arabian-nights trilogy across sun-scorched deserts and ancient pharaoh tombs. Three modules — Pharaoh, Oasis of the White Palm, and Lost Tomb of Martek.",
-    [
-      { title: "Pharaoh", order: 1, levelRange: "5-7", location: "Desert of Desolation" },
-      { title: "Oasis of the White Palm", order: 2, levelRange: "7-9", location: "Desert Oasis" },
-      { title: "Lost Tomb of Martek", order: 3, levelRange: "9-10", location: "Tomb of Martek" },
-    ],
+    i35Chapters(),
     i35Encounters()
   ),
 
@@ -3853,15 +3855,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Queen of the Spiders",
     "GDQ1-7",
     "The legendary 1st edition supermodule linking the Against the Giants and Drow series. From giant steading to the depths of the Underdark and the Abyss itself.",
-    [
-      { title: "Steading of the Hill Giant Chief", order: 1, levelRange: "8-9", location: "Hill Giant Steading" },
-      { title: "Glacial Rift of the Frost Giant Jarl", order: 2, levelRange: "9-10", location: "Frost Giant Glacial Rift" },
-      { title: "Hall of the Fire Giant King", order: 3, levelRange: "10-11", location: "Fire Giant Hall" },
-      { title: "Descent into the Depths of the Earth", order: 4, levelRange: "10-11", location: "Underdark" },
-      { title: "Shrine of the Kuo-Toa", order: 5, levelRange: "11-12", location: "Underdark" },
-      { title: "Vault of the Drow", order: 6, levelRange: "12-13", location: "Erelhei-Cinlu" },
-      { title: "Queen of the Demonweb Pits", order: 7, levelRange: "13-14", location: "Demonweb Pits, Abyss" },
-    ],
+    qotsChapters(),
     qotsEncounters()
   ),
 
@@ -3869,11 +3863,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Against the Cult of the Reptile God",
     "N1",
     "A low-level mystery module for novice adventurers. The village of Orlane is gripped by a sinister cult. Heroes must investigate before the whole town falls under its sway.",
-    [
-      { title: "Orlane Village Investigation", order: 1, levelRange: "1-2", location: "Orlane" },
-      { title: "Trail to the Lair", order: 2, levelRange: "2-3", location: "Wilderness" },
-      { title: "Lair of the Reptile God", order: 3, levelRange: "3", location: "Dungeon Lair" },
-    ],
+    n1Chapters(),
     n1Encounters()
   ),
 
@@ -3881,12 +3871,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Spelljammer: Light of Xaryxis",
     "LoX",
     "A Flash Gordon-style space opera across the stars. Heroes must save their world from being drained of life by the Xaryxian Empire — twelve fast-paced episodes.",
-    [
-      { title: "Part 1: Wildspace", order: 1, levelRange: "5-6", location: "Wildspace" },
-      { title: "Part 2: The Astral Sea", order: 2, levelRange: "6", location: "Astral Sea" },
-      { title: "Part 3: The Xaryxian Empire", order: 3, levelRange: "6-7", location: "Xaryxian Empire" },
-      { title: "Part 4: The Light of Xaryxis", order: 4, levelRange: "7-8", location: "Xaryxis" },
-    ],
+    loxChapters(),
     loxEncounters()
   ),
 
@@ -3894,16 +3879,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Scarlet Citadel",
     "SC",
     "A classic-style mega-dungeon from Kobold Press. The Scarlet Citadel is a living dungeon with evolving factions, strange ecosystems, and deadly secrets over ten levels.",
-    [
-      { title: "The Ruined Keep", order: 1, levelRange: "1-2", location: "Redtower, Scarlet Citadel" },
-      { title: "The Upper Dungeons", order: 2, levelRange: "2-4", location: "Scarlet Citadel" },
-      { title: "The Arcane Scriptorium", order: 3, levelRange: "4-5", location: "Scarlet Citadel" },
-      { title: "The Dwarf Barracks", order: 4, levelRange: "5-6", location: "Scarlet Citadel" },
-      { title: "The Middle Depths", order: 5, levelRange: "6-7", location: "Scarlet Citadel" },
-      { title: "The Deep Dungeons", order: 6, levelRange: "7-8", location: "Scarlet Citadel" },
-      { title: "The Prison Warrens", order: 7, levelRange: "8-9", location: "Scarlet Citadel" },
-      { title: "The Sunken Vaults", order: 8, levelRange: "9-10", location: "Scarlet Citadel" },
-    ],
+    scChapters(),
     scEncounters()
   ),
 
@@ -3911,12 +3887,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Courts of the Shadow Fey",
     "CotSF",
     "Political intrigue and danger in the Shadow Fey court. The Queen of Night and Magic has claimed a city, and only heroes who can navigate the deadly fey courts can save it.",
-    [
-      { title: "Arrival in the Shadow Realm", order: 1, levelRange: "7-8", location: "Shadow Roads" },
-      { title: "The Outer Courts", order: 2, levelRange: "8-9", location: "Courts of the Shadow Fey" },
-      { title: "The Inner Sanctum", order: 3, levelRange: "9-10", location: "Courts of the Shadow Fey" },
-      { title: "The Queen's Gambit", order: 4, levelRange: "10-11", location: "Palace of the Queen of Night" },
-    ],
+    cotsfChapters(),
     cotsfEncounters()
   ),
 
@@ -3924,12 +3895,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Vault of the Drow",
     "D3",
     "The third module of the classic Drow series. Heroes infiltrate the vast underground vault of the drow city of Erelhei-Cinlu to complete their mission against Lolth.",
-    [
-      { title: "The Vault Approaches", order: 1, levelRange: "10-11", location: "Underdark" },
-      { title: "The Fungi Forest", order: 2, levelRange: "11-12", location: "Vault of the Drow" },
-      { title: "Erelhei-Cinlu", order: 3, levelRange: "12-13", location: "Erelhei-Cinlu" },
-      { title: "The Fane of Lolth", order: 4, levelRange: "13-14", location: "Temple of Lolth" },
-    ],
+    d3Chapters(),
     d3Encounters()
   ),
 
@@ -3937,21 +3903,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Tyranny of Dragons",
     "ToD",
     "The Cult of the Dragon seeks to free Tiamat from the Nine Hells. A two-volume campaign spanning the Sword Coast, from cult raids to a climactic battle at the Well of Dragons.",
-    [
-      { title: "Episode 1: Greenest in Flames", order: 1, levelRange: "1-2", location: "Greenest" },
-      { title: "Episode 2: Raiders' Camp", order: 2, levelRange: "2-3", location: "Cult Raider Camp" },
-      { title: "Episode 3: Dragon Hatchery", order: 3, levelRange: "3", location: "Dreaming Cave" },
-      { title: "Episode 4: On the Road", order: 4, levelRange: "3-4", location: "Sword Coast Road" },
-      { title: "Episode 5: Construction Ahead", order: 5, levelRange: "4", location: "Carnath Roadhouse" },
-      { title: "Episode 6: Castle Naerytar", order: 6, levelRange: "4-5", location: "Castle Naerytar" },
-      { title: "Episode 7: Hunting Lodge", order: 7, levelRange: "5", location: "Hunting Lodge" },
-      { title: "Episode 8: Castle in the Clouds", order: 8, levelRange: "5-7", location: "Cloud Giant Castle" },
-      { title: "Episode 9: Mission to Thay", order: 9, levelRange: "8-9", location: "Thay" },
-      { title: "Episode 10: The Sea of Moving Ice", order: 10, levelRange: "9-10", location: "Sea of Moving Ice" },
-      { title: "Episode 11: Xonthal's Tower", order: 11, levelRange: "10-11", location: "Xonthal's Tower" },
-      { title: "Episode 12: The Factions Unite", order: 12, levelRange: "11-13", location: "Waterdeep" },
-      { title: "Episode 13: The Well of Dragons", order: 13, levelRange: "13-15", location: "Well of Dragons" },
-    ],
+    todChapters(),
     todEncounters()
   ),
 
@@ -3959,14 +3911,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Expedition to the Barrier Peaks",
     "S3",
     "A crashed spaceship in the Barrier Peaks blends fantasy and science fiction. Heroes explore a wrecked spacecraft filled with malfunctioning robots, alien creatures, and futuristic tech.",
-    [
-      { title: "Outer Decks", order: 1, levelRange: "8-9", location: "Crashed Spaceship" },
-      { title: "Crew Quarters", order: 2, levelRange: "9-10", location: "Spaceship Interior" },
-      { title: "The Lounge and Gardens", order: 3, levelRange: "10", location: "Spaceship Interior" },
-      { title: "Activity Deck", order: 4, levelRange: "10-11", location: "Spaceship Interior" },
-      { title: "Lower Engineering", order: 5, levelRange: "11", location: "Spaceship Interior" },
-      { title: "The Bridge", order: 6, levelRange: "11-12", location: "Spaceship Bridge" },
-    ],
+    s3Chapters(),
     s3Encounters()
   ),
 
@@ -3974,11 +3919,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Return to the Tomb of Horrors",
     "RttToH",
     "A massive 2e expansion of the original death-trap dungeon. The archlich Acererak has returned and built an entire city around the original Tomb. Three interlinked campaigns in one box.",
-    [
-      { title: "The Tomb of Horrors", order: 1, levelRange: "13-14", location: "Tomb of Horrors" },
-      { title: "The City That Waits", order: 2, levelRange: "14-15", location: "Moil, the City That Waits" },
-      { title: "Fortress of Conclusion", order: 3, levelRange: "15-16", location: "Fortress of Conclusion" },
-    ],
+    rtohChapters(),
     rtohEncounters()
   ),
 
@@ -3986,20 +3927,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Shackled City",
     "SCAP",
     "A city-based 3.5e epic entirely set in the volcanic city of Cauldron. From slave-thief investigations to planar conspiracy — twelve chapters from 1st to 20th level.",
-    [
-      { title: "Life's Bazaar", order: 1, levelRange: "1-3", location: "Cauldron" },
-      { title: "Drakthar's Way", order: 2, levelRange: "3-4", location: "Cauldron Undercity" },
-      { title: "Flood Season", order: 3, levelRange: "4-6", location: "Cauldron" },
-      { title: "The Demonskar Legacy", order: 4, levelRange: "6-8", location: "Cauldron Surrounds" },
-      { title: "Test of the Smoking Eye", order: 5, levelRange: "8-9", location: "Abyss" },
-      { title: "Secrets of the Soul Pillars", order: 6, levelRange: "9-11", location: "Cauldron" },
-      { title: "Lords of Oblivion", order: 7, levelRange: "11-13", location: "Cauldron" },
-      { title: "Foundations of Flame", order: 8, levelRange: "13-14", location: "Undercauldron" },
-      { title: "Thirteen Cages", order: 9, levelRange: "14-16", location: "Plague Lands" },
-      { title: "Strike on Shatterhorn", order: 10, levelRange: "16-17", location: "Shatterhorn" },
-      { title: "Zenith Trajectory", order: 11, levelRange: "17-19", location: "Occipitus, Abyss" },
-      { title: "Asylum", order: 12, levelRange: "19-20", location: "Cauldron" },
-    ],
+    scapChapters(),
     scapEncounters()
   ),
 
@@ -4007,13 +3935,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Reavers of Harkenwold",
     "RoH",
     "A 4th edition rebellion adventure. The Iron Circle has seized the Harkenwold villages and heroes must rally the people, forge alliances, and drive out the invaders.",
-    [
-      { title: "Road to Adventure", order: 1, levelRange: "2", location: "Harkenwold Road" },
-      { title: "Opening Salvos", order: 2, levelRange: "2-3", location: "Harkenwold" },
-      { title: "Gathering Allies", order: 3, levelRange: "3", location: "Harkenwold" },
-      { title: "Battle of Albridge", order: 4, levelRange: "3-4", location: "Albridge" },
-      { title: "Iron Keep", order: 5, levelRange: "4", location: "Iron Keep" },
-    ],
+    rohChapters(),
     rohEncounters()
   ),
 
@@ -4021,12 +3943,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dragon of Icespire Peak",
     "DIP",
     "A quest-board sandbox adventure from the D&D Essentials Kit. A young white dragon has driven monsters from the Sword Mountains, threatening the town of Phandalin.",
-    [
-      { title: "Phandalin Job Board (Tier 1)", order: 1, levelRange: "1-2", location: "Phandalin" },
-      { title: "Mid-Range Quests", order: 2, levelRange: "3-4", location: "Sword Coast Frontier" },
-      { title: "Advanced Quests", order: 3, levelRange: "4-5", location: "Sword Mountains" },
-      { title: "Icespire Hold", order: 4, levelRange: "6-7", location: "Icespire Hold" },
-    ],
+    dipChapters(),
     dipEncounters()
   ),
 
