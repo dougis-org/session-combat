@@ -4,11 +4,24 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Campaign, CampaignGuideChapter, ChapterSection } from '@/lib/types';
 import { useIsDM } from '@/lib/hooks/useIsDM';
-import { GuideSectionBlock, isPushableSection } from './GuideSectionBlock';
+import { CHAPTER_SECTION_LIMITS } from '@/lib/utils/campaignGuide';
+import {
+  addSection,
+  generateSectionId,
+  moveSection,
+  removeSection,
+  updateSection,
+} from '@/lib/utils/guideSectionEdits';
+import { GuideSectionBlock, isPushableSection, type GuideSectionControls } from './GuideSectionBlock';
+import { SectionEditor, type SectionDraft } from './SectionEditor';
 
 interface ChapterGuideProps {
   campaignId: string;
 }
+
+type SaveResult = { ok: true } | { ok: false; error: string };
+
+const SAVE_FAILED_MESSAGE = 'Failed to save chapter guide.';
 
 type LoadStatus = 'loading' | 'redirecting' | 'error' | 'empty' | 'ready';
 
@@ -27,6 +40,8 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [uploadingMap, setUploadingMap] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [addingSection, setAddingSection] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const mapInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -121,12 +136,81 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const imageMapSections = sections.filter((s) => Boolean(s.imageUrl));
   const textSections = sections.filter((s) => !s.imageUrl);
   const firstPushableIndex = textSections.findIndex(isPushableSection);
+  const busy = saving || uploadingMap;
+  const atSectionCap = sections.length >= CHAPTER_SECTION_LIMITS.maxPerChapter;
   const isCurrentChapter = campaign!.currentChapterId === selectedChapter.id;
 
   function selectChapter(chapterId: string) {
     setUpdateError(null);
     setUploadError(null);
+    setAddingSection(false);
     setSelectedChapterId(chapterId);
+  }
+
+  /**
+   * Single write path for the selected chapter: PUTs the full sections array and
+   * updates local state only after a 2xx so the UI never shows unsaved content as saved.
+   */
+  async function saveSections(next: ChapterSection[]): Promise<SaveResult> {
+    const chapterId = selectedChapter.id;
+    setSaving(true);
+    try {
+      const res = await fetch(
+        `/api/campaigns/${encodeURIComponent(campaignId)}/guide/${encodeURIComponent(chapterId)}`, // nosemgrep
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sections: next }),
+        },
+      );
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: errBody.error ?? SAVE_FAILED_MESSAGE };
+      }
+      setGuideMap((prev) => new Map(prev).set(chapterId, next));
+      return { ok: true };
+    } catch {
+      return { ok: false, error: SAVE_FAILED_MESSAGE };
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function runSave(next: ChapterSection[]): Promise<string | null> {
+    const result = await saveSections(next);
+    return result.ok ? null : result.error;
+  }
+
+  async function handleAddSection(draft: SectionDraft): Promise<string | null> {
+    const error = await runSave(
+      addSection(sections, { id: generateSectionId(sections), ...draft }),
+    );
+    if (!error) setAddingSection(false);
+    return error;
+  }
+
+  function controlsFor(section: ChapterSection, textIndex: number): GuideSectionControls {
+    const isMap = Boolean(section.imageUrl);
+    return {
+      disabled: busy,
+      onSave: (draft) =>
+        runSave(
+          updateSection(
+            sections,
+            section.id,
+            isMap ? { title: draft.title, text: draft.text } : draft,
+          ),
+        ),
+      onDelete: () => runSave(removeSection(sections, section.id)),
+      ...(isMap
+        ? {}
+        : {
+            onMove: (direction: 'up' | 'down') =>
+              runSave(moveSection(sections, section.id, direction)),
+            canMoveUp: textIndex > 0,
+            canMoveDown: textIndex < textSections.length - 1,
+          }),
+    };
   }
 
   async function handleMapUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -167,21 +251,11 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         },
       ];
 
-      const saveRes = await fetch(
-        `/api/campaigns/${encodedId}/guide/${encodeURIComponent(selectedChapter.id)}`, // nosemgrep
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sections: updatedSections }),
-        },
-      );
-      if (!saveRes.ok) {
-        const errBody = (await saveRes.json().catch(() => ({}))) as { error?: string };
-        setUploadError(errBody.error ?? 'Failed to save map to chapter guide.');
+      const saved = await saveSections(updatedSections);
+      if (!saved.ok) {
+        setUploadError(saved.error);
         return;
       }
-
-      setGuideMap((prev) => new Map(prev).set(selectedChapter.id, updatedSections));
     } catch {
       setUploadError('Failed to upload map image.');
     } finally {
@@ -305,7 +379,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
             <button
               type="button"
               onClick={() => mapInputRef.current?.click()}
-              disabled={uploadingMap}
+              disabled={busy}
               className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
             >
               {uploadingMap ? 'Uploading…' : '+ Upload map'}
@@ -320,6 +394,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
                 key={`${selectedChapter.id}-${section.id}`}
                 campaignId={campaignId}
                 section={section}
+                controls={controlsFor(section, -1)}
               />
             ))}
           </div>
@@ -330,11 +405,12 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         )}
       </section>
 
-      {imageMapSections.length === 0 && textSections.length === 0 ? (
+      {imageMapSections.length === 0 && textSections.length === 0 && (
         <div className="bg-gray-800/40 border border-gray-700 rounded-lg p-6 text-center text-gray-400 text-sm">
           No guide content is available for this chapter.
         </div>
-      ) : (
+      )}
+      {textSections.length > 0 && (
         <div className="space-y-4">
           {textSections.map((section, index) => (
             <GuideSectionBlock
@@ -342,8 +418,34 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
               campaignId={campaignId}
               section={section}
               showPushHelpTip={index === firstPushableIndex}
+              controls={controlsFor(section, index)}
             />
           ))}
+        </div>
+      )}
+
+      {addingSection ? (
+        <SectionEditor
+          key={selectedChapter.id}
+          disabled={busy}
+          onSave={handleAddSection}
+          onCancel={() => setAddingSection(false)}
+        />
+      ) : (
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => setAddingSection(true)}
+            disabled={busy || atSectionCap}
+            className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
+          >
+            Add section
+          </button>
+          {atSectionCap && (
+            <p className="text-xs text-gray-400">
+              Section limit ({CHAPTER_SECTION_LIMITS.maxPerChapter}) reached for this chapter.
+            </p>
+          )}
         </div>
       )}
     </div>

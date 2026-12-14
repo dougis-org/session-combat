@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor, act, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, act, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChapterGuide } from "@/lib/components/ChapterGuide/ChapterGuide";
 import { GuideSectionBlock } from "@/lib/components/ChapterGuide/GuideSectionBlock";
@@ -248,7 +248,7 @@ describe("ChapterGuide", () => {
 
     expect(screen.getAllByRole("button", { name: "Push to players" })).toHaveLength(2);
     expect(blocks[1]).toHaveTextContent("DM only");
-    expect(blocks[1].querySelector("button")).toBeNull();
+    expect(within(blocks[1]).queryByRole("button", { name: "Push to players" })).toBeNull();
     expect(screen.getByText(/Rain taps against the lantern\./)).toHaveClass("whitespace-pre-wrap");
   });
 
@@ -626,5 +626,264 @@ describe("GuideSectionBlock push state machine", () => {
     // Switching chapter clears the upload error
     await user.click(screen.getByRole("button", { name: "Next chapter" }));
     await waitFor(() => expect(screen.queryByText("Save rejected")).not.toBeInTheDocument());
+  });
+  it("T6/T7/T8: map upload PUTs the full array via the shared save path and leaves state unchanged on non-2xx", async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
+      [`POST /api/campaigns/${CAMPAIGN_ID}/attachments`]: () =>
+        jsonResponse({ attachmentId: "att-1" }, 201),
+      [`PUT /api/campaigns/${CAMPAIGN_ID}/guide/ch-1`]: () => jsonResponse({}, 200),
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+
+    await user.upload(
+      screen.getByLabelText("Upload chapter map"),
+      new File(["img"], "tomb.png", { type: "image/png" }),
+    );
+    await waitFor(() => expect(screen.getByText("Chapter Maps (1)")).toBeInTheDocument());
+
+    const put = fetchMock.mock.calls.find(([, init]) => (init as RequestInit)?.method === "PUT")!;
+    const body = JSON.parse((put[1] as RequestInit).body as string) as { sections: { id: string; kind: string }[] };
+    expect(body.sections.map((s) => s.id)).toEqual(["sec-1", "sec-2", "sec-3", "uploaded-map-att-1"]);
+    expect(body.sections[3].kind).toBe("dm-notes");
+
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ attachmentId: "att-2" }, 201));
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ error: "nope" }, 400));
+    await user.upload(
+      screen.getByLabelText("Upload chapter map"),
+      new File(["img"], "other.png", { type: "image/png" }),
+    );
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("nope"));
+    expect(screen.getByText("Chapter Maps (1)")).toBeInTheDocument();
+  });
+});
+
+describe("ChapterGuide DM section editing", () => {
+  const PUT_CH1 = `PUT /api/campaigns/${CAMPAIGN_ID}/guide/ch-1`;
+  const MAP_SECTION = {
+    id: "map-1",
+    kind: "dm-notes" as const,
+    title: "Cave",
+    text: "A cave map.",
+    imageUrl: "/maps/cave.png",
+  };
+
+  const ch1Sections = SAMPLE_GUIDE_CHAPTERS[0].sections;
+
+  async function renderChapter(
+    chapterId: string,
+    guide: CampaignGuideChapter[] = SAMPLE_GUIDE_CHAPTERS,
+    overrides: Record<string, RouteHandler> = {},
+  ) {
+    const fetchMock = mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: chapterId }),
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () => jsonResponse({ chapters: guide }),
+      [`PUT /api/campaigns/${CAMPAIGN_ID}/guide/${chapterId}`]: () => jsonResponse({}, 200),
+      ...overrides,
+    });
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+    return fetchMock;
+  }
+
+  const puts = (fetchMock: jest.Mock) =>
+    fetchMock.mock.calls
+      .filter(([, init]) => (init as RequestInit | undefined)?.method === "PUT")
+      .map(([, init]) => JSON.parse((init as RequestInit).body as string).sections as Array<Record<string, unknown>>);
+
+  const blockFor = (text: string | RegExp) =>
+    screen.getByText(text).closest("[data-testid='guide-section']") as HTMLElement;
+
+  const guideWith = (chapterId: string, sections: CampaignGuideChapter["sections"]): CampaignGuideChapter[] => [
+    { chapterId, sections },
+  ];
+
+  it("T14/T15: adds a section to an empty chapter with one PUT and renders it", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-3", SAMPLE_GUIDE_CHAPTERS);
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    await user.selectOptions(screen.getByLabelText("Kind"), "dm-notes");
+    await user.type(screen.getByLabelText("Text"), "Remember the trap");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.getByText("Remember the trap")).toBeInTheDocument());
+    const sent = puts(fetchMock);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toHaveLength(1);
+    expect(sent[0][0]).toMatchObject({ kind: "dm-notes", text: "Remember the trap" });
+    expect(String(sent[0][0].id).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add section" })).toBeInTheDocument();
+  });
+
+  it("T16: Add section is disabled with a hint at 60 sections", async () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({ id: `s${i}`, kind: "dm-notes" as const, text: `note ${i}` }));
+    await renderChapter("ch-1", guideWith("ch-1", many));
+    expect(screen.getByRole("button", { name: "Add section" })).toBeDisabled();
+    expect(screen.getByText(/limit.*60/i)).toBeInTheDocument();
+  });
+
+  it("T17: Edit shows a prefilled editor and saving updates the block", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+    await user.click(within(blockFor("The rider works for the local guild.")).getByRole("button", { name: "Edit" }));
+    expect(screen.getByLabelText("Text")).toHaveValue("The rider works for the local guild.");
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Rider is a spy." } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.getByText("Rider is a spy.")).toBeInTheDocument());
+    const sent = puts(fetchMock)[0];
+    expect(sent.map((x) => x.id)).toEqual(["sec-1", "sec-2", "sec-3"]);
+    expect(sent[1]).toMatchObject({ id: "sec-2", text: "Rider is a spy.", title: "Secret Motive" });
+    expect(sent[0]).toEqual(ch1Sections[0]);
+    expect(sent[2]).toEqual(ch1Sections[2]);
+  });
+
+  it("T18: Push to players sends the edited text", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Bring the key at dawn." } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByText("Bring the key at dawn.")).toBeInTheDocument());
+
+    await user.click(within(blockFor("Bring the key at dawn.")).getByRole("button", { name: "Push to players" }));
+    const msg = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/messages"))!;
+    expect(JSON.parse((msg[1] as RequestInit).body as string).text).toBe("Bring the key at dawn.");
+  });
+
+  it("T19: Cancel restores the original block with no request", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "changed" } });
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
+    expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument();
+    expect(puts(fetchMock)).toHaveLength(0);
+  });
+
+  it("T20: editing a map section keeps imageUrl and hides the kind select", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1", guideWith("ch-1", [...ch1Sections, MAP_SECTION]));
+    await user.click(within(blockFor("A cave map.")).getByRole("button", { name: "Edit" }));
+    expect(screen.queryByLabelText("Kind")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Deep Cave" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.getByText("Deep Cave")).toBeInTheDocument());
+    const saved = puts(fetchMock)[0].find((x) => x.id === "map-1");
+    expect(saved).toMatchObject({ title: "Deep Cave", imageUrl: "/maps/cave.png", text: "A cave map." });
+  });
+
+  it("T21/T22: Delete requires Confirm; Cancel sends nothing", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+    const block = () => blockFor("Bring the key before midnight.");
+    await user.click(within(block()).getByRole("button", { name: "Delete" }));
+    await user.click(within(block()).getByRole("button", { name: "Cancel" }));
+    expect(puts(fetchMock)).toHaveLength(0);
+    expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
+
+    await user.click(within(block()).getByRole("button", { name: "Delete" }));
+    await user.click(within(block()).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(screen.queryByText("Bring the key before midnight.")).not.toBeInTheDocument());
+    expect(puts(fetchMock)[0].map((x) => x.id)).toEqual(["sec-1", "sec-2"]);
+  });
+
+  it("T23: deleting the only section shows the empty state with Add section", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-2");
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await waitFor(() =>
+      expect(screen.getByText(/no guide content is available for this chapter/i)).toBeInTheDocument(),
+    );
+    expect(puts(fetchMock)[0]).toEqual([]);
+    expect(screen.getByRole("button", { name: "Add section" })).toBeInTheDocument();
+  });
+
+  it("T24/T25: Move up on the third section PUTs a, c, b; boundary controls disabled", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+    const ups = screen.getAllByRole("button", { name: "Move up" });
+    const downs = screen.getAllByRole("button", { name: "Move down" });
+    expect(ups[0]).toBeDisabled();
+    expect(downs[downs.length - 1]).toBeDisabled();
+    await user.click(ups[2]);
+    await waitFor(() => expect(puts(fetchMock)).toHaveLength(1));
+    expect(puts(fetchMock)[0].map((x) => x.id)).toEqual(["sec-1", "sec-3", "sec-2"]);
+    await waitFor(() =>
+      expect(screen.getAllByTestId("guide-section").map((el) => el.textContent)[1]).toMatch(/Crumpled Note/),
+    );
+  });
+
+  it("T26: map sections are unaffected by reordering text sections", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter(
+      "ch-1",
+      guideWith("ch-1", [ch1Sections[0], MAP_SECTION, ch1Sections[1], ch1Sections[2]]),
+    );
+    const mapBlock = blockFor("A cave map.");
+    expect(within(mapBlock).queryByRole("button", { name: /Move/ })).not.toBeInTheDocument();
+    await user.click(within(blockFor("The rider works for the local guild.")).getByRole("button", { name: "Move up" }));
+    await waitFor(() => expect(puts(fetchMock)).toHaveLength(1));
+    expect(puts(fetchMock)[0].map((x) => x.id)).toEqual(["sec-2", "map-1", "sec-1", "sec-3"]);
+  });
+
+  it("T27: a 400 shows the server message and keeps the editor open", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1", SAMPLE_GUIDE_CHAPTERS, {
+      [PUT_CH1]: () => jsonResponse({ error: "text must be a non-empty string" }, 400),
+    });
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Edited" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("text must be a non-empty string");
+    expect(screen.getByTestId("section-editor")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
+    expect(screen.queryByText("Edited")).not.toBeInTheDocument();
+  });
+
+  it("reports failed delete and move saves without changing the list", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1", SAMPLE_GUIDE_CHAPTERS, {
+      [PUT_CH1]: () => jsonResponse({ error: "boom" }, 500),
+    });
+    await user.click(screen.getAllByRole("button", { name: "Move down" })[0]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("boom");
+    expect(screen.getAllByTestId("guide-section")[0].textContent).toMatch(/At the Crossroads/);
+
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Delete" }));
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(screen.getAllByRole("alert").length).toBeGreaterThan(0));
+    expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
+  });
+
+  it("T28: section controls are disabled while a save is in flight", async () => {
+    const user = userEvent.setup();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    await renderChapter("ch-1", SAMPLE_GUIDE_CHAPTERS, {
+      [PUT_CH1]: async () => { await gate; return { ok: true, status: 200, json: async () => ({}) }; },
+    });
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Edited" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeDisabled());
+    for (const name of ["Add section", "Edit", "Delete", "Move up", "Move down"]) {
+      for (const btn of screen.getAllByRole("button", { name })) expect(btn).toBeDisabled();
+    }
+    act(() => release());
+    await waitFor(() => expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument());
+    expect(screen.getByText("Edited")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add section" })).toBeEnabled();
   });
 });

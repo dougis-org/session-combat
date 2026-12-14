@@ -17,15 +17,15 @@ Ownership: Implementer: Claude (apply session) | Reviewer(s): repo owner (dougis
 One item per task: state how completion is verified and which `tests.md` cases it satisfies. Write the failing test first.
 
 - [ ] Mark issue #956 in-progress (apply skill, "Issue lifecycle")
-- [ ] 1. Add pure helpers `addSection`, `updateSection`, `removeSection`, `moveSection`, `generateSectionId` in `lib/utils/guideSectionEdits.ts` — verify: `npx jest tests/unit/utils/guideSectionEdits.test.ts`; tests: T1-T5
-- [ ] 2. Refactor `ChapterGuide.tsx` to a single `saveSections` helper (PUT full array, update `guideMap` only on 2xx, `saving` flag) and move map upload onto it — verify: existing map upload tests in `tests/unit/components/ChapterGuide.test.tsx` still pass; tests: T6-T8
-- [ ] 3. Create `lib/components/ChapterGuide/SectionEditor.tsx` (kind, title, text, Save/Cancel, limit validation from `CHAPTER_SECTION_LIMITS`, monospace textarea for ASCII maps) — verify: `npx jest tests/unit/components/SectionEditor.test.tsx`; tests: T9-T13
-- [ ] 4. Wire Add section (button below list and in empty state, disabled at 60) in `lib/components/ChapterGuide/ChapterGuide.tsx` — verify: component test adds a section to an empty chapter; tests: T14-T16
-- [ ] 5. Add Edit to `lib/components/ChapterGuide/GuideSectionBlock.tsx`; map sections edit title/text only and keep `imageUrl` — verify: component tests; tests: T17-T20
-- [ ] 6. Add Delete with inline confirm to `GuideSectionBlock.tsx` and wire to `saveSections` — verify: component tests; tests: T21-T23
-- [ ] 7. Add Move up/Move down on text sections with boundary disabling and swap within the full array — verify: component tests; tests: T24-T26
-- [ ] 8. Surface server error text and disable controls during in-flight save — verify: component tests; tests: T27-T28
-- [ ] 9. Update `openspec/specs/chapter-guide` docs if the repo's archive flow requires it, and note the feature in any user-facing guide docs found under `docs/` — verify: `openspec validate dm-edit-chapter-guide-sections --strict`
+- [x] 1. Add pure helpers `addSection`, `updateSection`, `removeSection`, `moveSection`, `generateSectionId` in `lib/utils/guideSectionEdits.ts` — verify: `npx jest tests/unit/utils/guideSectionEdits.test.ts`; tests: T1-T5
+- [x] 2. Refactor `ChapterGuide.tsx` to a single `saveSections` helper (PUT full array, update `guideMap` only on 2xx, `saving` flag) and move map upload onto it — verify: existing map upload tests in `tests/unit/components/ChapterGuide.test.tsx` still pass; tests: T6-T8
+- [x] 3. Create `lib/components/ChapterGuide/SectionEditor.tsx` (kind, title, text, Save/Cancel, limit validation from `CHAPTER_SECTION_LIMITS`, monospace textarea for ASCII maps) — verify: `npx jest tests/unit/components/SectionEditor.test.tsx`; tests: T9-T13
+- [x] 4. Wire Add section (button below list and in empty state, disabled at 60) in `lib/components/ChapterGuide/ChapterGuide.tsx` — verify: component test adds a section to an empty chapter; tests: T14-T16
+- [x] 5. Add Edit to `lib/components/ChapterGuide/GuideSectionBlock.tsx`; map sections edit title/text only and keep `imageUrl` — verify: component tests; tests: T17-T20
+- [x] 6. Add Delete with inline confirm to `GuideSectionBlock.tsx` and wire to `saveSections` — verify: component tests; tests: T21-T23
+- [x] 7. Add Move up/Move down on text sections with boundary disabling and swap within the full array — verify: component tests; tests: T24-T26
+- [x] 8. Surface server error text and disable controls during in-flight save — verify: component tests; tests: T27-T28
+- [x] 9. Update `openspec/specs/chapter-guide` docs if the repo's archive flow requires it, and note the feature in any user-facing guide docs found under `docs/` — verify: `openspec validate dm-edit-chapter-guide-sections --strict`
 
 Reuse existing project code before writing new logic.
 

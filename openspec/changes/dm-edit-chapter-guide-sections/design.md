@@ -60,3 +60,15 @@
 ## Open Questions
 
 - None. Whether the Verity gate wants a waiver is not expected; no waivers are planned.
+
+## Traceability (spec requirements to tasks)
+
+- Add on empty chapter / cap -> "DM can add a guide section to any chapter" -> tasks 2, 3, 5
+- Inline edit, map image preserved -> "DM can edit a guide section" -> tasks 2, 4, 5
+- Limits, inline errors -> "Editor enforces section limits before saving" -> task 4
+- Delete with confirm -> "DM can delete a guide section with confirmation" -> tasks 2, 6
+- Reorder -> "DM can reorder text sections" -> tasks 2, 7
+- Save failure behavior (design decision 1) -> "Failed saves do not desync the UI" -> task 3
+- Task-to-test mapping is in `tests.md`.
+
+No non-functional categories are affected: no new endpoint or role, so existing DM-only access control on the guide route is unchanged.

@@ -1,7 +1,5 @@
 ## ADDED Requirements
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../design.md) document, not a replacement.
-
 ### Requirement: DM can add a guide section to any chapter
 
 The system SHALL let the DM add a section (kind, optional title, text) to the selected chapter, including a chapter with no sections, by saving the full updated array through `PUT /api/campaigns/:id/guide/:chapterId` with a generated unique section id.
@@ -105,15 +103,3 @@ The system SHALL update local guide state only after a successful PUT; on failur
 - **Given** a PUT that has not yet resolved
 - **When** the DM looks at Add, Edit, Delete and move controls
 - **Then** they are disabled until the request settles
-
-## Traceability
-
-- Add on empty chapter / cap -> "DM can add a guide section to any chapter" -> tasks 2, 3, 5
-- Inline edit, map image preserved -> "DM can edit a guide section" -> tasks 2, 4, 5
-- Limits, inline errors -> "Editor enforces section limits before saving" -> task 4
-- Delete with confirm -> "DM can delete a guide section with confirmation" -> tasks 2, 6
-- Reorder -> "DM can reorder text sections" -> tasks 2, 7
-- Save failure behavior (design decision 1) -> "Failed saves do not desync the UI" -> task 3
-- Task-to-test mapping is in `tests.md`.
-
-No non-functional categories are affected: no new endpoint or role, so existing DM-only access control on the guide route is unchanged.
