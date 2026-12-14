@@ -534,4 +534,97 @@ describe("GuideSectionBlock push state machine", () => {
     expect(pre).toHaveClass("font-mono");
     expect(pre).toHaveTextContent("+-------+");
   });
+
+  it("pushes map section with attachmentId and aborts with Retry if image fetch/upload fails", async () => {
+    const user = userEvent.setup();
+    const fetchMock = jest.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/messages")) {
+        return jsonResponse({ id: "msg-map-1" }, 201);
+      }
+      return jsonResponse({ error: "not found" }, 404);
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { rerender } = render(
+      <GuideSectionBlock
+        campaignId={CAMPAIGN_ID}
+        section={{
+          id: "uploaded-map-att123",
+          kind: "dm-notes",
+          title: "Map: Vault",
+          text: "Vault map",
+          imageUrl: `/api/campaigns/${CAMPAIGN_ID}/attachments/att123`,
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Push to players" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sent ✓" })).toBeDisabled());
+    const msgCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/messages"));
+    expect(JSON.parse(String((msgCall?.[1] as RequestInit)?.body))).toMatchObject({
+      attachmentId: "att123",
+      text: "Map: Vault",
+    });
+
+    // Local map fetch failure aborts push and surfaces Retry without calling /messages
+    fetchMock.mockClear();
+    rerender(
+      <GuideSectionBlock
+        key="local-fail"
+        campaignId={CAMPAIGN_ID}
+        section={{
+          id: "local-map-fail",
+          kind: "dm-notes",
+          title: "Map: Missing",
+          text: "Missing map",
+          imageUrl: "/maps/local/veor/missing.jpg",
+        }}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Push to players" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Failed to attach map image. Please try again."),
+    );
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/messages"))).toBe(false);
+  });
+
+  it("uploads a chapter map, handles upload/save failures, and clears upload error on chapter switch", async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
+      [`POST /api/campaigns/${CAMPAIGN_ID}/attachments`]: () =>
+        jsonResponse({ attachmentId: "att-99" }, 201),
+      [`PUT /api/campaigns/${CAMPAIGN_ID}/guide/ch-1`]: () =>
+        jsonResponse({ chapterId: "ch-1", sections: [] }, 200),
+    });
+
+    render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+
+    const input = screen.getByLabelText("Upload chapter map") as HTMLInputElement;
+    const file = new File(["img"], "dolindar-tomb.png", { type: "image/png" });
+    await user.upload(input, file);
+
+    await waitFor(() =>
+      expect(screen.getByText("Chapter Maps (1)")).toBeInTheDocument(),
+    );
+    expect(screen.getByRole("img", { name: "Map: dolindar tomb" })).toHaveAttribute(
+      "src",
+      `/api/campaigns/${CAMPAIGN_ID}/attachments/att-99`,
+    );
+
+    // Simulate save failure after successful upload -> error surfaced, map not attached
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ attachmentId: "att-100" }, 201));
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ error: "Save rejected" }, 500));
+    await user.upload(input, new File(["img2"], "failed-save.png", { type: "image/png" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Save rejected"));
+    expect(screen.getByText("Chapter Maps (1)")).toBeInTheDocument();
+
+    // Switching chapter clears the upload error
+    await user.click(screen.getByRole("button", { name: "Next chapter" }));
+    await waitFor(() => expect(screen.queryByText("Save rejected")).not.toBeInTheDocument());
+  });
 });

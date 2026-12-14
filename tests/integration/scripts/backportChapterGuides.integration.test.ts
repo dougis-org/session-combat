@@ -489,6 +489,7 @@ describe("backportChapterGuides integration (#855)", () => {
       { id: "dm-edit", kind: "dm-notes", text: "DM edited this guide" },
     ]);
     await db.collection("campaignGuides").deleteMany({
+      campaignId: { $in: [exactId, exactSecondId] },
       id: /^guide-backport-/,
       $expr: { $eq: ["$createdAt", "$updatedAt"] },
     });

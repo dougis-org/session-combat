@@ -113,9 +113,16 @@ export function GuideSectionBlock({
     setPushState('sending');
     setErrorMessage(null);
     try {
-      const attachmentId = section.imageUrl
-        ? await resolveMapAttachmentId(campaignId, section.imageUrl)
-        : null;
+      let attachmentId: string | null = null;
+      if (section.imageUrl) {
+        attachmentId = await resolveMapAttachmentId(campaignId, section.imageUrl);
+        if (!attachmentId) {
+          if (!isMountedRef.current) return;
+          setErrorMessage('Failed to attach map image. Please try again.');
+          setPushState('error');
+          return;
+        }
+      }
       const caption = section.imageUrl ? (section.title || section.text) : section.text;
       const result = await postSceneMessage(campaignId, attachmentId, caption);
       if (!isMountedRef.current) return;
