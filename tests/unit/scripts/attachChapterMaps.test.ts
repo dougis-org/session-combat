@@ -4,6 +4,7 @@
 import path from "node:path";
 import { promises as fs } from "node:fs";
 import { runAttachCli } from "@/lib/scripts/attachChapterMaps";
+import { attachDiscoveredLocalMaps } from "@/lib/utils/localMaps";
 import { getDatabase } from "@/lib/db";
 import { loadCampaignGuide, saveGuideChapter } from "@/lib/storage/campaignGuideRepo";
 
@@ -81,5 +82,44 @@ describe("attachChapterMaps CLI", () => {
       title: "Map: Webs Edge",
       imageUrl: "/maps/local/_test-attach-unit/02-01-webs-edge.webp",
     });
+
+    // --template mode updates global template chapters in place so new copies inherit maps
+    const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 1 });
+    (getDatabase as jest.Mock).mockResolvedValue({
+      collection: () => ({
+        find: () => ({
+          toArray: async () => [
+            {
+              id: "tpl-veor",
+              userId: "GLOBAL",
+              chapters: [
+                { id: "t1", order: 1, title: "Ch 1", sections: [{ id: "s1", kind: "dm-notes", text: "Note" }] },
+                { id: "t2", order: 2, title: "Ch 2", sections: [] },
+              ],
+            },
+          ],
+        }),
+        updateOne,
+      }),
+    });
+    expect(await runAttachCli(["--template", "missing-tpl", tmpMapsRel], env, io)).toBe(1);
+    expect(await runAttachCli(["--template", "tpl-veor", tmpMapsRel, "--apply"], env, io)).toBe(0);
+    expect(updateOne).toHaveBeenCalledTimes(1);
+
+    // attachDiscoveredLocalMaps auto-attaches maps under public/maps/local/<moduleName>/
+    const attached = attachDiscoveredLocalMaps(
+      "_test-attach-unit",
+      [
+        { id: "t1", order: 1, title: "Ch 1", sections: [{ id: "s1", kind: "dm-notes", text: "Note" }] },
+        { id: "t2", order: 2, title: "Ch 2" },
+      ],
+    );
+    expect(attached[0].sections).toHaveLength(2);
+    expect(attached[0].sections?.[1].imageUrl).toBe(
+      "/maps/local/_test-attach-unit/ch01-01-neverdeath.jpg",
+    );
+    expect(attached[1].sections?.[0].imageUrl).toBe(
+      "/maps/local/_test-attach-unit/02-01-webs-edge.webp",
+    );
   });
 });

@@ -14,6 +14,7 @@ import {
   toEncounterMonsters,
 } from "../data/customMonsters";
 import { vecnaChapters } from "../data/vecnaChapters";
+import { attachDiscoveredLocalMaps } from "../utils/localMaps";
 import { cosChapters } from "../data/chapters/curse-of-strahd";
 import { toaChapters } from "../data/chapters/tomb-of-annihilation";
 import { lmopChapters } from "../data/chapters/lost-mine-of-phandelver";
@@ -4243,7 +4244,11 @@ export async function seedCampaignTemplates(options: { force?: boolean } = {}): 
   let skipped = 0;
   let updated = 0;
 
-  for (const template of CAMPAIGN_CATALOG) {
+  for (const rawTemplate of CAMPAIGN_CATALOG) {
+    const template: CampaignTemplate = {
+      ...rawTemplate,
+      chapters: attachDiscoveredLocalMaps(rawTemplate.moduleName, rawTemplate.chapters),
+    };
     const existing = await collection.findOne({
       name: template.name,
       userId: GLOBAL_USER_ID,
