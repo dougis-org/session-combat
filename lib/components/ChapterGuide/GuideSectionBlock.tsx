@@ -15,10 +15,12 @@ type PushState = 'idle' | 'sending' | 'sent-cooldown' | 'sent-ready' | 'error';
 export interface GuideSectionControls {
   /** True while any guide save is in flight. */
   disabled: boolean;
-  /** Reports whether this section's editor is open, so the page can guard navigation. */
-  onEditingChange?: (sectionId: string, editing: boolean) => void;
+  /** Reports whether this section's inline editor has unsaved changes. */
+  onDirtyChange?: (sectionId: string, dirty: boolean) => void;
+  /** Guards cancelling a dirty inline editor with a confirmation dialog. */
+  onRequestCancel?: (isDirty: boolean, close: () => void) => void;
   onSave: (draft: SectionDraft) => Promise<string | null>;
-  onDelete: () => Promise<string | null>;
+  onDelete: () => void;
   /** Omit for sections that are not reorderable (maps). */
   onMove?: (direction: 'up' | 'down') => Promise<string | null>;
   canMoveUp?: boolean;
@@ -113,11 +115,9 @@ export function GuideSectionBlock({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const wasEditingRef = useRef(false);
-  const onEditingChange = controls?.onEditingChange;
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isMountedRef = useRef(true);
 
@@ -130,14 +130,9 @@ export function GuideSectionBlock({
   }, []);
 
   useEffect(() => {
-    onEditingChange?.(section.id, editing);
     if (!editing && wasEditingRef.current) editButtonRef.current?.focus();
     wasEditingRef.current = editing;
-  }, [editing, onEditingChange, section.id]);
-
-  useEffect(() => {
-    return () => onEditingChange?.(section.id, false);
-  }, [onEditingChange, section.id]);
+  }, [editing]);
 
   const style = KIND_STYLES[section.kind];
   const canPush = style.pushable || Boolean(section.imageUrl);
@@ -188,11 +183,6 @@ export function GuideSectionBlock({
     return error;
   }
 
-  async function handleDeleteConfirm() {
-    await runAction(controls!.onDelete);
-    if (isMountedRef.current) setConfirmingDelete(false);
-  }
-
   if (controls && editing) {
     return (
       <SectionEditor
@@ -200,8 +190,19 @@ export function GuideSectionBlock({
         lockKind={Boolean(section.imageUrl)}
         monospace={renderMonospace}
         disabled={controls.disabled}
+        onDirtyChange={
+          controls.onDirtyChange
+            ? (dirty) => controls.onDirtyChange!(section.id, dirty)
+            : undefined
+        }
         onSave={handleEditSave}
-        onCancel={() => setEditing(false)}
+        onCancel={(isDirty) => {
+          if (controls.onRequestCancel) {
+            controls.onRequestCancel(isDirty, () => setEditing(false));
+          } else {
+            setEditing(false);
+          }
+        }}
       />
     );
   }
@@ -212,6 +213,7 @@ export function GuideSectionBlock({
   return (
     <section
       data-testid="guide-section"
+      data-section-id={section.id}
       data-kind={section.kind}
       className={`rounded-lg p-4 space-y-2 ${style.container}`}
     >
@@ -223,49 +225,66 @@ export function GuideSectionBlock({
           {section.title && <h3 className="text-base font-semibold text-white">{section.title}</h3>}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {controls && (confirmingDelete ? (
-            <>
-              <span className="text-xs text-gray-300">Delete this section?</span>
-              <button type="button" onClick={handleDeleteConfirm} disabled={controls.disabled} className={`${controlButton} !bg-red-700 hover:!bg-red-600`}>
-                Confirm
-              </button>
-              <button type="button" onClick={() => setConfirmingDelete(false)} disabled={controls.disabled} className={controlButton}>
-                Cancel
-              </button>
-            </>
-          ) : (
+          {controls && (
             <>
               {controls.onMove && (
                 <>
-                  <button type="button" onClick={() => runAction(() => controls.onMove!('up'))} disabled={controls.disabled || !controls.canMoveUp} className={controlButton}>
+                  <button
+                    type="button"
+                    onClick={() => runAction(() => controls.onMove!('up'))}
+                    disabled={controls.disabled || !controls.canMoveUp}
+                    className={controlButton}
+                  >
                     Move up
                   </button>
-                  <button type="button" onClick={() => runAction(() => controls.onMove!('down'))} disabled={controls.disabled || !controls.canMoveDown} className={controlButton}>
+                  <button
+                    type="button"
+                    onClick={() => runAction(() => controls.onMove!('down'))}
+                    disabled={controls.disabled || !controls.canMoveDown}
+                    className={controlButton}
+                  >
                     Move down
                   </button>
                 </>
               )}
-              <button ref={editButtonRef} type="button" onClick={() => { setActionError(null); setEditing(true); }} disabled={controls.disabled} className={controlButton}>
+              <button
+                ref={editButtonRef}
+                type="button"
+                onClick={() => {
+                  setActionError(null);
+                  setEditing(true);
+                }}
+                disabled={controls.disabled}
+                className={controlButton}
+              >
                 Edit
               </button>
-              <button type="button" onClick={() => { setActionError(null); setConfirmingDelete(true); }} disabled={controls.disabled} className={controlButton}>
+              <button
+                type="button"
+                onClick={() => {
+                  setActionError(null);
+                  controls.onDelete();
+                }}
+                disabled={controls.disabled}
+                className={controlButton}
+              >
                 Delete
               </button>
             </>
-          ))}
-        {canPush && (
-          <>
-            {showPushHelpTip && <HelpTip {...DM_HELP_TIPS.guidePushToPlayers} />}
-            <button
-              type="button"
-              onClick={handlePush}
-              disabled={DISABLED_STATES.has(pushState)}
-              className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
-            >
-              {BUTTON_LABELS[pushState]}
-            </button>
-          </>
-        )}
+          )}
+          {canPush && (
+            <>
+              {showPushHelpTip && <HelpTip {...DM_HELP_TIPS.guidePushToPlayers} />}
+              <button
+                type="button"
+                onClick={handlePush}
+                disabled={DISABLED_STATES.has(pushState)}
+                className="text-xs font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded transition-colors"
+              >
+                {BUTTON_LABELS[pushState]}
+              </button>
+            </>
+          )}
         </div>
       </div>
 

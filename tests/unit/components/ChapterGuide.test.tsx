@@ -7,10 +7,11 @@ import GuidePage from "@/app/campaigns/[id]/guide/page";
 import type { Campaign, CampaignGuideChapter } from "@/lib/types";
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 let mockParams: { id: string } = { id: "camp-1" };
 
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: mockReplace }),
+  useRouter: () => ({ replace: mockReplace, push: mockPush }),
   useParams: () => mockParams,
 }));
 
@@ -598,7 +599,7 @@ describe("GuideSectionBlock push state machine", () => {
       [`POST /api/campaigns/${CAMPAIGN_ID}/attachments`]: () =>
         jsonResponse({ attachmentId: "att-99" }, 201),
       [`PUT /api/campaigns/${CAMPAIGN_ID}/guide/ch-1`]: () =>
-        jsonResponse({ chapterId: "ch-1", sections: [] }, 200),
+        jsonResponse({}, 200),
     });
 
     render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
@@ -756,12 +757,13 @@ describe("ChapterGuide DM section editing", () => {
     expect(JSON.parse((msg[1] as RequestInit).body as string).text).toBe("Bring the key at dawn.");
   });
 
-  it("T19: Cancel restores the original block with no request", async () => {
+  it("T19: Cancel restores the original block with no request after confirming discard", async () => {
     const user = userEvent.setup();
     const fetchMock = await renderChapter("ch-1");
     await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
     fireEvent.change(screen.getByLabelText("Text"), { target: { value: "changed" } });
     await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
     expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
     expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument();
     expect(puts(fetchMock)).toHaveLength(0);
@@ -780,17 +782,25 @@ describe("ChapterGuide DM section editing", () => {
     expect(saved).toMatchObject({ title: "Deep Cave", imageUrl: "/maps/cave.png", text: "A cave map." });
   });
 
-  it("T21/T22: Delete requires Confirm; Cancel sends nothing", async () => {
+  it("T20/T21: Delete opens modal confirmation; Keep section or Escape sends nothing, Delete section removes it", async () => {
     const user = userEvent.setup();
     const fetchMock = await renderChapter("ch-1");
     const block = () => blockFor("Bring the key before midnight.");
     await user.click(within(block()).getByRole("button", { name: "Delete" }));
-    await user.click(within(block()).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("dialog", { name: "Delete section?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep section" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(puts(fetchMock)).toHaveLength(0);
     expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
 
     await user.click(within(block()).getByRole("button", { name: "Delete" }));
-    await user.click(within(block()).getByRole("button", { name: "Confirm" }));
+    expect(screen.getByRole("dialog", { name: "Delete section?" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(puts(fetchMock)).toHaveLength(0);
+
+    await user.click(within(block()).getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
     await waitFor(() => expect(screen.queryByText("Bring the key before midnight.")).not.toBeInTheDocument());
     expect(puts(fetchMock)[0].map((x) => x.id)).toEqual(["sec-1", "sec-2"]);
   });
@@ -799,7 +809,7 @@ describe("ChapterGuide DM section editing", () => {
     const user = userEvent.setup();
     const fetchMock = await renderChapter("ch-2");
     await user.click(screen.getByRole("button", { name: "Delete" }));
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
     await waitFor(() =>
       expect(screen.getByText(/no guide content is available for this chapter/i)).toBeInTheDocument(),
     );
@@ -847,6 +857,7 @@ describe("ChapterGuide DM section editing", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("text must be a non-empty string");
     expect(screen.getByTestId("section-editor")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
     expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
     expect(screen.queryByText("Edited")).not.toBeInTheDocument();
   });
@@ -861,7 +872,7 @@ describe("ChapterGuide DM section editing", () => {
     expect(screen.getAllByTestId("guide-section")[0].textContent).toMatch(/At the Crossroads/);
 
     await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Delete" }));
-    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Confirm" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
     await waitFor(() => expect(screen.getAllByRole("alert").length).toBeGreaterThan(0));
     expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
   });
@@ -896,6 +907,7 @@ describe("ChapterGuide DM section editing", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Failed to save chapter guide.");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
     expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
   });
 
@@ -912,20 +924,239 @@ describe("ChapterGuide DM section editing", () => {
     expect(screen.getByRole("button", { name: "Add section" })).toHaveFocus();
   });
 
-  it("locks chapter navigation while an editor is open and unlocks it after", async () => {
+  it("T14/T15/T16: clean open editor switches chapters without prompting; dirty editor prompts and preserves or discards", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-2");
+
+    // T16: clean open editor switches immediately with no dialog
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    await user.click(screen.getByRole("button", { name: "Previous chapter" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Road to the Inn" })).toBeInTheDocument();
+
+    // T14/T15: dirty editor prompts on Next chapter, Previous chapter, and Chapter select
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Unsaved draft" } });
+
+    await user.click(screen.getByRole("button", { name: "Next chapter" }));
+    expect(screen.getByRole("dialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Road to the Inn" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Text")).toHaveValue("Unsaved draft");
+
+    await user.selectOptions(screen.getByLabelText("Chapter"), "ch-3");
+    expect(screen.getByRole("dialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.getByRole("heading", { name: "Quiet Epilogue" })).toBeInTheDocument();
+
+    // Verify Previous chapter also prompts when dirty
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "New note" } });
+    await user.click(screen.getByRole("button", { name: "Previous chapter" }));
+    expect(screen.getByRole("dialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.getByRole("heading", { name: "The Watchtower" })).toBeInTheDocument();
+  });
+
+  it("T17/T18: dirty Cancel opens discard dialog; clean Cancel closes immediately", async () => {
+    const user = userEvent.setup();
+    const fetchMock = await renderChapter("ch-1");
+
+    // T18: clean Cancel closes with no dialog
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument();
+
+    // T17: dirty Cancel prompts; Keep editing keeps editor open; Discard changes closes without PUT
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Dirty edit" } });
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("dialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Text")).toHaveValue("Dirty edit");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByTestId("section-editor")).not.toBeInTheDocument();
+    expect(puts(fetchMock)).toHaveLength(0);
+  });
+
+  it("T19-guard: clicking a same-origin link while dirty prompts and navigates only on confirm", async () => {
+    const user = userEvent.setup();
+    mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
+    });
+    render(
+      <div>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/campaigns/camp-1">Back to campaign</a>
+        <ChapterGuide campaignId={CAMPAIGN_ID} />
+      </div>,
+    );
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Unsaved" } });
+
+    const navLink = screen.getByRole("link", { name: "Back to campaign" });
+    await user.click(navLink);
+
+    expect(await screen.findByRole("dialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await user.click(navLink);
+    await user.click(await screen.findByRole("button", { name: "Discard changes" }));
+    expect(mockPush).toHaveBeenCalledWith("/campaigns/camp-1");
+  });
+
+  it("T22: updates guideMap from 200 response sections and clears empty chapter", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-2", SAMPLE_GUIDE_CHAPTERS, {
+      [`PUT /api/campaigns/${CAMPAIGN_ID}/guide/ch-2`]: () =>
+        jsonResponse({
+          chapterId: "ch-2",
+          sections: [
+            { id: "sec-4", kind: "read-aloud", title: "Server Normalized", text: "Normalized text." },
+          ],
+        }),
+    });
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Client text" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByText("Server Normalized")).toBeInTheDocument());
+    expect(screen.getByText("Normalized text.")).toBeInTheDocument();
+  });
+
+  it("T23-abort: unmounting while PUT is in flight aborts signal without state updates or console errors", async () => {
+    const user = userEvent.setup();
+    const errorSpy = jest.spyOn(console, "error").mockImplementation();
+    let capturedSignal: AbortSignal | undefined;
+    mockApiFetch({
+      [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
+        jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
+      [`GET /api/campaigns/${CAMPAIGN_ID}/guide`]: () =>
+        jsonResponse({ chapters: SAMPLE_GUIDE_CHAPTERS }),
+    });
+    const baseFetch = global.fetch as jest.Mock;
+    global.fetch = jest.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") {
+        capturedSignal = init.signal ?? undefined;
+        return new Promise(() => {});
+      }
+      return baseFetch(url, init);
+    }) as unknown as typeof fetch;
+
+    const { unmount } = render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "In flight" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(capturedSignal).toBeDefined());
+    expect(capturedSignal!.aborted).toBe(false);
+
+    unmount();
+    expect(capturedSignal!.aborted).toBe(true);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("T24: renders section count beside Add section and announces save, move, and delete via role=status", async () => {
     const user = userEvent.setup();
     await renderChapter("ch-1");
+    expect(screen.getByText("3 / 60 sections")).toBeInTheDocument();
+
+    // Save announcement
     await user.click(screen.getByRole("button", { name: "Add section" }));
-    expect(screen.getByRole("button", { name: "Next chapter" })).toBeDisabled();
-    expect(screen.getByLabelText("Chapter")).toBeDisabled();
-    expect(screen.getByText(/save or cancel the open editor/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Next chapter" })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Fourth" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Chapter guide saved"));
+    expect(screen.getByText("4 / 60 sections")).toBeInTheDocument();
+
+    // Move announcement
+    const ups = screen.getAllByRole("button", { name: "Move up" });
+    await user.click(ups[3]);
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Section moved to position 3 of 4"),
+    );
+
+    // Delete announcement
+    await user.click(within(blockFor("Fourth")).getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Section deleted, 3 remaining"),
+    );
+    expect(screen.getByText("3 / 60 sections")).toBeInTheDocument();
+  });
+
+  it("T25: keeps focus on same move button after reorder or switches to opposite button at boundary", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1");
+
+    // Move third section (sec-3) up to index 1 -> Move up is still enabled, stays focused
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Move up" }));
+    await waitFor(() =>
+      expect(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Move up" })).toHaveFocus(),
+    );
+
+    // Move sec-3 up again to index 0 (boundary) -> Move up is now disabled, focus moves to Move down
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Move up" }));
+    await waitFor(() =>
+      expect(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Move down" })).toHaveFocus(),
+    );
+  });
+
+  it("T26: moves focus after delete to next Edit, else previous Edit, else Add section", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1");
+
+    // Delete first section (sec-1) -> focus moves to next (sec-2)'s Edit button
+    await user.click(within(blockFor(/Rain taps against the lantern/)).getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
+    await waitFor(() =>
+      expect(within(blockFor("The rider works for the local guild.")).getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+
+    // Delete last section (sec-3) -> focus moves to previous (sec-2)'s Edit button
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
+    await waitFor(() =>
+      expect(within(blockFor("The rider works for the local guild.")).getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+
+    // Delete remaining section (sec-2) -> focus moves to Add section
+    await user.click(within(blockFor("The rider works for the local guild.")).getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete section" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add section" })).toHaveFocus());
+  });
+
+  it("T27-retry: failed PUT preserves draft and succeeds on retry", async () => {
+    const user = userEvent.setup();
+    let failNext = true;
+    await renderChapter("ch-1", SAMPLE_GUIDE_CHAPTERS, {
+      [PUT_CH1]: () =>
+        failNext
+          ? jsonResponse({ error: "Chapter not found" }, 404)
+          : jsonResponse({}, 200),
+    });
 
     await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
-    expect(screen.getByRole("button", { name: "Next chapter" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Next chapter" })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Retried text" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chapter not found");
+    expect(screen.getByLabelText("Text")).toHaveValue("Retried text");
+
+    failNext = false;
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.getByText("Retried text")).toBeInTheDocument());
   });
 
   it("blocks map upload before posting the file when the chapter is at the section cap", async () => {
