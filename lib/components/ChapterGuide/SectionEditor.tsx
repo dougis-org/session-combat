@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CHAPTER_SECTION_KINDS, type ChapterSectionKind } from '@/lib/types';
 import { CHAPTER_SECTION_LIMITS } from '@/lib/utils/campaignGuide';
+import { FieldCounter } from './FieldCounter';
 
 export interface SectionDraft {
   kind: ChapterSectionKind;
@@ -18,9 +19,11 @@ interface SectionEditorProps {
   monospace?: boolean;
   /** Disables all controls, e.g. while a save is in flight. */
   disabled?: boolean;
+  /** Reports whether the draft differs from its initial values (resets to false on unmount). */
+  onDirtyChange?: (dirty: boolean) => void;
   /** Resolves to an error message to show (editor stays open), or null/undefined on success. */
   onSave: (draft: SectionDraft) => Promise<string | null | undefined | void>;
-  onCancel: () => void;
+  onCancel: (isDirty: boolean) => void;
 }
 
 const KIND_LABELS: Record<ChapterSectionKind, string> = {
@@ -31,13 +34,6 @@ const KIND_LABELS: Record<ChapterSectionKind, string> = {
 
 const { titleMaxLength, textMaxLength } = CHAPTER_SECTION_LIMITS;
 
-function validate(title: string, text: string): string | null {
-  if (text.trim().length === 0) return 'Text is required.';
-  if (title.length > titleMaxLength) return `Title must be at most ${titleMaxLength} characters.`;
-  if (text.length > textMaxLength) return `Text must be at most ${textMaxLength} characters.`;
-  return null;
-}
-
 const FIELD_CLASS =
   'w-full bg-gray-900 border border-gray-600 text-white text-sm rounded px-3 py-1.5 disabled:opacity-50';
 
@@ -46,33 +42,97 @@ export function SectionEditor({
   lockKind = false,
   monospace = false,
   disabled = false,
+  onDirtyChange,
   onSave,
   onCancel,
 }: SectionEditorProps) {
-  const [kind, setKind] = useState<ChapterSectionKind>(initial?.kind ?? 'dm-notes');
-  const [title, setTitle] = useState(initial?.title ?? '');
-  const [text, setText] = useState(initial?.text ?? '');
-  const [error, setError] = useState<string | null>(null);
+  const initialKind = initial?.kind ?? 'dm-notes';
+  const initialTitle = initial?.title ?? '';
+  const initialText = initial?.text ?? '';
+
+  const [kind, setKind] = useState<ChapterSectionKind>(initialKind);
+  const [title, setTitle] = useState(initialTitle);
+  const [text, setText] = useState(initialText);
+  const [saveAttempted, setSaveAttempted] = useState(false);
+  const [textTouched, setTextTouched] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+
   const containerRef = useRef<HTMLDivElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const textInputRef = useRef<HTMLTextAreaElement>(null);
+  const onDirtyChangeRef = useRef(onDirtyChange);
+  useEffect(() => {
+    onDirtyChangeRef.current = onDirtyChange;
+  }, [onDirtyChange]);
+
+  const baseId = useId();
+  const titleInputId = `${baseId}-title`;
+  const titleCounterId = `${baseId}-title-counter`;
+  const titleErrorId = `${baseId}-title-error`;
+  const textInputId = `${baseId}-text`;
+  const textCounterId = `${baseId}-text-counter`;
+  const textErrorId = `${baseId}-text-error`;
+
+  const isDirty = initial
+    ? kind !== initialKind || title !== initialTitle || text !== initialText
+    : title.length > 0 || text.length > 0;
+
+  const titleError =
+    title.length > titleMaxLength
+      ? `Title must be at most ${titleMaxLength} characters.`
+      : null;
+
+  const textError =
+    text.length > textMaxLength
+      ? `Text must be at most ${textMaxLength} characters.`
+      : (saveAttempted || textTouched) && text.trim().length === 0
+        ? 'Text is required.'
+        : null;
 
   // Move focus into the editor when it opens.
   useEffect(() => {
     containerRef.current?.querySelector<HTMLElement>('select, input, textarea')?.focus();
   }, []);
 
+  useEffect(() => {
+    onDirtyChangeRef.current?.(isDirty);
+  }, [isDirty]);
+
+  useEffect(() => {
+    return () => {
+      onDirtyChangeRef.current?.(false);
+    };
+  }, []);
+
   async function handleSave() {
-    const problem = validate(title, text);
-    if (problem) {
-      setError(problem);
+    setSaveAttempted(true);
+    if (titleError) {
+      titleInputRef.current?.focus();
       return;
     }
-    setError(null);
-    const serverError = await onSave({ kind, title: title.trim() ? title : undefined, text });
-    if (serverError) setError(serverError);
+    if (text.length > textMaxLength || text.trim().length === 0) {
+      textInputRef.current?.focus();
+      return;
+    }
+
+    setServerError(null);
+    const err = await onSave({ kind, title: title.trim() ? title : undefined, text });
+    if (err) setServerError(err);
   }
 
+  const titleDescribedBy = [titleCounterId, titleError ? titleErrorId : null]
+    .filter(Boolean)
+    .join(' ');
+  const textDescribedBy = [textCounterId, textError ? textErrorId : null]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div ref={containerRef} data-testid="section-editor" className="rounded-lg p-4 space-y-3 border border-blue-700 bg-gray-800/80">
+    <div
+      ref={containerRef}
+      data-testid="section-editor"
+      className="rounded-lg p-4 space-y-3 border border-blue-700 bg-gray-800/80"
+    >
       {!lockKind && (
         <label className="block text-xs text-gray-300 space-y-1">
           <span>Kind</span>
@@ -88,27 +148,56 @@ export function SectionEditor({
           </select>
         </label>
       )}
-      <label className="block text-xs text-gray-300 space-y-1">
-        <span>Title</span>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor={titleInputId} className="text-xs text-gray-300">
+            Title
+          </label>
+          <FieldCounter id={titleCounterId} count={title.length} max={titleMaxLength} />
+        </div>
         <input
+          ref={titleInputRef}
+          id={titleInputId}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           disabled={disabled}
+          aria-invalid={titleError ? 'true' : undefined}
+          aria-describedby={titleDescribedBy}
           className={FIELD_CLASS}
         />
-      </label>
-      <label className="block text-xs text-gray-300 space-y-1">
-        <span>Text</span>
+        {titleError && (
+          <p id={titleErrorId} className="text-xs text-red-400" role="alert">
+            {titleError}
+          </p>
+        )}
+      </div>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor={textInputId} className="text-xs text-gray-300">
+            Text
+          </label>
+          <FieldCounter id={textCounterId} count={text.length} max={textMaxLength} />
+        </div>
         <textarea
+          ref={textInputRef}
+          id={textInputId}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onBlur={() => setTextTouched(true)}
           disabled={disabled}
           rows={8}
+          aria-invalid={textError ? 'true' : undefined}
+          aria-describedby={textDescribedBy}
           className={`${FIELD_CLASS}${monospace ? ' font-mono whitespace-pre' : ''}`}
         />
-      </label>
-      {error && <p className="text-xs text-red-400" role="alert">{error}</p>}
+        {textError && (
+          <p id={textErrorId} className="text-xs text-red-400" role="alert">
+            {textError}
+          </p>
+        )}
+      </div>
+      {serverError && <p className="text-xs text-red-400" role="alert">{serverError}</p>}
       <div className="flex gap-2">
         <button
           type="button"
@@ -120,7 +209,7 @@ export function SectionEditor({
         </button>
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => onCancel(isDirty)}
           disabled={disabled}
           className="bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white text-xs px-3 py-1.5 rounded"
         >

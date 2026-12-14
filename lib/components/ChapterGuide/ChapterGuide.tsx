@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Campaign, CampaignGuideChapter, ChapterSection } from '@/lib/types';
 import { useIsDM } from '@/lib/hooks/useIsDM';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
+import { useUnsavedChangesGuard } from '@/lib/hooks/useUnsavedChangesGuard';
 import { CHAPTER_SECTION_LIMITS } from '@/lib/utils/campaignGuide';
 import {
   addSection,
@@ -19,17 +21,42 @@ interface ChapterGuideProps {
   campaignId: string;
 }
 
-type SaveResult = { ok: true } | { ok: false; error: string };
+type SaveResult =
+  | { ok: true; sections: ChapterSection[] }
+  | { ok: false; aborted: true }
+  | { ok: false; aborted?: false; error: string };
+
+type PendingFocus =
+  | { type: 'move'; sectionId: string; direction: 'up' | 'down' }
+  | { type: 'delete'; nextSectionId: string | null };
 
 const SAVE_FAILED_MESSAGE = 'Failed to save chapter guide.';
+const ADD_DIRTY_KEY = '__add__';
 
 type LoadStatus = 'loading' | 'redirecting' | 'error' | 'empty' | 'ready';
+
+function findSectionElement(container: HTMLElement, sectionId: string): HTMLElement | null {
+  const nodes = container.querySelectorAll<HTMLElement>('[data-section-id]');
+  for (const node of nodes) {
+    if (node.dataset.sectionId === sectionId) return node;
+  }
+  return null;
+}
+
+function findButtonByText(root: HTMLElement, label: string): HTMLButtonElement | null {
+  const buttons = root.querySelectorAll<HTMLButtonElement>('button');
+  for (const btn of buttons) {
+    if (btn.textContent?.trim() === label) return btn;
+  }
+  return null;
+}
 
 export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
   const { isDM, loading: dmLoading, error: dmError } = useIsDM(campaignId);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [errorText, setErrorText] = useState('');
@@ -41,27 +68,112 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const [uploadingMap, setUploadingMap] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
   const [addingSection, setAddingSection] = useState(false);
-  const [editingIds, setEditingIds] = useState<ReadonlySet<string>>(new Set());
+  const [dirtyKeys, setDirtyKeys] = useState<ReadonlySet<string>>(new Set());
+  const [retryCount, setRetryCount] = useState(0);
+
+  const guideContainerRef = useRef<HTMLDivElement | null>(null);
   const addButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasAddingRef = useRef(false);
-  const [retryCount, setRetryCount] = useState(0);
   const mapInputRef = useRef<HTMLInputElement | null>(null);
+  const saveAbortRef = useRef<AbortController | null>(null);
+  const isMountedRef = useRef(true);
+  const pendingFocusRef = useRef<PendingFocus | null>(null);
 
-  const handleEditingChange = useCallback((sectionId: string, editing: boolean) => {
-    setEditingIds((prev) => {
-      if (prev.has(sectionId) === editing) return prev;
+  const hasDirtyEdits = dirtyKeys.size > 0;
+
+  const handleDirtyChange = useCallback((key: string, dirty: boolean) => {
+    setDirtyKeys((prev) => {
+      if (prev.has(key) === dirty) return prev;
       const next = new Set(prev);
-      if (editing) next.add(sectionId);
-      else next.delete(sectionId);
+      if (dirty) next.add(key);
+      else next.delete(key);
       return next;
     });
+  }, []);
+
+  const handleAddDirtyChange = useCallback(
+    (dirty: boolean) => handleDirtyChange(ADD_DIRTY_KEY, dirty),
+    [handleDirtyChange],
+  );
+
+  const confirmDiscard = useCallback(
+    (onDiscard: () => void) => {
+      confirm({
+        variant: 'danger',
+        title: 'Discard unsaved changes?',
+        message: "You have unsaved edits to this chapter's guide. Discard them and continue?",
+        confirmLabel: 'Discard changes',
+        cancelLabel: 'Keep editing',
+        onConfirm: onDiscard,
+      });
+    },
+    [confirm],
+  );
+
+  const requestCancel = useCallback(
+    (isDirty: boolean, close: () => void) => {
+      if (!isDirty) {
+        close();
+        return;
+      }
+      confirmDiscard(close);
+    },
+    [confirmDiscard],
+  );
+
+  useUnsavedChangesGuard(hasDirtyEdits, {
+    onBlockedNavigation: (proceed) => confirmDiscard(proceed),
+  });
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      saveAbortRef.current?.abort();
+    };
   }, []);
 
   useEffect(() => {
     if (!addingSection && wasAddingRef.current) addButtonRef.current?.focus();
     wasAddingRef.current = addingSection;
   }, [addingSection]);
+
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+    pendingFocusRef.current = null;
+    const container = guideContainerRef.current;
+    if (!container) return;
+
+    if (pending.type === 'move') {
+      const block = findSectionElement(container, pending.sectionId);
+      if (!block) return;
+      const primaryLabel = pending.direction === 'up' ? 'Move up' : 'Move down';
+      const fallbackLabel = pending.direction === 'up' ? 'Move down' : 'Move up';
+      const primary = findButtonByText(block, primaryLabel);
+      if (primary && !primary.disabled) {
+        primary.focus();
+        return;
+      }
+      const fallback = findButtonByText(block, fallbackLabel);
+      if (fallback && !fallback.disabled) {
+        fallback.focus();
+      }
+    } else if (pending.type === 'delete') {
+      if (pending.nextSectionId) {
+        const block = findSectionElement(container, pending.nextSectionId);
+        const editBtn = block ? findButtonByText(block, 'Edit') : null;
+        if (editBtn) {
+          editBtn.focus();
+          return;
+        }
+      }
+      addButtonRef.current?.focus();
+    }
+  }, [guideMap, selectedChapterId, statusMessage]);
 
   useEffect(() => {
     if (!campaignId || dmLoading) return;
@@ -155,25 +267,41 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const textSections = sections.filter((s) => !s.imageUrl);
   const firstPushableIndex = textSections.findIndex(isPushableSection);
   const busy = saving || uploadingMap;
-  // Unsaved drafts live in per-chapter components, so block chapter switches while one is open.
-  const navLocked = addingSection || editingIds.size > 0;
   const atSectionCap = sections.length >= CHAPTER_SECTION_LIMITS.maxPerChapter;
   const isCurrentChapter = campaign!.currentChapterId === selectedChapter.id;
 
-  function selectChapter(chapterId: string) {
+  function applySelectChapter(chapterId: string) {
     setUpdateError(null);
     setUploadError(null);
+    setSaveError(null);
+    setStatusMessage('');
     setAddingSection(false);
+    setDirtyKeys(new Set());
     setSelectedChapterId(chapterId);
+  }
+
+  function requestSelectChapter(chapterId: string) {
+    if (busy || chapterId === selectedChapter.id) return;
+    if (!hasDirtyEdits) {
+      applySelectChapter(chapterId);
+      return;
+    }
+    confirmDiscard(() => applySelectChapter(chapterId));
   }
 
   /**
    * Single write path for the selected chapter: PUTs the full sections array and
-   * updates local state only after a 2xx so the UI never shows unsaved content as saved.
+   * updates local state from the 200 response so the UI never shows unsaved content as saved.
    */
   async function saveSections(next: ChapterSection[]): Promise<SaveResult> {
     const chapterId = selectedChapter.id;
+    saveAbortRef.current?.abort();
+    const controller = new AbortController();
+    saveAbortRef.current = controller;
+
     setSaving(true);
+    setSaveError(null);
+    setStatusMessage('');
     try {
       const res = await fetch(
         `/api/campaigns/${encodeURIComponent(campaignId)}/guide/${encodeURIComponent(chapterId)}`, // nosemgrep
@@ -181,53 +309,145 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sections: next }),
+          signal: controller.signal,
         },
       );
+      if (controller.signal.aborted || !isMountedRef.current) {
+        return { ok: false, aborted: true };
+      }
       if (!res.ok) {
         const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        if (controller.signal.aborted || !isMountedRef.current) {
+          return { ok: false, aborted: true };
+        }
         return { ok: false, error: errBody.error ?? SAVE_FAILED_MESSAGE };
       }
-      setGuideMap((prev) => new Map(prev).set(chapterId, next));
-      return { ok: true };
-    } catch {
+      const data = (await res.json().catch(() => ({}))) as { sections?: ChapterSection[] };
+      if (controller.signal.aborted || !isMountedRef.current) {
+        return { ok: false, aborted: true };
+      }
+      const savedSections = Array.isArray(data.sections) ? data.sections : next;
+      setGuideMap((prev) => {
+        const updated = new Map(prev);
+        if (savedSections.length === 0) {
+          updated.delete(chapterId);
+        } else {
+          updated.set(chapterId, savedSections);
+        }
+        return updated;
+      });
+      return { ok: true, sections: savedSections };
+    } catch (err) {
+      if (
+        controller.signal.aborted ||
+        !isMountedRef.current ||
+        (err instanceof DOMException && err.name === 'AbortError') ||
+        (err instanceof Error && err.name === 'AbortError')
+      ) {
+        return { ok: false, aborted: true };
+      }
       return { ok: false, error: SAVE_FAILED_MESSAGE };
     } finally {
-      setSaving(false);
+      if (saveAbortRef.current === controller) {
+        saveAbortRef.current = null;
+        if (isMountedRef.current) {
+          setSaving(false);
+        }
+      }
     }
   }
 
-  async function runSave(next: ChapterSection[]): Promise<string | null> {
-    const result = await saveSections(next);
-    return result.ok ? null : result.error;
-  }
-
   async function handleAddSection(draft: SectionDraft): Promise<string | null> {
-    const error = await runSave(
+    const result = await saveSections(
       addSection(sections, { id: generateSectionId(sections), ...draft }),
     );
-    if (!error) setAddingSection(false);
-    return error;
+    if (result.ok) {
+      setAddingSection(false);
+      handleDirtyChange(ADD_DIRTY_KEY, false);
+      setStatusMessage('Chapter guide saved');
+      return null;
+    }
+    return result.aborted ? null : result.error;
+  }
+
+  async function handleEditSection(
+    section: ChapterSection,
+    draft: SectionDraft,
+  ): Promise<string | null> {
+    const isMap = Boolean(section.imageUrl);
+    const result = await saveSections(
+      updateSection(
+        sections,
+        section.id,
+        isMap ? { title: draft.title, text: draft.text } : draft,
+      ),
+    );
+    if (result.ok) {
+      handleDirtyChange(section.id, false);
+      setStatusMessage('Chapter guide saved');
+      return null;
+    }
+    return result.aborted ? null : result.error;
+  }
+
+  async function handleMoveSection(
+    section: ChapterSection,
+    direction: 'up' | 'down',
+  ): Promise<string | null> {
+    const result = await saveSections(moveSection(sections, section.id, direction));
+    if (result.ok) {
+      const nextText = result.sections.filter((s) => !s.imageUrl);
+      const newPosition = nextText.findIndex((s) => s.id === section.id) + 1;
+      pendingFocusRef.current = { type: 'move', sectionId: section.id, direction };
+      setStatusMessage(`Section moved to position ${newPosition} of ${nextText.length}`);
+      return null;
+    }
+    return result.aborted ? null : result.error;
+  }
+
+  function handleDeleteSection(section: ChapterSection) {
+    confirm({
+      variant: 'danger',
+      title: 'Delete section?',
+      message: `Delete section${section.title ? ` "${section.title}"` : ''}? This cannot be undone.`,
+      confirmLabel: 'Delete section',
+      cancelLabel: 'Keep section',
+      onConfirm: () => {
+        const textIdx = textSections.findIndex((s) => s.id === section.id);
+        const remainingText = textSections.filter((s) => s.id !== section.id);
+        const nextSectionId =
+          textIdx === -1
+            ? null
+            : remainingText[textIdx]?.id ?? remainingText[textIdx - 1]?.id ?? null;
+
+        void saveSections(removeSection(sections, section.id)).then((result) => {
+          if (result.ok) {
+            pendingFocusRef.current = { type: 'delete', nextSectionId };
+            setStatusMessage(`Section deleted, ${result.sections.length} remaining`);
+          } else if (!result.aborted) {
+            setSaveError(result.error);
+          }
+        });
+      },
+    });
   }
 
   function controlsFor(section: ChapterSection, textIndex: number): GuideSectionControls {
     const isMap = Boolean(section.imageUrl);
     return {
       disabled: busy,
-      onEditingChange: handleEditingChange,
-      onSave: (draft) =>
-        runSave(
-          updateSection(
-            sections,
-            section.id,
-            isMap ? { title: draft.title, text: draft.text } : draft,
-          ),
-        ),
-      onDelete: () => runSave(removeSection(sections, section.id)),
+      onDirtyChange: handleDirtyChange,
+      onRequestCancel: (isDirty, close) =>
+        requestCancel(isDirty, () => {
+          handleDirtyChange(section.id, false);
+          close();
+        }),
+      onSave: (draft) => handleEditSection(section, draft),
+      onDelete: () => handleDeleteSection(section),
       ...(isMap
         ? {}
         : {
-            onMove: (direction: 'up' | 'down') =>
-              runSave(moveSection(sections, section.id, direction)),
+            onMove: (direction: 'up' | 'down') => handleMoveSection(section, direction),
             canMoveUp: textIndex > 0,
             canMoveDown: textIndex < textSections.length - 1,
           }),
@@ -239,7 +459,9 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
     e.target.value = '';
     if (!file) return;
     if (sections.length >= CHAPTER_SECTION_LIMITS.maxPerChapter) {
-      setUploadError(`Section limit (${CHAPTER_SECTION_LIMITS.maxPerChapter}) reached for this chapter; delete a section before uploading a map.`);
+      setUploadError(
+        `Section limit (${CHAPTER_SECTION_LIMITS.maxPerChapter}) reached for this chapter; delete a section before uploading a map.`,
+      );
       return;
     }
 
@@ -277,14 +499,14 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
       ];
 
       const saved = await saveSections(updatedSections);
-      if (!saved.ok) {
+      if (!saved.ok && !saved.aborted) {
         setUploadError(saved.error);
         return;
       }
     } catch {
       setUploadError('Failed to upload map image.');
     } finally {
-      setUploadingMap(false);
+      if (isMountedRef.current) setUploadingMap(false);
     }
   }
 
@@ -311,13 +533,17 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl space-y-6">
+    <div ref={guideContainerRef} className="container mx-auto px-4 py-6 max-w-4xl space-y-6">
+      <div role="status" aria-live="polite" className="sr-only">
+        {statusMessage}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 bg-gray-800/80 border border-gray-700 rounded-lg p-3">
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
-            onClick={() => selectChapter(chapters[currentIndex - 1].id)}
-            disabled={navLocked || currentIndex <= 0}
+            onClick={() => requestSelectChapter(chapters[currentIndex - 1].id)}
+            disabled={busy || currentIndex <= 0}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
             Previous chapter
@@ -325,10 +551,10 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
 
           <select
             aria-label="Chapter"
-            disabled={navLocked}
+            disabled={busy}
             value={selectedChapter.id}
-            onChange={(e) => selectChapter(e.target.value)}
-            className="bg-gray-900 border border-gray-600 text-white text-sm rounded px-3 py-1.5"
+            onChange={(e) => requestSelectChapter(e.target.value)}
+            className="bg-gray-900 border border-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm rounded px-3 py-1.5"
           >
             {chapters.map((ch) => (
               <option key={ch.id} value={ch.id}>{ch.title}</option>
@@ -337,8 +563,8 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
 
           <button
             type="button"
-            onClick={() => selectChapter(chapters[currentIndex + 1].id)}
-            disabled={navLocked || currentIndex >= chapters.length - 1}
+            onClick={() => requestSelectChapter(chapters[currentIndex + 1].id)}
+            disabled={busy || currentIndex >= chapters.length - 1}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
             Next chapter
@@ -363,11 +589,8 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         </div>
       </div>
 
-      {navLocked && (
-        <p className="text-xs text-gray-400">Save or cancel the open editor to switch chapters.</p>
-      )}
-
       {updateError && <p className="text-sm text-red-400" role="alert">{updateError}</p>}
+      {saveError && <p className="text-sm text-red-400" role="alert">{saveError}</p>}
 
       <header className="bg-gray-800/60 border border-gray-700 rounded-lg p-5 space-y-2">
         <h2 className="text-2xl font-bold text-white">{selectedChapter.title}</h2>
@@ -458,20 +681,31 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         <SectionEditor
           key={selectedChapter.id}
           disabled={busy}
+          onDirtyChange={handleAddDirtyChange}
           onSave={handleAddSection}
-          onCancel={() => setAddingSection(false)}
+          onCancel={(isDirty) =>
+            requestCancel(isDirty, () => {
+              handleDirtyChange(ADD_DIRTY_KEY, false);
+              setAddingSection(false);
+            })
+          }
         />
       ) : (
         <div className="space-y-1">
-          <button
-            ref={addButtonRef}
-            type="button"
-            onClick={() => setAddingSection(true)}
-            disabled={busy || atSectionCap}
-            className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
-          >
-            Add section
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              ref={addButtonRef}
+              type="button"
+              onClick={() => setAddingSection(true)}
+              disabled={busy || atSectionCap}
+              className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
+            >
+              Add section
+            </button>
+            <span className="text-xs text-gray-400 tabular-nums">
+              {sections.length} / {CHAPTER_SECTION_LIMITS.maxPerChapter} sections
+            </span>
+          </div>
           {atSectionCap && (
             <p className="text-xs text-gray-400">
               Section limit ({CHAPTER_SECTION_LIMITS.maxPerChapter}) reached for this chapter.
@@ -479,6 +713,8 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
           )}
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 }
