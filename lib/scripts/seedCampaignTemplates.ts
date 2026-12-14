@@ -35,6 +35,11 @@ import { candlekeepChapters } from "../data/chapters/candlekeep-mysteries";
 import { radiantCitadelChapters } from "../data/chapters/radiant-citadel";
 import { goldenVaultChapters } from "../data/chapters/golden-vault";
 import { yawningPortalChapters } from "../data/chapters/yawning-portal";
+import { aowChapters } from "../data/chapters/age-of-worms";
+import { totfwChapters } from "../data/chapters/turn-of-fortunes-wheel";
+import { dsotdqChapters } from "../data/chapters/shadow-of-the-dragon-queen";
+import { eotgChapters } from "../data/chapters/empire-of-the-ghouls";
+import { pabtsoChapters } from "../data/chapters/phandelver-and-below";
 
 const now = new Date();
 
@@ -3690,20 +3695,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Age of Worms",
     "AoW",
     "Graverobbers to world saviors — twelve-part 3.5e epic in which heroes uncover a conspiracy to bring about the Age of Worms, ushering in the death god Kyuss.",
-    [
-      { title: "The Whispering Cairn", order: 1, levelRange: "1-3", location: "Diamond Lake" },
-      { title: "The Three Faces of Evil", order: 2, levelRange: "3-4", location: "Whispering Cairn Region" },
-      { title: "Encounter at Cromm's Hold", order: 3, levelRange: "5-6", location: "Greyhawk Surrounds" },
-      { title: "The Hall of Harsh Reflections", order: 4, levelRange: "7-8", location: "Free City of Greyhawk" },
-      { title: "The Champion's Belt", order: 5, levelRange: "9-10", location: "Free City of Greyhawk" },
-      { title: "A Gathering of Winds", order: 6, levelRange: "11-12", location: "Mage's Tomb" },
-      { title: "The Spire of Long Shadows", order: 7, levelRange: "13-15", location: "Spire of Long Shadows" },
-      { title: "The Tyrant of Mintarn", order: 8, levelRange: "15-16", location: "Mintarn" },
-      { title: "The Library of Last Resort", order: 9, levelRange: "16-18", location: "Dragotha's Lair" },
-      { title: "Kings of the Rift", order: 10, levelRange: "18-19", location: "The Rift" },
-      { title: "Into the Wormcrawl Fissure", order: 11, levelRange: "19-20", location: "Wormcrawl Fissure" },
-      { title: "Dawn of a New Age", order: 12, levelRange: "20+", location: "Alhaster" },
-    ],
+    aowChapters(),
     aowEncounters()
   ),
 
@@ -3711,22 +3703,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Planescape: Turn of Fortune's Wheel",
     "TotFW",
     "Reality-bending mysteries in Sigil, the City of Doors. Heroes discover they keep reincarnating and must uncover why — a journey across the Outlands to the Spire itself.",
-    [
-      { title: "Beginning of the End", order: 1, levelRange: "3-4", location: "Sigil" },
-      { title: "Fortune Favors the Bold", order: 2, levelRange: "4-5", location: "Sigil" },
-      { title: "Into the Outlands", order: 3, levelRange: "5-6", location: "Outlands" },
-      { title: "Automata — Recalibration", order: 4, levelRange: "6", location: "Automata" },
-      { title: "Curst — Invisible Bonds", order: 5, levelRange: "6-7", location: "Curst" },
-      { title: "Excelsior — Lost Souls", order: 6, levelRange: "7", location: "Excelsior" },
-      { title: "Faunel — Vicious Alliances", order: 7, levelRange: "7-8", location: "Faunel" },
-      { title: "Glorium — Heroes of the Day", order: 8, levelRange: "8", location: "Glorium" },
-      { title: "Rigus — Eternity's Rampart", order: 9, levelRange: "8-9", location: "Rigus" },
-      { title: "Sylvania — Titan on the Town", order: 10, levelRange: "9-10", location: "Sylvania" },
-      { title: "Outlands Explorations", order: 11, levelRange: "9-10", location: "Outlands" },
-      { title: "Secrets of the Spire", order: 12, levelRange: "10", location: "Spire of the Outlands" },
-      { title: "Behind the Wheel", order: 13, levelRange: "10", location: "Beyond the Spire" },
-      { title: "Echoes of Delusion", order: 14, levelRange: "17", location: "Multiverse" },
-    ],
+    totfwChapters(),
     totfwEncounters()
   ),
 
@@ -3734,15 +3711,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dragonlance: Shadow of the Dragon Queen",
     "DSotDQ",
     "War comes to Krynn. Heroes fight alongside the Knights of Solamnia to defend the city of Kalaman against the Dragon Armies during the legendary War of the Lance.",
-    [
-      { title: "Preludes", order: 1, levelRange: "1", location: "Vogler" },
-      { title: "Onslaught", order: 2, levelRange: "1-3", location: "Vogler, Solamnia" },
-      { title: "Destinies Entwined", order: 3, levelRange: "3-5", location: "Solamnic Plains" },
-      { title: "In the Ruins of Kalaman", order: 4, levelRange: "5-7", location: "Kalaman" },
-      { title: "Seeking the Starfall", order: 5, levelRange: "7-9", location: "Dread Marsh" },
-      { title: "Shadow of the Dragon Queen", order: 6, levelRange: "9-10", location: "Kalaman Surrounds" },
-      { title: "Flames of War", order: 7, levelRange: "10-11", location: "Kalaman" },
-    ],
+    dsotdqChapters(),
     dsotdqEncounters()
   ),
 
@@ -3750,14 +3719,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Empire of the Ghouls",
     "EotG",
     "Six-chapter 5e campaign descending from the streets of Zobeck to the Ghoul Imperium in the Underworld. Heroes must stop an undead empire from conquering the world.",
-    [
-      { title: "The Spite House", order: 1, levelRange: "1-3", location: "Zobeck" },
-      { title: "The Cult Exposed", order: 2, levelRange: "3-5", location: "Zobeck, Huldramose" },
-      { title: "Desert Bones", order: 3, levelRange: "5-7", location: "Siwal" },
-      { title: "Into the Underdark", order: 4, levelRange: "7-9", location: "Underworld" },
-      { title: "The Ghoul City", order: 5, levelRange: "9-11", location: "Vendekhul" },
-      { title: "Heart of the Empire", order: 6, levelRange: "11-13", location: "Ghoul Imperium" },
-    ],
+    eotgChapters(),
     eotgEncounters()
   ),
 
@@ -3765,16 +3727,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Phandelver and Below: The Shattered Obelisk",
     "PaBtSO",
     "An expanded take on Lost Mine of Phandelver that continues into a cosmic horror storyline. Heroes must stop a mind flayer plot threatening Phandalin and the world.",
-    [
-      { title: "Goblins at the Gates", order: 1, levelRange: "1-2", location: "Goblin Ambush, Triboar Trail" },
-      { title: "Trouble in Phandalin", order: 2, levelRange: "2-3", location: "Phandalin" },
-      { title: "The Spider's Web", order: 3, levelRange: "3-4", location: "Cragmaw Castle" },
-      { title: "Wave Echo Cave", order: 4, levelRange: "4-5", location: "Wave Echo Cave" },
-      { title: "Paths of the Dead", order: 5, levelRange: "5-6", location: "Phandalin Surrounds" },
-      { title: "The Shattered Obelisk", order: 6, levelRange: "6-8", location: "Talhundereth" },
-      { title: "Into the Underdark", order: 7, levelRange: "8-10", location: "Underdark" },
-      { title: "The Netherese Obelisk", order: 8, levelRange: "10-12", location: "Illithinoch" },
-    ],
+    pabtsoChapters(),
     pabtsoEncounters()
   ),
 
