@@ -5,19 +5,27 @@ Defines the dismissible, non-blocking `OnboardingChecklist` component and its ro
 
 ## Requirements
 
-### Requirement: OnboardingChecklist renders a compact dismissible card
+### Requirement: OnboardingChecklist renders as a collapsed, dismissible pill
 
-The system SHALL provide `OnboardingChecklist` in `lib/components/help/OnboardingChecklist.tsx` rendering an inline card with title, step completion badges, actionable step links, optional help drawer trigger, and a Dismiss button that persists `checklistId` via `preferences.help.dismissedTips`.
+The system SHALL provide `OnboardingChecklist` in `lib/components/help/OnboardingChecklist.tsx` rendering an inline pill, collapsed by default, showing the title, a completed/total step count, and a Dismiss button that persists `checklistId` via `preferences.help.dismissedTips`.
 
-#### Scenario: Render compact inline checklist
+`OnboardingChecklist` SHALL reveal the subtitle, step completion badges, actionable step links, and optional help drawer trigger only while expanded, via a toggle button exposing `aria-expanded`. Expansion is local state and is not persisted.
+
+#### Scenario: Render collapsed inline checklist
 
 - **Given** preferences are `ready` and `help.dismissedTips` does not contain `onboarding:dm-first-session`
 - **When** `OnboardingChecklist` renders with steps
-- **Then** an inline `<section>` card (not a modal overlay) displays each step's label, completion state, action link, and a Dismiss button
+- **Then** an inline `<section>` (not a modal overlay) displays only a pill with the title, a `done/total` count, and a Dismiss button, and no step list is in the DOM
+
+#### Scenario: Expand and collapse
+
+- **Given** a collapsed `OnboardingChecklist`
+- **When** the user activates the title toggle
+- **Then** the subtitle, each step's label, completion state and action link, and the guide trigger are displayed, and activating the toggle again hides them
 
 #### Scenario: Dismiss checklist and persist preference
 
-- **Given** a visible `OnboardingChecklist` with `checklistId="onboarding:dm-first-session"`
+- **Given** a visible (collapsed or expanded) `OnboardingChecklist` with `checklistId="onboarding:dm-first-session"`
 - **When** the user activates the Dismiss button
 - **Then** `dismissTip("onboarding:dm-first-session")` is called once and the checklist is no longer rendered once dismissed
 
@@ -80,6 +88,12 @@ The system SHALL render `OnboardingChecklist` inline in document flow without mo
 - **Given** `OnboardingChecklist` is rendered on `/campaigns` or `/invitations`
 - **When** the user navigates with Tab and inspects the DOM
 - **Then** no `role="dialog"` or `aria-modal="true"` overlay is rendered, step links and the Dismiss button are reachable by keyboard, and existing page controls remain unobstructed
+
+#### Scenario: Side-by-side on /campaigns
+
+- **Given** both the DM and Player checklists render on `/campaigns`
+- **When** the viewport is wide enough
+- **Then** their pills sit on one row, wrapping onto the next row when space runs out
 
 ### Requirement: Checklists add zero extra network fetches
 

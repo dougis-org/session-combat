@@ -285,7 +285,7 @@ Placed **sparingly** only where the codebase has non-obvious behavior, respectin
 - Extend [lib/preferences/schema.ts](../lib/preferences/schema.ts) with a `help` domain (sparse deltas, validated identically to `dice`/`chat`/`combat`):
   - `help.showInlineHints: boolean` (default `true`)
   - `help.dismissedTips: string[]` (bounded array of checklist/tip IDs, max 50 items)
-- **Dismissible checklists** (never modal overlays):
+- **Dismissible checklists** (never modal overlays; rendered as collapsed pills with a `done/total` count that expand on click, and laid out side by side on `/campaigns`):
   - **DM First-Session Checklist** on `/campaigns` (auto-detects completed steps from campaign/party/encounter state).
   - **Player Join & Play Checklist** on `/campaigns` and `/invitations` (guides Create/Import Character → Accept Invite → Assign Character on `Members` tab → Open Session Chat).
 - `/profile` gains a **"Help & Onboarding"** section to toggle inline hints or reset dismissed checklists.
