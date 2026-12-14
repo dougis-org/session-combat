@@ -1,8 +1,13 @@
 import path from "node:path";
-import { promises as fs } from "node:fs";
 import { getDatabase } from "../db";
+import { GLOBAL_USER_ID } from "../constants";
 import { loadCampaignGuide, saveGuideChapter } from "../storage/campaignGuideRepo";
-import type { Campaign, ChapterSection } from "../types";
+import type { Campaign, CampaignTemplate } from "../types";
+import {
+  ingestLocalMapDirToMongo,
+  normalizeModuleKey,
+  resolveSafeMapDir,
+} from "../utils/localMaps";
 import {
   UsageError,
   applyDnsServers,
@@ -13,8 +18,8 @@ import {
   type CliIo,
 } from "./cliCommon";
 
-const USAGE = "Usage: npm run attach:maps -- campaignId public/maps/local/... [--apply]";
-const MAP_FILE_RE = /^(?:ch)?0?(\d+)[-_ ](?:(\d+)[-_ ])?(.+)\.(png|jpe?g|webp)$/i;
+const USAGE =
+  "Usage: npm run attach:maps -- [--template] campaignOrTemplateId mapsDir [--apply]";
 
 export async function runAttachCli(
   argv: string[],
@@ -22,17 +27,18 @@ export async function runAttachCli(
   io: CliIo = defaultIo,
 ): Promise<number> {
   const apply = argv.includes("--apply");
+  const isTemplate = argv.includes("--template");
   const positional = argv.filter((a) => !a.startsWith("-"));
   if (argv.includes("--help") || argv.includes("-h")) {
     io.out(USAGE);
     return 0;
   }
   if (positional.length !== 2) {
-    io.err("Expected campaignId and mapsDir\n" + USAGE);
+    io.err("Expected targetId and mapsDir\n" + USAGE);
     return 1;
   }
 
-  const [campaignId, mapsDir] = positional;
+  const [targetId, mapsDir] = positional;
   let mongoEnv: { uri: string; db: string };
   try {
     mongoEnv = requireMongoEnv(env);
@@ -45,45 +51,62 @@ export async function runAttachCli(
     throw error;
   }
 
-  const publicRoot = path.resolve(process.cwd(), "public");
-  const resolvedDir = path.resolve(process.cwd(), mapsDir);
-  const relFromPublic = path.relative(publicRoot, resolvedDir);
-  if (relFromPublic.startsWith("..") || path.isAbsolute(relFromPublic)) {
-    io.err("mapsDir must be inside public/");
+  const resolvedDir = resolveSafeMapDir(process.cwd(), mapsDir);
+  if (!resolvedDir) {
+    io.err(`mapsDir must be an existing directory inside the workspace: ${mapsDir}`);
     return 1;
-  }
-
-  const entries = (await fs.readdir(resolvedDir)).sort();
-  const urlPrefix = `/${relFromPublic.split(path.sep).join("/")}`;
-  const mapsByCh = new Map<number, ChapterSection[]>();
-  for (const file of entries) {
-    const m = MAP_FILE_RE.exec(file);
-    if (!m) continue;
-    const chNum = Number.parseInt(m[1], 10);
-    const title = `Map: ${m[3].replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim()}`;
-    const list = mapsByCh.get(chNum) ?? [];
-    list.push({
-      id: `local-map-ch${chNum}-${file.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-      kind: "dm-notes",
-      title,
-      text: `Local battlemap artifact (${file}). Click the map to open full size.`,
-      imageUrl: `${urlPrefix}/${encodeURIComponent(file)}`,
-    });
-    mapsByCh.set(chNum, list);
   }
 
   printTarget(io, mongoEnv.uri, mongoEnv.db);
   const db = await getDatabase();
+  const folderKey = normalizeModuleKey(path.basename(resolvedDir));
+
+  if (isTemplate) {
+    const templates = await db
+      .collection<CampaignTemplate>("campaignTemplates")
+      .find({ userId: GLOBAL_USER_ID })
+      .toArray();
+    const tpl = templates.find((t) => t.id === targetId);
+    if (!tpl) {
+      io.err(`Global template not found: ${targetId}`);
+      return 1;
+    }
+    const moduleKey = normalizeModuleKey(tpl.moduleName || folderKey);
+    const mapsByCh = await ingestLocalMapDirToMongo(db, moduleKey, resolvedDir, { dryRun: !apply });
+    const sorted = [...tpl.chapters].sort((a, b) => a.order - b.order);
+    let attached = 0;
+    const updatedChapters = sorted.map((ch, i) => {
+      const incoming = mapsByCh.get(i + 1);
+      if (!incoming) return ch;
+      const incomingIds = new Set(incoming.map((s) => s.id));
+      const kept = (ch.sections ?? []).filter((s) => !incomingIds.has(s.id));
+      attached += incoming.length;
+      return { ...ch, sections: [...kept, ...incoming] };
+    });
+    if (apply) {
+      await db
+        .collection<CampaignTemplate>("campaignTemplates")
+        .updateOne(
+          { id: tpl.id, userId: GLOBAL_USER_ID },
+          { $set: { chapters: updatedChapters, updatedAt: new Date() } },
+        );
+    }
+    io.out(`Summary: target=template storage=mongodb matchedMaps=${attached} mode=${apply ? "apply" : "dry-run"}`);
+    return 0;
+  }
+
   const allCampaigns = await db
     .collection<Campaign>("campaigns")
-    .find({}, { projection: { _id: 0, id: 1, chapters: 1 } })
+    .find({}, { projection: { _id: 0, id: 1, moduleName: 1, chapters: 1 } })
     .toArray();
-  const campaign = allCampaigns.find((c) => c.id === campaignId);
+  const campaign = allCampaigns.find((c) => c.id === targetId);
   if (!campaign) {
-    io.err(`Campaign not found: ${campaignId}`);
+    io.err(`Campaign not found: ${targetId}`);
     return 1;
   }
 
+  const moduleKey = normalizeModuleKey(campaign.moduleName || folderKey);
+  const mapsByCh = await ingestLocalMapDirToMongo(db, moduleKey, resolvedDir, { dryRun: !apply });
   const existingGuide = await loadCampaignGuide(campaign.id);
   const guideMap = new Map((existingGuide?.chapters ?? []).map((c) => [c.chapterId, c.sections]));
   const chapters = [...campaign.chapters].sort((a, b) => a.order - b.order);
@@ -99,7 +122,7 @@ export async function runAttachCli(
     if (apply) await saveGuideChapter(campaign.id, ch.id, [...kept, ...incoming]);
   }
 
-  io.out(`Summary: matchedMaps=${attached} mode=${apply ? "apply" : "dry-run"}`);
+  io.out(`Summary: target=campaign storage=mongodb matchedMaps=${attached} mode=${apply ? "apply" : "dry-run"}`);
   return 0;
 }
 
