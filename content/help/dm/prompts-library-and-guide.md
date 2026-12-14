@@ -41,6 +41,17 @@ Each section carries one label:
 - **Handout** is player-facing material.
 - **DM only** stays on your screen.
 
+## Edit the guide
+
+You can write your own guide content in any chapter, including one with no sections.
+
+- Press **Add section** to create a Read aloud, Handout or DM notes section.
+- Press **Edit** on a section to change its kind, title or text, then **Save**.
+- Press **Delete**, then **Confirm**, to remove a section.
+- Use **Move up** and **Move down** to reorder text sections.
+
+Text is plain text, up to 5000 characters per section, and a chapter holds up to 60 sections. Map sections keep their image; you can change only their title and text.
+
 ## Advance the chapter
 
 Press **Make current chapter** on the next chapter in the Chapter Guide when the table moves on. Prompts and the guide follow the **Current chapter**.

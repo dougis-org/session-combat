@@ -162,7 +162,7 @@ describe('Campaign prep inline tips', () => {
     expect(sections).toHaveLength(4)
     const tipSectionIdx = sections.findIndex((s) => s.contains(getTipTrigger(DM_HELP_TIPS.guidePushToPlayers)))
     expect(tipSectionIdx).toBe(1)
-    expect(sections[0].querySelector('button')).toBeNull()
+    expect(Array.from(sections[0].querySelectorAll('button')).some((b) => /push to players/i.test(b.textContent ?? ''))).toBe(false)
   })
 
   it('T11: Prompt Builder tip opens and deep-links', async () => {

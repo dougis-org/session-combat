@@ -5,14 +5,31 @@ import type { ChapterSection, ChapterSectionKind } from '@/lib/types';
 import { postSceneMessage } from '@/lib/utils/sceneMessages';
 import { HelpTip } from '@/lib/components/help/HelpTip';
 import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
+import { SectionEditor, type SectionDraft } from './SectionEditor';
 
 export const DEFAULT_RESEND_COOLDOWN_MS = 2000;
 
 type PushState = 'idle' | 'sending' | 'sent-cooldown' | 'sent-ready' | 'error';
 
+/** Edit/delete/reorder wiring. Handlers resolve to an error message, or null on success. */
+export interface GuideSectionControls {
+  /** True while any guide save is in flight. */
+  disabled: boolean;
+  /** Reports whether this section's editor is open, so the page can guard navigation. */
+  onEditingChange?: (sectionId: string, editing: boolean) => void;
+  onSave: (draft: SectionDraft) => Promise<string | null>;
+  onDelete: () => Promise<string | null>;
+  /** Omit for sections that are not reorderable (maps). */
+  onMove?: (direction: 'up' | 'down') => Promise<string | null>;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+}
+
 interface GuideSectionBlockProps {
   campaignId: string;
   section: ChapterSection;
+  /** When provided, the DM sees Edit/Delete (and move) controls. */
+  controls?: GuideSectionControls;
   resendCooldownMs?: number;
   /** Render the one-per-guide "Push to players" help tip beside the push button. */
   showPushHelpTip?: boolean;
@@ -90,10 +107,17 @@ export function GuideSectionBlock({
   section,
   resendCooldownMs = DEFAULT_RESEND_COOLDOWN_MS,
   showPushHelpTip = false,
+  controls,
 }: GuideSectionBlockProps) {
   const [pushState, setPushState] = useState<PushState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const wasEditingRef = useRef(false);
+  const onEditingChange = controls?.onEditingChange;
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isMountedRef = useRef(true);
 
@@ -104,6 +128,16 @@ export function GuideSectionBlock({
       clearTimeout(cooldownTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    onEditingChange?.(section.id, editing);
+    if (!editing && wasEditingRef.current) editButtonRef.current?.focus();
+    wasEditingRef.current = editing;
+  }, [editing, onEditingChange, section.id]);
+
+  useEffect(() => {
+    return () => onEditingChange?.(section.id, false);
+  }, [onEditingChange, section.id]);
 
   const style = KIND_STYLES[section.kind];
   const canPush = style.pushable || Boolean(section.imageUrl);
@@ -140,6 +174,41 @@ export function GuideSectionBlock({
     }
   }
 
+  async function runAction(action: () => Promise<string | null>): Promise<string | null> {
+    setActionError(null);
+    const error = await action();
+    if (!isMountedRef.current) return error;
+    if (error) setActionError(error);
+    return error;
+  }
+
+  async function handleEditSave(draft: SectionDraft): Promise<string | null> {
+    const error = await controls!.onSave(draft);
+    if (!error && isMountedRef.current) setEditing(false);
+    return error;
+  }
+
+  async function handleDeleteConfirm() {
+    await runAction(controls!.onDelete);
+    if (isMountedRef.current) setConfirmingDelete(false);
+  }
+
+  if (controls && editing) {
+    return (
+      <SectionEditor
+        initial={{ kind: section.kind, title: section.title, text: section.text }}
+        lockKind={Boolean(section.imageUrl)}
+        monospace={renderMonospace}
+        disabled={controls.disabled}
+        onSave={handleEditSave}
+        onCancel={() => setEditing(false)}
+      />
+    );
+  }
+
+  const controlButton =
+    'text-xs bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white px-2 py-1 rounded';
+
   return (
     <section
       data-testid="guide-section"
@@ -153,8 +222,39 @@ export function GuideSectionBlock({
           </span>
           {section.title && <h3 className="text-base font-semibold text-white">{section.title}</h3>}
         </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {controls && (confirmingDelete ? (
+            <>
+              <span className="text-xs text-gray-300">Delete this section?</span>
+              <button type="button" onClick={handleDeleteConfirm} disabled={controls.disabled} className={`${controlButton} !bg-red-700 hover:!bg-red-600`}>
+                Confirm
+              </button>
+              <button type="button" onClick={() => setConfirmingDelete(false)} disabled={controls.disabled} className={controlButton}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              {controls.onMove && (
+                <>
+                  <button type="button" onClick={() => runAction(() => controls.onMove!('up'))} disabled={controls.disabled || !controls.canMoveUp} className={controlButton}>
+                    Move up
+                  </button>
+                  <button type="button" onClick={() => runAction(() => controls.onMove!('down'))} disabled={controls.disabled || !controls.canMoveDown} className={controlButton}>
+                    Move down
+                  </button>
+                </>
+              )}
+              <button ref={editButtonRef} type="button" onClick={() => { setActionError(null); setEditing(true); }} disabled={controls.disabled} className={controlButton}>
+                Edit
+              </button>
+              <button type="button" onClick={() => { setActionError(null); setConfirmingDelete(true); }} disabled={controls.disabled} className={controlButton}>
+                Delete
+              </button>
+            </>
+          ))}
         {canPush && (
-          <div className="flex items-center gap-2">
+          <>
             {showPushHelpTip && <HelpTip {...DM_HELP_TIPS.guidePushToPlayers} />}
             <button
               type="button"
@@ -164,8 +264,9 @@ export function GuideSectionBlock({
             >
               {BUTTON_LABELS[pushState]}
             </button>
-          </div>
+          </>
         )}
+        </div>
       </div>
 
       {renderMonospace ? (
@@ -204,6 +305,7 @@ export function GuideSectionBlock({
         </div>
       )}
       {errorMessage && <p className="text-xs text-red-400" role="alert">{errorMessage}</p>}
+      {actionError && <p className="text-xs text-red-400" role="alert">{actionError}</p>}
     </section>
   );
 }
