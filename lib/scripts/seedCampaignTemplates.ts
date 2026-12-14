@@ -30,6 +30,11 @@ import { bgdiaChapters } from "../data/chapters/descent-into-avernus";
 import { potaChapters } from "../data/chapters/princes-of-the-apocalypse";
 import { cotctChapters } from "../data/chapters/crimson-throne";
 import { hrChapters } from "../data/chapters/hells-rebels";
+import { rhodChapters } from "../data/chapters/red-hand-of-doom";
+import { candlekeepChapters } from "../data/chapters/candlekeep-mysteries";
+import { radiantCitadelChapters } from "../data/chapters/radiant-citadel";
+import { goldenVaultChapters } from "../data/chapters/golden-vault";
+import { yawningPortalChapters } from "../data/chapters/yawning-portal";
 
 const now = new Date();
 
@@ -3645,13 +3650,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Red Hand of Doom",
     "RHoD",
     "A massive hobgoblin horde devoted to Tiamat marches on the Elsir Vale. Heroes must rally defenders and stop the Red Hand before they burn everything to ash.",
-    [
-      { title: "The Witchwood", order: 1, levelRange: "5-6", location: "Elsir Vale, Witchwood" },
-      { title: "The Horde Grows", order: 2, levelRange: "6-7", location: "Elsir Vale" },
-      { title: "Forging an Army", order: 3, levelRange: "7-8", location: "Elsir Vale" },
-      { title: "The Battle of Brindol", order: 4, levelRange: "8-9", location: "Brindol" },
-      { title: "Fane of Tiamat", order: 5, levelRange: "9-10", location: "Fane of Tiamat" },
-    ],
+    rhodChapters(),
     rhodEncounters()
   ),
 
@@ -3659,25 +3658,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Candlekeep Mysteries",
     "CM",
     "Seventeen standalone mystery adventures, each triggered by a book discovered in the great library of Candlekeep. Covers levels 1-16.",
-    [
-      { title: "The Joy of Extradimensional Spaces", order: 1, levelRange: "1", location: "Candlekeep" },
-      { title: "Mazfroth's Mighty Digressions", order: 2, levelRange: "2", location: "Candlekeep" },
-      { title: "Book of the Raven", order: 3, levelRange: "2-3", location: "Shadowfell" },
-      { title: "A Deep and Creeping Darkness", order: 4, levelRange: "4", location: "Mines of Dhol Kuldhir" },
-      { title: "Shemshime's Bedtime Rhyme", order: 5, levelRange: "4", location: "Candlekeep" },
-      { title: "The Price of Beauty", order: 6, levelRange: "5", location: "Temple of the All-Seeing Mirror" },
-      { title: "Book of Cylinders", order: 7, levelRange: "6", location: "Candlekeep" },
-      { title: "Sarah of Yellowcrest Manor", order: 8, levelRange: "7", location: "Yellowcrest Manor" },
-      { title: "Lore of Lurue", order: 9, levelRange: "7", location: "Ilinvur" },
-      { title: "Kandlekeep Dekonstruktion", order: 10, levelRange: "8", location: "Candlekeep" },
-      { title: "Zikran's Zephyrean Tome", order: 11, levelRange: "10", location: "Zikran's Realm" },
-      { title: "The Curious Tale of Wisteria Vale", order: 12, levelRange: "11", location: "Wisteria Vale" },
-      { title: "The Canopic Being", order: 13, levelRange: "12", location: "Candlekeep" },
-      { title: "The Book of Inner Alchemy", order: 14, levelRange: "13", location: "Candlekeep" },
-      { title: "The Scrivener's Tale", order: 15, levelRange: "14", location: "Candlekeep" },
-      { title: "Alkazaar's Appendix", order: 16, levelRange: "15", location: "Calimshan" },
-      { title: "Xanthoria", order: 17, levelRange: "16", location: "Candlekeep" },
-    ],
+    candlekeepChapters(),
     candlekeepEncounters()
   ),
 
@@ -3685,21 +3666,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Journeys Through the Radiant Citadel",
     "JttRC",
     "Thirteen culturally-inspired standalone adventures set across the multiverse, connected by the gemstone city of the Radiant Citadel. Levels 1-14.",
-    [
-      { title: "Salted Legacy", order: 1, levelRange: "1", location: "Kuwayba" },
-      { title: "Written in Blood", order: 2, levelRange: "3", location: "Atagua" },
-      { title: "The Fiend of Hollow Mine", order: 3, levelRange: "4", location: "Tletepec" },
-      { title: "Wages of Vice", order: 4, levelRange: "5", location: "Zinda" },
-      { title: "Sins of Our Elders", order: 5, levelRange: "6", location: "Siabsungkoh" },
-      { title: "Gold for Fools and Princes", order: 6, levelRange: "7", location: "Iber" },
-      { title: "Between Tangled Roots", order: 7, levelRange: "8", location: "Murann" },
-      { title: "Shadow of the Sun", order: 8, levelRange: "9", location: "Akharin Sangar" },
-      { title: "The Sun Trials", order: 9, levelRange: "10", location: "Atagua" },
-      { title: "Buried Dynasty", order: 10, levelRange: "11", location: "Yeonido" },
-      { title: "Song of Moonrise", order: 11, levelRange: "12", location: "Atagua" },
-      { title: "In the Mists of Manivarsha", order: 12, levelRange: "13", location: "Manivarsha" },
-      { title: "Orchids of the Invisible Mountain", order: 13, levelRange: "14", location: "Djaynai" },
-    ],
+    radiantCitadelChapters(),
     radiantCitadelEncounters()
   ),
 
@@ -3707,21 +3674,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Keys from the Golden Vault",
     "KftGV",
     "Thirteen heist adventures across the D&D multiverse, commissioned by the mysterious Golden Vault. Each mission calls for cunning over brute force.",
-    [
-      { title: "The Murkmire Malevolence", order: 1, levelRange: "1", location: "Murkveil Museum" },
-      { title: "The Stygian Gambit", order: 2, levelRange: "2", location: "Nine Hells Casino" },
-      { title: "Reach for the Stars", order: 3, levelRange: "3", location: "Observatory" },
-      { title: "Prisoner 13", order: 4, levelRange: "4", location: "Revel's End, Icewind Dale" },
-      { title: "Masterpiece Imbroglio", order: 5, levelRange: "5", location: "Art Museum" },
-      { title: "Affair on the Concordant Express", order: 6, levelRange: "5", location: "Astral Sea" },
-      { title: "The Murkmire Malevolence Act II", order: 7, levelRange: "6", location: "Urban" },
-      { title: "Vidorant's Vault", order: 8, levelRange: "7", location: "Thief's Vault" },
-      { title: "Tockworth's Clockworks", order: 9, levelRange: "8", location: "Gnomish Workshop" },
-      { title: "Shard of the Accursed", order: 10, levelRange: "8", location: "Arena" },
-      { title: "Heart of Ashes", order: 11, levelRange: "9", location: "Cult Temple" },
-      { title: "The Stygian Gambit Act II", order: 12, levelRange: "10", location: "Infernal" },
-      { title: "Fire and Darkness", order: 13, levelRange: "11", location: "Efreeti Fortress" },
-    ],
+    goldenVaultChapters(),
     goldenVaultEncounters()
   ),
 
@@ -3729,15 +3682,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Tales from the Yawning Portal",
     "TftYP",
     "Seven legendary dungeons from D&D's history updated for 5th edition — from the Sunless Citadel to the dreaded Tomb of Horrors.",
-    [
-      { title: "The Sunless Citadel", order: 1, levelRange: "1-3", location: "Sunless Citadel" },
-      { title: "The Forge of Fury", order: 2, levelRange: "3-5", location: "Stone Tooth Mountain" },
-      { title: "The Hidden Shrine of Tamoachan", order: 3, levelRange: "5-8", location: "Tamoachan" },
-      { title: "White Plume Mountain", order: 4, levelRange: "8-9", location: "White Plume Mountain" },
-      { title: "Dead in Thay", order: 5, levelRange: "9-11", location: "Doomvault, Thay" },
-      { title: "Against the Giants", order: 6, levelRange: "11-13", location: "Giant Strongholds" },
-      { title: "Tomb of Horrors", order: 7, levelRange: "13+", location: "Tomb of Horrors" },
-    ],
+    yawningPortalChapters(),
     yawningPortalEncounters()
   ),
 
