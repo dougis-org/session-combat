@@ -35,6 +35,20 @@ import { candlekeepChapters } from "../data/chapters/candlekeep-mysteries";
 import { radiantCitadelChapters } from "../data/chapters/radiant-citadel";
 import { goldenVaultChapters } from "../data/chapters/golden-vault";
 import { yawningPortalChapters } from "../data/chapters/yawning-portal";
+import { aowChapters } from "../data/chapters/age-of-worms";
+import { totfwChapters } from "../data/chapters/turn-of-fortunes-wheel";
+import { dsotdqChapters } from "../data/chapters/shadow-of-the-dragon-queen";
+import { eotgChapters } from "../data/chapters/empire-of-the-ghouls";
+import { pabtsoChapters } from "../data/chapters/phandelver-and-below";
+import { toeeChapters } from "../data/chapters/temple-of-elemental-evil";
+import { b2Chapters } from "../data/chapters/keep-on-the-borderlands";
+import { kingmakerChapters } from "../data/chapters/kingmaker";
+import { wotrChapters } from "../data/chapters/wrath-of-the-righteous";
+import { hotsiChapters } from "../data/chapters/hot-springs-island";
+import { polChapters } from "../data/chapters/points-of-light";
+import { b4Chapters } from "../data/chapters/the-lost-city";
+import { dodrakChapters } from "../data/chapters/dungeons-of-drakkenheim";
+import { stChapters } from "../data/chapters/savage-tide";
 
 const now = new Date();
 
@@ -3690,20 +3704,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Age of Worms",
     "AoW",
     "Graverobbers to world saviors — twelve-part 3.5e epic in which heroes uncover a conspiracy to bring about the Age of Worms, ushering in the death god Kyuss.",
-    [
-      { title: "The Whispering Cairn", order: 1, levelRange: "1-3", location: "Diamond Lake" },
-      { title: "The Three Faces of Evil", order: 2, levelRange: "3-4", location: "Whispering Cairn Region" },
-      { title: "Encounter at Cromm's Hold", order: 3, levelRange: "5-6", location: "Greyhawk Surrounds" },
-      { title: "The Hall of Harsh Reflections", order: 4, levelRange: "7-8", location: "Free City of Greyhawk" },
-      { title: "The Champion's Belt", order: 5, levelRange: "9-10", location: "Free City of Greyhawk" },
-      { title: "A Gathering of Winds", order: 6, levelRange: "11-12", location: "Mage's Tomb" },
-      { title: "The Spire of Long Shadows", order: 7, levelRange: "13-15", location: "Spire of Long Shadows" },
-      { title: "The Tyrant of Mintarn", order: 8, levelRange: "15-16", location: "Mintarn" },
-      { title: "The Library of Last Resort", order: 9, levelRange: "16-18", location: "Dragotha's Lair" },
-      { title: "Kings of the Rift", order: 10, levelRange: "18-19", location: "The Rift" },
-      { title: "Into the Wormcrawl Fissure", order: 11, levelRange: "19-20", location: "Wormcrawl Fissure" },
-      { title: "Dawn of a New Age", order: 12, levelRange: "20+", location: "Alhaster" },
-    ],
+    aowChapters(),
     aowEncounters()
   ),
 
@@ -3711,22 +3712,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Planescape: Turn of Fortune's Wheel",
     "TotFW",
     "Reality-bending mysteries in Sigil, the City of Doors. Heroes discover they keep reincarnating and must uncover why — a journey across the Outlands to the Spire itself.",
-    [
-      { title: "Beginning of the End", order: 1, levelRange: "3-4", location: "Sigil" },
-      { title: "Fortune Favors the Bold", order: 2, levelRange: "4-5", location: "Sigil" },
-      { title: "Into the Outlands", order: 3, levelRange: "5-6", location: "Outlands" },
-      { title: "Automata — Recalibration", order: 4, levelRange: "6", location: "Automata" },
-      { title: "Curst — Invisible Bonds", order: 5, levelRange: "6-7", location: "Curst" },
-      { title: "Excelsior — Lost Souls", order: 6, levelRange: "7", location: "Excelsior" },
-      { title: "Faunel — Vicious Alliances", order: 7, levelRange: "7-8", location: "Faunel" },
-      { title: "Glorium — Heroes of the Day", order: 8, levelRange: "8", location: "Glorium" },
-      { title: "Rigus — Eternity's Rampart", order: 9, levelRange: "8-9", location: "Rigus" },
-      { title: "Sylvania — Titan on the Town", order: 10, levelRange: "9-10", location: "Sylvania" },
-      { title: "Outlands Explorations", order: 11, levelRange: "9-10", location: "Outlands" },
-      { title: "Secrets of the Spire", order: 12, levelRange: "10", location: "Spire of the Outlands" },
-      { title: "Behind the Wheel", order: 13, levelRange: "10", location: "Beyond the Spire" },
-      { title: "Echoes of Delusion", order: 14, levelRange: "17", location: "Multiverse" },
-    ],
+    totfwChapters(),
     totfwEncounters()
   ),
 
@@ -3734,15 +3720,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dragonlance: Shadow of the Dragon Queen",
     "DSotDQ",
     "War comes to Krynn. Heroes fight alongside the Knights of Solamnia to defend the city of Kalaman against the Dragon Armies during the legendary War of the Lance.",
-    [
-      { title: "Preludes", order: 1, levelRange: "1", location: "Vogler" },
-      { title: "Onslaught", order: 2, levelRange: "1-3", location: "Vogler, Solamnia" },
-      { title: "Destinies Entwined", order: 3, levelRange: "3-5", location: "Solamnic Plains" },
-      { title: "In the Ruins of Kalaman", order: 4, levelRange: "5-7", location: "Kalaman" },
-      { title: "Seeking the Starfall", order: 5, levelRange: "7-9", location: "Dread Marsh" },
-      { title: "Shadow of the Dragon Queen", order: 6, levelRange: "9-10", location: "Kalaman Surrounds" },
-      { title: "Flames of War", order: 7, levelRange: "10-11", location: "Kalaman" },
-    ],
+    dsotdqChapters(),
     dsotdqEncounters()
   ),
 
@@ -3750,14 +3728,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Empire of the Ghouls",
     "EotG",
     "Six-chapter 5e campaign descending from the streets of Zobeck to the Ghoul Imperium in the Underworld. Heroes must stop an undead empire from conquering the world.",
-    [
-      { title: "The Spite House", order: 1, levelRange: "1-3", location: "Zobeck" },
-      { title: "The Cult Exposed", order: 2, levelRange: "3-5", location: "Zobeck, Huldramose" },
-      { title: "Desert Bones", order: 3, levelRange: "5-7", location: "Siwal" },
-      { title: "Into the Underdark", order: 4, levelRange: "7-9", location: "Underworld" },
-      { title: "The Ghoul City", order: 5, levelRange: "9-11", location: "Vendekhul" },
-      { title: "Heart of the Empire", order: 6, levelRange: "11-13", location: "Ghoul Imperium" },
-    ],
+    eotgChapters(),
     eotgEncounters()
   ),
 
@@ -3765,16 +3736,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Phandelver and Below: The Shattered Obelisk",
     "PaBtSO",
     "An expanded take on Lost Mine of Phandelver that continues into a cosmic horror storyline. Heroes must stop a mind flayer plot threatening Phandalin and the world.",
-    [
-      { title: "Goblins at the Gates", order: 1, levelRange: "1-2", location: "Goblin Ambush, Triboar Trail" },
-      { title: "Trouble in Phandalin", order: 2, levelRange: "2-3", location: "Phandalin" },
-      { title: "The Spider's Web", order: 3, levelRange: "3-4", location: "Cragmaw Castle" },
-      { title: "Wave Echo Cave", order: 4, levelRange: "4-5", location: "Wave Echo Cave" },
-      { title: "Paths of the Dead", order: 5, levelRange: "5-6", location: "Phandalin Surrounds" },
-      { title: "The Shattered Obelisk", order: 6, levelRange: "6-8", location: "Talhundereth" },
-      { title: "Into the Underdark", order: 7, levelRange: "8-10", location: "Underdark" },
-      { title: "The Netherese Obelisk", order: 8, levelRange: "10-12", location: "Illithinoch" },
-    ],
+    pabtsoChapters(),
     pabtsoEncounters()
   ),
 
@@ -3782,14 +3744,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Temple of Elemental Evil",
     "ToEE",
     "The prototypical mega-dungeon campaign. Heroes defend the village of Hommlet and plunge into the depths of the Temple to stop the demoness Zuggtmoy.",
-    [
-      { title: "The Village of Hommlet", order: 1, levelRange: "1-2", location: "Hommlet" },
-      { title: "The Moathouse", order: 2, levelRange: "2-4", location: "Moathouse Ruins" },
-      { title: "The Village of Nulb", order: 3, levelRange: "4-5", location: "Nulb" },
-      { title: "The Temple First Level", order: 4, levelRange: "5-6", location: "Temple of Elemental Evil" },
-      { title: "The Temple Dungeon Levels", order: 5, levelRange: "6-9", location: "Temple Dungeons" },
-      { title: "The Elemental Nodes", order: 6, levelRange: "9-11", location: "Elemental Nodes" },
-    ],
+    toeeChapters(),
     toeeEncounters()
   ),
 
@@ -3797,11 +3752,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Keep on the Borderlands",
     "B2",
     "The foundational sandbox adventure. Heroes base themselves at a frontier keep and explore the Caves of Chaos, a lair complex teeming with evil humanoids.",
-    [
-      { title: "The Keep", order: 1, levelRange: "1", location: "Keep on the Borderlands" },
-      { title: "The Wilderness", order: 2, levelRange: "1-2", location: "Borderlands" },
-      { title: "Caves of Chaos", order: 3, levelRange: "1-3", location: "Caves of Chaos" },
-    ],
+    b2Chapters(),
     b2Encounters()
   ),
 
@@ -3809,14 +3760,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Kingmaker",
     "KM",
     "Conquer the untamed Stolen Lands and forge a kingdom from the wilderness. An epic hexcrawl adventure path combining dungeon crawling with kingdom building.",
-    [
-      { title: "Stolen Land", order: 1, levelRange: "1-5", location: "Stolen Lands, Brevoy" },
-      { title: "Rivers Run Red", order: 2, levelRange: "5-8", location: "Stolen Lands Kingdom" },
-      { title: "The Varnhold Vanishing", order: 3, levelRange: "8-10", location: "Varnhold" },
-      { title: "Blood for Blood", order: 4, levelRange: "10-12", location: "Tiger Lords Territory" },
-      { title: "War of the River Kings", order: 5, levelRange: "12-15", location: "River Kingdoms" },
-      { title: "Sound of a Thousand Screams", order: 6, levelRange: "15-20", location: "First World" },
-    ],
+    kingmakerChapters(),
     kingmakerEncounters()
   ),
 
@@ -3824,14 +3768,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Wrath of the Righteous",
     "WotR",
     "A mythic crusade against demonic hordes pouring from the Worldwound. Heroes ascend to mythic power to lead armies and close the planar rift forever.",
-    [
-      { title: "The Worldwound Incursion", order: 1, levelRange: "1-4", location: "Kenabres, Worldwound" },
-      { title: "Sword of Valor", order: 2, levelRange: "4-8", location: "Drezen" },
-      { title: "Demon's Heresy", order: 3, levelRange: "8-11", location: "Midnight Isles Approach" },
-      { title: "The Midnight Isles", order: 4, levelRange: "11-14", location: "Midnight Isles, Abyss" },
-      { title: "Herald of the Ivory Labyrinth", order: 5, levelRange: "14-17", location: "Abyss" },
-      { title: "City of Locusts", order: 6, levelRange: "17-20", location: "Iz, Worldwound" },
-    ],
+    wotrChapters(),
     wrathOfTheRighteousEncounters()
   ),
 
@@ -3839,12 +3776,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Dark of Hot Springs Island",
     "HotSI",
     "A system-neutral faction-driven hexcrawl set on a remote volcanic island. Multiple factions compete for magical resources in a richly detailed sandbox.",
-    [
-      { title: "Arrival at Hot Springs Island", order: 1, levelRange: "4-5", location: "Hot Springs Island Coast" },
-      { title: "The Elemental Factions", order: 2, levelRange: "4-6", location: "Hot Springs Island" },
-      { title: "The Ancient Ruins", order: 3, levelRange: "5-7", location: "Shasarazade Ruins" },
-      { title: "The Efreeti Stronghold", order: 4, levelRange: "6-8", location: "Sulfur Springs Fortress" },
-    ],
+    hotsiChapters(),
     hsiEncounters()
   ),
 
@@ -3852,11 +3784,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Points of Light",
     "PoL",
     "The classic 4th edition heroic-to-epic adventure arc through the dark world of the Nentir Vale — from the Keep on the Shadowfell to the Pyramid of Shadows.",
-    [
-      { title: "Keep on the Shadowfell", order: 1, levelRange: "1-3", location: "Winterhaven, Shadowfell Keep" },
-      { title: "Thunderspire Labyrinth", order: 2, levelRange: "4-6", location: "Thunderspire Mountain" },
-      { title: "Pyramid of Shadows", order: 3, levelRange: "7-10", location: "Pyramid of Shadows" },
-    ],
+    polChapters(),
     polEncounters()
   ),
 
@@ -3864,12 +3792,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Lost City",
     "B4",
     "A psychedelic buried pyramid adventure for Basic D&D. Heroes descend into the city of Cynidicea, battling monster-filled dungeon levels and warring masked cults.",
-    [
-      { title: "The Desert Journey", order: 1, levelRange: "1", location: "Desert" },
-      { title: "The Pyramid Exterior", order: 2, levelRange: "1-2", location: "Lost City Pyramid" },
-      { title: "The Upper Pyramid Levels", order: 3, levelRange: "2-3", location: "Pyramid Interior" },
-      { title: "The Lower City of Cynidicea", order: 4, levelRange: "3", location: "Cynidicea" },
-    ],
+    b4Chapters(),
     b4Encounters()
   ),
 
@@ -3877,15 +3800,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dungeons of Drakkenheim",
     "DoDrak",
     "A meteor struck the city of Drakkenheim fifteen years ago, unleashing arcane chaos. Five factions fight over the ruins and the dangerous delerium crystals within.",
-    [
-      { title: "Introduction to Drakkenheim", order: 1, levelRange: "1-2", location: "Drakkenheim Outskirts" },
-      { title: "The Outer City", order: 2, levelRange: "2-4", location: "Outer Drakkenheim" },
-      { title: "Faction Intrigue", order: 3, levelRange: "4-6", location: "Drakkenheim" },
-      { title: "Inside the Walls", order: 4, levelRange: "6-8", location: "Inner Drakkenheim" },
-      { title: "Heart of Chaos", order: 5, levelRange: "8-10", location: "Crater District" },
-      { title: "The Cathedral", order: 6, levelRange: "10-11", location: "Cathedral of Saint Vitruvio" },
-      { title: "The Cosmos Shrine", order: 7, levelRange: "11-13", location: "Cosmos Shrine" },
-    ],
+    dodrakChapters(),
     dodrakEncounters()
   ),
 
@@ -3893,20 +3808,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Savage Tide",
     "ST",
     "From city thieves to planar pirates — twelve-part 3.5e epic spanning from the city of Sasserine to the Isle of Dread and the Abyss itself.",
-    [
-      { title: "There Is No Honor", order: 1, levelRange: "1-3", location: "Sasserine" },
-      { title: "The Bullywug Gambit", order: 2, levelRange: "3-5", location: "Sasserine" },
-      { title: "The Sea Wyvern's Wake", order: 3, levelRange: "5-7", location: "Trackless Sea" },
-      { title: "Here There Be Monsters", order: 4, levelRange: "7-9", location: "Isle of Dread" },
-      { title: "Tides of Dread", order: 5, levelRange: "9-11", location: "Isle of Dread" },
-      { title: "The Lightless Depths", order: 6, levelRange: "11-13", location: "Isle of Dread Underdark" },
-      { title: "City of Broken Idols", order: 7, levelRange: "13-15", location: "Thanaclan" },
-      { title: "Serpents of Scuttlecove", order: 8, levelRange: "15-16", location: "Scuttlecove" },
-      { title: "Into the Maw", order: 9, levelRange: "16-17", location: "Abyss" },
-      { title: "Wells of Darkness", order: 10, levelRange: "18-19", location: "Wells of Darkness, Abyss" },
-      { title: "Enemies of My Enemy", order: 11, levelRange: "19-20", location: "Abyss" },
-      { title: "Prince of Demons", order: 12, levelRange: "20", location: "Gaping Maw, Abyss" },
-    ],
+    stChapters(),
     stEncounters()
   ),
 
