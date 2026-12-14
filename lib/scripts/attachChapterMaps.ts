@@ -1,10 +1,13 @@
-import fs from "node:fs";
 import path from "node:path";
 import { getDatabase } from "../db";
 import { GLOBAL_USER_ID } from "../constants";
 import { loadCampaignGuide, saveGuideChapter } from "../storage/campaignGuideRepo";
 import type { Campaign, CampaignTemplate } from "../types";
-import { ingestLocalMapDirToMongo, normalizeModuleKey } from "../utils/localMaps";
+import {
+  ingestLocalMapDirToMongo,
+  normalizeModuleKey,
+  resolveSafeMapDir,
+} from "../utils/localMaps";
 import {
   UsageError,
   applyDnsServers,
@@ -48,9 +51,9 @@ export async function runAttachCli(
     throw error;
   }
 
-  const resolvedDir = path.resolve(process.cwd(), mapsDir);
-  if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
-    io.err(`mapsDir not found or not a directory: ${mapsDir}`);
+  const resolvedDir = resolveSafeMapDir(process.cwd(), mapsDir);
+  if (!resolvedDir) {
+    io.err(`mapsDir must be an existing directory inside the workspace: ${mapsDir}`);
     return 1;
   }
 

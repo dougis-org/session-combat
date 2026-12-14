@@ -129,11 +129,15 @@ export async function upsertTemplateMap(
   input: { moduleKey: string; filename: string; contentType: string; data: Buffer },
 ): Promise<string> {
   const sha256 = createHash('sha256').update(input.data).digest('hex');
+  const moduleKey = String(input.moduleKey);
+  const filename = String(input.filename);
   const filesCol = db.collection('templateMaps.files');
-  const existing = await filesCol.findOne<{ _id: ObjectId; metadata?: TemplateMapMetadata }>({
-    'metadata.moduleKey': input.moduleKey,
-    'metadata.filename': input.filename,
-  });
+  const candidates = await filesCol
+    .find<{ _id: ObjectId; metadata?: TemplateMapMetadata }>({
+      'metadata.moduleKey': moduleKey,
+    })
+    .toArray();
+  const existing = candidates.find((doc) => doc.metadata?.filename === filename);
 
   if (existing && existing.metadata?.sha256 === sha256) {
     return existing._id.toHexString();
@@ -146,10 +150,10 @@ export async function upsertTemplateMap(
 
   const id = new ObjectId();
   await new Promise<void>((resolve, reject) => {
-    const uploadStream = bucket.openUploadStreamWithId(id, input.filename, {
+    const uploadStream = bucket.openUploadStreamWithId(id, filename, {
       metadata: {
-        moduleKey: input.moduleKey,
-        filename: input.filename,
+        moduleKey,
+        filename,
         contentType: input.contentType,
         sha256,
         uploadedAt: new Date(),

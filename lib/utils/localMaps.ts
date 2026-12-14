@@ -49,6 +49,27 @@ function makeMapSection(
   };
 }
 
+function isWithinRoot(root: string, target: string): boolean {
+  const rel = path.relative(root, target);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+/**
+ * Resolve a map directory relative to `baseRoot` and verify it stays strictly
+ * inside `baseRoot` and exists as a directory. Returns null otherwise.
+ */
+export function resolveSafeMapDir(baseRoot: string, candidateDir: string): string | null {
+  const resolvedRoot = path.resolve(baseRoot);
+  const resolvedDir = path.resolve(resolvedRoot, candidateDir);
+  if (!isWithinRoot(resolvedRoot, resolvedDir)) return null;
+  try {
+    // nosemgrep: javascript.pathtraversal.rule-non-literal-fs-filename
+    return fs.statSync(resolvedDir).isDirectory() ? resolvedDir : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Scan a local map directory and (when not dryRun) upsert every matching image
  * into MongoDB GridFS (`templateMaps` bucket), returning chapter-grouped
@@ -61,22 +82,28 @@ export async function ingestLocalMapDirToMongo(
   options: { dryRun?: boolean } = {},
 ): Promise<Map<number, ChapterSection[]>> {
   const byChapter = new Map<number, ChapterSection[]>();
-  if (!fs.existsSync(resolvedDir)) return byChapter;
+  const safeDir = resolveSafeMapDir(process.cwd(), resolvedDir);
+  if (!safeDir) return byChapter;
 
   let entries: string[];
   try {
-    entries = fs.readdirSync(resolvedDir).sort();
+    // nosemgrep: javascript.pathtraversal.rule-non-literal-fs-filename
+    entries = fs.readdirSync(safeDir).sort();
   } catch {
     return byChapter;
   }
 
   for (const file of entries) {
+    if (path.basename(file) !== file) continue;
     const parsed = parseMapFilename(file);
     if (!parsed) continue;
     let imageUrl = buildTemplateMapUrl("dry-run");
     if (!options.dryRun) {
+      const filePath = path.resolve(safeDir, file);
+      if (!isWithinRoot(safeDir, filePath)) continue;
       const { upsertTemplateMap } = await import("../gridfs");
-      const data = fs.readFileSync(path.join(resolvedDir, file));
+      // nosemgrep: javascript.pathtraversal.rule-non-literal-fs-filename
+      const data = fs.readFileSync(filePath);
       const mapId = await upsertTemplateMap(db, {
         moduleKey,
         filename: file,
@@ -110,9 +137,10 @@ export async function attachTemplateMapsFromMongo(
   }
 
   const moduleKey = normalizeModuleKey(moduleName);
-  const resolvedDir = path.join(publicRoot, "maps", "local", moduleKey);
-  if (fs.existsSync(resolvedDir)) {
-    await ingestLocalMapDirToMongo(db, moduleKey, resolvedDir);
+  const localMapsBase = path.resolve(publicRoot, "maps", "local");
+  const safeDir = resolveSafeMapDir(localMapsBase, moduleKey);
+  if (safeDir) {
+    await ingestLocalMapDirToMongo(db, moduleKey, safeDir);
   }
 
   const { listTemplateMapsByModule } = await import("../gridfs");

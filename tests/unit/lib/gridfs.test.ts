@@ -265,9 +265,13 @@ describe('templateMaps GridFS helpers', () => {
     const sha256 = createHash('sha256').update(data).digest('hex');
     const db = {
       collection: jest.fn().mockReturnValue({
-        findOne: jest.fn().mockResolvedValue({
-          _id: existingId,
-          metadata: { moduleKey: 'veor', filename: 'ch01-map.jpg', sha256 },
+        find: jest.fn().mockReturnValue({
+          toArray: jest.fn().mockResolvedValue([
+            {
+              _id: existingId,
+              metadata: { moduleKey: 'veor', filename: 'ch01-map.jpg', sha256 },
+            },
+          ]),
         }),
       }),
     } as any;
