@@ -15,6 +15,8 @@ type PushState = 'idle' | 'sending' | 'sent-cooldown' | 'sent-ready' | 'error';
 export interface GuideSectionControls {
   /** True while any guide save is in flight. */
   disabled: boolean;
+  /** Reports whether this section's editor is open, so the page can guard navigation. */
+  onEditingChange?: (sectionId: string, editing: boolean) => void;
   onSave: (draft: SectionDraft) => Promise<string | null>;
   onDelete: () => Promise<string | null>;
   /** Omit for sections that are not reorderable (maps). */
@@ -113,6 +115,9 @@ export function GuideSectionBlock({
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const wasEditingRef = useRef(false);
+  const onEditingChange = controls?.onEditingChange;
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isMountedRef = useRef(true);
 
@@ -123,6 +128,16 @@ export function GuideSectionBlock({
       clearTimeout(cooldownTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    onEditingChange?.(section.id, editing);
+    if (!editing && wasEditingRef.current) editButtonRef.current?.focus();
+    wasEditingRef.current = editing;
+  }, [editing, onEditingChange, section.id]);
+
+  useEffect(() => {
+    return () => onEditingChange?.(section.id, false);
+  }, [onEditingChange, section.id]);
 
   const style = KIND_STYLES[section.kind];
   const canPush = style.pushable || Boolean(section.imageUrl);
@@ -230,7 +245,7 @@ export function GuideSectionBlock({
                   </button>
                 </>
               )}
-              <button type="button" onClick={() => { setActionError(null); setEditing(true); }} disabled={controls.disabled} className={controlButton}>
+              <button ref={editButtonRef} type="button" onClick={() => { setActionError(null); setEditing(true); }} disabled={controls.disabled} className={controlButton}>
                 Edit
               </button>
               <button type="button" onClick={() => { setActionError(null); setConfirmingDelete(true); }} disabled={controls.disabled} className={controlButton}>

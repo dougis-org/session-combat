@@ -886,4 +886,57 @@ describe("ChapterGuide DM section editing", () => {
     expect(screen.getByText("Edited")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add section" })).toBeEnabled();
   });
+  it("shows a generic error and leaves the list unchanged when the PUT rejects", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1", SAMPLE_GUIDE_CHAPTERS, {
+      [PUT_CH1]: () => Promise.reject(new Error("network down")),
+    });
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Edited" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Failed to save chapter guide.");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Bring the key before midnight.")).toBeInTheDocument();
+  });
+
+  it("moves focus into the editor and back to Edit/Add section when it closes", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1");
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    expect(screen.getByLabelText("Kind")).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Add section" })).toHaveFocus();
+  });
+
+  it("locks chapter navigation while an editor is open and unlocks it after", async () => {
+    const user = userEvent.setup();
+    await renderChapter("ch-1");
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    expect(screen.getByRole("button", { name: "Next chapter" })).toBeDisabled();
+    expect(screen.getByLabelText("Chapter")).toBeDisabled();
+    expect(screen.getByText(/save or cancel the open editor/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Next chapter" })).toBeEnabled();
+
+    await user.click(within(blockFor("Bring the key before midnight.")).getByRole("button", { name: "Edit" }));
+    expect(screen.getByRole("button", { name: "Next chapter" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Next chapter" })).toBeEnabled();
+  });
+
+  it("blocks map upload before posting the file when the chapter is at the section cap", async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 60 }, (_, i) => ({ id: `s${i}`, kind: "dm-notes" as const, text: `n${i}` }));
+    const fetchMock = await renderChapter("ch-1", guideWith("ch-1", many));
+    await user.upload(
+      screen.getByLabelText("Upload chapter map"),
+      new File(["img"], "x.png", { type: "image/png" }),
+    );
+    expect(await screen.findByText(/section limit \(60\) reached.*map/i)).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/attachments"))).toBe(false);
+  });
 });

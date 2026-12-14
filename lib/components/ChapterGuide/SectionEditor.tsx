@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHAPTER_SECTION_KINDS, type ChapterSectionKind } from '@/lib/types';
 import { CHAPTER_SECTION_LIMITS } from '@/lib/utils/campaignGuide';
 
@@ -53,6 +53,12 @@ export function SectionEditor({
   const [title, setTitle] = useState(initial?.title ?? '');
   const [text, setText] = useState(initial?.text ?? '');
   const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Move focus into the editor when it opens.
+  useEffect(() => {
+    containerRef.current?.querySelector<HTMLElement>('select, input, textarea')?.focus();
+  }, []);
 
   async function handleSave() {
     const problem = validate(title, text);
@@ -66,7 +72,7 @@ export function SectionEditor({
   }
 
   return (
-    <div data-testid="section-editor" className="rounded-lg p-4 space-y-3 border border-blue-700 bg-gray-800/80">
+    <div ref={containerRef} data-testid="section-editor" className="rounded-lg p-4 space-y-3 border border-blue-700 bg-gray-800/80">
       {!lockKind && (
         <label className="block text-xs text-gray-300 space-y-1">
           <span>Kind</span>
