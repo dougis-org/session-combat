@@ -182,7 +182,7 @@ describe("seedCampaignTemplates", () => {
     await seedCampaignTemplates();
 
     expect(seededTemplate).not.toBeNull();
-    const expectedChapters = [
+    expect(seededTemplate.chapters.map((c: any) => [c.order, c.title])).toEqual([
       [1, "Return from Neverdeath Graveyard"],
       [2, "The Wizards Three"],
       [3, "The Lambent Zenith's Last Voyage"],
@@ -194,36 +194,28 @@ describe("seedCampaignTemplates", () => {
       [9, "The Betrayer Revealed"],
       [10, "The War of Pandesmos"],
       [11, "Eve of Ruin"],
-    ] as const;
-
-    expect(seededTemplate.chapters).toHaveLength(11);
-    for (let i = 0; i < expectedChapters.length; i++) {
-      const ch = seededTemplate.chapters[i];
-      expect(ch.order).toBe(expectedChapters[i][0]);
-      expect(ch.title).toBe(expectedChapters[i][1]);
-      expect(typeof ch.description).toBe("string");
+    ]);
+    seededTemplate.chapters.forEach((ch: any) => {
       expect(ch.description.trim().length).toBeGreaterThan(20);
-      expect(Array.isArray(ch.sections)).toBe(true);
       expect(ch.sections.length).toBeGreaterThanOrEqual(5);
       expect(() => validateChapterSections(ch.sections, ch.title)).not.toThrow();
-    }
+    });
 
-    // TC-3: upgraded encounters include new chapter-specific custom monsters
     const templateIds = new Set(
       seededTemplate.encounters.flatMap((e: any) => e.monsters.map((m: any) => m.templateId))
     );
-    for (const expectedId of [
-      "cm-veor-lost-sorrowsworn",
-      "cm-veor-star-angler",
-      "cm-veor-blade-scout",
-      "cm-veor-eye-monger",
-      "cm-veor-false-lich",
-      "cm-veor-spyder-fiend",
-      "cm-strahd-master-of-death-house",
-      "cm-vecna",
-    ]) {
-      expect(templateIds.has(expectedId)).toBe(true);
-    }
+    expect(Array.from(templateIds)).toEqual(
+      expect.arrayContaining([
+        "cm-veor-lost-sorrowsworn",
+        "cm-veor-star-angler",
+        "cm-veor-blade-scout",
+        "cm-veor-eye-monger",
+        "cm-veor-false-lich",
+        "cm-veor-spyder-fiend",
+        "cm-strahd-master-of-death-house",
+        "cm-vecna",
+      ])
+    );
   });
 });
 

@@ -13,7 +13,7 @@ import {
   type CliIo,
 } from "./cliCommon";
 
-const USAGE = `Usage: npm run attach:maps -- <campaignId> <public/maps/local/...> [--apply]`;
+const USAGE = "Usage: npm run attach:maps -- campaignId public/maps/local/... [--apply]";
 const MAP_FILE_RE = /^(?:ch)?0?(\d+)[-_ ](?:(\d+)[-_ ])?(.+)\.(png|jpe?g|webp)$/i;
 
 export async function runAttachCli(
@@ -28,7 +28,7 @@ export async function runAttachCli(
     return 0;
   }
   if (positional.length !== 2) {
-    io.err(`Expected <campaignId> and <mapsDir>\n${USAGE}`);
+    io.err("Expected campaignId and mapsDir\n" + USAGE);
     return 1;
   }
 
