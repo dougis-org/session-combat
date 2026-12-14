@@ -40,6 +40,11 @@ import { totfwChapters } from "../data/chapters/turn-of-fortunes-wheel";
 import { dsotdqChapters } from "../data/chapters/shadow-of-the-dragon-queen";
 import { eotgChapters } from "../data/chapters/empire-of-the-ghouls";
 import { pabtsoChapters } from "../data/chapters/phandelver-and-below";
+import { toeeChapters } from "../data/chapters/temple-of-elemental-evil";
+import { b2Chapters } from "../data/chapters/keep-on-the-borderlands";
+import { kingmakerChapters } from "../data/chapters/kingmaker";
+import { wotrChapters } from "../data/chapters/wrath-of-the-righteous";
+import { hotsiChapters } from "../data/chapters/hot-springs-island";
 
 const now = new Date();
 
@@ -3735,14 +3740,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Temple of Elemental Evil",
     "ToEE",
     "The prototypical mega-dungeon campaign. Heroes defend the village of Hommlet and plunge into the depths of the Temple to stop the demoness Zuggtmoy.",
-    [
-      { title: "The Village of Hommlet", order: 1, levelRange: "1-2", location: "Hommlet" },
-      { title: "The Moathouse", order: 2, levelRange: "2-4", location: "Moathouse Ruins" },
-      { title: "The Village of Nulb", order: 3, levelRange: "4-5", location: "Nulb" },
-      { title: "The Temple First Level", order: 4, levelRange: "5-6", location: "Temple of Elemental Evil" },
-      { title: "The Temple Dungeon Levels", order: 5, levelRange: "6-9", location: "Temple Dungeons" },
-      { title: "The Elemental Nodes", order: 6, levelRange: "9-11", location: "Elemental Nodes" },
-    ],
+    toeeChapters(),
     toeeEncounters()
   ),
 
@@ -3750,11 +3748,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Keep on the Borderlands",
     "B2",
     "The foundational sandbox adventure. Heroes base themselves at a frontier keep and explore the Caves of Chaos, a lair complex teeming with evil humanoids.",
-    [
-      { title: "The Keep", order: 1, levelRange: "1", location: "Keep on the Borderlands" },
-      { title: "The Wilderness", order: 2, levelRange: "1-2", location: "Borderlands" },
-      { title: "Caves of Chaos", order: 3, levelRange: "1-3", location: "Caves of Chaos" },
-    ],
+    b2Chapters(),
     b2Encounters()
   ),
 
@@ -3762,14 +3756,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Kingmaker",
     "KM",
     "Conquer the untamed Stolen Lands and forge a kingdom from the wilderness. An epic hexcrawl adventure path combining dungeon crawling with kingdom building.",
-    [
-      { title: "Stolen Land", order: 1, levelRange: "1-5", location: "Stolen Lands, Brevoy" },
-      { title: "Rivers Run Red", order: 2, levelRange: "5-8", location: "Stolen Lands Kingdom" },
-      { title: "The Varnhold Vanishing", order: 3, levelRange: "8-10", location: "Varnhold" },
-      { title: "Blood for Blood", order: 4, levelRange: "10-12", location: "Tiger Lords Territory" },
-      { title: "War of the River Kings", order: 5, levelRange: "12-15", location: "River Kingdoms" },
-      { title: "Sound of a Thousand Screams", order: 6, levelRange: "15-20", location: "First World" },
-    ],
+    kingmakerChapters(),
     kingmakerEncounters()
   ),
 
@@ -3777,14 +3764,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Wrath of the Righteous",
     "WotR",
     "A mythic crusade against demonic hordes pouring from the Worldwound. Heroes ascend to mythic power to lead armies and close the planar rift forever.",
-    [
-      { title: "The Worldwound Incursion", order: 1, levelRange: "1-4", location: "Kenabres, Worldwound" },
-      { title: "Sword of Valor", order: 2, levelRange: "4-8", location: "Drezen" },
-      { title: "Demon's Heresy", order: 3, levelRange: "8-11", location: "Midnight Isles Approach" },
-      { title: "The Midnight Isles", order: 4, levelRange: "11-14", location: "Midnight Isles, Abyss" },
-      { title: "Herald of the Ivory Labyrinth", order: 5, levelRange: "14-17", location: "Abyss" },
-      { title: "City of Locusts", order: 6, levelRange: "17-20", location: "Iz, Worldwound" },
-    ],
+    wotrChapters(),
     wrathOfTheRighteousEncounters()
   ),
 
@@ -3792,12 +3772,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Dark of Hot Springs Island",
     "HotSI",
     "A system-neutral faction-driven hexcrawl set on a remote volcanic island. Multiple factions compete for magical resources in a richly detailed sandbox.",
-    [
-      { title: "Arrival at Hot Springs Island", order: 1, levelRange: "4-5", location: "Hot Springs Island Coast" },
-      { title: "The Elemental Factions", order: 2, levelRange: "4-6", location: "Hot Springs Island" },
-      { title: "The Ancient Ruins", order: 3, levelRange: "5-7", location: "Shasarazade Ruins" },
-      { title: "The Efreeti Stronghold", order: 4, levelRange: "6-8", location: "Sulfur Springs Fortress" },
-    ],
+    hotsiChapters(),
     hsiEncounters()
   ),
 
