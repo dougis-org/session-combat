@@ -115,6 +115,20 @@ async function initializeDatabase(db: Db): Promise<void> {
 
     try {
       await db
+        .collection("templateMaps.files")
+        .createIndex(
+          { "metadata.moduleKey": 1, "metadata.filename": 1 },
+          { unique: true, sparse: true }
+        );
+      console.log("Created index on templateMaps.files.{metadata.moduleKey, metadata.filename}");
+    } catch (indexError) {
+      if (indexError instanceof Error && !indexError.message.includes("already exists")) {
+        console.warn("Warning creating templateMaps.files index:", indexError.message);
+      }
+    }
+
+    try {
+      await db
         .collection("campaignMessages")
         .createIndex({ campaignId: 1, createdAt: 1 });
       console.log("Created index on campaignMessages.{campaignId, createdAt}");

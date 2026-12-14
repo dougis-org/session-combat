@@ -1,13 +1,18 @@
 /**
  * @jest-environment node
  */
+import { createHash } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import {
   getAttachmentsBucket,
+  getTemplateMapsBucket,
   uploadAttachment,
   openDownloadStream,
   deleteOrphanedAttachments,
   updateAttachmentStatus,
+  upsertTemplateMap,
+  listTemplateMapsByModule,
+  openTemplateMapStream,
 } from '@/lib/gridfs';
 
 function makeBucket(overrides: Record<string, jest.Mock> = {}) {
@@ -248,5 +253,76 @@ describe('updateAttachmentStatus', () => {
     await expect(updateAttachmentStatus(db, 'not-an-id', 'active')).rejects.toMatchObject({
       code: 'INVALID_ID',
     });
+  });
+});
+
+// ─── templateMaps GridFS helpers ──────────────────────────────────────────────
+
+describe('templateMaps GridFS helpers', () => {
+  it('returns existing ObjectId when sha256 matches in upsertTemplateMap', async () => {
+    const existingId = new ObjectId();
+    const data = Buffer.from('same-bytes');
+    const sha256 = createHash('sha256').update(data).digest('hex');
+    const db = {
+      collection: jest.fn().mockReturnValue({
+        findOne: jest.fn().mockResolvedValue({
+          _id: existingId,
+          metadata: { moduleKey: 'veor', filename: 'ch01-map.jpg', sha256 },
+        }),
+      }),
+    } as any;
+
+    const id = await upsertTemplateMap(db, {
+      moduleKey: 'veor',
+      filename: 'ch01-map.jpg',
+      contentType: 'image/jpeg',
+      data,
+    });
+    expect(id).toBe(existingId.toHexString());
+  });
+
+  it('lists template maps sorted by filename', async () => {
+    const id1 = new ObjectId();
+    const id2 = new ObjectId();
+    const db = {
+      collection: jest.fn().mockReturnValue({
+        find: jest.fn().mockReturnValue({
+          toArray: jest.fn().mockResolvedValue([
+            { _id: id2, metadata: { filename: 'ch02-b.png', contentType: 'image/png' } },
+            { _id: id1, metadata: { filename: 'ch01-a.jpg', contentType: 'image/jpeg' } },
+          ]),
+        }),
+      }),
+    } as any;
+
+    const list = await listTemplateMapsByModule(db, 'veor');
+    expect(list.map((m) => m.filename)).toEqual(['ch01-a.jpg', 'ch02-b.png']);
+    expect(list[0].id).toBe(id1.toHexString());
+  });
+
+  it('opens template map stream and validates mapId', async () => {
+    const validId = new ObjectId();
+    const fakeStream = { pipe: jest.fn() };
+    const bucket = makeBucket({
+      find: jest.fn().mockReturnValue({
+        toArray: jest.fn().mockResolvedValue([
+          { _id: validId, filename: 'ch01.jpg', metadata: { contentType: 'image/jpeg', filename: 'ch01.jpg' } },
+        ]),
+      }),
+      openDownloadStream: jest.fn().mockReturnValue(fakeStream),
+    });
+
+    const result = await openTemplateMapStream(bucket, validId.toHexString());
+    expect(result).toEqual({ stream: fakeStream, contentType: 'image/jpeg', filename: 'ch01.jpg' });
+
+    await expect(openTemplateMapStream(bucket, 'bad-id')).rejects.toMatchObject({ code: 'INVALID_ID' });
+
+    const emptyBucket = makeBucket({
+      find: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) }),
+    });
+    await expect(openTemplateMapStream(emptyBucket, validId.toHexString())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    expect(getTemplateMapsBucket).toBeDefined();
   });
 });

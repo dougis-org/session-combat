@@ -1,4 +1,20 @@
+import { createHash } from 'node:crypto';
 import { Db, ObjectId, GridFSBucket, GridFSBucketReadStream } from 'mongodb';
+
+export interface TemplateMapMetadata {
+  moduleKey: string;
+  filename: string;
+  contentType: string;
+  sha256: string;
+  uploadedAt: Date;
+}
+
+export interface StoredTemplateMap {
+  id: string;
+  moduleKey: string;
+  filename: string;
+  contentType: string;
+}
 
 function isHexObjectId(id: string): boolean {
   return /^[0-9a-f]{24}$/i.test(id);
@@ -6,6 +22,10 @@ function isHexObjectId(id: string): boolean {
 
 export function getAttachmentsBucket(db: Db): GridFSBucket {
   return new GridFSBucket(db, { bucketName: 'attachments' });
+}
+
+export function getTemplateMapsBucket(db: Db): GridFSBucket {
+  return new GridFSBucket(db, { bucketName: 'templateMaps' });
 }
 
 export async function uploadAttachment(
@@ -102,4 +122,88 @@ export async function deleteOrphanedAttachments(
   } catch (err) {
     console.error('deleteOrphanedAttachments error:', err);
   }
+}
+
+export async function upsertTemplateMap(
+  db: Db,
+  input: { moduleKey: string; filename: string; contentType: string; data: Buffer },
+): Promise<string> {
+  const sha256 = createHash('sha256').update(input.data).digest('hex');
+  const filesCol = db.collection('templateMaps.files');
+  const existing = await filesCol.findOne<{ _id: ObjectId; metadata?: TemplateMapMetadata }>({
+    'metadata.moduleKey': input.moduleKey,
+    'metadata.filename': input.filename,
+  });
+
+  if (existing && existing.metadata?.sha256 === sha256) {
+    return existing._id.toHexString();
+  }
+
+  const bucket = getTemplateMapsBucket(db);
+  if (existing) {
+    await bucket.delete(existing._id);
+  }
+
+  const id = new ObjectId();
+  await new Promise<void>((resolve, reject) => {
+    const uploadStream = bucket.openUploadStreamWithId(id, input.filename, {
+      metadata: {
+        moduleKey: input.moduleKey,
+        filename: input.filename,
+        contentType: input.contentType,
+        sha256,
+        uploadedAt: new Date(),
+      } satisfies TemplateMapMetadata,
+    });
+    uploadStream.on('error', reject);
+    uploadStream.on('finish', resolve);
+    uploadStream.end(input.data);
+  });
+
+  return id.toHexString();
+}
+
+export async function listTemplateMapsByModule(
+  db: Db,
+  moduleKey: string,
+): Promise<StoredTemplateMap[]> {
+  const filesCol = db.collection('templateMaps.files');
+  const docs = await filesCol
+    .find<{ _id: ObjectId; filename?: string; metadata?: Partial<TemplateMapMetadata> }>({
+      'metadata.moduleKey': moduleKey,
+    })
+    .toArray();
+
+  return docs
+    .map((doc) => ({
+      id: doc._id.toHexString(),
+      moduleKey,
+      filename: doc.metadata?.filename ?? doc.filename ?? '',
+      contentType: doc.metadata?.contentType ?? 'application/octet-stream',
+    }))
+    .filter((m) => m.filename.length > 0)
+    .sort((a, b) => a.filename.localeCompare(b.filename));
+}
+
+export async function openTemplateMapStream(
+  bucket: GridFSBucket,
+  mapId: string,
+): Promise<{ stream: GridFSBucketReadStream; contentType: string; filename: string }> {
+  if (!isHexObjectId(mapId)) {
+    throw Object.assign(new Error('Invalid mapId'), { code: 'INVALID_ID' });
+  }
+
+  const oid = new ObjectId(mapId);
+  const files = await bucket.find({ _id: oid }).toArray();
+
+  if (files.length === 0) {
+    throw Object.assign(new Error('Template map not found'), { code: 'NOT_FOUND' });
+  }
+
+  const file = files[0];
+  const contentType = (file.metadata?.contentType as string) ?? 'application/octet-stream';
+  const filename = (file.metadata?.filename as string) ?? file.filename ?? 'map';
+
+  const stream = bucket.openDownloadStream(oid);
+  return { stream, contentType, filename };
 }
