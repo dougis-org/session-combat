@@ -125,11 +125,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   );
 
   useUnsavedChangesGuard(hasDirtyEdits, {
-    onBlockedNavigation: (proceed) =>
-      confirmDiscard(() => {
-        setDirtyKeys(new Set());
-        proceed();
-      }),
+    onBlockedNavigation: (proceed) => confirmDiscard(proceed),
   });
 
   useEffect(() => {
@@ -285,7 +281,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   }
 
   function requestSelectChapter(chapterId: string) {
-    if (chapterId === selectedChapter.id) return;
+    if (busy || chapterId === selectedChapter.id) return;
     if (!hasDirtyEdits) {
       applySelectChapter(chapterId);
       return;
@@ -547,7 +543,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
           <button
             type="button"
             onClick={() => requestSelectChapter(chapters[currentIndex - 1].id)}
-            disabled={currentIndex <= 0}
+            disabled={busy || currentIndex <= 0}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
             Previous chapter
@@ -555,9 +551,10 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
 
           <select
             aria-label="Chapter"
+            disabled={busy}
             value={selectedChapter.id}
             onChange={(e) => requestSelectChapter(e.target.value)}
-            className="bg-gray-900 border border-gray-600 text-white text-sm rounded px-3 py-1.5"
+            className="bg-gray-900 border border-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm rounded px-3 py-1.5"
           >
             {chapters.map((ch) => (
               <option key={ch.id} value={ch.id}>{ch.title}</option>
@@ -567,7 +564,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
           <button
             type="button"
             onClick={() => requestSelectChapter(chapters[currentIndex + 1].id)}
-            disabled={currentIndex >= chapters.length - 1}
+            disabled={busy || currentIndex >= chapters.length - 1}
             className="bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-3 py-1.5 rounded transition-colors"
           >
             Next chapter

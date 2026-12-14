@@ -1034,10 +1034,11 @@ describe("ChapterGuide DM section editing", () => {
     expect(screen.getByText("Normalized text.")).toBeInTheDocument();
   });
 
-  it("T23-abort: unmounting while PUT is in flight aborts signal without state updates or console errors", async () => {
+  it("T23-abort: unmounting while PUT is in flight aborts signal and ignores late AbortError or resolution", async () => {
     const user = userEvent.setup();
     const errorSpy = jest.spyOn(console, "error").mockImplementation();
     let capturedSignal: AbortSignal | undefined;
+    let rejectPut!: (reason?: unknown) => void;
     mockApiFetch({
       [`GET /api/campaigns/${CAMPAIGN_ID}`]: () =>
         jsonResponse({ ...SAMPLE_CAMPAIGN, currentChapterId: "ch-1" }),
@@ -1048,7 +1049,9 @@ describe("ChapterGuide DM section editing", () => {
     global.fetch = jest.fn((url: string, init?: RequestInit) => {
       if (init?.method === "PUT") {
         capturedSignal = init.signal ?? undefined;
-        return new Promise(() => {});
+        return new Promise((_resolve, reject) => {
+          rejectPut = reject;
+        });
       }
       return baseFetch(url, init);
     }) as unknown as typeof fetch;
@@ -1062,9 +1065,44 @@ describe("ChapterGuide DM section editing", () => {
 
     await waitFor(() => expect(capturedSignal).toBeDefined());
     expect(capturedSignal!.aborted).toBe(false);
+    // Chapter navigation is disabled while save is in flight
+    expect(screen.getByRole("button", { name: "Next chapter" })).toBeDisabled();
+    expect(screen.getByLabelText("Chapter")).toBeDisabled();
 
     unmount();
     expect(capturedSignal!.aborted).toBe(true);
+
+    const abortErr = new Error("Aborted");
+    abortErr.name = "AbortError";
+    await act(async () => {
+      rejectPut(abortErr);
+      await Promise.resolve();
+    });
+    expect(errorSpy).not.toHaveBeenCalled();
+
+    // Also verify a late 200 resolution after unmount is ignored cleanly
+    let resolvePut!: (value: unknown) => void;
+    global.fetch = jest.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") {
+        return new Promise((resolve) => {
+          resolvePut = resolve;
+        });
+      }
+      return baseFetch(url, init);
+    }) as unknown as typeof fetch;
+
+    const second = render(<ChapterGuide campaignId={CAMPAIGN_ID} />);
+    await waitFor(() => expect(screen.getByTestId("chapter-maps-panel")).toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Add section" }));
+    fireEvent.change(screen.getByLabelText("Text"), { target: { value: "Late resolve" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(resolvePut).toBeDefined());
+
+    second.unmount();
+    await act(async () => {
+      resolvePut({ ok: true, status: 200, json: async () => ({ sections: [] }) });
+      await Promise.resolve();
+    });
     expect(errorSpy).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });
