@@ -54,6 +54,11 @@ import { rttoeeChapters } from "../data/chapters/return-to-temple-of-elemental-e
 import { i35Chapters } from "../data/chapters/desert-of-desolation";
 import { qotsChapters } from "../data/chapters/queen-of-the-spiders";
 import { n1Chapters } from "../data/chapters/cult-of-the-reptile-god";
+import { loxChapters } from "../data/chapters/light-of-xaryxis";
+import { scChapters } from "../data/chapters/scarlet-citadel";
+import { cotsfChapters } from "../data/chapters/courts-of-the-shadow-fey";
+import { d3Chapters } from "../data/chapters/vault-of-the-drow";
+import { todChapters } from "../data/chapters/tyranny-of-dragons";
 
 const now = new Date();
 
@@ -3861,12 +3866,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Spelljammer: Light of Xaryxis",
     "LoX",
     "A Flash Gordon-style space opera across the stars. Heroes must save their world from being drained of life by the Xaryxian Empire — twelve fast-paced episodes.",
-    [
-      { title: "Part 1: Wildspace", order: 1, levelRange: "5-6", location: "Wildspace" },
-      { title: "Part 2: The Astral Sea", order: 2, levelRange: "6", location: "Astral Sea" },
-      { title: "Part 3: The Xaryxian Empire", order: 3, levelRange: "6-7", location: "Xaryxian Empire" },
-      { title: "Part 4: The Light of Xaryxis", order: 4, levelRange: "7-8", location: "Xaryxis" },
-    ],
+    loxChapters(),
     loxEncounters()
   ),
 
@@ -3874,16 +3874,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Scarlet Citadel",
     "SC",
     "A classic-style mega-dungeon from Kobold Press. The Scarlet Citadel is a living dungeon with evolving factions, strange ecosystems, and deadly secrets over ten levels.",
-    [
-      { title: "The Ruined Keep", order: 1, levelRange: "1-2", location: "Redtower, Scarlet Citadel" },
-      { title: "The Upper Dungeons", order: 2, levelRange: "2-4", location: "Scarlet Citadel" },
-      { title: "The Arcane Scriptorium", order: 3, levelRange: "4-5", location: "Scarlet Citadel" },
-      { title: "The Dwarf Barracks", order: 4, levelRange: "5-6", location: "Scarlet Citadel" },
-      { title: "The Middle Depths", order: 5, levelRange: "6-7", location: "Scarlet Citadel" },
-      { title: "The Deep Dungeons", order: 6, levelRange: "7-8", location: "Scarlet Citadel" },
-      { title: "The Prison Warrens", order: 7, levelRange: "8-9", location: "Scarlet Citadel" },
-      { title: "The Sunken Vaults", order: 8, levelRange: "9-10", location: "Scarlet Citadel" },
-    ],
+    scChapters(),
     scEncounters()
   ),
 
@@ -3891,12 +3882,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Courts of the Shadow Fey",
     "CotSF",
     "Political intrigue and danger in the Shadow Fey court. The Queen of Night and Magic has claimed a city, and only heroes who can navigate the deadly fey courts can save it.",
-    [
-      { title: "Arrival in the Shadow Realm", order: 1, levelRange: "7-8", location: "Shadow Roads" },
-      { title: "The Outer Courts", order: 2, levelRange: "8-9", location: "Courts of the Shadow Fey" },
-      { title: "The Inner Sanctum", order: 3, levelRange: "9-10", location: "Courts of the Shadow Fey" },
-      { title: "The Queen's Gambit", order: 4, levelRange: "10-11", location: "Palace of the Queen of Night" },
-    ],
+    cotsfChapters(),
     cotsfEncounters()
   ),
 
@@ -3904,12 +3890,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Vault of the Drow",
     "D3",
     "The third module of the classic Drow series. Heroes infiltrate the vast underground vault of the drow city of Erelhei-Cinlu to complete their mission against Lolth.",
-    [
-      { title: "The Vault Approaches", order: 1, levelRange: "10-11", location: "Underdark" },
-      { title: "The Fungi Forest", order: 2, levelRange: "11-12", location: "Vault of the Drow" },
-      { title: "Erelhei-Cinlu", order: 3, levelRange: "12-13", location: "Erelhei-Cinlu" },
-      { title: "The Fane of Lolth", order: 4, levelRange: "13-14", location: "Temple of Lolth" },
-    ],
+    d3Chapters(),
     d3Encounters()
   ),
 
@@ -3917,21 +3898,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Tyranny of Dragons",
     "ToD",
     "The Cult of the Dragon seeks to free Tiamat from the Nine Hells. A two-volume campaign spanning the Sword Coast, from cult raids to a climactic battle at the Well of Dragons.",
-    [
-      { title: "Episode 1: Greenest in Flames", order: 1, levelRange: "1-2", location: "Greenest" },
-      { title: "Episode 2: Raiders' Camp", order: 2, levelRange: "2-3", location: "Cult Raider Camp" },
-      { title: "Episode 3: Dragon Hatchery", order: 3, levelRange: "3", location: "Dreaming Cave" },
-      { title: "Episode 4: On the Road", order: 4, levelRange: "3-4", location: "Sword Coast Road" },
-      { title: "Episode 5: Construction Ahead", order: 5, levelRange: "4", location: "Carnath Roadhouse" },
-      { title: "Episode 6: Castle Naerytar", order: 6, levelRange: "4-5", location: "Castle Naerytar" },
-      { title: "Episode 7: Hunting Lodge", order: 7, levelRange: "5", location: "Hunting Lodge" },
-      { title: "Episode 8: Castle in the Clouds", order: 8, levelRange: "5-7", location: "Cloud Giant Castle" },
-      { title: "Episode 9: Mission to Thay", order: 9, levelRange: "8-9", location: "Thay" },
-      { title: "Episode 10: The Sea of Moving Ice", order: 10, levelRange: "9-10", location: "Sea of Moving Ice" },
-      { title: "Episode 11: Xonthal's Tower", order: 11, levelRange: "10-11", location: "Xonthal's Tower" },
-      { title: "Episode 12: The Factions Unite", order: 12, levelRange: "11-13", location: "Waterdeep" },
-      { title: "Episode 13: The Well of Dragons", order: 13, levelRange: "13-15", location: "Well of Dragons" },
-    ],
+    todChapters(),
     todEncounters()
   ),
 
