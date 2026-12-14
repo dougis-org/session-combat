@@ -21,7 +21,7 @@ The system SHALL provide `OnboardingChecklist` in `lib/components/help/Onboardin
 
 - **Given** a collapsed `OnboardingChecklist`
 - **When** the user activates the title toggle
-- **Then** the subtitle, each step's label, completion state and action link, and the guide trigger are displayed, and activating the toggle again hides them
+- **Then** the subtitle, each step's label, completion state and action link, and the guide trigger (only when the checklist configures a guide topic) are displayed, and activating the toggle again hides them
 
 #### Scenario: Dismiss checklist and persist preference
 
