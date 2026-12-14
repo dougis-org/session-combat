@@ -59,6 +59,11 @@ import { scChapters } from "../data/chapters/scarlet-citadel";
 import { cotsfChapters } from "../data/chapters/courts-of-the-shadow-fey";
 import { d3Chapters } from "../data/chapters/vault-of-the-drow";
 import { todChapters } from "../data/chapters/tyranny-of-dragons";
+import { s3Chapters } from "../data/chapters/barrier-peaks";
+import { rtohChapters } from "../data/chapters/return-to-tomb-of-horrors";
+import { scapChapters } from "../data/chapters/shackled-city";
+import { rohChapters } from "../data/chapters/reavers-of-harkenwold";
+import { dipChapters } from "../data/chapters/dragon-of-icespire-peak";
 
 const now = new Date();
 
@@ -3906,14 +3911,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Expedition to the Barrier Peaks",
     "S3",
     "A crashed spaceship in the Barrier Peaks blends fantasy and science fiction. Heroes explore a wrecked spacecraft filled with malfunctioning robots, alien creatures, and futuristic tech.",
-    [
-      { title: "Outer Decks", order: 1, levelRange: "8-9", location: "Crashed Spaceship" },
-      { title: "Crew Quarters", order: 2, levelRange: "9-10", location: "Spaceship Interior" },
-      { title: "The Lounge and Gardens", order: 3, levelRange: "10", location: "Spaceship Interior" },
-      { title: "Activity Deck", order: 4, levelRange: "10-11", location: "Spaceship Interior" },
-      { title: "Lower Engineering", order: 5, levelRange: "11", location: "Spaceship Interior" },
-      { title: "The Bridge", order: 6, levelRange: "11-12", location: "Spaceship Bridge" },
-    ],
+    s3Chapters(),
     s3Encounters()
   ),
 
@@ -3921,11 +3919,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Return to the Tomb of Horrors",
     "RttToH",
     "A massive 2e expansion of the original death-trap dungeon. The archlich Acererak has returned and built an entire city around the original Tomb. Three interlinked campaigns in one box.",
-    [
-      { title: "The Tomb of Horrors", order: 1, levelRange: "13-14", location: "Tomb of Horrors" },
-      { title: "The City That Waits", order: 2, levelRange: "14-15", location: "Moil, the City That Waits" },
-      { title: "Fortress of Conclusion", order: 3, levelRange: "15-16", location: "Fortress of Conclusion" },
-    ],
+    rtohChapters(),
     rtohEncounters()
   ),
 
@@ -3933,20 +3927,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "The Shackled City",
     "SCAP",
     "A city-based 3.5e epic entirely set in the volcanic city of Cauldron. From slave-thief investigations to planar conspiracy — twelve chapters from 1st to 20th level.",
-    [
-      { title: "Life's Bazaar", order: 1, levelRange: "1-3", location: "Cauldron" },
-      { title: "Drakthar's Way", order: 2, levelRange: "3-4", location: "Cauldron Undercity" },
-      { title: "Flood Season", order: 3, levelRange: "4-6", location: "Cauldron" },
-      { title: "The Demonskar Legacy", order: 4, levelRange: "6-8", location: "Cauldron Surrounds" },
-      { title: "Test of the Smoking Eye", order: 5, levelRange: "8-9", location: "Abyss" },
-      { title: "Secrets of the Soul Pillars", order: 6, levelRange: "9-11", location: "Cauldron" },
-      { title: "Lords of Oblivion", order: 7, levelRange: "11-13", location: "Cauldron" },
-      { title: "Foundations of Flame", order: 8, levelRange: "13-14", location: "Undercauldron" },
-      { title: "Thirteen Cages", order: 9, levelRange: "14-16", location: "Plague Lands" },
-      { title: "Strike on Shatterhorn", order: 10, levelRange: "16-17", location: "Shatterhorn" },
-      { title: "Zenith Trajectory", order: 11, levelRange: "17-19", location: "Occipitus, Abyss" },
-      { title: "Asylum", order: 12, levelRange: "19-20", location: "Cauldron" },
-    ],
+    scapChapters(),
     scapEncounters()
   ),
 
@@ -3954,13 +3935,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Reavers of Harkenwold",
     "RoH",
     "A 4th edition rebellion adventure. The Iron Circle has seized the Harkenwold villages and heroes must rally the people, forge alliances, and drive out the invaders.",
-    [
-      { title: "Road to Adventure", order: 1, levelRange: "2", location: "Harkenwold Road" },
-      { title: "Opening Salvos", order: 2, levelRange: "2-3", location: "Harkenwold" },
-      { title: "Gathering Allies", order: 3, levelRange: "3", location: "Harkenwold" },
-      { title: "Battle of Albridge", order: 4, levelRange: "3-4", location: "Albridge" },
-      { title: "Iron Keep", order: 5, levelRange: "4", location: "Iron Keep" },
-    ],
+    rohChapters(),
     rohEncounters()
   ),
 
@@ -3968,12 +3943,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Dragon of Icespire Peak",
     "DIP",
     "A quest-board sandbox adventure from the D&D Essentials Kit. A young white dragon has driven monsters from the Sword Mountains, threatening the town of Phandalin.",
-    [
-      { title: "Phandalin Job Board (Tier 1)", order: 1, levelRange: "1-2", location: "Phandalin" },
-      { title: "Mid-Range Quests", order: 2, levelRange: "3-4", location: "Sword Coast Frontier" },
-      { title: "Advanced Quests", order: 3, levelRange: "4-5", location: "Sword Mountains" },
-      { title: "Icespire Hold", order: 4, levelRange: "6-7", location: "Icespire Hold" },
-    ],
+    dipChapters(),
     dipEncounters()
   ),
 
