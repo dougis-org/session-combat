@@ -24,6 +24,12 @@ import { sktChapters } from "../data/chapters/storm-kings-thunder";
 import { gosChapters } from "../data/chapters/ghosts-of-saltmarsh";
 import { ootaChapters } from "../data/chapters/out-of-the-abyss";
 import { wbtwChapters } from "../data/chapters/wild-beyond-witchlight";
+import { idrotfChapters } from "../data/chapters/rime-of-the-frostmaiden";
+import { wdmmChapters } from "../data/chapters/mad-mage";
+import { bgdiaChapters } from "../data/chapters/descent-into-avernus";
+import { potaChapters } from "../data/chapters/princes-of-the-apocalypse";
+import { cotctChapters } from "../data/chapters/crimson-throne";
+import { hrChapters } from "../data/chapters/hells-rebels";
 
 const now = new Date();
 
@@ -3591,21 +3597,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Waterdeep: Dungeon of the Mad Mage",
     "WDMM",
     "The massive 23-level mega-dungeon of Undermountain beneath Waterdeep, created by the mad mage Halaster Blackcloak. A complete dungeon-crawl campaign from 5th to 20th level.",
-    [
-      { title: "Dungeon Level", order: 1, levelRange: "5-6", location: "Undermountain Level 1" },
-      { title: "Arcane Chambers", order: 2, levelRange: "6-7", location: "Undermountain Level 2" },
-      { title: "Sargauth Level", order: 3, levelRange: "7-8", location: "Undermountain Level 3" },
-      { title: "Skullport", order: 4, levelRange: "8-9", location: "Skullport" },
-      { title: "Wyllowwood", order: 5, levelRange: "9-10", location: "Undermountain Level 5" },
-      { title: "Lost Level", order: 6, levelRange: "10-11", location: "Undermountain Level 6" },
-      { title: "Maddgoth's Castle", order: 7, levelRange: "11-12", location: "Undermountain Level 7" },
-      { title: "Slitherswamp", order: 8, levelRange: "12-13", location: "Undermountain Level 8" },
-      { title: "Dweomercore", order: 9, levelRange: "13-14", location: "Undermountain Level 9" },
-      { title: "Muirwoods", order: 10, levelRange: "14-15", location: "Undermountain Level 10-12" },
-      { title: "Wraith Haunts", order: 11, levelRange: "15-16", location: "Undermountain Level 13-16" },
-      { title: "The Terminus Level", order: 12, levelRange: "16-18", location: "Undermountain Level 17-20" },
-      { title: "Shadowdusk Hold", order: 13, levelRange: "18-20", location: "Undermountain Level 21-23" },
-    ],
+    wdmmChapters(),
     madMageEncounters()
   ),
 
@@ -3613,15 +3605,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Icewind Dale: Rime of the Frostmaiden",
     "IDROTF",
     "Survival horror in the frozen north. The goddess Auril has cast Icewind Dale into perpetual winter, and heroes must brave the cold to end her reign.",
-    [
-      { title: "Ten-Towns", order: 1, levelRange: "1-4", location: "Ten-Towns, Icewind Dale" },
-      { title: "Icewind Dale", order: 2, levelRange: "4", location: "Icewind Dale Wilderness" },
-      { title: "Sunblight", order: 3, levelRange: "4-5", location: "Sunblight Fortress" },
-      { title: "Destruction's Light", order: 4, levelRange: "6", location: "Ten-Towns" },
-      { title: "Auril's Abode", order: 5, levelRange: "7", location: "Solstice, Auril's Island" },
-      { title: "Caves of Hunger", order: 6, levelRange: "8", location: "Reghed Glacier" },
-      { title: "Doom of Ythryn", order: 7, levelRange: "9-12", location: "Ythryn, Netherese Necropolis" },
-    ],
+    idrotfChapters(),
     rimeEncounters()
   ),
 
@@ -3629,13 +3613,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Baldur's Gate: Descent into Avernus",
     "BGDIA",
     "From the streets of Baldur's Gate to the first layer of the Nine Hells. Heroes must save the holy city of Elturel from eternal damnation.",
-    [
-      { title: "A Tale of Two Cities", order: 1, levelRange: "1-4", location: "Baldur's Gate" },
-      { title: "Elturel Has Fallen", order: 2, levelRange: "4-6", location: "Elturel, Avernus" },
-      { title: "Avernus", order: 3, levelRange: "6-10", location: "Avernus, Nine Hells" },
-      { title: "Sword of Zariel", order: 4, levelRange: "10-12", location: "Avernus" },
-      { title: "Escape from Avernus", order: 5, levelRange: "12-13", location: "Avernus" },
-    ],
+    bgdiaChapters(),
     bgdiaEncounters()
   ),
 
@@ -3643,13 +3621,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Princes of the Apocalypse",
     "PotA",
     "Four elemental cults of Elemental Evil spread chaos across the Dessarin Valley. Heroes must infiltrate their strongholds and destroy the Elder Elemental Eye.",
-    [
-      { title: "Rise of Elemental Evil", order: 1, levelRange: "3-5", location: "Red Larch, Dessarin Valley" },
-      { title: "The Dessarin Valley", order: 2, levelRange: "5-7", location: "Dessarin Valley" },
-      { title: "Secret of the Sumber Hills", order: 3, levelRange: "7-10", location: "Sacred Stone Monastery, Haunted Keep" },
-      { title: "Alarums and Excursions", order: 4, levelRange: "10-13", location: "Temple of the Elder Eye" },
-      { title: "The Elder Elemental Eye", order: 5, levelRange: "13-15", location: "Elemental Nodes" },
-    ],
+    potaChapters(),
     potaEncounters()
   ),
 
@@ -3657,14 +3629,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Curse of the Crimson Throne",
     "CotCT",
     "Political upheaval and plague tear apart the city of Korvosa. Heroes fight to save the city from a tyrannical queen while surviving assassination, disease, and ancient evil.",
-    [
-      { title: "Edge of Anarchy", order: 1, levelRange: "1-3", location: "Korvosa" },
-      { title: "Seven Days to the Grave", order: 2, levelRange: "3-6", location: "Korvosa" },
-      { title: "Escape from Old Korvosa", order: 3, levelRange: "6-9", location: "Old Korvosa" },
-      { title: "A History of Ashes", order: 4, levelRange: "9-11", location: "Cinderlands" },
-      { title: "Skeletons of Scarwall", order: 5, levelRange: "11-14", location: "Scarwall Castle" },
-      { title: "Crown of Fangs", order: 6, levelRange: "14-17", location: "Castle Korvosa" },
-    ],
+    cotctChapters(),
     cotctEncounters()
   ),
 
@@ -3672,14 +3637,7 @@ const CAMPAIGN_CATALOG: CampaignTemplate[] = [
     "Hell's Rebels",
     "HR",
     "The tyrant Barzillai Thrune seizes control of Kintargo. Heroes must build an underground resistance movement to liberate the city from diabolic oppression.",
-    [
-      { title: "In Hell's Bright Shadow", order: 1, levelRange: "1-3", location: "Kintargo" },
-      { title: "Turn of the Torrent", order: 2, levelRange: "3-6", location: "Kintargo" },
-      { title: "Dance of the Damned", order: 3, levelRange: "6-9", location: "Kintargo" },
-      { title: "A Song of Silver", order: 4, levelRange: "9-12", location: "Kintargo" },
-      { title: "A Hell of a Time", order: 5, levelRange: "12-15", location: "Hell" },
-      { title: "Breaking the Bones of Hell", order: 6, levelRange: "15-17", location: "Kintargo, Hell" },
-    ],
+    hrChapters(),
     hrEncounters()
   ),
 
