@@ -25,16 +25,17 @@ const CAMPAIGN: Campaign = {
 };
 
 describe('PlayerCampaignCard', () => {
-  it('active player: renders a "Player" badge and a Session Log link only', () => {
+  it('T10: active player: renders a "Player" badge plus Members and Session Log links', () => {
     render(<PlayerCampaignCard campaign={CAMPAIGN} memberStatus="active" />);
 
     expect(screen.getByText('Player')).toBeInTheDocument();
     const sessionLogLink = screen.getByRole('link', { name: 'Session Log' });
     expect(sessionLogLink).toHaveAttribute('href', `/campaigns/${CAMPAIGN.id}/sessions`);
+    const membersLink = screen.getByRole('link', { name: 'Members' });
+    expect(membersLink).toHaveAttribute('href', `/campaigns/${CAMPAIGN.id}`);
 
     expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     expect(screen.queryByText('Delete')).not.toBeInTheDocument();
-    expect(screen.queryByText('Members')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Accept invitation/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Decline invitation/ })).not.toBeInTheDocument();
   });

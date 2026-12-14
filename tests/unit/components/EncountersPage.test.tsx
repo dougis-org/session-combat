@@ -132,7 +132,7 @@ describe('EncountersContent — list rendering', () => {
 });
 
 describe('EncountersContent — delete flow', () => {
-  it('sends DELETE request when confirm returns true', async () => {
+  it('T15: sends DELETE request once the dialog is confirmed', async () => {
     const user = userEvent.setup();
     const mockFetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input.toString();
@@ -143,13 +143,14 @@ describe('EncountersContent — delete flow', () => {
     }) as typeof fetch;
     global.fetch = mockFetch;
 
-    jest.spyOn(window, 'confirm').mockReturnValue(true);
-
     render(<EncountersContent />);
     await screen.findByText('Goblin Ambush');
 
     const deleteButtons = screen.getAllByRole('button', { name: /delete/i });
     await user.click(deleteButtons[0]);
+    expect(screen.getByText('Delete encounter?')).toBeInTheDocument();
+    expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Keep');
+    await user.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => {
       const calls = (mockFetch as jest.MockedFunction<typeof fetch>).mock.calls;
@@ -177,28 +178,27 @@ describe('EncountersContent — delete flow', () => {
     }) as typeof fetch;
     global.fetch = mockFetch;
 
-    jest.spyOn(window, 'confirm').mockReturnValue(true);
-
     render(<EncountersContent />);
     await screen.findByText('Goblin Ambush');
 
     const deleteButtons = screen.getAllByRole('button', { name: /delete/i });
     await user.click(deleteButtons[0]);
+    await user.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(getCallCount).toBeGreaterThanOrEqual(2));
   });
 
-  it('does not send DELETE request when confirm returns false', async () => {
+  it('T16: does not send DELETE request when the dialog is cancelled', async () => {
     const user = userEvent.setup();
     const mockFetch = setupFetch([MOCK_ENCOUNTER]);
-
-    jest.spyOn(window, 'confirm').mockReturnValue(false);
 
     render(<EncountersContent />);
     await screen.findByText('Goblin Ambush');
 
     const deleteButtons = screen.getAllByRole('button', { name: /delete/i });
     await user.click(deleteButtons[0]);
+    await user.click(screen.getByTestId('confirm-dialog-cancel'));
+    expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
 
     const calls = mockFetch.mock.calls;
     const deleteCall = calls.find(

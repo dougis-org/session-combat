@@ -9,10 +9,13 @@ import { CreatureStatBlock } from '@/lib/components/CreatureStatBlock';
 import { CharacterDescription } from '@/lib/components/CharacterDescription';
 import { Character } from '@/lib/types';
 import { Modal } from '@/lib/components/Modal';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
+import { HelpTip } from '@/lib/components/help/HelpTip';
 
 function CharacterDetailContent() {
   const params = useParams();
   const router = useRouter();
+  const { confirm, dialog } = useConfirmDialog();
   const id = params.id as string;
   
   const [character, setCharacter] = useState<Character | null>(null);
@@ -92,9 +95,18 @@ function CharacterDetailContent() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this character?')) return;
-    
+  const handleDelete = () => {
+    confirm({
+      title: 'Delete character?',
+      message: 'Are you sure you want to delete this character?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: performDelete,
+    });
+  };
+
+  const performDelete = async () => {
     try {
       const response = await fetch(`/api/characters/${id}`, {
         method: 'DELETE',
@@ -153,6 +165,11 @@ function CharacterDetailContent() {
               >
                 Sync from D&D Beyond
               </button>
+            )}
+            {character.externalSync?.provider === 'dndbeyond' && character.externalSync?.url && (
+              <span className="self-center">
+                <HelpTip topicId="player/characters-and-dndbeyond" anchor="resync-overwrite" />
+              </span>
             )}
             {!isEditing && (
               <>
@@ -246,6 +263,7 @@ function CharacterDetailContent() {
           </div>
         </Modal>
       </div>
+      {dialog}
     </div>
   );
 }

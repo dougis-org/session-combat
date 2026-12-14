@@ -4,6 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { MockFetchResponse } from '@/tests/unit/helpers/mockFetchResponse';
 import { PartyMembershipPanel } from '@/lib/components/PartyMembershipPanel';
 import type { Character, Party } from '@/lib/types';
+import { LocalStore } from '@/lib/offline/LocalStore';
+import { PREFERENCES_MIRROR_KEY } from '@/lib/preferences/usePreferences';
+import { HELP_TIPS } from '@/lib/help/topics';
+
+const mockOpenHelp = jest.fn();
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}));
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new MockFetchResponse(JSON.stringify(body), {
@@ -52,6 +61,7 @@ function makeParty(id: string, members: Party['members'] = []): Party {
 let originalFetch: typeof global.fetch;
 
 beforeEach(() => {
+  window.localStorage.clear();
   originalFetch = global.fetch;
 });
 
@@ -254,6 +264,31 @@ describe('PartyMembershipPanel', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
+  it('T8: shows the assign heading and a Create or Import Character link to /characters when empty', () => {
+    const party = makeParty('party-1');
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} />);
+
+    expect(screen.getByText('Assign Your Characters to This Party')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /create or import character/i })).toHaveAttribute('href', '/characters');
+  });
+
+  it('shows the assign heading but no create link when the player has characters', () => {
+    const party = makeParty('party-1');
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[CHAR_X]} />);
+
+    expect(screen.getByText('Assign Your Characters to This Party')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /create or import character/i })).not.toBeInTheDocument();
+  });
+
+  it('T9: shows no create link when characters failed to load', () => {
+    const party = makeParty('party-1');
+    render(
+      <PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} charactersUnavailable />
+    );
+
+    expect(screen.queryByRole('link', { name: /create or import character/i })).not.toBeInTheDocument();
+  });
+
   it('renders a load-failure message instead of the empty-state message when characters failed to load', () => {
     const party = makeParty('party-1');
     render(
@@ -283,5 +318,56 @@ describe('PartyMembershipPanel', () => {
     );
 
     expect(screen.getByRole('checkbox', { name: /Aragorn/i })).toBeChecked();
+  });
+});
+
+describe('PartyMembershipPanel help', () => {
+  const party = makeParty('party-1');
+  const anchor = HELP_TIPS['player/joining-campaigns-and-parties'].anchors['assign-party'];
+
+  it('TC-14: empty state renders EmptyStateGuide with the characters link and How this works', async () => {
+    mockOpenHelp.mockClear();
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} />);
+
+    expect(screen.getByRole('link', { name: 'Create or Import Character' })).toHaveAttribute('href', '/characters');
+    await userEvent.click(screen.getByRole('button', { name: 'How this works' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('player/joining-campaigns-and-parties', 'assign-party');
+  });
+
+  it('TC-15: load failure keeps the error text and offers no creation CTA or guide', () => {
+    render(
+      <PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[]} charactersUnavailable />
+    );
+    expect(screen.getByText('Could not load your characters.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create or Import Character' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'How this works' })).not.toBeInTheDocument();
+  });
+
+  it('TC-16: the heading HelpTip shows frontmatter copy and Read more opens the drawer', async () => {
+    mockOpenHelp.mockClear();
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[CHAR_X]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: `Help: ${anchor.title}` }));
+    expect(await screen.findByText(anchor.tip)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Read more' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('player/joining-campaigns-and-parties', 'assign-party');
+  });
+
+  it('TC-21: checkboxes stay interactive whether inline hints are on or off', async () => {
+    global.fetch = jest.fn(async () => jsonResponse({})) as typeof fetch;
+    const { unmount } = render(
+      <PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[CHAR_X]} />
+    );
+    expect(screen.getByRole('button', { name: `Help: ${anchor.title}` })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Aragorn/i })).toBeEnabled();
+    unmount();
+
+    LocalStore.set(PREFERENCES_MIRROR_KEY, { help: { showInlineHints: false } });
+    render(<PartyMembershipPanel campaignId={CAMPAIGN_ID} userId={USER_ID} party={party} characters={[CHAR_X]} />);
+    expect(screen.queryByRole('button', { name: `Help: ${anchor.title}` })).not.toBeInTheDocument();
+    const box = screen.getByRole('checkbox', { name: /Aragorn/i });
+    expect(box).toBeEnabled();
+    await userEvent.click(box);
+    await waitFor(() => expect(box).toBeChecked());
   });
 });

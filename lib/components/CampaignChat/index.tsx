@@ -44,7 +44,7 @@ export function CampaignChat({ campaignId, onSizeChange }: CampaignChatProps) {
   const composer = useComposer({
     campaignId, streamStatus: chatFeed.streamStatus,
     currentUserId: user?.userId, currentUsername: user?.username, currentUserEmail: user?.email,
-    members, setFeed: chatFeed.setFeed, seenIds: chatFeed.seenIds,
+    members, setFeed: chatFeed.setFeed, seenIds: chatFeed.seenIds, pendingSends: chatFeed.pendingSends,
   })
 
   // ── Dice session bridge: announce/clear presence in lockstep with our own active session ──
@@ -190,7 +190,12 @@ export function CampaignChat({ campaignId, onSizeChange }: CampaignChatProps) {
           onSend={composer.handleSend}
           onBlur={composer.handleMentionBlur}
           mentionResults={composer.mentionResults}
+          activeIndex={composer.activeIndex}
           onMentionSelect={composer.handleMentionSelect}
+          onRecipientChange={composer.handleRecipientChange}
+          onClearRecipient={composer.clearRecipient}
+          sendError={composer.sendError}
+          onRetry={composer.handleSend}
           textareaRef={textareaRef}
         />
         {activeSessionId === null && (

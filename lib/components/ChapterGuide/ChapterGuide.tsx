@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Campaign, CampaignGuideChapter, ChapterSection } from '@/lib/types';
 import { useIsDM } from '@/lib/hooks/useIsDM';
-import { GuideSectionBlock } from './GuideSectionBlock';
+import { GuideSectionBlock, isPushableSection } from './GuideSectionBlock';
 
 interface ChapterGuideProps {
   campaignId: string;
@@ -120,6 +120,7 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const sections = guideMap.get(selectedChapter.id) ?? [];
   const imageMapSections = sections.filter((s) => Boolean(s.imageUrl));
   const textSections = sections.filter((s) => !s.imageUrl);
+  const firstPushableIndex = textSections.findIndex(isPushableSection);
   const isCurrentChapter = campaign!.currentChapterId === selectedChapter.id;
 
   function selectChapter(chapterId: string) {
@@ -335,11 +336,12 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         </div>
       ) : (
         <div className="space-y-4">
-          {textSections.map((section) => (
+          {textSections.map((section, index) => (
             <GuideSectionBlock
               key={`${selectedChapter.id}-${section.id}`}
               campaignId={campaignId}
               section={section}
+              showPushHelpTip={index === firstPushableIndex}
             />
           ))}
         </div>

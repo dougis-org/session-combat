@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import { CombatantState } from '@/lib/types';
 import {
   useLegendaryAction as calcUseLegendaryAction,
@@ -30,6 +32,9 @@ export function LegendaryActionsPanel({ combatant, onUpdate }: LegendaryActionsP
       <div className="flex items-center justify-between mb-2">
         <p className="text-gray-400 text-sm font-semibold">
           LEGENDARY ACTIONS
+          <span className="ml-2 align-middle">
+            <HelpTip {...DM_HELP_TIPS.combatLegendaryActions} />
+          </span>
           {lacCount > 0 && (
             <span className="text-amber-400 ml-1">
               — ⚡ {lacRemaining} remaining

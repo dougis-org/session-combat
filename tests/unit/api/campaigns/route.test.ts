@@ -83,6 +83,22 @@ describe("GET /api/campaigns", () => {
     expect(body[0].name).toBe("Lost Mine of Phandelver");
   });
 
+  it("T1b: strips DM notes from campaigns where the caller is not the DM, keeps them for DM campaigns", async () => {
+    mockedCampaignRepo.loadCampaigns.mockResolvedValue([
+      { ...MOCK_CAMPAIGN, id: "c-dm", notes: "dm secret", memberRole: "dm", memberStatus: "active" },
+      { ...MOCK_CAMPAIGN, id: "c-pl", notes: "other dm secret", memberRole: "player", memberStatus: "active" },
+      { ...MOCK_CAMPAIGN, id: "c-inv", notes: "invite secret", memberRole: "player", memberStatus: "invited" },
+    ] as any);
+
+    const response = await GET(makeGetRequest());
+    const body = await response.json();
+    expect(body.find((c: any) => c.id === "c-dm").notes).toBe("dm secret");
+    expect(body.find((c: any) => c.id === "c-pl")).not.toHaveProperty("notes");
+    expect(body.find((c: any) => c.id === "c-inv")).not.toHaveProperty("notes");
+    expect(JSON.stringify(body)).not.toContain("other dm secret");
+    expect(JSON.stringify(body)).not.toContain("invite secret");
+  });
+
   it("returns empty array when no campaigns", async () => {
     mockedCampaignRepo.loadCampaigns.mockResolvedValue([]);
 
@@ -377,6 +393,30 @@ describe("GET /api/campaigns/[id]", () => {
     const response = await GET_ONE(makeIdRequest("GET"), { params: PARAMS });
     expect(response.status).toBe(200);
     expect((await response.json()).name).toBe("Lost Mine of Phandelver");
+  });
+
+  it("T1: omits private DM notes for an active player member", async () => {
+    mockedAssertCampaignAccess.mockResolvedValue({
+      campaign: { ...MOCK_CAMPAIGN, notes: "secret plot twist" } as any,
+      role: "player",
+    });
+
+    const response = await GET_ONE(makeIdRequest("GET"), { params: PARAMS });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).not.toHaveProperty("notes");
+    expect(JSON.stringify(body)).not.toContain("secret plot twist");
+    expect(body.name).toBe("Lost Mine of Phandelver");
+  });
+
+  it("T2: includes DM notes for the DM", async () => {
+    mockedAssertCampaignAccess.mockResolvedValue({
+      campaign: { ...MOCK_CAMPAIGN, notes: "secret plot twist" } as any,
+      role: "dm",
+    });
+
+    const response = await GET_ONE(makeIdRequest("GET"), { params: PARAMS });
+    expect((await response.json()).notes).toBe("secret plot twist");
   });
 
   it("returns 404 when assertCampaignAccess denies (non-member)", async () => {

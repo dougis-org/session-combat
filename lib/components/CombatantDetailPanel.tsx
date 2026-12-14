@@ -3,6 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { CombatantState } from '@/lib/types';
 import { LegendaryActionsPanel } from '@/lib/components/LegendaryActionsPanel';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 
 export interface CombatantDetailPanelProps {
   combatant: CombatantState;
@@ -122,7 +124,10 @@ export function CombatantDetailPanel({
           )}
 
           <div>
-            <p className="text-gray-400 text-sm mb-1 font-semibold">Concentration</p>
+            <div className="flex items-center gap-2 mb-1">
+              <p className="text-gray-400 text-sm font-semibold">Concentration</p>
+              <HelpTip {...DM_HELP_TIPS.combatConcentrationPanel} />
+            </div>
             <div className="flex items-center gap-2">
               <label htmlFor="concentration-spell-input" className="text-xs text-gray-300 whitespace-nowrap">
                 Concentrating on spell

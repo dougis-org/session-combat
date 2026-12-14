@@ -25,6 +25,7 @@ export function MonstersContent() {
     startEdit,
     saveTemplate,
     deleteTemplate,
+    deleteDialog,
     copyTemplate,
     cancelEdit,
   } = useMonsterTemplates();
@@ -206,6 +207,7 @@ export function MonstersContent() {
           </div>
         </div>
       )}
+      {deleteDialog}
     </div>
   );
 }

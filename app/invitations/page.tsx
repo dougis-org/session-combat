@@ -1,9 +1,24 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { ErrorBanner, LoadingState } from '@/lib/components/ui';
 import { useToast, Toast } from '@/lib/components/Toast';
+import { EmptyStateGuide } from '@/lib/components/help/EmptyStateGuide';
+import {
+  OnboardingChecklist,
+  type OnboardingChecklistStep,
+} from '@/lib/components/help/OnboardingChecklist';
+
+// Nothing on this page proves progress (it loads no characters and `joined` only covers
+// this visit), so every step is shown as an unchecked, actionable link.
+const PLAYER_STEPS: OnboardingChecklistStep[] = [
+  { id: 'create-character', label: 'Create or Import Character', completed: false, href: '/characters' },
+  { id: 'accept-invite', label: 'Accept Invite', completed: false, href: '#pending-invitations' },
+  { id: 'assign-party', label: 'Assign Character to Party', completed: false, href: '/campaigns' },
+  { id: 'join-chat', label: 'Join Live Session Chat', completed: false, href: '/campaigns' },
+];
 
 interface Invitation {
   id: string;
@@ -31,6 +46,7 @@ function InvitationsContent() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [respondingId, setRespondingId] = useState<string | null>(null);
+  const [joined, setJoined] = useState<{ campaignId: string; campaignName: string }[]>([]);
   const { toast, showToast } = useToast();
 
   const fetchInvitations = useCallback(async () => {
@@ -54,7 +70,7 @@ function InvitationsContent() {
     setActionError(null);
     setRespondingId(campaignId);
     try {
-      const res = await fetch(`/api/campaigns/${campaignId}/members/me`, {
+      const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/members/me`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action }),
@@ -62,6 +78,7 @@ function InvitationsContent() {
       if (!res.ok) throw new Error(`Failed to ${action} invitation`);
       setInvitations((prev) => prev.filter((inv) => inv.campaignId !== campaignId));
       if (action === 'accept') {
+        setJoined((prev) => [...prev, { campaignId, campaignName }]);
         showToast(`Joined "${campaignName}"!`, 'success');
       } else {
         showToast(`Declined "${campaignName}"`, 'success');
@@ -79,10 +96,39 @@ function InvitationsContent() {
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold text-white mb-6">Pending Invitations</h1>
+      <h1 id="pending-invitations" className="text-2xl font-bold text-white mb-6">Pending Invitations</h1>
+      <OnboardingChecklist
+        checklistId="onboarding:player-join-play"
+        title="Player Join & Play Checklist"
+        subtitle="Join your party and get ready to roll."
+        steps={PLAYER_STEPS}
+        guideTopicId="player/quickstart"
+      />
       <ErrorBanner message={actionError} />
+      {joined.length > 0 && (
+        <ul className="space-y-2 mb-4">
+          {joined.map((j) => (
+            <li key={j.campaignId} className="bg-green-900 border border-green-700 rounded p-3 text-sm text-green-100">
+              Joined &quot;{j.campaignName}&quot;.{' '}
+              <Link href={`/campaigns/${encodeURIComponent(j.campaignId)}`} className="text-blue-300 hover:text-blue-200 underline">
+                Open Campaign →
+              </Link>{' '}
+              to assign your character.
+            </li>
+          ))}
+        </ul>
+      )}
       {invitations.length === 0 ? (
-        <p className="text-center text-gray-400">No pending invitations</p>
+        <EmptyStateGuide
+          title="No pending invitations"
+          body="When a DM invites you to a campaign, it shows up here. Accept it, then open the campaign and assign your character to the party on the Members tab."
+          cta={
+            <Link href="/campaigns" className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
+              Go to Campaigns
+            </Link>
+          }
+          topicId="player/joining-campaigns-and-parties"
+        />
       ) : (
         <ul className="space-y-4">
           {invitations.map((inv) => {

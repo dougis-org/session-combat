@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, LoadingState } from '@/lib/components/ui';
 import { Campaign, CampaignTemplate, Party, Character, SessionLog, getCharacterType } from '@/lib/types';
 import type { CampaignWithMembership } from '@/lib/storage/campaignRepo';
@@ -10,6 +11,10 @@ import { CampaignEditor } from './CampaignEditor';
 import { CharacterRosterCard } from '@/lib/components/CharacterRosterCard';
 import { CampaignCardHeader } from '@/lib/components/CampaignCardHeader';
 import { PlayerCampaignCard } from '@/lib/components/PlayerCampaignCard';
+import {
+  OnboardingChecklist,
+  type OnboardingChecklistStep,
+} from '@/lib/components/help/OnboardingChecklist';
 
 // GET /api/campaigns always annotates each campaign with the caller's membership.
 type CampaignListItem = CampaignWithMembership;
@@ -36,6 +41,7 @@ function ManagementChapterInfo({ campaign }: { campaign: Campaign }) {
 }
 
 export function CampaignsContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [campaigns, setCampaigns] = useState<CampaignListItem[]>([]);
   const [parties, setParties] = useState<Party[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -64,6 +70,11 @@ export function CampaignsContent() {
     () => dmCampaigns.filter(c => (c.status ?? 'active') === 'active'),
     [dmCampaigns]
   );
+
+  const [acceptedCampaign, setAcceptedCampaign] = useState<{ id: string; name: string } | null>(null);
+  // Pure players (no DM campaigns, but player/invited memberships) don't get the DM dashboard.
+  const showActiveCampaigns =
+    dmCampaigns.length > 0 || (playerCampaigns.length === 0 && invitedCampaigns.length === 0);
 
   const loadAll = async () => {
     try {
@@ -184,8 +195,7 @@ export function CampaignsContent() {
     }
   };
 
-  const deleteCampaign = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this campaign?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       const response = await fetch(`/api/campaigns/${id}`, { method: 'DELETE' });
@@ -195,6 +205,16 @@ export function CampaignsContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete campaign');
     }
   };
+
+  const deleteCampaign = (id: string) =>
+    confirm({
+      title: 'Delete campaign?',
+      message: 'Are you sure you want to delete this campaign?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAdding(false);
@@ -213,11 +233,78 @@ export function CampaignsContent() {
         const message = await response.json().then((data) => data.error, () => undefined);
         throw new Error(message || `Failed to ${action} invitation`);
       }
+      if (action === 'accept') {
+        setAcceptedCampaign({ id: campaignId, name: campaigns.find(c => c.id === campaignId)?.name ?? 'the campaign' });
+      }
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to ${action} invitation`);
     }
   };
+
+  // Checklist progress is derived from state this page already loads (no extra fetches).
+  const primaryDmId = activeCampaigns[0]?.id ?? dmCampaigns[0]?.id;
+  const dmSteps: OnboardingChecklistStep[] = [
+    {
+      id: 'create-campaign',
+      label: 'Create or Copy Campaign',
+      completed: dmCampaigns.length > 0,
+      actionLabel: 'New Campaign',
+      onAction: addCampaign,
+    },
+    {
+      id: 'invite-or-link-party',
+      label: 'Invite Players or Link Party',
+      completed: dmCampaigns.some((c) => parties.some((p) => p.campaignId === c.id)),
+      href: primaryDmId ? `/campaigns/${primaryDmId}` : '/parties',
+    },
+    {
+      id: 'add-encounter',
+      label: 'Add or Link Encounter',
+      completed: false,
+      href: primaryDmId ? `/campaigns/${primaryDmId}/encounters` : '/encounters',
+    },
+    {
+      id: 'start-session',
+      label: 'Start Session',
+      completed: Object.values(sessionsByCampaign).some(Boolean),
+      href: primaryDmId ? `/campaigns/${primaryDmId}/sessions` : '/campaigns',
+    },
+    {
+      id: 'run-combat',
+      label: 'Run Combat',
+      completed: false,
+      href: primaryDmId ? `/campaigns/${primaryDmId}/combat` : '/combat',
+    },
+  ];
+  const primaryPlayerId = playerCampaigns[0]?.id;
+  const playerCampaignHref = primaryPlayerId ? `/campaigns/${primaryPlayerId}` : '/campaigns';
+  const playerSteps: OnboardingChecklistStep[] = [
+    {
+      id: 'create-character',
+      label: 'Create or Import Character',
+      completed: characters.length > 0,
+      href: '/characters',
+    },
+    {
+      id: 'accept-invite',
+      label: 'Accept Invite',
+      completed: playerCampaigns.length > 0,
+      href: '/invitations',
+    },
+    {
+      id: 'assign-party',
+      label: 'Assign Character to Party',
+      completed: false,
+      href: playerCampaignHref,
+    },
+    {
+      id: 'join-chat',
+      label: 'Join Live Session Chat',
+      completed: false,
+      href: playerCampaignHref,
+    },
+  ];
 
   const filteredTemplates = templates.filter(t => t.name.toLowerCase().includes(catalogSearch.trim().toLowerCase()));
 
@@ -230,7 +317,39 @@ export function CampaignsContent() {
 
         <ErrorBanner message={error} />
 
-        {/* Active Campaigns Dashboard */}
+        {acceptedCampaign && (
+          <div className="mb-6 bg-green-900 border border-green-700 rounded p-3 text-sm text-green-100">
+            Joined &quot;{acceptedCampaign.name}&quot;.{' '}
+            <Link href={`/campaigns/${encodeURIComponent(acceptedCampaign.id)}`} className="text-blue-300 hover:text-blue-200 underline">
+              Open Campaign →
+            </Link>{' '}
+            to assign your character.
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-start gap-x-3">
+        {!loading && showActiveCampaigns && (
+          <OnboardingChecklist
+            checklistId="onboarding:dm-first-session"
+            title="DM First-Session Checklist"
+            subtitle="Get from an empty account to your first session."
+            steps={dmSteps}
+            guideTopicId="dm/quickstart"
+          />
+        )}
+        {!loading && (playerCampaigns.length > 0 || invitedCampaigns.length > 0) && (
+          <OnboardingChecklist
+            checklistId="onboarding:player-join-play"
+            title="Player Join & Play Checklist"
+            subtitle="Join your party and get ready to roll."
+            steps={playerSteps}
+            guideTopicId="player/quickstart"
+          />
+        )}
+        </div>
+
+        {/* Active Campaigns Dashboard (hidden for users who only play) */}
+        {showActiveCampaigns && (
         <div className="mb-12">
           <h2 className="text-2xl font-bold mb-4">Active Campaigns</h2>
           {activeCampaigns.length === 0 ? (
@@ -275,6 +394,12 @@ export function CampaignsContent() {
                         className="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm"
                       >
                         Session Log
+                      </Link>
+                      <Link
+                        href={`/campaigns/${campaign.id}/guide`}
+                        className="bg-amber-600 hover:bg-amber-700 px-3 py-1 rounded text-sm"
+                      >
+                        Guide
                       </Link>
                       <Link
                         href={`/campaigns/${campaign.id}/encounters`}
@@ -401,6 +526,7 @@ export function CampaignsContent() {
             </div>
           )}
         </div>
+        )}
 
         {invitedCampaigns.length > 0 && (
           <div className="mb-12">
@@ -556,6 +682,7 @@ export function CampaignsContent() {
           )}
         </div>
       </div>
+      {dialog}
     </div>
   );
 }

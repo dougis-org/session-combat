@@ -5,12 +5,18 @@ import { getMember } from '@/lib/storage/membershipRepo';
 import * as partyRepo from '@/lib/storage/partyRepo';
 import { loadCharacterById } from '@/lib/storage/characterRepo';
 import { DuplicateShareError } from '@/lib/errors';
-import { validateString } from '@/lib/validation/core';
+import { validateEntityId, validateString } from '@/lib/validation/core';
 import type { SharedCharacterEntry } from '@/lib/types';
 
 type Params = { id: string };
 
-export const POST = withAuthAndParams<Params>(async (request, auth, { id: campaignId }) => {
+export const POST = withAuthAndParams<Params>(async (request, auth, { id: rawCampaignId }) => {
+  const campaignIdResult = validateEntityId(rawCampaignId, 'id');
+  if (!campaignIdResult.valid) {
+    return NextResponse.json({ error: campaignIdResult.error.message }, { status: 400 });
+  }
+  const campaignId = campaignIdResult.value;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -59,7 +65,13 @@ export const POST = withAuthAndParams<Params>(async (request, auth, { id: campai
   }
 });
 
-export const GET = withAuthAndParams<Params>(async (_request, auth, { id: campaignId }) => {
+export const GET = withAuthAndParams<Params>(async (_request, auth, { id: rawCampaignId }) => {
+  const campaignIdResult = validateEntityId(rawCampaignId, 'id');
+  if (!campaignIdResult.valid) {
+    return NextResponse.json({ error: campaignIdResult.error.message }, { status: 400 });
+  }
+  const campaignId = campaignIdResult.value;
+
   try {
     const member = await getMember(campaignId, auth.userId);
     if (!member || member.status !== 'active') {

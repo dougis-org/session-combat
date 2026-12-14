@@ -73,7 +73,6 @@ describe('CampaignLayout nav', () => {
 
     expect(byLabel('Members')).toBeTruthy();
     expect(byLabel('Sessions')).toBeTruthy();
-    expect(byLabel('Prompts')).toBeTruthy();
     expect(byLabel('Library')).toBeTruthy();
 
     const encountersLink = byLabel('Encounters');
@@ -106,6 +105,19 @@ describe('CampaignLayout nav', () => {
 
     expect(combatLink?.getAttribute('aria-current')).toBe('page');
     expect(encountersLink?.getAttribute('aria-current')).toBeFalsy();
+  });
+
+  it('T3/T4: shows Prompts tab only for DMs', async () => {
+    mockUseIsDM.mockReturnValue({ isDM: false, loading: false, error: null });
+    mockPathname = '/campaigns/campaign-123';
+    await render();
+    expect(container.querySelector('a[href="/campaigns/campaign-123/prompts"]')).toBeNull();
+
+    act(root.unmount.bind(root));
+
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
+    await render();
+    expect(container.querySelector('a[href="/campaigns/campaign-123/prompts"]')?.textContent).toBe('Prompts');
   });
 
   it('T5.2: shows Guide tab only for DMs and marks it active on /campaigns/[id]/guide', async () => {

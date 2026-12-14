@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import type { ValidationError } from '@/lib/validation/monsterUpload';
 import {
   DoneStage,
@@ -214,7 +216,10 @@ export function ImportMonstersModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-bold">Import Monster(s)</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold">Import Monster(s)</h2>
+            <HelpTip {...DM_HELP_TIPS.monstersJsonLairLegendary} />
+          </div>
           <button
             onClick={handleClose}
             aria-label="Close dialog"

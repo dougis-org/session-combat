@@ -33,6 +33,8 @@ export type PreferencePath =
   | 'chat.pinned'
   | 'chat.size'
   | 'combat.autoScrollToNextCombatant'
+  | 'help.showInlineHints'
+  | 'help.dismissedTips'
 
 /** Legacy per-hook keys read exactly once, during first-login adoption. */
 const LEGACY_KEYS: ReadonlyArray<{ legacy: string; path: PreferencePath }> = [
@@ -91,6 +93,8 @@ const ALL_PATHS: readonly PreferencePath[] = [
   'chat.pinned',
   'chat.size',
   'combat.autoScrollToNextCombatant',
+  'help.showInlineHints',
+  'help.dismissedTips',
 ]
 
 /**

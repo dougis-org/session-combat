@@ -35,6 +35,10 @@ jest.mock('@/lib/hooks/useCampaignContext', () => ({
   useCampaignContext: jest.fn(),
 }));
 
+jest.mock('@/lib/hooks/useIsDM', () => ({
+  useIsDM: () => ({ isDM: true, loading: false, error: null }),
+}));
+
 jest.mock('@/lib/prompts/templates', () => {
   const npcBuild = () => ({ systemPrompt: 'Campaign: Curse of Strahd', userMessage: 'Create an NPC named Bob.', fullText: 'Campaign: Curse of Strahd\n\nCreate an NPC named Bob.' });
   const emptyBuild = () => ({ systemPrompt: '', userMessage: '', fullText: '' });

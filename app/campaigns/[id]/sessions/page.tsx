@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { ErrorBanner, LoadingState, FormField, textInputClass, Chevron } from '@/lib/components/ui';
-import { SessionControl } from '@/lib/components/SessionControl';
 import { SessionLog, SessionEvent, PartyMember } from '@/lib/types';
 import { useCampaignContext } from '@/lib/hooks/useCampaignContext';
 import { useIsDM } from '@/lib/hooks/useIsDM';
@@ -347,6 +347,7 @@ function SessionForm({
 }
 
 function SessionsContent({ campaignId }: { campaignId: string }) {
+  const { confirm, dialog } = useConfirmDialog();
   const [logs, setLogs] = useState<SessionLog[]>([]);
   const [logsLoading, setLogsLoading] = useState(true);
   const [logsError, setLogsError] = useState<string | null>(null);
@@ -378,8 +379,7 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
   const loading = logsLoading || contextLoading;
   const error = logsError ?? contextError ?? dmError?.message ?? null;
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this session log?')) return;
+  const performDelete = async (id: string) => {
     try {
       const res = await fetch(`/api/campaigns/${campaignId}/sessions/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Failed to delete session log');
@@ -388,6 +388,16 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
       setLogsError(err instanceof Error ? err.message : 'Failed to delete');
     }
   };
+
+  const handleDelete = (id: string) =>
+    confirm({
+      title: 'Delete session log?',
+      message: 'Delete this session log?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const handleSaved = async () => {
     setShowForm(false);
@@ -418,9 +428,6 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">Session Journal</h1>
         <div className="flex gap-4 items-center">
-          {context?.campaign && !context.campaign.activeSessionId && (
-            <SessionControl campaignId={campaignId} />
-          )}
           <Link href="/campaigns" className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm">
             Back to Campaigns
           </Link>
@@ -460,7 +467,11 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
       ) : logs.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <p className="text-lg mb-2">No sessions logged yet.</p>
-          <p className="text-sm">Add your first session above.</p>
+          {!isDMLoading && (
+            <p className="text-sm">
+              {isDM ? 'Add your first session above.' : "Your DM hasn't logged a session yet."}
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
@@ -485,6 +496,7 @@ function SessionsContent({ campaignId }: { campaignId: string }) {
           ))}
         </div>
       )}
+      {dialog}
     </div>
   );
 }

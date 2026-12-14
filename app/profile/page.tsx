@@ -3,6 +3,8 @@
 import React from 'react';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { usePreferences } from '@/lib/preferences/usePreferences';
+import { useHelpHints } from '@/lib/components/help/useHelpHints';
+import { HelpTip } from '@/lib/components/help/HelpTip';
 import {
   DICE_SURFACE_VALUES,
   DICE_MATERIAL_VALUES,
@@ -11,7 +13,6 @@ import {
   type DiceSurface,
   type DiceMaterial,
 } from '@/lib/preferences/schema';
-import { NavBar } from '@/lib/components/NavBar';
 
 const SURFACE_LABELS: Record<DiceSurface, string> = {
   default: 'Default',
@@ -32,8 +33,22 @@ const MATERIAL_LABELS: Record<DiceMaterial, string> = {
   wood: 'Wood',
 };
 
+function SettingsHeading({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="mb-4 border-b border-gray-800 pb-2">
+      <div className="flex items-center gap-2">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        <HelpTip topicId="shared/account-and-preferences" anchor="profile-settings" />
+      </div>
+      <p className="mt-1 text-sm text-gray-400">{description}</p>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const { preferences, setPreference } = usePreferences();
+  const { dismissedTips, resetDismissed } = useHelpHints();
+  const [tipsReset, setTipsReset] = React.useState(false);
 
   // Local drafts for the foreground/background hex fields: only a valid short hex (or
   // empty) commits to the preference store; anything else is held locally and flagged.
@@ -78,14 +93,13 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute>
-      <div className="flex h-screen flex-col bg-gray-950 text-gray-100">
-        <NavBar />
-        <main className="mx-auto w-full max-w-2xl flex-grow overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div className="bg-gray-950 text-gray-100">
+        <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
           <h1 className="mb-6 text-2xl font-bold">Profile & Settings</h1>
           
           <div className="space-y-8">
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Dice Settings</h2>
+              <SettingsHeading title="Dice Settings" description="Choose how your dice look and whether rolls post to session chat." />
               
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -201,7 +215,7 @@ export default function ProfilePage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Chat Settings</h2>
+              <SettingsHeading title="Chat Settings" description="Control how the session chat dock behaves when it opens." />
               
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -217,7 +231,7 @@ export default function ProfilePage() {
             </section>
 
             <section>
-              <h2 className="mb-4 text-xl font-semibold border-b border-gray-800 pb-2">Combat Settings</h2>
+              <SettingsHeading title="Combat Settings" description="Adjust how the combat tracker behaves during a fight." />
 
               <div className="space-y-4">
                 <label className="flex items-center space-x-3 cursor-pointer">
@@ -229,6 +243,39 @@ export default function ProfilePage() {
                   />
                   <span className="text-gray-200">Auto-scroll to next combatant</span>
                 </label>
+              </div>
+            </section>
+
+            <section>
+              <SettingsHeading title="Help & Onboarding" description="Control inline hints, and bring back tips and checklists you dismissed." />
+
+              <div className="space-y-4">
+                <label className="flex items-center space-x-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 rounded border-gray-700 bg-gray-900 text-blue-600 focus:ring-blue-500"
+                    checked={preferences.help.showInlineHints}
+                    onChange={(e) => setPreference('help.showInlineHints', e.target.checked)}
+                  />
+                  <span className="text-gray-200">Show inline help hints</span>
+                </label>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    className="rounded border border-gray-700 px-3 py-1 text-sm text-gray-200 hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={dismissedTips.length === 0}
+                    onClick={() => {
+                      resetDismissed();
+                      setTipsReset(true);
+                    }}
+                  >
+                    Reset dismissed tips
+                  </button>
+                  <p role="status" aria-live="polite" className="text-sm text-gray-400">
+                    {tipsReset ? 'Dismissed tips reset' : ''}
+                  </p>
+                </div>
               </div>
             </section>
           </div>

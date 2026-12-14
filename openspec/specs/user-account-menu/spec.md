@@ -48,8 +48,8 @@ a non-empty, stable trigger.
 
 ### Requirement: ADDED Account menu exposes logout
 
-The system SHALL open a menu when the account trigger is activated, containing
-exactly one item, `Logout`, which invokes the existing client logout flow
+The system SHALL open a menu when the account trigger is activated, containing, in order,
+Profile & Settings, Help Center, Send Feedback, a separator and `Logout`. `Logout` invokes the existing client logout flow
 (`useAuth().logout()`) exactly once per activation, preserving all current
 browser-side cleanup and redirect behavior.
 
@@ -57,11 +57,11 @@ browser-side cleanup and redirect behavior.
 
 - **Given** an authenticated user with the navigation bar rendered
 - **When** the user activates the account trigger
-- **Then** a menu appears containing a single item labelled `"Logout"`
+- **Then** a menu appears containing a `"Logout"` item (after Profile & Settings, Help Center and Send Feedback)
 - **And** the item carries `data-testid="logout-button"`
 - **When** the user activates the `Logout` item
 - **Then** `useAuth().logout()` is invoked exactly once
-- **And** no other menu item is present
+- **And** the other items are Profile & Settings, Help Center and Send Feedback (see `help-entry-points`)
 
 #### Scenario: Menu unmounts cleanly during logout
 
@@ -150,14 +150,14 @@ built on the same dependency without introducing another menu library.
 
 The system SHALL, for authenticated users, present logout through the account
 menu described above instead of a standalone text button in the navigation row.
-The feedback (`?`) button and the invitations link are unchanged.
+The help (`?`) button and the invitations link are unchanged by this requirement.
 
 #### Scenario: No standalone logout button remains
 
 - **Given** an authenticated user with the navigation bar rendered
 - **When** the nav row is inspected
 - **Then** there is no top-level `Logout` button as a direct child of the nav row
-- **And** the `?` feedback button is still present
+- **And** the `?` help button is still present
 - **And** logout remains reachable via the account menu
 
 ## REMOVED Requirements

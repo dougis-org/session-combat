@@ -3,16 +3,19 @@
 import { DropdownMenu } from 'radix-ui';
 import Link from 'next/link';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { useHelp } from './help/helpContext';
 import { deriveUserMenuDisplay } from './userMenuDisplay';
 
 /**
  * Account trigger + dropdown menu (positioned by `NavBar`). Renders nothing
  * unless the user is authenticated and auth state has settled (same gate as the
- * former inline logout button). The single menu item, Logout, runs the existing
- * `useAuth().logout()` flow. See design.md Decisions 1–4.
+ * former inline logout button). Logout runs the existing
+ * `useAuth().logout()` flow. Help Center and Send Feedback (via `useHelp()`) sit
+ * between Profile and Logout.
  */
 export function UserMenu() {
   const { isAuthenticated, loading, user, logout } = useAuth();
+  const { openFeedback } = useHelp();
 
   if (!isAuthenticated || loading) return null;
 
@@ -39,6 +42,16 @@ export function UserMenu() {
         >
           <DropdownMenu.Item asChild className={menuItemClass}>
             <Link href="/profile">Profile & Settings</Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={menuItemClass}>
+            <Link href="/help" data-testid="help-center-link">Help Center</Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            data-testid="feedback-button"
+            onSelect={() => openFeedback()}
+            className={menuItemClass}
+          >
+            Send Feedback
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-gray-800" />
           <DropdownMenu.Item

@@ -17,6 +17,10 @@ jest.mock('@/lib/components/ProtectedRoute', () => ({
     React.createElement(React.Fragment, null, children),
 }));
 
+jest.mock('@/lib/hooks/useIsDM', () => ({
+  useIsDM: () => ({ isDM: true, loading: false, error: null }),
+}));
+
 const mockContext = {
   campaign: {
     id: 'campaign-abc',

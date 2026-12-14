@@ -1,6 +1,7 @@
 import React from 'react';
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import { screen } from '@testing-library/react';
 import type { Encounter, Monster } from '@/lib/types';
 
 jest.mock('next/link', () => ({
@@ -60,20 +61,17 @@ function makeEncounter(overrides: Partial<Encounter> = {}): Encounter {
 let container: HTMLDivElement;
 let root: Root;
 let originalFetch: typeof global.fetch;
-let originalConfirm: typeof window.confirm;
 
 beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
   originalFetch = global.fetch;
-  originalConfirm = window.confirm;
 });
 
 afterEach(() => {
   act(() => { root?.unmount(); });
   container.remove();
   global.fetch = originalFetch;
-  window.confirm = originalConfirm;
   mockParamsId = 'campaign-123';
   mockIsDM = { isDM: true, loading: false };
 });
@@ -141,6 +139,11 @@ function buttons() {
 
 function findButton(label: string) {
   return buttons().find(b => b.textContent?.trim() === label) as HTMLButtonElement | undefined;
+}
+
+async function confirmDialog() {
+  await act(async () => { screen.getByTestId('confirm-dialog-confirm').click(); });
+  await flush();
 }
 
 async function clickAndFlush(label: string) {
@@ -486,8 +489,6 @@ describe('Campaign Encounters Page', () => {
   describe('Task F — Unlink per row', () => {
     it('confirms with encounter name and "not deleted" text, then DELETEs and refetches', async () => {
       let linkedState = [makeEncounter({ id: 'e1', name: 'Goblin Ambush' })];
-      let confirmText = '';
-      window.confirm = jest.fn((msg?: string) => { confirmText = msg ?? ''; return true; });
       const calls = mockRoutes({
         [LINKED_URL]: () => linkedState,
         [`DELETE ${LINKED_URL}/e1`]: () => { linkedState = []; return {}; },
@@ -498,19 +499,26 @@ describe('Campaign Encounters Page', () => {
 
       await clickAndFlush('Unlink');
 
-      expect(confirmText).toContain('Goblin Ambush');
-      expect(confirmText.toLowerCase()).toContain('not be deleted');
+      const dialogText = document.body.textContent ?? '';
+      expect(dialogText).toContain('Unlink encounter?');
+      expect(dialogText).toContain('Goblin Ambush');
+      expect(dialogText.toLowerCase()).toContain('not be deleted');
+      expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Cancel');
+      expect(calls.some(c => c.method === 'DELETE')).toBe(false);
+
+      await confirmDialog();
+
       expect(calls.some(c => c.method === 'DELETE' && c.url === `${LINKED_URL}/e1`)).toBe(true);
       expect(container.textContent).not.toContain('Goblin Ambush');
     });
 
-    it('does not DELETE and keeps the row when confirm is cancelled', async () => {
-      window.confirm = jest.fn(() => false);
+    it('does not DELETE and keeps the row when the dialog is cancelled', async () => {
       const linked = [makeEncounter({ id: 'e1', name: 'Goblin Ambush' })];
       const calls = mockRoutes({ [LINKED_URL]: linked });
 
       await render();
       await clickAndFlush('Unlink');
+      await act(async () => { screen.getByTestId('confirm-dialog-cancel').click(); });
 
       expect(calls.some(c => c.method === 'DELETE')).toBe(false);
       expect(container.textContent).toContain('Goblin Ambush');
@@ -550,7 +558,7 @@ describe('Campaign Encounters Page', () => {
           [LINKED_URL]: [makeEncounter({ id: 'e1', name: 'Goblin Ambush' })],
           [`DELETE ${LINKED_URL}/e1`]: res({ error: 'Cannot unlink right now' }, { ok: false }),
         },
-        perform: async () => { window.confirm = jest.fn(() => true); await clickAndFlush('Unlink'); },
+        perform: async () => { await clickAndFlush('Unlink'); await confirmDialog(); },
         errorMessage: /Cannot unlink right now/i,
         unchanged: () => expect(container.textContent).toContain('Goblin Ambush'),
       },
@@ -615,6 +623,29 @@ describe('Campaign Encounters Page', () => {
         expect(findButton(label)).toBeFalsy();
       }
       expect(container.querySelector('.bg-red-900')).toBeFalsy();
+    });
+
+    it('T15 — empty state: DM sees the link/create guidance', async () => {
+      mockIsDM = { isDM: true, loading: false };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).toContain('Link an existing encounter or create a new one');
+    });
+
+    it('T15 — empty state: player sees a player message instead of DM guidance', async () => {
+      mockIsDM = { isDM: false, loading: false };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).not.toContain('Link an existing encounter');
+      expect(container.textContent).toContain('No encounters have been shared with the party yet');
+    });
+
+    it('T15 — empty state shows neither role copy while the role is still resolving', async () => {
+      mockIsDM = { isDM: false, loading: true };
+      mockRoutes({ [LINKED_URL]: [] });
+      await render();
+      expect(container.textContent).not.toContain('Link an existing encounter');
+      expect(container.textContent).not.toContain('No encounters have been shared');
     });
 
     it('B3 — while the role is still resolving, no management controls render', async () => {

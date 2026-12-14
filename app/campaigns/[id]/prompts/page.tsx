@@ -4,8 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import { ErrorBanner, LoadingState, FormField, textInputClass } from '@/lib/components/ui';
 import { useCampaignContext } from '@/lib/hooks/useCampaignContext';
+import { useIsDM } from '@/lib/hooks/useIsDM';
 import { TEMPLATES, PromptField, PromptTemplate } from '@/lib/prompts/templates';
 import type { BuiltPrompt, CampaignContext, SavedContent } from '@/lib/types';
 
@@ -238,7 +241,10 @@ function PromptBuilderContent({ campaignId }: { campaignId: string }) {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Prompt Builder</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold">Prompt Builder</h1>
+            <HelpTip {...DM_HELP_TIPS.promptsWorkflow} />
+          </div>
           {context && <p className="text-gray-400 mt-1">{context.campaign.name}</p>}
         </div>
         <Link href="/campaigns" className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm">
@@ -320,13 +326,45 @@ function PromptBuilderContent({ campaignId }: { campaignId: string }) {
   );
 }
 
+function PromptBuilderDMGate({ campaignId }: { campaignId: string }) {
+  const { isDM, loading } = useIsDM(campaignId);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <LoadingState label="Verifying permissions..." />
+      </div>
+    );
+  }
+
+  if (!isDM) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-gray-800 rounded-lg p-6 text-center">
+          <p className="text-gray-300 mb-4">
+            The Prompt Builder is available to the Dungeon Master only.
+          </p>
+          <Link
+            href={`/campaigns/${campaignId}`}
+            className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm"
+          >
+            Back to Campaign
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <PromptBuilderContent campaignId={campaignId} />;
+}
+
 export default function PromptBuilderPage() {
   const params = useParams();
   const campaignId = Array.isArray(params.id) ? params.id[0] : params.id;
 
   return (
     <ProtectedRoute>
-      <PromptBuilderContent campaignId={campaignId as string} />
+      <PromptBuilderDMGate campaignId={campaignId as string} />
     </ProtectedRoute>
   );
 }

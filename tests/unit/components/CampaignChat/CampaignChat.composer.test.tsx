@@ -29,6 +29,12 @@ jest.mock('@/lib/hooks/useActiveSessionId', () => ({
   useActiveSessionIdCore: jest.fn(() => ({ activeSessionId: null, setActiveSessionId: jest.fn(), handleStreamEvent: jest.fn() })),
 }))
 
+const mockOpenHelp = jest.fn()
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}))
+
 const mockedLocalStore = LocalStore as jest.Mocked<typeof LocalStore>
 
 describe('CampaignChat — composer', () => {
@@ -115,8 +121,8 @@ describe('CampaignChat — composer', () => {
     })
   })
 
-  // T7h-4: deleting @mention text resets visibility to group
-  it('deleting @mention text resets visibility to group', async () => {
+  // T7h-4: whisper recipient is explicit state — deleting the @mention text no longer resets it (#910)
+  it('deleting @mention text keeps the whisper recipient until the chip is cleared', async () => {
     withMembers()
     const user = await openDock()
     await waitFor(() => expect(sharedTestState.fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/members')))
@@ -125,7 +131,8 @@ describe('CampaignChat — composer', () => {
     fireEvent.mouseDown(screen.getByText('@alice'))
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('direct'))
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), { target: { value: '', selectionStart: 0 } })
-    expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('group')
+    expect(screen.getByRole('combobox', { name: 'Message visibility' })).toHaveValue('direct')
+    expect(screen.getByTestId('whisper-recipient')).toHaveTextContent('@alice')
   })
 
   // ── T8 — Send tests ──────────────────────────────────────────────────
@@ -175,5 +182,48 @@ describe('CampaignChat — composer', () => {
       expect.stringContaining('/messages'),
       expect.objectContaining({ method: 'POST' }),
     )
+  })
+})
+
+describe('CampaignChat — composer visibility HelpTip', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    ;(LocalStore.get as jest.Mock).mockReturnValue(null)
+    sharedTestState.capturedOnEvent = null
+    setupFetchMock()
+  })
+
+  afterEach(() => {
+    restoreFetch()
+  })
+
+  const triggerName = 'Help: Message visibility'
+
+  it('TC-19: opens frontmatter copy and Escape closes the popover without collapsing the dock', async () => {
+    const user = await openDock()
+    await user.click(screen.getByRole('button', { name: triggerName }))
+    expect(await screen.findByText(/Pick Group for everyone/)).toBeInTheDocument()
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByText(/Pick Group for everyone/)).not.toBeInTheDocument())
+    // The dock is still expanded: the composer remains available.
+    expect(screen.getByRole('combobox', { name: 'Message visibility' })).toBeInTheDocument()
+  })
+
+  it('TC-19: Read more opens the drawer at the visibility anchor', async () => {
+    mockOpenHelp.mockClear()
+    const user = await openDock()
+    await user.click(screen.getByRole('button', { name: triggerName }))
+    await user.click(await screen.findByRole('button', { name: 'Read more' }))
+    expect(mockOpenHelp).toHaveBeenCalledWith('shared/campaign-chat-and-dice', 'visibility')
+  })
+
+  it('TC-21: the visibility select stays interactive with the HelpTip present', async () => {
+    const user = await openDock()
+    expect(screen.getByRole('button', { name: triggerName })).toBeInTheDocument()
+    const select = screen.getByRole('combobox', { name: 'Message visibility' })
+    expect(select).toBeEnabled()
+    await user.selectOptions(select, 'dm-only')
+    expect((select as HTMLSelectElement).value).toBe('dm-only')
   })
 })

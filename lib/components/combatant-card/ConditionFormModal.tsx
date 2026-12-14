@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { HelpTip } from '@/lib/components/help/HelpTip';
+import { DM_HELP_TIPS } from '@/lib/components/help/dmTips';
 import type { StatusCondition, StatusConditionCatalogEntry } from '@/lib/types';
 
 const MAX_CONDITION_NAME_LENGTH = 100;
@@ -88,7 +90,10 @@ export function ConditionFormModal({ combatantName, onSubmit, onClose }: Conditi
       data-testid="condition-form-modal"
     >
       <div className="bg-gray-800 border border-gray-700 rounded-lg p-6 max-w-sm mx-auto w-full">
-        <h3 className="text-lg font-semibold mb-4 text-white">Add condition — {combatantName}</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="text-lg font-semibold text-white">Add condition — {combatantName}</h3>
+          <HelpTip {...DM_HELP_TIPS.combatConditions} />
+        </div>
         <div className="space-y-3">
           {showDropdown && (
             <select

@@ -61,15 +61,20 @@ describe("Campaign Global API Integration Tests", () => {
 
   // --- GET /api/campaigns/global ---
 
-  it("returns 200 with array (no auth required)", async () => {
+  it("returns 401 when unauthenticated", async () => {
     const res = await fetch(`${baseUrl}/api/campaigns/global`);
+    expect(res.status).toBe(401);
+  });
+
+  it("returns 200 with array for an authenticated user", async () => {
+    const res = await fetch(`${baseUrl}/api/campaigns/global`, { headers: authedUser() });
     expect(res.status).toBe(200);
     const data = await res.json() as unknown[];
     expect(Array.isArray(data)).toBe(true);
   });
 
   it("returns empty array when no templates exist", async () => {
-    const res = await fetch(`${baseUrl}/api/campaigns/global`);
+    const res = await fetch(`${baseUrl}/api/campaigns/global`, { headers: authedUser() });
     expect(res.status).toBe(200);
     const data = await res.json() as unknown[];
     expect(data).toHaveLength(0);
@@ -168,7 +173,7 @@ describe("Campaign Global API Integration Tests", () => {
     });
     expect(deleteRes.status).toBe(200);
 
-    const getRes = await fetch(`${baseUrl}/api/campaigns/global`);
+    const getRes = await fetch(`${baseUrl}/api/campaigns/global`, { headers: authedUser() });
     const templates = await getRes.json() as TemplateResponse[];
     expect(templates.find((t) => t.id === created.id)).toBeUndefined();
   });

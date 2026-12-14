@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { validatePasswordForClient } from '@/lib/validation/password';
 import { validateUsername } from '@/lib/validation/username';
+import { PasswordRequirements } from '@/lib/components/PasswordRequirements';
 
 export default function RegisterPage() {
   const { register, loading, error, isAuthenticated } = useAuth();
@@ -113,8 +114,12 @@ export default function RegisterPage() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Username (4-20 chars)"
               className="w-full px-4 py-2 bg-gray-700 text-white rounded border border-gray-600 focus:outline-none focus:border-blue-500"
+              aria-describedby="username-rules"
               disabled={loading}
             />
+            <p id="username-rules" className="text-xs text-gray-400 mt-1">
+              4–20 characters: letters, numbers, underscores, and hyphens only.
+            </p>
           </div>
 
           {/* Email Input */}
@@ -173,39 +178,7 @@ export default function RegisterPage() {
           )}
 
           {/* Password Requirements */}
-          <div className="bg-gray-700 rounded p-3 text-xs text-gray-300 space-y-1">
-            <p className="font-semibold text-gray-200 mb-2">Password requirements:</p>
-            <ul className="list-disc list-inside space-y-1">
-              <li
-                data-testid="req-length"
-                data-satisfied={password.length >= 8}
-                className={password.length >= 8 ? 'text-green-400' : 'text-gray-400'}
-              >
-                At least 8 characters
-              </li>
-              <li
-                data-testid="req-lowercase"
-                data-satisfied={/[a-z]/.test(password)}
-                className={/[a-z]/.test(password) ? 'text-green-400' : 'text-gray-400'}
-              >
-                Lowercase letter (a-z)
-              </li>
-              <li
-                data-testid="req-uppercase"
-                data-satisfied={/[A-Z]/.test(password)}
-                className={/[A-Z]/.test(password) ? 'text-green-400' : 'text-gray-400'}
-              >
-                Uppercase letter (A-Z)
-              </li>
-              <li
-                data-testid="req-number"
-                data-satisfied={/[0-9]/.test(password)}
-                className={/[0-9]/.test(password) ? 'text-green-400' : 'text-gray-400'}
-              >
-                Number (0-9)
-              </li>
-            </ul>
-          </div>
+          <PasswordRequirements password={password} />
 
           {/* Confirm Password Input */}
           <div>

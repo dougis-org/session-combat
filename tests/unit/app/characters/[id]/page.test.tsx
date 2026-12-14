@@ -18,7 +18,6 @@ describe('CharacterDetailPage', () => {
   beforeEach(() => {
     (useParams as jest.Mock).mockReturnValue({ id: 'char-1' });
     (useRouter as jest.Mock).mockReturnValue(mockRouter);
-    global.confirm = jest.fn(() => true);
     global.alert = jest.fn();
     
     global.fetch = jest.fn((url) => {
@@ -66,25 +65,44 @@ describe('CharacterDetailPage', () => {
     expect(global.fetch).toHaveBeenCalledWith('/api/characters/char-1');
   });
 
-  it('handles delete character', async () => {
+  async function openDeleteDialog() {
     render(<CharacterDetailPage />);
-    
     await waitFor(() => {
       expect(screen.getByText('Hero')).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: /^delete$/i }));
+  }
 
-    const deleteBtn = screen.getByRole('button', { name: /delete/i });
-    fireEvent.click(deleteBtn);
+  const deleteCalls = () =>
+    (global.fetch as jest.Mock).mock.calls.filter(([, init]) => init?.method === 'DELETE');
 
-    expect(global.confirm).toHaveBeenCalledWith('Are you sure you want to delete this character?');
-    
+  it('T3: confirming the dialog deletes the character once and navigates', async () => {
+    await openDeleteDialog();
+
+    expect(screen.getByText('Delete character?')).toBeInTheDocument();
+    expect(screen.getByText('Are you sure you want to delete this character?')).toBeInTheDocument();
+    expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Keep');
+    expect(deleteCalls()).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith('/api/characters/char-1', expect.objectContaining({
         method: 'DELETE'
       }));
     });
-    
+    expect(deleteCalls()).toHaveLength(1);
     expect(mockRouter.push).toHaveBeenCalledWith('/characters');
+  });
+
+  it('T4: cancelling the dialog sends no DELETE', async () => {
+    await openDeleteDialog();
+
+    fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
+
+    expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
+    expect(deleteCalls()).toHaveLength(0);
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
   it('handles sync character from D&D Beyond', async () => {

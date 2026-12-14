@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('next/link', () => ({
@@ -138,14 +138,32 @@ describe('SessionsPage — session log display', () => {
     expect(screen.queryByText(/Edit Session/)).not.toBeInTheDocument();
   });
 
-  test('clicking delete button triggers delete API', async () => {
-    window.confirm = jest.fn().mockReturnValue(true);
+  test('T12: confirming the delete dialog deletes the clicked session log once', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     await renderWithData([MOCK_LOG]);
     const delBtn = await screen.findByRole('button', { name: 'Delete' });
     await user.click(delBtn);
-    expect(window.confirm).toHaveBeenCalledWith('Delete this session log?');
-    expect(global.fetch).toHaveBeenCalledWith(`/api/campaigns/camp-1/sessions/${MOCK_LOG.id}`, { method: 'DELETE' });
+
+    expect(screen.getByText('Delete session log?')).toBeInTheDocument();
+    expect(screen.getByText('Delete this session log?')).toBeInTheDocument();
+    expect(screen.getByTestId('confirm-dialog-cancel')).toHaveTextContent('Keep');
+    expect(global.fetch).not.toHaveBeenCalledWith(expect.anything(), { method: 'DELETE' });
+
+    await user.click(screen.getByTestId('confirm-dialog-confirm'));
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(`/api/campaigns/camp-1/sessions/${MOCK_LOG.id}`, { method: 'DELETE' }),
+    );
+    expect((global.fetch as jest.Mock).mock.calls.filter(([, init]) => init?.method === 'DELETE')).toHaveLength(1);
+  });
+
+  test('T12b: cancelling the delete dialog sends no DELETE', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    await renderWithData([MOCK_LOG]);
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByTestId('confirm-dialog-cancel'));
+
+    expect(screen.queryByTestId('confirm-dialog-confirm')).not.toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalledWith(expect.anything(), { method: 'DELETE' });
   });
 
   test('shows no-linked-party notice when no party found', async () => {
@@ -211,6 +229,29 @@ describe('SessionsPage — non-DM behavior', () => {
     expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     expect(screen.queryByText('Delete')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /new session/i })).not.toBeInTheDocument();
+  });
+
+  test('T13: empty state shows a player message, not the DM "Add your first session" hint', async () => {
+    await renderWithData([]);
+    expect(await screen.findByText('No sessions logged yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Add your first session above.')).not.toBeInTheDocument();
+    expect(screen.getByText(/your DM hasn.t logged a session yet/i)).toBeInTheDocument();
+  });
+
+  test('T14: DM empty state still shows the "Add your first session" hint', async () => {
+    const { useIsDM } = require('@/lib/hooks/useIsDM');
+    useIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
+    await renderWithData([]);
+    expect(await screen.findByText('Add your first session above.')).toBeInTheDocument();
+  });
+
+  test('empty state shows neither role hint while the role is loading', async () => {
+    const { useIsDM } = require('@/lib/hooks/useIsDM');
+    useIsDM.mockReturnValue({ isDM: false, loading: true, error: null });
+    await renderWithData([]);
+    expect(await screen.findByText('No sessions logged yet.')).toBeInTheDocument();
+    expect(screen.queryByText('Add your first session above.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/your DM hasn.t logged a session yet/i)).not.toBeInTheDocument();
   });
 
   test('does not render controls while loading', async () => {

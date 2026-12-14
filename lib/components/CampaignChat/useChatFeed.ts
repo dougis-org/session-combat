@@ -6,6 +6,10 @@ import { useCampaignStream } from '@/lib/hooks/useCampaignStream'
 import type { CampaignMessage, CampaignRoll, CampaignStreamEvent } from '@/lib/types'
 import { useHistoryPagination } from './useHistoryPagination'
 
+// Tracks optimistic sends so an SSE echo of our own message can replace the
+// matching pending item and tell the composer the send was in fact delivered.
+export type PendingSends = Map<string, { text: string; echoed: boolean }>
+
 export type FeedItem =
   | { kind: 'message'; data: CampaignMessage }
   | { kind: 'roll'; data: CampaignRoll }
@@ -30,6 +34,7 @@ interface UseChatFeedArgs {
 export function useChatFeed({ campaignId, activeSessionId, isExpanded, currentUserId, feedRef, handleSessionStreamEvent }: UseChatFeedArgs) {
   const [feed, setFeed] = useState<FeedItem[]>([])
   const seenIds = useRef<Set<string>>(new Set())
+  const pendingSends = useRef<PendingSends>(new Map())
 
   const [unreadCount, setUnreadCount] = useState(0)
   const lastOpenKey = `campaign-chat-last-open-${campaignId}`
@@ -60,6 +65,14 @@ export function useChatFeed({ campaignId, activeSessionId, isExpanded, currentUs
     })
   }
 
+  function matchPendingEcho(msg: CampaignMessage): string | null {
+    if (!currentUserId || msg.senderId !== currentUserId) return null
+    for (const [pendingId, p] of pendingSends.current) {
+      if (!p.echoed && p.text === msg.text) { p.echoed = true; return pendingId }
+    }
+    return null
+  }
+
   // ── SSE stream ──
   function onStreamEvent(e: CampaignStreamEvent) {
     handleSessionStreamEvent(e)
@@ -67,7 +80,11 @@ export function useChatFeed({ campaignId, activeSessionId, isExpanded, currentUs
       const msg = e.data
       if (seenIds.current.has(msg.id)) return
       seenIds.current.add(msg.id)
-      setFeed(prev => [...prev, { kind: 'message', data: msg }])
+      const echoedPendingId = matchPendingEcho(msg)
+      setFeed(prev => [
+        ...(echoedPendingId ? prev.filter(i => !(i.kind === 'message' && i.data.id === echoedPendingId)) : prev),
+        { kind: 'message', data: msg },
+      ])
       if (!isExpanded && new Date(msg.createdAt) > lastOpenRef.current) {
         setUnreadCount(c => c + 1)
       }
@@ -92,6 +109,7 @@ export function useChatFeed({ campaignId, activeSessionId, isExpanded, currentUs
     requestGenerationRef.current += 1
     setFeed([])
     seenIds.current = new Set()
+    pendingSends.current = new Map()
     setUnreadCount(0)
     const stored = safeGet<string>(lastOpenKey)
     lastOpenRef.current = stored ? new Date(stored) : new Date(0)
@@ -109,7 +127,7 @@ export function useChatFeed({ campaignId, activeSessionId, isExpanded, currentUs
   }
 
   return {
-    feed, setFeed, seenIds,
+    feed, setFeed, seenIds, pendingSends,
     isLoadingHistory, unreadCount, markOpened,
     streamStatus,
   }

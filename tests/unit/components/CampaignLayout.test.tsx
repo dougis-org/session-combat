@@ -65,7 +65,8 @@ describe('CampaignLayout', () => {
     ) as jest.Mock;
   });
 
-  test('TC-3.1: All four tabs render', async () => {
+  test('TC-3.1: All four tabs render for a DM', async () => {
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
     render(
       <CampaignLayout>
         <div>Children content</div>
@@ -109,7 +110,20 @@ describe('CampaignLayout', () => {
     expect(screen.getByRole('link', { name: 'Members' })).not.toHaveClass('bg-blue-600');
   });
 
+  test('T3: Prompts tab is hidden for a player; other tabs remain', async () => {
+    render(
+      <CampaignLayout>
+        <div>Children content</div>
+      </CampaignLayout>
+    );
+
+    await waitFor(() => screen.getByRole('heading'));
+    expect(screen.queryByRole('link', { name: 'Prompts' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Library' })).toBeInTheDocument();
+  });
+
   test('TC-1.3 (was TC-3.4): Prompts tab active on Prompts path', async () => {
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
     mockPathname = '/campaigns/test-id/prompts';
     render(
       <CampaignLayout>

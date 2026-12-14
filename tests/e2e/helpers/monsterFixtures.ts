@@ -40,3 +40,18 @@ export const LEGENDARY_MONSTER = {
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 };
+
+/**
+ * Monster fixture with condition immunities, used by
+ * `combat-condition-immunity.spec.ts`.
+ */
+export const CONDITION_IMMUNE_MONSTER = {
+  ...LEGENDARY_MONSTER,
+  id: "iron-golem-test-id",
+  _id: "iron-golem-test-id",
+  name: "Iron Golem",
+  type: "construct",
+  legendaryActionCount: 0,
+  legendaryActions: [],
+  conditionImmunities: ["poisoned", "charmed"],
+};

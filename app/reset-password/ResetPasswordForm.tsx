@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { AuthCard } from '@/lib/components/AuthCard';
 import { FormError, SubmitButton } from '@/lib/components/ui';
+import { PasswordRequirements } from '@/lib/components/PasswordRequirements';
 import { safeJson } from '@/lib/utils/http';
 
 type Phase =
@@ -110,6 +111,8 @@ export default function ResetPasswordForm({ token }: Props) {
             aria-describedby={phase.tag === 'error' ? 'reset-error' : undefined}
           />
         </div>
+
+        <PasswordRequirements password={password} />
 
         <div>
           <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-300 mb-2">

@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { ProtectedRoute } from '@/lib/components/ProtectedRoute';
 import { CharacterCard } from '@/lib/components/CharacterCard';
 import { CharacterEditor } from '@/lib/components/CharacterEditor';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
+import { EmptyStateGuide } from '@/lib/components/help/EmptyStateGuide';
+import { HelpTip } from '@/lib/components/help/HelpTip';
 import {
   Character,
   CharacterType,
@@ -28,6 +31,7 @@ interface ImportResponseBody {
 }
 
 export function CharactersContent() {
+  const { confirm, dialog } = useConfirmDialog();
   const [characters, setCharacters] = useState<Character[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,8 +113,7 @@ export function CharactersContent() {
     }
   };
 
-  const deleteCharacter = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this character?')) return;
+  const performDelete = async (id: string) => {
     try {
       setError(null);
       setImportWarnings([]);
@@ -121,6 +124,16 @@ export function CharactersContent() {
       setError(err instanceof Error ? err.message : 'Failed to delete character');
     }
   };
+
+  const deleteCharacter = (id: string) =>
+    confirm({
+      title: 'Delete character?',
+      message: 'Are you sure you want to delete this character?',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      variant: 'danger',
+      onConfirm: () => performDelete(id),
+    });
 
   const cancelEdit = () => {
     setIsAdding(false);
@@ -226,6 +239,9 @@ export function CharactersContent() {
           >
             Import from D&D Beyond
           </button>
+          <span className="self-center">
+            <HelpTip topicId="player/characters-and-dndbeyond" anchor="dndbeyond-import" />
+          </span>
         </div>
 
         {isImportPanelOpen && (
@@ -330,9 +346,30 @@ export function CharactersContent() {
             <p className="text-gray-400">Loading characters...</p>
           </div>
         ) : characters.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
-            No characters yet. Create one to get started!
-          </div>
+          <EmptyStateGuide
+            title="No characters yet"
+            body="Build a character by hand, or import a public one from D&D Beyond."
+            cta={
+              <>
+                <button
+                  type="button"
+                  onClick={addCharacter}
+                  className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded"
+                >
+                  Create your first character
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleImportPanel}
+                  disabled={isImporting}
+                  className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 px-4 py-2 rounded"
+                >
+                  Import your first character
+                </button>
+              </>
+            }
+            topicId="player/characters-and-dndbeyond"
+          />
         ) : (
           <div>
             {CHARACTER_TYPE_ORDER.filter(type => typeFilter === 'all' || typeFilter === type).map(type => {
@@ -362,6 +399,7 @@ export function CharactersContent() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

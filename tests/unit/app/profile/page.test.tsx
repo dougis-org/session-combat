@@ -16,6 +16,12 @@ jest.mock('@/lib/components/ProtectedRoute', () => ({
   }
 }));
 
+const mockOpenHelp = jest.fn();
+jest.mock('@/lib/components/help/helpContext', () => ({
+  useHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+  useOptionalHelp: () => ({ openHelp: (...args: unknown[]) => mockOpenHelp(...args) }),
+}));
+
 jest.mock('@/lib/components/NavBar', () => ({
   NavBar: () => <div data-testid="navbar">Mock NavBar</div>
 }));
@@ -48,6 +54,7 @@ type DeepPartialPrefs = {
   dice?: Partial<PreferenceValues['dice']>;
   chat?: Partial<PreferenceValues['chat']>;
   combat?: Partial<PreferenceValues['combat']>;
+  help?: Partial<PreferenceValues['help']>;
 };
 
 /** Seed usePreferences() with defaults + overrides and return the setPreference spy. */
@@ -58,6 +65,7 @@ function mockPreferences(prefOverrides: DeepPartialPrefs = {}): jest.Mock {
       dice: { ...DEFAULT_PREFERENCES.dice, ...prefOverrides.dice },
       chat: { ...DEFAULT_PREFERENCES.chat, ...prefOverrides.chat },
       combat: { ...DEFAULT_PREFERENCES.combat, ...prefOverrides.combat },
+      help: { ...DEFAULT_PREFERENCES.help, ...prefOverrides.help },
     },
     setPreference,
     ready: true,
@@ -312,5 +320,77 @@ describe('ProfilePage', () => {
       render(<ProfilePage />);
       expect(screen.getByLabelText(/Auto-scroll to next combatant/i)).not.toBeChecked();
     });
+  });
+
+  describe('Help & Onboarding', () => {
+    it('renders the section heading', () => {
+      render(<ProfilePage />);
+      expect(screen.getByRole('heading', { name: 'Help & Onboarding' })).toBeInTheDocument();
+    });
+
+    it('T19: unchecking "Show inline help hints" sets help.showInlineHints false', async () => {
+      const user = userEvent.setup();
+      const setPreference = mockPreferences();
+      render(<ProfilePage />);
+      const box = screen.getByLabelText('Show inline help hints');
+      expect(box).toBeChecked();
+      await user.click(box);
+      expect(setPreference).toHaveBeenCalledWith('help.showInlineHints', false);
+    });
+
+    it('reflects a stored false value as unchecked', () => {
+      mockPreferences({ help: { showInlineHints: false } });
+      render(<ProfilePage />);
+      expect(screen.getByLabelText('Show inline help hints')).not.toBeChecked();
+    });
+
+    it('T20: "Reset dismissed tips" clears the list and announces it', async () => {
+      const user = userEvent.setup();
+      const setPreference = mockPreferences({ help: { dismissedTips: ['a', 'b'] } });
+      render(<ProfilePage />);
+      await user.click(screen.getByRole('button', { name: 'Reset dismissed tips' }));
+      expect(setPreference).toHaveBeenCalledWith('help.dismissedTips', []);
+      expect(screen.getByRole('status')).toHaveTextContent('Dismissed tips reset');
+    });
+
+    it('T21: "Reset dismissed tips" is disabled when nothing is dismissed', () => {
+      mockPreferences({ help: { dismissedTips: [] } });
+      render(<ProfilePage />);
+      expect(screen.getByRole('button', { name: 'Reset dismissed tips' })).toBeDisabled();
+    });
+  });
+});
+
+describe('ProfilePage help', () => {
+  beforeEach(() => {
+    mockAuth({});
+    mockPreferences();
+    mockOpenHelp.mockClear();
+  });
+
+  it('TC-20: each settings section has a description and a HelpTip for account-and-preferences', async () => {
+    const user = userEvent.setup();
+    render(<ProfilePage />);
+    for (const heading of ['Dice Settings', 'Chat Settings', 'Combat Settings', 'Help & Onboarding']) {
+      expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/how your dice look/i)).toBeInTheDocument();
+    expect(screen.getByText(/session chat dock/i)).toBeInTheDocument();
+    expect(screen.getByText(/combat tracker/i)).toBeInTheDocument();
+    expect(screen.getByText(/bring back tips and checklists/i)).toBeInTheDocument();
+
+    const tips = screen.getAllByRole('button', { name: 'Help: Profile settings' });
+    expect(tips).toHaveLength(4);
+    await user.click(tips[0]);
+    expect(await screen.findByText(/Open Profile from the user menu/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Read more' }));
+    expect(mockOpenHelp).toHaveBeenCalledWith('shared/account-and-preferences', 'profile-settings');
+  });
+
+  it('omits the HelpTips but keeps descriptions when inline hints are off', () => {
+    mockPreferences({ help: { showInlineHints: false } });
+    render(<ProfilePage />);
+    expect(screen.queryByRole('button', { name: 'Help: Profile settings' })).not.toBeInTheDocument();
+    expect(screen.getByText(/how your dice look/i)).toBeInTheDocument();
   });
 });

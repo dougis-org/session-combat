@@ -245,4 +245,15 @@ describe("POST /api/campaigns/global/[id]/copy — chapter guide section split",
     expect((await POST(makeRouteRequest(BASE_URL, "POST"), { params: PARAMS })).status).toBe(500);
     expect(mockedCampaignRepo.deleteCampaign).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["201 chars", "a".repeat(201)],
+    ["empty", ""],
+    ["whitespace-only", "   "],
+  ])("returns 400 for %s template id without loading", async (_l, id) => {
+    const res = await POST(makeRouteRequest(BASE_URL, "POST"), { params: Promise.resolve({ id }) });
+    expect(res.status).toBe(400);
+    expect(mockedStorage.loadGlobalCampaignTemplateById).not.toHaveBeenCalled();
+  });
+
 });

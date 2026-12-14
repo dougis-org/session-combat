@@ -256,3 +256,27 @@ describe("GET /api/campaigns/[id]/characters", () => {
     expect(body[0]).not.toHaveProperty("character");
   });
 });
+
+describe("campaign id validation", () => {
+  const INVALID_IDS: Array<[string, string]> = [
+    ["empty", ""],
+    ["201 chars", "a".repeat(201)],
+    ["whitespace-only", "   "],
+  ];
+
+  it.each(INVALID_IDS)("POST returns 400 for %s campaign id without touching storage", async (_l, id) => {
+    const response = await POST(makePostRequest({ characterId: CHARACTER_ID }), {
+      params: Promise.resolve({ id }),
+    });
+    expect(response.status).toBe(400);
+    expect(mockedStorage.getMember).not.toHaveBeenCalled();
+    expect(mockedStorage.addShare).not.toHaveBeenCalled();
+  });
+
+  it.each(INVALID_IDS)("GET returns 400 for %s campaign id without touching storage", async (_l, id) => {
+    const response = await GET(makeGetRequest(), { params: Promise.resolve({ id }) });
+    expect(response.status).toBe(400);
+    expect(mockedStorage.getMember).not.toHaveBeenCalled();
+    expect(mockedStorage.listSharesForCampaign).not.toHaveBeenCalled();
+  });
+});

@@ -43,7 +43,7 @@ function CampaignLayoutShell({
   const tabs = [
     { label: 'Members', href: `/campaigns/${id}` },
     { label: 'Sessions', href: `/campaigns/${id}/sessions` },
-    { label: 'Prompts', href: `/campaigns/${id}/prompts` },
+    ...(isDM ? [{ label: 'Prompts', href: `/campaigns/${id}/prompts` }] : []),
     { label: 'Library', href: `/campaigns/${id}/library` },
     { label: 'Encounters', href: `/campaigns/${id}/encounters` },
     { label: 'Combat', href: `/campaigns/${id}/combat` },

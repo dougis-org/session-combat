@@ -21,7 +21,7 @@ function roleBadgeLabel(memberStatus: Props['memberStatus']): string {
 
 /**
  * Lighter, non-DM campaign card for a caller with a `player` membership.
- * Active players get a link to the Session Log; invited players get inline
+ * Active players get links to Members (character assignment) and the Session Log; invited players get inline
  * Accept/Decline instead of any navigation, since the detail page 404s for
  * non-active members (assertCampaignAccess). `onAccept`/`onDecline` are
  * required whenever `memberStatus` is `"invited"` so a caller can't render
@@ -57,12 +57,20 @@ export function PlayerCampaignCard(props: Props) {
             </button>
           </>
         ) : (
-          <Link
-            href={`/campaigns/${campaign.id}/sessions`}
-            className="bg-purple-600 hover:bg-purple-700 px-3 py-1 rounded text-sm"
-          >
-            Session Log
-          </Link>
+          <>
+            <Link
+              href={`/campaigns/${campaign.id}`}
+              className="bg-teal-600 hover:bg-teal-700 px-3 py-1 rounded text-sm"
+            >
+              Members
+            </Link>
+            <Link
+              href={`/campaigns/${campaign.id}/sessions`}
+              className="bg-purple-600 hover:bg-purple-700 px-3 py-1 rounded text-sm"
+            >
+              Session Log
+            </Link>
+          </>
         )}
       </div>
     </div>
