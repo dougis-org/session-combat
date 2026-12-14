@@ -99,4 +99,8 @@ regression-test-output.txt
 content/adventures/*
 !content/adventures/README.md
 !content/adventures/example-adventure/
+
+# Owner-supplied local battlemaps (e.g. purchased DMs Guild map packs): never commit.
+public/maps/local/*
+!public/maps/local/README.md
 !content/adventures/example-adventure/**

@@ -49,9 +49,24 @@ describe("campaignGuide validation", () => {
     ["non-array chapters", validateGuideChapters, null, /chapters must be an array/i],
     ["missing chapterId", validateGuideChapters, [{ chapterId: "", sections: [] }], /chapterId/i],
     ["invalid nested section", validateGuideChapters, [{ chapterId: "ch-1", sections: [{ id: "s1", kind: "bad", text: "hi" }] }], /invalid section kind/i],
+    ["javascript imageUrl", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "javascript:alert(1)" }], /imageUrl/i],
+    ["data URI imageUrl", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "data:image/png;base64,AAA" }], /imageUrl/i],
+    ["http imageUrl", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "http://example.com/map.png" }], /imageUrl/i],
+    ["protocol-relative imageUrl", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "//evil.example/map.png" }], /imageUrl/i],
+    ["path traversal imageUrl", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "/maps/../etc/passwd" }], /imageUrl/i],
+    ["imageUrl > 500 chars", validateChapterSections, [{ id: "s1", kind: "dm-notes", text: "map", imageUrl: "/" + "a".repeat(500) }], /imageUrl.*500/i],
   ])("T1.6: rejects %s", (_label, validator, input, expectedError) => {
     const run = validator.bind(null, input);
     expect(run).toThrow(CampaignGuideValidationError);
     expect(run).toThrow(expectedError);
+  });
+
+  it("accepts valid relative and https imageUrl values", () => {
+    expect(
+      validateChapterSections.bind(null, [
+        { id: "s1", kind: "dm-notes", title: "Map", text: "Area map", imageUrl: "/maps/local/veor/ch01.webp" },
+        { id: "s2", kind: "handout", title: "Remote", text: "Remote map", imageUrl: "https://example.com/map.png" },
+      ]),
+    ).not.toThrow();
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Campaign, CampaignGuideChapter } from '@/lib/types';
+import type { Campaign, CampaignGuideChapter, ChapterSection } from '@/lib/types';
 import { useIsDM } from '@/lib/hooks/useIsDM';
 import { GuideSectionBlock, isPushableSection } from './GuideSectionBlock';
 
@@ -25,7 +25,10 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const [selectedChapterId, setSelectedChapterId] = useState('');
   const [updatingCurrent, setUpdatingCurrent] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [uploadingMap, setUploadingMap] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const mapInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!campaignId || dmLoading) return;
@@ -115,12 +118,75 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
   const currentIndex = chapters.findIndex((ch) => ch.id === selectedChapterId);
   const selectedChapter = chapters[currentIndex];
   const sections = guideMap.get(selectedChapter.id) ?? [];
-  const firstPushableIndex = sections.findIndex(isPushableSection);
+  const imageMapSections = sections.filter((s) => Boolean(s.imageUrl));
+  const textSections = sections.filter((s) => !s.imageUrl);
+  const firstPushableIndex = textSections.findIndex(isPushableSection);
   const isCurrentChapter = campaign!.currentChapterId === selectedChapter.id;
 
   function selectChapter(chapterId: string) {
     setUpdateError(null);
+    setUploadError(null);
     setSelectedChapterId(chapterId);
+  }
+
+  async function handleMapUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingMap(true);
+    setUploadError(null);
+    try {
+      const encodedId = encodeURIComponent(campaignId);
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const uploadRes = await fetch(`/api/campaigns/${encodedId}/attachments`, { // nosemgrep
+        method: 'POST',
+        body: formData,
+      });
+      const uploadBody = (await uploadRes.json().catch(() => ({}))) as {
+        attachmentId?: string;
+        error?: string;
+      };
+      if (!uploadRes.ok || !uploadBody.attachmentId) {
+        setUploadError(uploadBody.error ?? 'Failed to upload map image.');
+        return;
+      }
+
+      const attachmentId = uploadBody.attachmentId;
+      const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      const updatedSections: ChapterSection[] = [
+        ...sections,
+        {
+          id: `uploaded-map-${attachmentId}`,
+          kind: 'dm-notes',
+          title: `Map: ${baseName || 'Uploaded Map'}`,
+          text: `Uploaded battlemap (${file.name}). Click the map to open full size or push to players.`,
+          imageUrl: `/api/campaigns/${encodedId}/attachments/${encodeURIComponent(attachmentId)}`,
+        },
+      ];
+
+      const saveRes = await fetch(
+        `/api/campaigns/${encodedId}/guide/${encodeURIComponent(selectedChapter.id)}`, // nosemgrep
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sections: updatedSections }),
+        },
+      );
+      if (!saveRes.ok) {
+        const errBody = (await saveRes.json().catch(() => ({}))) as { error?: string };
+        setUploadError(errBody.error ?? 'Failed to save map to chapter guide.');
+        return;
+      }
+
+      setGuideMap((prev) => new Map(prev).set(selectedChapter.id, updatedSections));
+    } catch {
+      setUploadError('Failed to upload map image.');
+    } finally {
+      setUploadingMap(false);
+    }
   }
 
   async function handleMakeCurrentChapter() {
@@ -216,13 +282,61 @@ export function ChapterGuide({ campaignId }: ChapterGuideProps) {
         )}
       </header>
 
-      {sections.length === 0 ? (
+      <section
+        aria-label="Chapter Maps"
+        data-testid="chapter-maps-panel"
+        className="bg-gray-800/50 border border-gray-700 rounded-lg p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-200">
+              Chapter Maps ({imageMapSections.length})
+            </h3>
+          </div>
+          <div>
+            <input
+              ref={mapInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={handleMapUpload}
+              className="hidden"
+              aria-label="Upload chapter map"
+            />
+            <button
+              type="button"
+              onClick={() => mapInputRef.current?.click()}
+              disabled={uploadingMap}
+              className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
+            >
+              {uploadingMap ? 'Uploading…' : '+ Upload map'}
+            </button>
+          </div>
+        </div>
+        {uploadError && <p className="text-xs text-red-400" role="alert">{uploadError}</p>}
+        {imageMapSections.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {imageMapSections.map((section) => (
+              <GuideSectionBlock
+                key={`${selectedChapter.id}-${section.id}`}
+                campaignId={campaignId}
+                section={section}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-gray-400">
+            No image maps attached to this chapter yet. Upload a map image or attach local maps via <code className="text-gray-300">npm run attach:maps</code>.
+          </p>
+        )}
+      </section>
+
+      {imageMapSections.length === 0 && textSections.length === 0 ? (
         <div className="bg-gray-800/40 border border-gray-700 rounded-lg p-6 text-center text-gray-400 text-sm">
           No guide content is available for this chapter.
         </div>
       ) : (
         <div className="space-y-4">
-          {sections.map((section, index) => (
+          {textSections.map((section, index) => (
             <GuideSectionBlock
               key={`${selectedChapter.id}-${section.id}`}
               campaignId={campaignId}

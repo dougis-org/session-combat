@@ -52,9 +52,37 @@ const BUTTON_LABELS: Record<PushState, string> = {
 
 const DISABLED_STATES: ReadonlySet<PushState> = new Set(['sending', 'sent-cooldown']);
 
-/** True for section kinds that show a "Push to players" button. */
+const ATTACHMENT_URL_RE = /\/api\/campaigns\/[^/]+\/attachments\/([^/?#]+)/;
+
+const isAsciiMapSection = (section: ChapterSection): boolean =>
+  section.id.endsWith('-map') || /\+---|[┌┐└┘│─]/.test(section.text);
+
+/** True for section kinds that show a "Push to players" button (including map images). */
 export function isPushableSection(section: ChapterSection): boolean {
-  return KIND_STYLES[section.kind].pushable;
+  return KIND_STYLES[section.kind].pushable || Boolean(section.imageUrl);
+}
+
+async function resolveMapAttachmentId(
+  campaignId: string,
+  imageUrl: string,
+): Promise<string | null> {
+  const existing = ATTACHMENT_URL_RE.exec(imageUrl);
+  if (existing) return existing[1];
+
+  const imgRes = await fetch(imageUrl); // nosemgrep
+  if (!imgRes.ok) return null;
+  const blob = await imgRes.blob();
+  const filename = decodeURIComponent(imageUrl.split('/').pop() || 'map.jpg');
+  const formData = new FormData();
+  formData.append('file', new File([blob], filename, { type: blob.type || 'image/jpeg' }));
+
+  const uploadRes = await fetch(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/attachments`, // nosemgrep
+    { method: 'POST', body: formData },
+  );
+  if (!uploadRes.ok) return null;
+  const data = (await uploadRes.json()) as { attachmentId?: string };
+  return data.attachmentId ?? null;
 }
 
 export function GuideSectionBlock({
@@ -65,6 +93,7 @@ export function GuideSectionBlock({
 }: GuideSectionBlockProps) {
   const [pushState, setPushState] = useState<PushState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isMountedRef = useRef(true);
 
@@ -77,21 +106,38 @@ export function GuideSectionBlock({
   }, []);
 
   const style = KIND_STYLES[section.kind];
+  const canPush = style.pushable || Boolean(section.imageUrl);
+  const renderMonospace = isAsciiMapSection(section);
 
   async function handlePush() {
     setPushState('sending');
     setErrorMessage(null);
-    const result = await postSceneMessage(campaignId, null, section.text).catch(() => ({
-      error: 'Failed to post scene. Please try again.',
-    }));
-    if (!isMountedRef.current) return;
-    if ('error' in result) {
-      setErrorMessage(result.error);
+    try {
+      let attachmentId: string | null = null;
+      if (section.imageUrl) {
+        attachmentId = await resolveMapAttachmentId(campaignId, section.imageUrl);
+        if (!attachmentId) {
+          if (!isMountedRef.current) return;
+          setErrorMessage('Failed to attach map image. Please try again.');
+          setPushState('error');
+          return;
+        }
+      }
+      const caption = section.imageUrl ? (section.title || section.text) : section.text;
+      const result = await postSceneMessage(campaignId, attachmentId, caption);
+      if (!isMountedRef.current) return;
+      if ('error' in result) {
+        setErrorMessage(result.error);
+        setPushState('error');
+        return;
+      }
+      setPushState('sent-cooldown');
+      cooldownTimerRef.current = setTimeout(setPushState, resendCooldownMs, 'sent-ready');
+    } catch {
+      if (!isMountedRef.current) return;
+      setErrorMessage('Failed to post scene. Please try again.');
       setPushState('error');
-      return;
     }
-    setPushState('sent-cooldown');
-    cooldownTimerRef.current = setTimeout(setPushState, resendCooldownMs, 'sent-ready');
   }
 
   return (
@@ -103,11 +149,11 @@ export function GuideSectionBlock({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <span className={`text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded ${style.badge}`}>
-            {style.label}
+            {section.imageUrl ? 'Map' : style.label}
           </span>
           {section.title && <h3 className="text-base font-semibold text-white">{section.title}</h3>}
         </div>
-        {style.pushable && (
+        {canPush && (
           <div className="flex items-center gap-2">
             {showPushHelpTip && <HelpTip {...DM_HELP_TIPS.guidePushToPlayers} />}
             <button
@@ -122,7 +168,41 @@ export function GuideSectionBlock({
         )}
       </div>
 
-      <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap">{section.text}</p>
+      {renderMonospace ? (
+        <pre
+          data-testid="guide-ascii-map"
+          className="font-mono text-xs leading-snug text-emerald-200 bg-gray-950/90 border border-gray-700 rounded p-3 overflow-x-auto whitespace-pre"
+        >
+          {section.text}
+        </pre>
+      ) : (
+        <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap">{section.text}</p>
+      )}
+      {section.imageUrl && (
+        <div className="pt-2" data-testid="guide-section-image">
+          {imageFailed ? (
+            <p className="text-xs text-gray-400 italic">
+              Map image unavailable: {section.imageUrl}
+            </p>
+          ) : (
+            <a
+              href={section.imageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block overflow-hidden rounded border border-gray-700 bg-gray-900/60 hover:border-gray-500 transition-colors"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={section.imageUrl}
+                alt={section.title || 'Chapter map'}
+                loading="lazy"
+                onError={() => setImageFailed(true)}
+                className="w-full max-h-[28rem] object-contain"
+              />
+            </a>
+          )}
+        </div>
+      )}
       {errorMessage && <p className="text-xs text-red-400" role="alert">{errorMessage}</p>}
     </section>
   );

@@ -55,6 +55,36 @@ export async function saveCampaignGuide(guide: CampaignGuide): Promise<void> {
   );
 }
 
+/**
+ * Insert the guide only if no document exists for guide.campaignId.
+ * Returns true if inserted, false if one already existed (E11000).
+ * Timestamps are owned by the repo: any caller-supplied createdAt/updatedAt
+ * are ignored and both are stamped with a single server-side `now`.
+ */
+export async function createCampaignGuideIfAbsent(
+  guide: Omit<CampaignGuide, "createdAt" | "updatedAt">,
+): Promise<boolean> {
+  validateGuideChapters(guide.chapters);
+  return runStorageOp(
+    { name: "createCampaignGuideIfAbsent", collection: "campaignGuides" },
+    async () => {
+      const db = await getDatabase();
+      const raw = guide as CampaignGuide;
+      const { _id, createdAt: _createdAt, updatedAt: _updatedAt, ...guideData } = raw;
+      const now = new Date();
+      try {
+        await db
+          .collection<CampaignGuide>("campaignGuides")
+          .insertOne({ ...guideData, createdAt: now, updatedAt: now });
+        return true;
+      } catch (error) {
+        if (isDuplicateKeyError(error)) return false;
+        throw error;
+      }
+    },
+  );
+}
+
 /** Removes one chapter's entry; never creates a guide document. */
 export async function clearGuideChapter(
   campaignId: string,
