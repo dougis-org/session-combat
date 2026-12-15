@@ -173,26 +173,42 @@ export function CampaignsContent() {
     setIsAdding(true);
   };
 
-  const saveCampaign = async (campaign: Campaign) => {
-    try {
-      setError(null);
-      const url = isAdding ? '/api/campaigns' : `/api/campaigns/${campaign.id}`;
-      const method = isAdding ? 'POST' : 'PATCH';
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(campaign),
-      });
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to save campaign');
-      }
-      await loadAll();
-      setIsAdding(false);
-      setEditingCampaign(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save campaign');
+  const sendCampaignRequest = async (operation: 'create' | 'update', campaign: Campaign): Promise<Campaign> => {
+    setError(null);
+    const url =
+      operation === 'create'
+        ? '/api/campaigns'
+        : `/api/campaigns/${encodeURIComponent(campaign.id)}`;
+    const method = operation === 'create' ? 'POST' : 'PATCH';
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(campaign),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to save campaign');
     }
+    return response.json();
+  };
+
+  const saveCampaign = async (campaign: Campaign) => {
+    if (isAdding) {
+      try {
+        await sendCampaignRequest('create', campaign);
+        await loadAll();
+        setIsAdding(false);
+        setEditingCampaign(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to save campaign');
+      }
+      return;
+    }
+
+    const updated = await sendCampaignRequest('update', campaign);
+    setCampaigns((prev) =>
+      prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)),
+    );
   };
 
   const performDelete = async (id: string) => {

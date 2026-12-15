@@ -150,8 +150,6 @@ The system SHALL present a notes textarea in the campaign create/edit form.
 - **When** the DM views the notes textarea
 - **Then** the textarea has `maxLength={10000}` and a character counter is visible
 
-## Non-Functional Requirements
-
 ### Requirement: Security — notes stored as plain string
 
 #### Scenario: Notes stored as plain string — no XSS vector

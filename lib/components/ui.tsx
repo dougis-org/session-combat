@@ -147,6 +147,7 @@ export function TextInputField({
   label,
   value,
   onChange,
+  onBlur,
   disabled,
   placeholder,
 }: {
@@ -154,6 +155,7 @@ export function TextInputField({
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   disabled?: boolean;
   placeholder?: string;
 }) {
@@ -166,6 +168,7 @@ export function TextInputField({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
         className={textInputClass()}
         disabled={disabled}
         placeholder={placeholder}
