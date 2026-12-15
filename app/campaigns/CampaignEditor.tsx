@@ -213,22 +213,19 @@ export function CampaignEditor({
     chapters,
     currentChapterId,
   });
+  const editSeqRef = useRef(0);
+  const queuedOrInFlightSeqRef = useRef(0);
   const dirtyRef = useRef(false);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingSnapshotRef = useRef<Campaign | null>(null);
+  const pendingSaveRef = useRef<{ snapshot: Campaign; seq: number } | null>(null);
   const inFlightPromiseRef = useRef<Promise<boolean> | null>(null);
   const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
-    };
-  }, []);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const campaignRef = useRef(campaign);
+  campaignRef.current = campaign;
+  const isNewRef = useRef(isNew);
+  isNewRef.current = isNew;
 
   const clearDebounce = () => {
     if (debounceTimerRef.current) {
@@ -237,9 +234,13 @@ export function CampaignEditor({
     }
   };
 
-  const enqueueSave = (snapshot: Campaign): Promise<boolean> => {
-    pendingSnapshotRef.current = snapshot;
-    dirtyRef.current = false;
+  const enqueueSave = (snapshot: Campaign, seq: number): Promise<boolean> => {
+    if (inFlightPromiseRef.current && queuedOrInFlightSeqRef.current >= seq) {
+      return inFlightPromiseRef.current;
+    }
+
+    queuedOrInFlightSeqRef.current = seq;
+    pendingSaveRef.current = { snapshot, seq };
 
     if (inFlightPromiseRef.current) {
       return inFlightPromiseRef.current;
@@ -247,30 +248,35 @@ export function CampaignEditor({
 
     const drain = async (): Promise<boolean> => {
       let ok = true;
-      while (pendingSnapshotRef.current) {
-        const next = pendingSnapshotRef.current;
-        pendingSnapshotRef.current = null;
+      while (pendingSaveRef.current) {
+        const next = pendingSaveRef.current;
+        pendingSaveRef.current = null;
         if (mountedRef.current) {
           setSaveState('saving');
           setSaveError(null);
         }
         try {
-          await onSave(next);
+          await onSaveRef.current(next.snapshot);
           ok = true;
+          if (next.seq === editSeqRef.current) {
+            dirtyRef.current = false;
+            if (mountedRef.current && !pendingSaveRef.current) {
+              setSaveState('saved');
+              setSaveError(null);
+            }
+          }
         } catch (err) {
           ok = false;
           dirtyRef.current = true;
-          if (mountedRef.current) {
-            setSaveState('error');
-            setSaveError(err instanceof Error ? err.message : 'Failed to save');
-          }
-          if (!pendingSnapshotRef.current) {
+          if (!pendingSaveRef.current) {
+            queuedOrInFlightSeqRef.current = 0;
+            if (mountedRef.current) {
+              setSaveState('error');
+              setSaveError(err instanceof Error ? err.message : 'Failed to save');
+            }
             break;
           }
         }
-      }
-      if (ok && !dirtyRef.current && mountedRef.current) {
-        setSaveState('saved');
       }
       inFlightPromiseRef.current = null;
       return ok;
@@ -281,20 +287,39 @@ export function CampaignEditor({
     return promise;
   };
 
-  const triggerAutoSave = (fields: EditorFields): Promise<boolean> => {
+  const enqueueSaveRef = useRef(enqueueSave);
+  enqueueSaveRef.current = enqueueSave;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const hadPendingDebounce = debounceTimerRef.current !== null;
+      clearDebounce();
+      if (!isNewRef.current && (dirtyRef.current || hadPendingDebounce)) {
+        const snapshot = buildCampaignSnapshot(campaignRef.current, latestFieldsRef.current);
+        if (snapshot) {
+          void enqueueSaveRef.current(snapshot, editSeqRef.current);
+        }
+      }
+    };
+  }, []);
+
+  const triggerAutoSave = (fields: EditorFields, seq = editSeqRef.current): Promise<boolean> => {
     const snapshot = buildCampaignSnapshot(campaign, fields);
     if (!snapshot) {
       setValidationError(NAME_REQUIRED_ERROR);
       return Promise.resolve(false);
     }
     setValidationError(null);
-    return enqueueSave(snapshot);
+    return enqueueSave(snapshot, seq);
   };
 
   const scheduleTextSave = (nextFields: EditorFields) => {
     latestFieldsRef.current = nextFields;
     if (isNew) return;
 
+    editSeqRef.current += 1;
     dirtyRef.current = true;
     clearDebounce();
 
@@ -304,41 +329,48 @@ export function CampaignEditor({
     }
     setValidationError(null);
 
+    const seq = editSeqRef.current;
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null;
-      void triggerAutoSave(latestFieldsRef.current);
+      void triggerAutoSave(latestFieldsRef.current, seq);
     }, AUTOSAVE_DEBOUNCE_MS);
   };
 
   const saveDiscreteChange = (nextFields: EditorFields) => {
     latestFieldsRef.current = nextFields;
     if (isNew) return;
+    editSeqRef.current += 1;
+    dirtyRef.current = true;
     clearDebounce();
-    void triggerAutoSave(nextFields);
+    void triggerAutoSave(nextFields, editSeqRef.current);
   };
 
   const flushPendingTextSave = () => {
     if (isNew) return;
     if (!dirtyRef.current && !debounceTimerRef.current) return;
     clearDebounce();
-    void triggerAutoSave(latestFieldsRef.current);
+    void triggerAutoSave(latestFieldsRef.current, editSeqRef.current);
   };
 
   const handleDone = async () => {
-    clearDebounce();
-    const fields = latestFieldsRef.current;
-    if (!fields.name.trim()) {
-      setValidationError(NAME_REQUIRED_ERROR);
-      return;
-    }
-    setValidationError(null);
+    while (true) {
+      clearDebounce();
+      const fields = latestFieldsRef.current;
+      if (!fields.name.trim()) {
+        setValidationError(NAME_REQUIRED_ERROR);
+        return;
+      }
+      setValidationError(null);
 
-    if (dirtyRef.current) {
-      const ok = await triggerAutoSave(fields);
-      if (!ok) return;
-    } else if (inFlightPromiseRef.current) {
-      const ok = await inFlightPromiseRef.current;
-      if (!ok) return;
+      if (dirtyRef.current && (!inFlightPromiseRef.current || queuedOrInFlightSeqRef.current < editSeqRef.current)) {
+        const ok = await triggerAutoSave(fields, editSeqRef.current);
+        if (!ok) return;
+      } else if (inFlightPromiseRef.current) {
+        const ok = await inFlightPromiseRef.current;
+        if (!ok) return;
+      } else {
+        break;
+      }
     }
 
     onCancel();

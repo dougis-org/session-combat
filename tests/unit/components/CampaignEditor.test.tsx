@@ -803,5 +803,115 @@ describe('CampaignEditor', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Saved');
       });
     });
+
+    it('flushes pending debounced text edits on unmount instead of discarding them', async () => {
+      jest.useFakeTimers();
+      try {
+        const onSave = jest.fn();
+        const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+        const { unmount } = render(
+          <CampaignEditor
+            campaign={BASE_CAMPAIGN}
+            onSave={onSave}
+            onCancel={jest.fn()}
+            isNew={false}
+          />,
+        );
+
+        await user.type(screen.getByTestId('notes-textarea'), 'Unsaved note');
+        expect(onSave).not.toHaveBeenCalled();
+
+        unmount();
+
+        expect(onSave).toHaveBeenCalledTimes(1);
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ notes: 'Unsaved note' }));
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('Done flushes edits made while an earlier save is still in flight before closing', async () => {
+      jest.useFakeTimers();
+      try {
+        let resolveFirst!: () => void;
+        let resolveSecond!: () => void;
+        const onSave = jest
+          .fn()
+          .mockImplementationOnce(() => new Promise<void>((r) => { resolveFirst = r; }))
+          .mockImplementationOnce(() => new Promise<void>((r) => { resolveSecond = r; }));
+        const onCancel = jest.fn();
+        const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+        render(
+          <CampaignEditor
+            campaign={BASE_CAMPAIGN}
+            onSave={onSave}
+            onCancel={onCancel}
+            isNew={false}
+          />,
+        );
+
+        const notesArea = screen.getByTestId('notes-textarea');
+        await user.type(notesArea, 'First');
+        await user.click(screen.getByRole('button', { name: 'Done' }));
+        expect(onSave).toHaveBeenCalledTimes(1);
+        expect(onCancel).not.toHaveBeenCalled();
+
+        // User makes another edit while Done's first flush is still in flight
+        await user.type(notesArea, ' Second');
+
+        await act(async () => {
+          resolveFirst();
+        });
+
+        await waitFor(() => {
+          expect(onSave).toHaveBeenCalledTimes(2);
+          expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ notes: 'First Second' }));
+        });
+        expect(onCancel).not.toHaveBeenCalled();
+
+        await act(async () => {
+          resolveSecond();
+        });
+
+        await waitFor(() => {
+          expect(onCancel).toHaveBeenCalledTimes(1);
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('a queued follow-up save that succeeds after a failed request clears error state and marks Saved', async () => {
+      let rejectFirst!: (err: Error) => void;
+      let resolveSecond!: () => void;
+      const onSave = jest
+        .fn()
+        .mockImplementationOnce(() => new Promise<void>((_, reject) => { rejectFirst = reject; }))
+        .mockImplementationOnce(() => new Promise<void>((resolve) => { resolveSecond = resolve; }));
+
+      const { user } = renderEditor({ isNew: false, onSave });
+
+      await user.click(screen.getByTestId('status-option-active'));
+      await user.click(screen.getByTestId('status-option-completed'));
+
+      await act(async () => {
+        rejectFirst(new Error('Transient failure'));
+      });
+
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledTimes(2);
+        expect(onSave).toHaveBeenNthCalledWith(2, expect.objectContaining({ status: 'completed' }));
+      });
+
+      await act(async () => {
+        resolveSecond();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('status')).toHaveTextContent('Saved');
+        expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+      });
+    });
   });
 });

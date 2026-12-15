@@ -173,8 +173,13 @@ export function CampaignsContent() {
     setIsAdding(true);
   };
 
-  const sendCampaignRequest = async (url: string, method: 'POST' | 'PATCH', campaign: Campaign): Promise<Campaign> => {
+  const sendCampaignRequest = async (operation: 'create' | 'update', campaign: Campaign): Promise<Campaign> => {
     setError(null);
+    const url =
+      operation === 'create'
+        ? '/api/campaigns'
+        : `/api/campaigns/${encodeURIComponent(campaign.id)}`;
+    const method = operation === 'create' ? 'POST' : 'PATCH';
     const response = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
@@ -190,7 +195,7 @@ export function CampaignsContent() {
   const saveCampaign = async (campaign: Campaign) => {
     if (isAdding) {
       try {
-        await sendCampaignRequest('/api/campaigns', 'POST', campaign);
+        await sendCampaignRequest('create', campaign);
         await loadAll();
         setIsAdding(false);
         setEditingCampaign(null);
@@ -200,7 +205,7 @@ export function CampaignsContent() {
       return;
     }
 
-    const updated = await sendCampaignRequest(`/api/campaigns/${campaign.id}`, 'PATCH', campaign);
+    const updated = await sendCampaignRequest('update', campaign);
     setCampaigns((prev) =>
       prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)),
     );
