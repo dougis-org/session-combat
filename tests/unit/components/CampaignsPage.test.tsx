@@ -479,7 +479,8 @@ describe('Campaign Catalog UI', () => {
       renderPage();
       await screen.findByText('My Campaign');
       await user.click(screen.getByRole('button', { name: 'Edit' }));
-      expect(await screen.findByRole('button', { name: /save/i })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 2, name: 'Edit Campaign' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     });
 
     const deleteCalls = () =>
@@ -642,5 +643,116 @@ describe('Onboarding checklists on /campaigns', () => {
     await expand(region);
     expect(within(stepBadge(region, 'Accept Invite')).getByText('To do')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: DM_TITLE })).not.toBeInTheDocument();
+  });
+});
+
+describe('CampaignEditor auto-save integration on /campaigns', () => {
+  let user: ReturnType<typeof userEvent.setup>;
+  beforeEach(() => {
+    user = userEvent.setup();
+  });
+
+  it('T4.1: clicking Active in Edit mode PATCHes campaign, keeps editor open, and moves card into Active Campaigns without re-fetching GET /api/campaigns', async () => {
+    const updatedCampaign = { ...MOCK_CAMPAIGN, status: 'active' as const };
+    global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input.toString();
+      if (url === '/api/campaigns' && (!init?.method || init.method === 'GET')) {
+        return jsonResponse([MOCK_CAMPAIGN]);
+      }
+      if (url === '/api/campaigns/global') return jsonResponse([]);
+      if (url === '/api/parties') return jsonResponse([]);
+      if (url === '/api/characters') return jsonResponse([]);
+      if (url === `/api/campaigns/${MOCK_CAMPAIGN.id}` && init?.method === 'PATCH') {
+        return jsonResponse(updatedCampaign);
+      }
+      if (/^\/api\/campaigns\/[^/]+\/sessions\?limit=1$/.test(url)) {
+        return jsonResponse([]);
+      }
+      return jsonResponse({ error: 'not found' }, 404);
+    }) as typeof fetch;
+
+    renderPage();
+    await screen.findByText('My Campaign');
+    expect(screen.getByText(/No active campaigns/i)).toBeInTheDocument();
+
+    const fetchMock = global.fetch as jest.Mock;
+    const getCampaignsCallsBefore = fetchMock.mock.calls.filter(
+      ([u, i]) => u.toString() === '/api/campaigns' && (!i?.method || i.method === 'GET'),
+    ).length;
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByTestId('status-option-active'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Saved');
+    });
+
+    // Editor stays open
+    expect(screen.getByRole('heading', { level: 2, name: 'Edit Campaign' })).toBeInTheDocument();
+    // Active Campaigns section now includes the campaign (empty CTA gone)
+    expect(screen.queryByText(/No active campaigns/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { name: 'My Campaign' }).length).toBeGreaterThanOrEqual(2);
+
+    // Did not re-fetch GET /api/campaigns
+    const getCampaignsCallsAfter = fetchMock.mock.calls.filter(
+      ([u, i]) => u.toString() === '/api/campaigns' && (!i?.method || i.method === 'GET'),
+    ).length;
+    expect(getCampaignsCallsAfter).toBe(getCampaignsCallsBefore);
+  });
+
+  it('T4.2: when PATCH returns an error, CampaignEditor stays open and surfaces inline error + Retry', async () => {
+    global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input.toString();
+      if (url === '/api/campaigns') return jsonResponse([MOCK_CAMPAIGN]);
+      if (url === '/api/campaigns/global') return jsonResponse([]);
+      if (url === '/api/parties') return jsonResponse([]);
+      if (url === '/api/characters') return jsonResponse([]);
+      if (url === `/api/campaigns/${MOCK_CAMPAIGN.id}` && init?.method === 'PATCH') {
+        return jsonResponse({ error: 'Database write failed' }, 500);
+      }
+      return jsonResponse({ error: 'not found' }, 404);
+    }) as typeof fetch;
+
+    renderPage();
+    await screen.findByText('My Campaign');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByTestId('status-option-active'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Database write failed');
+    });
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Edit Campaign' })).toBeInTheDocument();
+  });
+
+  it('T4.3: creating a new campaign via New Campaign -> Create Campaign POSTs, refreshes list, and closes editor', async () => {
+    const created = { ...MOCK_CAMPAIGN, id: 'camp-2', name: 'Curse of Strahd', status: 'planning' as const };
+    let list = [MOCK_CAMPAIGN];
+
+    global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input.toString();
+      if (url === '/api/campaigns' && init?.method === 'POST') {
+        list = [...list, created];
+        return jsonResponse(created, 201);
+      }
+      if (url === '/api/campaigns') return jsonResponse(list);
+      if (url === '/api/campaigns/global') return jsonResponse([]);
+      if (url === '/api/parties') return jsonResponse([]);
+      if (url === '/api/characters') return jsonResponse([]);
+      return jsonResponse({ error: 'not found' }, 404);
+    }) as typeof fetch;
+
+    renderPage();
+    await screen.findByText('My Campaign');
+
+    await user.click(screen.getAllByRole('button', { name: 'New Campaign' })[0]);
+    await user.type(screen.getByLabelText('Campaign Name *'), 'Curse of Strahd');
+    await user.click(screen.getByTestId('status-option-planning'));
+    await user.click(screen.getByRole('button', { name: 'Create Campaign' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { level: 2, name: 'Create Campaign' })).not.toBeInTheDocument();
+    });
+    expect(await screen.findByText('Curse of Strahd')).toBeInTheDocument();
   });
 });

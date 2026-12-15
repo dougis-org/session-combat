@@ -73,8 +73,8 @@ test.describe("Campaign Chapters Drag and Drop", () => {
     // Assert active chapter badge is preserved on "The Inn" (now index 0)
     await expect(page.getByTestId("current-chapter-display")).toContainText("Ch. 1: The Inn");
 
-    // 8. Save the campaign
-    await page.getByRole("button", { name: "Save Campaign" }).click();
+    // 8. Create the campaign
+    await page.getByRole("button", { name: "Create Campaign" }).click();
 
     // Wait for the campaign list page to load and confirm the campaign is created
     await expect(page.locator('#campaigns-list').getByRole("heading", { name: "Curse of Strahd" })).toBeVisible({ timeout: 15000 });

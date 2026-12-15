@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { TextInputField, EditorShell, Chevron } from '@/lib/components/ui';
-import type { Campaign } from '@/lib/types';
+import { useEffect, useRef, useState } from 'react';
+import { TextInputField, EditorShell, ValidationError, Chevron } from '@/lib/components/ui';
+import { CAMPAIGN_STATUSES, type Campaign, type CampaignChapter, type CampaignStatus } from '@/lib/types';
+import { statusBadgeClass, statusLabel } from '@/lib/components/CampaignCardHeader';
 import {
   DndContext,
   closestCenter,
@@ -31,6 +32,7 @@ interface SortableChapterRowProps {
   currentChapterId: string | undefined;
   saving: boolean;
   onTitleChange: (index: number, newTitle: string) => void;
+  onTitleBlur: () => void;
   onSelectCurrent: (id: string | undefined) => void;
   onRemove: (index: number) => void;
 }
@@ -42,6 +44,7 @@ function SortableChapterRow({
   currentChapterId,
   saving,
   onTitleChange,
+  onTitleBlur,
   onSelectCurrent,
   onRemove,
 }: SortableChapterRowProps) {
@@ -90,6 +93,7 @@ function SortableChapterRow({
         aria-label={`Chapter ${index + 1} title`}
         value={ch.title}
         onChange={(e) => onTitleChange(index, e.target.value)}
+        onBlur={onTitleBlur}
         disabled={saving}
         placeholder="e.g. Arrival at the Village"
         className="flex-1 bg-gray-950 border border-gray-700 hover:border-gray-600 focus:border-blue-500 rounded px-3 py-1.5 text-sm text-gray-200 focus:outline-none transition-all duration-200"
@@ -139,6 +143,39 @@ function SortableChapterRow({
 const generateId = () => crypto.randomUUID();
 
 
+const AUTOSAVE_DEBOUNCE_MS = 500;
+const NAME_REQUIRED_ERROR = 'Campaign name is required';
+
+interface EditorFields {
+  name: string;
+  moduleName: string;
+  status: CampaignStatus;
+  notes: string;
+  chapters: CampaignChapter[];
+  currentChapterId: string | undefined;
+}
+
+function buildCampaignSnapshot(base: Campaign, fields: EditorFields): Campaign | null {
+  const trimmedName = fields.name.trim();
+  if (!trimmedName) {
+    return null;
+  }
+  const finalCurrentChapterId =
+    fields.currentChapterId && fields.chapters.some((ch) => ch.id === fields.currentChapterId)
+      ? fields.currentChapterId
+      : undefined;
+
+  return {
+    ...base,
+    name: trimmedName,
+    moduleName: fields.moduleName.trim(),
+    status: fields.status,
+    notes: fields.notes,
+    chapters: fields.chapters,
+    currentChapterId: finalCurrentChapterId,
+  };
+}
+
 export function CampaignEditor({
   campaign,
   onSave,
@@ -146,18 +183,20 @@ export function CampaignEditor({
   isNew,
 }: {
   campaign: Campaign;
-  onSave: (campaign: Campaign) => void;
+  onSave: (campaign: Campaign) => Promise<void> | void;
   onCancel: () => void;
   isNew: boolean;
 }) {
   const [name, setName] = useState(campaign.name);
   const [moduleName, setModuleName] = useState(campaign.moduleName);
-  const [status, setStatus] = useState(campaign.status ?? 'active');
+  const [status, setStatus] = useState<CampaignStatus>(campaign.status ?? 'active');
   const [notes, setNotes] = useState(campaign.notes ?? '');
   const [saving, setSaving] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const [chapters, setChapters] = useState(() => {
+  const [chapters, setChapters] = useState<CampaignChapter[]>(() => {
     const initialChapters = campaign.chapters || [];
     return [...initialChapters]
       .sort((a, b) => a.order - b.order)
@@ -165,6 +204,145 @@ export function CampaignEditor({
   });
   const [currentChapterId, setCurrentChapterId] = useState(campaign.currentChapterId);
   const [chaptersExpanded, setChaptersExpanded] = useState(!!campaign.chapters?.length);
+
+  const latestFieldsRef = useRef<EditorFields>({
+    name,
+    moduleName,
+    status,
+    notes,
+    chapters,
+    currentChapterId,
+  });
+  const dirtyRef = useRef(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSnapshotRef = useRef<Campaign | null>(null);
+  const inFlightPromiseRef = useRef<Promise<boolean> | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const clearDebounce = () => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+  };
+
+  const enqueueSave = (snapshot: Campaign): Promise<boolean> => {
+    pendingSnapshotRef.current = snapshot;
+    dirtyRef.current = false;
+
+    if (inFlightPromiseRef.current) {
+      return inFlightPromiseRef.current;
+    }
+
+    const drain = async (): Promise<boolean> => {
+      let ok = true;
+      while (pendingSnapshotRef.current) {
+        const next = pendingSnapshotRef.current;
+        pendingSnapshotRef.current = null;
+        if (mountedRef.current) {
+          setSaveState('saving');
+          setSaveError(null);
+        }
+        try {
+          await onSave(next);
+          ok = true;
+        } catch (err) {
+          ok = false;
+          dirtyRef.current = true;
+          if (mountedRef.current) {
+            setSaveState('error');
+            setSaveError(err instanceof Error ? err.message : 'Failed to save');
+          }
+          if (!pendingSnapshotRef.current) {
+            break;
+          }
+        }
+      }
+      if (ok && !dirtyRef.current && mountedRef.current) {
+        setSaveState('saved');
+      }
+      inFlightPromiseRef.current = null;
+      return ok;
+    };
+
+    const promise = drain();
+    inFlightPromiseRef.current = promise;
+    return promise;
+  };
+
+  const triggerAutoSave = (fields: EditorFields): Promise<boolean> => {
+    const snapshot = buildCampaignSnapshot(campaign, fields);
+    if (!snapshot) {
+      setValidationError(NAME_REQUIRED_ERROR);
+      return Promise.resolve(false);
+    }
+    setValidationError(null);
+    return enqueueSave(snapshot);
+  };
+
+  const scheduleTextSave = (nextFields: EditorFields) => {
+    latestFieldsRef.current = nextFields;
+    if (isNew) return;
+
+    dirtyRef.current = true;
+    clearDebounce();
+
+    if (!nextFields.name.trim()) {
+      setValidationError(NAME_REQUIRED_ERROR);
+      return;
+    }
+    setValidationError(null);
+
+    debounceTimerRef.current = setTimeout(() => {
+      debounceTimerRef.current = null;
+      void triggerAutoSave(latestFieldsRef.current);
+    }, AUTOSAVE_DEBOUNCE_MS);
+  };
+
+  const saveDiscreteChange = (nextFields: EditorFields) => {
+    latestFieldsRef.current = nextFields;
+    if (isNew) return;
+    clearDebounce();
+    void triggerAutoSave(nextFields);
+  };
+
+  const flushPendingTextSave = () => {
+    if (isNew) return;
+    if (!dirtyRef.current && !debounceTimerRef.current) return;
+    clearDebounce();
+    void triggerAutoSave(latestFieldsRef.current);
+  };
+
+  const handleDone = async () => {
+    clearDebounce();
+    const fields = latestFieldsRef.current;
+    if (!fields.name.trim()) {
+      setValidationError(NAME_REQUIRED_ERROR);
+      return;
+    }
+    setValidationError(null);
+
+    if (dirtyRef.current) {
+      const ok = await triggerAutoSave(fields);
+      if (!ok) return;
+    } else if (inFlightPromiseRef.current) {
+      const ok = await inFlightPromiseRef.current;
+      if (!ok) return;
+    }
+
+    onCancel();
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -174,71 +352,100 @@ export function CampaignEditor({
     })
   );
 
+  const handleNameChange = (value: string) => {
+    setName(value);
+    scheduleTextSave({ ...latestFieldsRef.current, name: value });
+  };
+
+  const handleModuleNameChange = (value: string) => {
+    setModuleName(value);
+    scheduleTextSave({ ...latestFieldsRef.current, moduleName: value });
+  };
+
+  const handleNotesChange = (value: string) => {
+    setNotes(value);
+    scheduleTextSave({ ...latestFieldsRef.current, notes: value });
+  };
+
+  const handleStatusChange = (nextStatus: CampaignStatus) => {
+    if (nextStatus === latestFieldsRef.current.status) return;
+    setStatus(nextStatus);
+    saveDiscreteChange({ ...latestFieldsRef.current, status: nextStatus });
+  };
+
   const handleAddChapter = () => {
-    setChapters((prev) => [
-      ...prev,
+    const nextChapters = [
+      ...latestFieldsRef.current.chapters,
       {
         id: generateId(),
         title: '',
-        order: prev.length,
+        order: latestFieldsRef.current.chapters.length,
       },
-    ]);
+    ];
+    setChapters(nextChapters);
+    saveDiscreteChange({ ...latestFieldsRef.current, chapters: nextChapters });
   };
 
   const handleRemoveChapter = (index: number) => {
-    const target = chapters[index];
-    const filtered = chapters.filter((_, i) => i !== index);
-    const updated = filtered.map((ch, i) => ({ ...ch, order: i }));
-    setChapters(updated);
-    if (target && target.id === currentChapterId) {
-      setCurrentChapterId(undefined);
+    const currentChapters = latestFieldsRef.current.chapters;
+    const target = currentChapters[index];
+    const nextChapters = currentChapters
+      .filter((_, i) => i !== index)
+      .map((ch, i) => ({ ...ch, order: i }));
+    const nextCurrentChapterId =
+      target && target.id === latestFieldsRef.current.currentChapterId
+        ? undefined
+        : latestFieldsRef.current.currentChapterId;
+
+    setChapters(nextChapters);
+    if (nextCurrentChapterId !== latestFieldsRef.current.currentChapterId) {
+      setCurrentChapterId(nextCurrentChapterId);
     }
+    saveDiscreteChange({
+      ...latestFieldsRef.current,
+      chapters: nextChapters,
+      currentChapterId: nextCurrentChapterId,
+    });
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
-      setChapters((prev) => {
-        const oldIndex = prev.findIndex((ch) => ch.id === active.id);
-        const newIndex = prev.findIndex((ch) => ch.id === over.id);
-        if (oldIndex === -1 || newIndex === -1) {
-          return prev;
-        }
-        const reordered = arrayMove(prev, oldIndex, newIndex);
-        return reordered.map((ch, i) => ({ ...ch, order: i }));
-      });
+      const prev = latestFieldsRef.current.chapters;
+      const oldIndex = prev.findIndex((ch) => ch.id === active.id);
+      const newIndex = prev.findIndex((ch) => ch.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) {
+        return;
+      }
+      const nextChapters = arrayMove(prev, oldIndex, newIndex).map((ch, i) => ({ ...ch, order: i }));
+      setChapters(nextChapters);
+      saveDiscreteChange({ ...latestFieldsRef.current, chapters: nextChapters });
     }
   };
 
   const handleTitleChange = (index: number, newTitle: string) => {
-    const updated = chapters.map((ch, i) => (i === index ? { ...ch, title: newTitle } : ch));
-    setChapters(updated);
+    const nextChapters = latestFieldsRef.current.chapters.map((ch, i) =>
+      i === index ? { ...ch, title: newTitle } : ch,
+    );
+    setChapters(nextChapters);
+    scheduleTextSave({ ...latestFieldsRef.current, chapters: nextChapters });
+  };
+
+  const handleSelectCurrentChapter = (id: string | undefined) => {
+    setCurrentChapterId(id);
+    saveDiscreteChange({ ...latestFieldsRef.current, currentChapterId: id });
   };
 
   const handleSave = async () => {
-    setValidationError(null);
-    if (!name.trim()) {
-      setValidationError('Campaign name is required');
+    const snapshot = buildCampaignSnapshot(campaign, latestFieldsRef.current);
+    if (!snapshot) {
+      setValidationError(NAME_REQUIRED_ERROR);
       return;
     }
-    
-    // Server/Save validation: verify currentChapterId actually exists in the chapters
-    let finalCurrentChapterId = currentChapterId;
-    if (finalCurrentChapterId && !chapters.some(ch => ch.id === finalCurrentChapterId)) {
-      finalCurrentChapterId = undefined;
-    }
-
+    setValidationError(null);
     setSaving(true);
     try {
-      await onSave({
-        ...campaign,
-        name: name.trim(),
-        moduleName: moduleName.trim(),
-        status,
-        notes,
-        chapters,
-        currentChapterId: finalCurrentChapterId,
-      });
+      await onSave(snapshot);
     } finally {
       setSaving(false);
     }
@@ -247,22 +454,44 @@ export function CampaignEditor({
   const activeChapterIndex = chapters.findIndex((ch) => ch.id === currentChapterId);
   const activeChapter = activeChapterIndex >= 0 ? chapters[activeChapterIndex] : undefined;
 
-  return (
-    <EditorShell
-      title={isNew ? 'Create Campaign' : 'Edit Campaign'}
-      validationError={validationError}
-      onSave={handleSave}
-      onCancel={onCancel}
-      saving={saving}
-      canSave={!!name.trim()}
-      saveLabel="Save Campaign"
-    >
-      <div className="grid md:grid-cols-2 gap-4 mb-4">
-        <TextInputField label="Campaign Name *" value={name} onChange={setName}
-          disabled={saving} placeholder="e.g., Curse of Strahd" />
+  const fieldsDisabled = isNew && saving;
 
-        <TextInputField label="Module / Adventure" value={moduleName} onChange={setModuleName}
-          disabled={saving} placeholder="e.g., Curse of Strahd" />
+  const formFields = (
+    <>
+      <div className="grid md:grid-cols-2 gap-4 mb-4">
+        <TextInputField label="Campaign Name *" value={name} onChange={handleNameChange}
+          onBlur={flushPendingTextSave} disabled={fieldsDisabled} placeholder="e.g., Curse of Strahd" />
+
+        <TextInputField label="Module / Adventure" value={moduleName} onChange={handleModuleNameChange}
+          onBlur={flushPendingTextSave} disabled={fieldsDisabled} placeholder="e.g., Curse of Strahd" />
+      </div>
+
+      <div className="mb-4">
+        <span className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+          Status
+        </span>
+        <div role="group" aria-label="Campaign status" className="flex flex-wrap gap-2">
+          {CAMPAIGN_STATUSES.map((option) => {
+            const selected = status === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                data-testid={`status-option-${option}`}
+                aria-pressed={selected}
+                disabled={fieldsDisabled}
+                onClick={() => handleStatusChange(option)}
+                className={`px-3 py-1.5 rounded text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  selected
+                    ? `${statusBadgeClass(option)} text-white border border-transparent`
+                    : 'bg-gray-900 border border-gray-700 text-gray-300 hover:bg-gray-700'
+                }`}
+              >
+                {statusLabel(option)}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Chapters Accordion Section */}
@@ -326,9 +555,10 @@ export function CampaignEditor({
                         ch={ch}
                         index={index}
                         currentChapterId={currentChapterId}
-                        saving={saving}
+                        saving={fieldsDisabled}
                         onTitleChange={handleTitleChange}
-                        onSelectCurrent={setCurrentChapterId}
+                        onTitleBlur={flushPendingTextSave}
+                        onSelectCurrent={handleSelectCurrentChapter}
                         onRemove={handleRemoveChapter}
                       />
                     ))}
@@ -342,7 +572,7 @@ export function CampaignEditor({
               <button
                 type="button"
                 onClick={handleAddChapter}
-                disabled={saving}
+                disabled={fieldsDisabled}
                 className="w-full flex items-center justify-center gap-1.5 py-2 px-4 bg-blue-950/40 hover:bg-blue-900/60 text-blue-400 border border-blue-900/40 hover:border-blue-800/60 rounded text-sm font-semibold transition-all duration-200 hover:scale-[1.01] cursor-pointer"
               >
                 + Add Chapter
@@ -354,31 +584,14 @@ export function CampaignEditor({
 
       <div className="mb-4">
         <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-          Status
-        </label>
-        <select
-          data-testid="status-select"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as Campaign['status'])}
-          disabled={saving}
-          className="w-full text-sm bg-gray-950 border border-gray-700 hover:border-gray-600 rounded px-3 py-2 text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all cursor-pointer"
-        >
-          <option value="planning">Planning</option>
-          <option value="active">Active</option>
-          <option value="on-hold">On Hold</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
-
-      <div className="mb-4">
-        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
           DM Notes
         </label>
         <textarea
           data-testid="notes-textarea"
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          disabled={saving}
+          onChange={(e) => handleNotesChange(e.target.value)}
+          onBlur={flushPendingTextSave}
+          disabled={fieldsDisabled}
           maxLength={10000}
           rows={6}
           placeholder="Current quests, NPC states, world events..."
@@ -386,6 +599,57 @@ export function CampaignEditor({
         />
         <p className="text-xs text-gray-500 text-right mt-1">{notes.length}/10000</p>
       </div>
-    </EditorShell>
+    </>
+  );
+
+  if (isNew) {
+    return (
+      <EditorShell
+        title="Create Campaign"
+        validationError={validationError}
+        onSave={handleSave}
+        onCancel={onCancel}
+        saving={saving}
+        canSave={!!name.trim()}
+        saveLabel="Create Campaign"
+      >
+        {formFields}
+      </EditorShell>
+    );
+  }
+
+  return (
+    <div className="bg-gray-800 rounded-lg p-6 mb-6 border-2 border-blue-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 className="text-2xl font-bold">Edit Campaign</h2>
+        <div className="flex items-center gap-3">
+          <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm">
+            {saveState === 'saving' && <span className="text-gray-300">Saving…</span>}
+            {saveState === 'saved' && <span className="text-green-400">Saved</span>}
+            {saveState === 'error' && (
+              <>
+                <span className="text-red-400">{saveError || 'Failed to save'}</span>
+                <button
+                  type="button"
+                  onClick={() => void triggerAutoSave(latestFieldsRef.current)}
+                  className="px-2 py-0.5 bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700 rounded text-xs font-semibold cursor-pointer"
+                >
+                  Retry
+                </button>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleDone()}
+            className="bg-blue-600 hover:bg-blue-700 px-4 py-1.5 rounded text-sm font-semibold text-white cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+      <ValidationError message={validationError} />
+      {formFields}
+    </div>
   );
 }
