@@ -119,12 +119,12 @@ describe("backfillDefaultParties", () => {
   it("does not touch an unmigrated campaign with a party linked by campaignId", async () => {
     const campaign = await seedUnmigratedCampaign();
     await seedParty(campaign.userId, campaign.id);
-    const before = await campaigns.findOne({ id: { $eq: campaign.id } });
+    const before = await campaigns.find({ id: campaign.id }).toArray();
 
     await backfillDefaultParties();
 
     expect(await parties.find({ campaignId: campaign.id }).toArray()).toHaveLength(1);
-    expect(await campaigns.findOne({ id: { $eq: campaign.id } })).toEqual(before);
+    expect(await campaigns.find({ id: campaign.id }).toArray()).toEqual(before);
   });
 
   it("links an unmigrated campaign through partyIds", async () => {
@@ -226,9 +226,9 @@ describe("backfillDefaultParties", () => {
       const result = await backfillDefaultParties();
 
       expect(result.failed).toBeGreaterThanOrEqual(1);
-      const orphan = await parties.findOne({ userId: { $eq: campaign.userId } });
+      const [orphan] = await parties.find({ userId: campaign.userId }).toArray();
       const logged = errorSpy.mock.calls.map((call) => String(call[0])).join("\n");
-      expect(logged).toContain(orphan!.id);
+      expect(logged).toContain(orphan.id);
       expect(errorSpy.mock.calls.map((call) => call[1])).toContain(linkError);
     } finally {
       updateSpy.mockRestore();
