@@ -148,6 +148,33 @@ describe("backfillDefaultParties", () => {
     expect(backfilled).toBe(0);
   });
 
+  it("discards its party when the campaign gained one during the run", async () => {
+    const campaign = await seedCampaign();
+    const otherId = await seedParty(campaign.userId);
+    const proto = Object.getPrototypeOf(parties) as { insertOne: typeof parties.insertOne };
+    const realInsertOne = proto.insertOne;
+    let mine: string | undefined;
+    const insertSpy = jest.spyOn(proto, "insertOne").mockImplementation(async function (
+      this: Collection<Party>,
+      party: Party & { _id?: unknown }
+    ) {
+      if (party.userId === campaign.userId) {
+        mine = party.id;
+        await campaigns.updateOne({ id: campaign.id }, { $addToSet: { partyIds: otherId } });
+      }
+      return realInsertOne.call(this, party);
+    });
+
+    try {
+      await backfillDefaultParties();
+    } finally {
+      insertSpy.mockRestore();
+    }
+
+    expect((await linkedParties(campaign.id)).map((p) => p.id)).toEqual([otherId]);
+    expect(await parties.findOne({ id: mine })).toBeNull();
+  });
+
   it("continues past a failed insert and reports it in the summary", async () => {
     const first = await seedCampaign();
     const second = await seedCampaign();

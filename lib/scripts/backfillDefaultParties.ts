@@ -74,7 +74,15 @@ export async function backfillDefaultParties(): Promise<{
       await parties.insertOne(party as Party & { _id?: unknown });
       if (migrated) {
         try {
-          await campaigns.updateOne({ id: campaign.id }, { $addToSet: { partyIds: party.id } });
+          // Matches only if partyIds is unchanged since it was read, so a
+          // concurrent run or link cannot leave the campaign with an extra party.
+          const linked = await campaigns.updateOne(
+            { id: campaign.id, partyIds: campaign.partyIds },
+            { $addToSet: { partyIds: party.id } }
+          );
+          if (linked.matchedCount === 0) {
+            throw new Error("campaign changed or was deleted during backfill");
+          }
         } catch (linkError) {
           await parties.deleteOne({ id: party.id });
           throw linkError;
