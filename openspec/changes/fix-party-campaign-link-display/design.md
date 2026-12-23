@@ -45,6 +45,13 @@
 - Proposal element addressed: already-unlinked parties.
 - Requirements and testability: `party-campaign-link-read`; unit test of the pure classification.
 
+### Decision 6: Backfill follows `campaign.partyIds`
+
+- Chosen: candidates are chosen from `partyIds` when present, else the legacy `campaignId`; new parties are linked the same way, and a failed link deletes the new party.
+- Alternatives: retire the script (still needed for party-less campaigns).
+- Proposal element addressed: backfill duplicates.
+- Requirements and testability: `party-campaign-link-read`; integration tests.
+
 ## Risks / Trade-offs
 
 - A party deliberately unlinked looks the same as one unlinked by the bug / report overstates / label output as candidates.

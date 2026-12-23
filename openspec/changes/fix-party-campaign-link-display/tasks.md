@@ -24,6 +24,7 @@ Write the failing test first.
 - [x] 6. Add `lib/scripts/reportUnlinkedParties.ts` and a `package.json` script — verify: unit test passes and the script runs against a local database; tests: T22
 - [x] 7. Update the party/campaign help article under `lib/help` or its content source for the header and combat default — verify: `node scripts/check-help-build.js`; tests: none (docs)
 - [x] 8. Guard legacy `partyIds` migration writes in `lib/storage/partyRepo.ts` (Verity finding) — verify: unit tests pass; tests: T23
+- [x] 9. Make `lib/scripts/backfillDefaultParties.ts` follow `campaign.partyIds` — verify: integration tests pass; tests: T24
 
 ## Pre-Commit Code Review
 
@@ -51,10 +52,12 @@ Write the failing test first.
 
 - Legacy migration preserves concurrent links -> Campaign migrated by another request -> 8
 
+- Default-party backfill follows the live link -> all scenarios -> 9
+
 ## Post-Merge
 
 - [ ] Run `/opsx:archive`
 
 ## Workflow follow-up
 
-- The user runs the unlinked-party report against production and relinks parties by hand.
+- The user runs the unlinked-party report against production and relinks parties by hand, before any backfill run.

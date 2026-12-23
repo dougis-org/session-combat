@@ -60,6 +60,25 @@ Writing a migrated `partyIds` list SHALL apply only while the campaign has no `p
 - **WHEN** another request creates `partyIds` between the read and the write
 - **THEN** the existing list is kept, and an add or remove is applied to it
 
+### Requirement: Default-party backfill follows the live link
+
+The default-party backfill SHALL treat `campaign.partyIds` as authoritative when present, and SHALL link any party it creates there. This supersedes the `scripts` capability where that requires setting `campaignId` or leaving the campaign unmodified.
+
+#### Scenario: Party linked through partyIds
+
+- **WHEN** a campaign's `partyIds` names an existing party
+- **THEN** no party is created
+
+#### Scenario: Migrated campaign without a party
+
+- **WHEN** a campaign's `partyIds` names no existing party
+- **THEN** a "Main Party" is created and added to `partyIds`, without `campaignId`
+
+#### Scenario: Unmigrated campaign without a party
+
+- **WHEN** a campaign has no `partyIds` array and no party stores its id
+- **THEN** a "Main Party" is created with `campaignId`, and the campaign is unmodified
+
 ### Requirement: Link derivation is bounded
 
 Deriving links for a party list SHALL use a number of database queries that does not grow with the number of parties.

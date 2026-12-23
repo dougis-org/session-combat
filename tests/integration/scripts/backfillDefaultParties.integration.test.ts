@@ -25,9 +25,12 @@ afterEach(async () => {
     .find({ [TEST_MARKER_FIELD]: TEST_MARKER_VALUE })
     .toArray();
   const campaignIds = marked.map((c) => c.id);
+  const partyIds = marked.flatMap((c) => c.partyIds ?? []);
   await campaigns.deleteMany({ [TEST_MARKER_FIELD]: TEST_MARKER_VALUE });
   if (campaignIds.length > 0) {
-    await parties.deleteMany({ campaignId: { $in: campaignIds } });
+    await parties.deleteMany({
+      $or: [{ campaignId: { $in: campaignIds } }, { id: { $in: partyIds } }],
+    });
   }
 });
 
@@ -51,68 +54,97 @@ function seedCampaign(overrides: Partial<Campaign> = {}): Promise<Campaign> {
     .then(() => campaign);
 }
 
-function seedParty(campaignId: string, userId: string): Promise<void> {
+function seedParty(userId: string, campaignId?: string): Promise<string> {
   const party: Party = {
     id: crypto.randomUUID(),
     userId,
     name: "Existing Party",
     description: "",
     members: [],
-    campaignId,
+    ...(campaignId ? { campaignId } : {}),
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  return parties.insertOne(party as Party & { _id?: unknown }).then(() => undefined);
+  return parties.insertOne(party as Party & { _id?: unknown }).then(() => party.id);
+}
+
+// A campaign that predates campaigns.partyIds.
+function seedUnmigratedCampaign(): Promise<Campaign> {
+  return seedCampaign({ partyIds: undefined as unknown as string[] }).then(async (c) => {
+    await campaigns.updateOne({ id: c.id }, { $unset: { partyIds: "" } });
+    return c;
+  });
+}
+
+async function linkedParties(campaignId: string): Promise<Party[]> {
+  const campaign = await campaigns.findOne({ id: { $eq: campaignId } });
+  return parties.find({ id: { $in: campaign?.partyIds ?? [] } }).toArray();
 }
 
 describe("backfillDefaultParties", () => {
-  it("creates a default Main Party for a campaign with no party", async () => {
+  it("creates and links a default Main Party for a campaign with no party", async () => {
     const campaign = await seedCampaign();
 
     await backfillDefaultParties();
 
-    const created = await parties.findOne({ campaignId: { $eq: campaign.id } });
-    expect(created).toMatchObject({
-      campaignId: campaign.id,
+    const linked = await linkedParties(campaign.id);
+    expect(linked).toHaveLength(1);
+    expect(linked[0]).toMatchObject({
       userId: campaign.userId,
       name: "Main Party",
       description: "",
       members: [],
     });
+    expect(linked[0]).not.toHaveProperty("campaignId");
   });
 
-  it("does not touch a campaign that already has a party", async () => {
-    const campaign = await seedCampaign();
-    await seedParty(campaign.id, campaign.userId);
+  it("does not touch a campaign that has a party in partyIds", async () => {
+    const userId = crypto.randomUUID();
+    const partyId = await seedParty(userId);
+    const campaign = await seedCampaign({ userId, partyIds: [partyId] });
 
     await backfillDefaultParties();
 
-    const matchingParties = await parties.find({ campaignId: campaign.id }).toArray();
-    expect(matchingParties).toHaveLength(1);
-    expect(matchingParties[0].name).toBe("Existing Party");
+    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Existing Party"]);
   });
 
-  it("does not modify the Campaign document", async () => {
-    const campaign = await seedCampaign();
+  it("does not touch an unmigrated campaign with a party linked by campaignId", async () => {
+    const campaign = await seedUnmigratedCampaign();
+    await seedParty(campaign.userId, campaign.id);
     const before = await campaigns.findOne({ id: { $eq: campaign.id } });
 
     await backfillDefaultParties();
 
-    const after = await campaigns.findOne({ id: { $eq: campaign.id } });
-    expect(after).toEqual(before);
+    expect(await parties.find({ campaignId: campaign.id }).toArray()).toHaveLength(1);
+    expect(await campaigns.findOne({ id: { $eq: campaign.id } })).toEqual(before);
+  });
+
+  it("links by campaignId and leaves an unmigrated campaign unmodified", async () => {
+    const campaign = await seedUnmigratedCampaign();
+    const before = await campaigns.findOne({ id: { $eq: campaign.id } });
+
+    await backfillDefaultParties();
+
+    expect(await parties.find({ campaignId: campaign.id }).toArray()).toHaveLength(1);
+    expect(await campaigns.findOne({ id: { $eq: campaign.id } })).toEqual(before);
+  });
+
+  it("ignores a stale campaignId when the campaign's partyIds is empty", async () => {
+    const campaign = await seedCampaign();
+    await seedParty(campaign.userId, campaign.id);
+
+    await backfillDefaultParties();
+
+    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Main Party"]);
   });
 
   it("is idempotent — second run creates no additional party", async () => {
     const campaign = await seedCampaign();
 
     await backfillDefaultParties();
-    const afterFirst = await parties.find({ campaignId: campaign.id }).toArray();
-    expect(afterFirst).toHaveLength(1);
-
     const { backfilled } = await backfillDefaultParties();
 
-    const afterSecond = await parties.find({ campaignId: campaign.id }).toArray();
-    expect(afterSecond).toHaveLength(1);
+    expect(await linkedParties(campaign.id)).toHaveLength(1);
     expect(backfilled).toBe(0);
   });
 
@@ -135,7 +167,7 @@ describe("backfillDefaultParties", () => {
         this: Collection<Party>,
         party: Party & { _id?: unknown }
       ) {
-        if (party.campaignId === first.id) {
+        if (party.userId === first.userId) {
           throw new Error("simulated insert failure");
         }
         return realInsertOne.call(this, party);
@@ -145,12 +177,9 @@ describe("backfillDefaultParties", () => {
       const result = await backfillDefaultParties();
 
       expect(result.failed).toBeGreaterThanOrEqual(1);
-      const secondParty = await parties.findOne({ campaignId: { $eq: second.id } });
-      expect(secondParty).not.toBeNull();
+      expect(await linkedParties(second.id)).toHaveLength(1);
     } finally {
       insertSpy.mockRestore();
-      // Clean up whichever campaign didn't get a party inserted due to the simulated failure
-      await parties.deleteMany({ campaignId: { $in: [first.id, second.id] } });
     }
   });
 });

@@ -25,11 +25,28 @@ export async function backfillDefaultParties(): Promise<{
             { $limit: 1 },
             { $project: { _id: 1 } },
           ],
-          as: "linkedParties",
+          as: "legacyParties",
         },
       },
-      { $match: { linkedParties: { $size: 0 } } },
-      { $project: { linkedParties: 0 } },
+      {
+        $lookup: {
+          from: "parties",
+          localField: "partyIds",
+          foreignField: "id",
+          as: "liveParties",
+        },
+      },
+      // campaigns.partyIds is authoritative once it exists; the party's
+      // campaignId only counts for campaigns that predate it.
+      {
+        $match: {
+          $or: [
+            { partyIds: { $exists: true }, liveParties: { $size: 0 } },
+            { partyIds: { $exists: false }, legacyParties: { $size: 0 } },
+          ],
+        },
+      },
+      { $project: { legacyParties: 0, liveParties: 0 } },
     ])
     .toArray();
 
@@ -41,19 +58,28 @@ export async function backfillDefaultParties(): Promise<{
   const skipped = totalCampaigns - candidates.length;
 
   for (const campaign of candidates) {
+    const migrated = campaign.partyIds !== undefined;
     const party: Party = {
       id: crypto.randomUUID(),
       userId: campaign.userId,
       name: "Main Party",
       description: "",
       members: [],
-      campaignId: campaign.id,
+      ...(migrated ? {} : { campaignId: campaign.id }),
       createdAt: now,
       updatedAt: now,
     };
 
     try {
       await parties.insertOne(party as Party & { _id?: unknown });
+      if (migrated) {
+        try {
+          await campaigns.updateOne({ id: campaign.id }, { $addToSet: { partyIds: party.id } });
+        } catch (linkError) {
+          await parties.deleteOne({ id: party.id });
+          throw linkError;
+        }
+      }
       console.log(`  Backfilled: ${campaign.name} (${campaign.id})`);
       backfilled++;
     } catch (error) {
