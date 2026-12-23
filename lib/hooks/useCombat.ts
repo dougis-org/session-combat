@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { CombatState, CombatantState, Encounter, Character, Party, InitiativeRoll, Monster, MonsterTemplate } from '@/lib/types';
 import { resetIncomingLegendaryPool, sortCombatants, buildLairCombatant, buildCombatantFromSource, buildInitiativeRoll } from '@/lib/utils/combat';
-import { resolveCharactersForCombat } from '@/lib/utils/partySelection';
+import { findDefaultPartyId, resolveCharactersForCombat } from '@/lib/utils/partySelection';
 import { processRoundEnd } from '@/lib/combat/conditionExpiry';
 import { isRemovedFromPlay } from '@/lib/combat/removedFromPlay';
 import { pushHpHistory, popHpHistory, getHpHistoryStack, clearCombatHistory } from '@/lib/utils/hpHistory';
@@ -76,6 +76,7 @@ export function useCombat(options: UseCombatOptions = {}) {
         setCombatState(combatData || null);
         serverCombatIdRef.current = combatData?.id ?? null;
         setParties(partiesData || []);
+        setSelectedPartyId(findDefaultPartyId(campaignId, partiesData || [], charactersData || []));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load data');
       } finally {
@@ -310,7 +311,7 @@ export function useCombat(options: UseCombatOptions = {}) {
       clearCombatHistory(combatState.id);
       setCombatState(null);
       setSetupCombatants([]);
-      setSelectedPartyId(null);
+      setSelectedPartyId(findDefaultPartyId(campaignId, parties, characters));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to end combat');
     }

@@ -1,4 +1,4 @@
-import { expandPartyToCharacters, findDuplicatePartyCharacters, resolveCharactersForCombat } from '@/lib/utils/partySelection';
+import { expandPartyToCharacters, findDefaultPartyId, findDuplicatePartyCharacters, resolveCharactersForCombat } from '@/lib/utils/partySelection';
 import { Party, Character } from '@/lib/types';
 
 const makeCharacter = (id: string, name: string): Character =>
@@ -150,5 +150,27 @@ describe('resolveCharactersForCombat', () => {
     const emptyParties: Party[] = [makeParty('p-empty', [])];
     const result = resolveCharactersForCombat('p-empty', emptyParties, characters, []);
     expect(result).toEqual([]);
+  });
+});
+
+describe('findDefaultPartyId', () => {
+  const characters = [makeCharacter('char-1', 'Aria')];
+  const linked = (id: string, characterIds: string[]): Party => ({ ...makeParty(id, characterIds), campaignId: 'c1' });
+
+  it('T16: picks the only linked party with library characters', () => {
+    const parties = [linked('p1', ['char-1']), linked('empty', []), makeParty('other', ['char-1'])];
+    expect(findDefaultPartyId('c1', parties, characters)).toBe('p1');
+  });
+
+  it('T17: picks nothing when the linked party resolves to no characters', () => {
+    expect(findDefaultPartyId('c1', [linked('p1', ['shared-only'])], characters)).toBeNull();
+  });
+
+  it('T18: picks nothing when several linked parties are eligible', () => {
+    expect(findDefaultPartyId('c1', [linked('p1', ['char-1']), linked('p2', ['char-1'])], characters)).toBeNull();
+  });
+
+  it('T21: picks nothing outside a campaign', () => {
+    expect(findDefaultPartyId(undefined, [linked('p1', ['char-1'])], characters)).toBeNull();
   });
 });

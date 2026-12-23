@@ -22,6 +22,7 @@
     "migrate:encounters": "npx tsx lib/scripts/backfillCampaignEncounters.ts",
     "backport:guides": "npx tsx lib/scripts/backportChapterGuides.ts",
     "attach:maps": "npx tsx lib/scripts/attachChapterMaps.ts",
+    "report:unlinked-parties": "npx tsx lib/scripts/reportUnlinkedParties.ts",
     "seed": "npx tsx lib/scripts/seedCampaignTemplates.ts",
     "seed:force": "npx tsx lib/scripts/seedCampaignTemplates.ts --force",
     "seed:monsters": "npx tsx lib/scripts/seedGlobalMonsters.ts",

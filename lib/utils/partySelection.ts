@@ -53,3 +53,19 @@ export function findDuplicatePartyCharacters(
     setupIds.some(id => id.startsWith(`character-${pc.id}`))
   );
 }
+
+/**
+ * The party campaign combat setup preselects: the only linked one that resolves
+ * to library characters. An empty default would start combat with nobody.
+ */
+export function findDefaultPartyId(
+  campaignId: string | undefined,
+  parties: Party[],
+  characters: Character[]
+): string | null {
+  if (!campaignId) return null;
+  const eligible = parties.filter(
+    p => p.campaignId === campaignId && expandPartyToCharacters(p, characters).length > 0
+  );
+  return eligible.length === 1 ? eligible[0].id : null;
+}

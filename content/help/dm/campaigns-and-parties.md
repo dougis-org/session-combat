@@ -45,3 +45,5 @@ DM Notes hold secrets, plot hooks and reminders. They are DM-only: players canno
 
 - **/parties** lists every party you own across campaigns.
 - **/campaigns/[id]** is one campaign: members, invites and its parties.
+
+To link a party, edit it on **/parties** and choose its **Campaign**. The linked party's name appears under the campaign name on every campaign tab.

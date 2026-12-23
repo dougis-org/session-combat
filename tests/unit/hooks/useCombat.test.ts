@@ -11,8 +11,14 @@ const processRoundEndMock = jest.fn((combatants: unknown[]) => ({
   expiring: [] as ExpiringCondition[],
 }));
 
+const resolveCharactersMock = jest.fn(
+  (_selectedPartyId: string | null, _parties: unknown[], characters: unknown[]) => characters,
+);
+
 jest.mock('@/lib/utils/partySelection', () => ({
-  resolveCharactersForCombat: (_selectedPartyId: string | null, _parties: unknown[], characters: unknown[]) => characters,
+  ...jest.requireActual('@/lib/utils/partySelection'),
+  resolveCharactersForCombat: (selectedPartyId: string | null, parties: unknown[], characters: unknown[]) =>
+    resolveCharactersMock(selectedPartyId, parties, characters),
 }));
 
 jest.mock('@/lib/combat/conditionExpiry', () => ({
@@ -1011,5 +1017,43 @@ describe('useCombat', () => {
     expect(result.current.selectedDetailCombatantId).toBeNull();
     expect(result.current.detailFocusSection).toBeUndefined();
     unmount();
+  });
+});
+
+describe('useCombat campaign party default', () => {
+  const data = {
+    characters: [{ id: 'char-1', name: 'Aria', hp: 10, maxHp: 10, ac: 12 }],
+    parties: [{ id: 'p1', name: 'Main', campaignId: 'c1', members: [{ characterId: 'char-1' }] }],
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.alert = jest.fn();
+    global.crypto = { randomUUID: () => 'uuid-1' } as Crypto;
+  });
+
+  test('T16: preselects the campaign party on load', async () => {
+    await testHook(result => {
+      expect(result.current.selectedPartyId).toBe('p1');
+    }, data, { campaignId: 'c1' });
+  });
+
+  test('T19: a user override is what starts combat', async () => {
+    await testHook(async result => {
+      await act(async () => { result.current.selectParty(null); });
+      await act(async () => { result.current.startCombat(); });
+      expect(resolveCharactersMock.mock.calls.at(-1)?.[0]).toBeNull();
+    }, data, { campaignId: 'c1' });
+  });
+
+  test.each([
+    ['T20: campaign combat restores the default', { campaignId: 'c1' }, 'p1'],
+    ['T21: non-campaign combat resets to none', undefined, null],
+  ])('%s', async (_label, options, expected) => {
+    await testHook(async result => {
+      await act(async () => { result.current.selectParty('p1'); });
+      await act(async () => { await result.current.endCombat(); });
+      expect(result.current.selectedPartyId).toBe(expected);
+    }, { ...data, combat: { ...makeCombatState([]), id: 'combat-1' } }, options);
   });
 });

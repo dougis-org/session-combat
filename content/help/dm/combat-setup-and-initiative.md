@@ -39,7 +39,7 @@ If a campaign has no linked encounters, the setup screen says so and links to **
 The **From Library** panel has three choices:
 
 1. **Select Encounter (Optional).** Search by name, then pick one. The list works with the <kbd>ArrowUp</kbd>, <kbd>ArrowDown</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> keys. Choose **No encounter** to start without monsters.
-2. **Select Party (Optional).** With a party selected, only its current members join. Members who have left the party are skipped. With no party, every character in your library joins.
+2. **Select Party (Optional).** With a party selected, only its current members join. Members who have left the party are skipped. With no party, every character in your library joins. On a campaign combat page, the campaign's party is selected for you when exactly one of your linked parties has characters in your library.
 3. **Start Combat.** This needs at least one character in your library. Monsters from the encounter are named with a number, such as Goblin 1 and Goblin 2.
 
 ## Quick Entry Merge

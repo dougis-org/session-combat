@@ -14,6 +14,7 @@ import {
 
 jest.mock("@/lib/middleware", () => require("@/tests/unit/helpers/route.test.helpers").createMockMiddleware());
 jest.mock("@/lib/storage/partyRepo", () => ({
+  withLinkedCampaignIds: jest.fn(async (parties) => parties),
   loadParties: jest.fn(),
   deleteParty: jest.fn(),
   removePartyFromAllCampaigns: jest.fn(),
