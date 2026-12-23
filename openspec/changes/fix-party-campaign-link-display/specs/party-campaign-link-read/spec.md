@@ -51,6 +51,15 @@ The system SHALL provide an operator script that lists parties no campaign refer
 - **WHEN** a user has an unreferenced party and a campaign with no party
 - **THEN** the report lists both under that user as candidates and performs no write
 
+### Requirement: Legacy migration preserves concurrent links
+
+Writing a migrated `partyIds` list SHALL apply only while the campaign has no `partyIds` array.
+
+#### Scenario: Campaign migrated by another request
+
+- **WHEN** another request creates `partyIds` between the read and the write
+- **THEN** the existing list is kept, and an add or remove is applied to it
+
 ### Requirement: Link derivation is bounded
 
 Deriving links for a party list SHALL use a number of database queries that does not grow with the number of parties.

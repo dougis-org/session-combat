@@ -31,3 +31,4 @@ Strict TDD per task: failing test first, minimal code to pass, refactor.
 - [x] T20 (task 5, scenario: Campaign default restored on endCombat): default restored
 - [x] T21 (task 5, scenario: Party selection cleared on endCombat): non-campaign resets to none
 - [x] T22 (task 6, scenario: Report lists candidates): classification output, no write calls
+- [x] T23 (task 8, scenario: Campaign migrated by another request): add, remove and lazy read never overwrite an existing list

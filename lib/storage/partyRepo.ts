@@ -96,6 +96,18 @@ export async function deleteParty(id: string, userId: string): Promise<void> {
   );
 }
 
+/**
+ * Writes a migrated partyIds list only if the campaign still has none, so a
+ * concurrent writer is never overwritten. False means someone else migrated it.
+ */
+async function migratePartyIds(campaignId: string, partyIds: string[]): Promise<boolean> {
+  const db = await getDatabase();
+  const result = await db
+    .collection<CampaignPartyDoc>("campaigns")
+    .updateOne({ id: campaignId, partyIds: { $exists: false } }, { $set: { partyIds } });
+  return result?.matchedCount !== 0;
+}
+
 export async function loadPartiesByCampaign(campaignId: string): Promise<Party[]> {
   const start = Date.now();
   return runStorageOp(
@@ -121,11 +133,7 @@ export async function loadPartiesByCampaign(campaignId: string): Promise<Party[]
           
         if (campaign) {
           try {
-            const migratedPartyIds = parties.map(p => p.id);
-            await db.collection("campaigns").updateOne(
-              { id: campaignId },
-              { $set: { partyIds: migratedPartyIds } }
-            );
+            await migratePartyIds(campaignId, parties.map(p => p.id));
           } catch (e) {
             console.warn(`[migration] Failed to save migrated partyIds for campaign ${campaignId}:`, e);
           }
@@ -203,16 +211,12 @@ export async function addPartyToCampaign(campaignId: string, partyId: string, ca
         .toArray();
       const migratedIds = legacyParties.map((p) => p.id);
       migratedIds.push(partyId);
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $set: { partyIds: migratedIds } }
-      );
-    } else {
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $addToSet: { partyIds: partyId } }
-      );
+      if (await migratePartyIds(campaignId, migratedIds)) return;
     }
+    await db.collection<CampaignPartyDoc>("campaigns").updateOne(
+      { id: campaignId },
+      { $addToSet: { partyIds: partyId } }
+    );
   });
 }
 
@@ -231,16 +235,12 @@ export async function removePartyFromCampaign(campaignId: string, partyId: strin
         .find({ campaignId } as unknown as Filter<LegacyPartyDoc>)
         .toArray();
       const migratedIds = legacyParties.map((p) => p.id).filter((id: string) => id !== partyId);
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $set: { partyIds: migratedIds } }
-      );
-    } else {
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $pull: { partyIds: partyId } }
-      );
+      if (await migratePartyIds(campaignId, migratedIds)) return;
     }
+    await db.collection<CampaignPartyDoc>("campaigns").updateOne(
+      { id: campaignId },
+      { $pull: { partyIds: partyId } }
+    );
   });
 }
 

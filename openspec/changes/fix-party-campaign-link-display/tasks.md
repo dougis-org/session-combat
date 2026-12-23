@@ -6,7 +6,7 @@ Ownership: Implementer: agent via `/opsx:apply` | Reviewer(s): repository owner 
 
 ## Preparation
 
-- [x] Enter the worktree `.worktrees/fix-party-campaign-link-display` and confirm the branch is pushed to remote
+- [ ] Enter the worktree `.worktrees/fix-party-campaign-link-display` and confirm the branch is pushed to remote
 
 ## Preflight
 
@@ -23,6 +23,7 @@ Write the failing test first.
 - [x] 5. Add the default-party helper in `lib/utils/partySelection.ts` and use it in `lib/hooks/useCombat.ts` on load and `endCombat` — verify: unit tests pass; tests: T16-T21
 - [x] 6. Add `lib/scripts/reportUnlinkedParties.ts` and a `package.json` script — verify: unit test passes and the script runs against a local database; tests: T22
 - [x] 7. Update the party/campaign help article under `lib/help` or its content source for the header and combat default — verify: `node scripts/check-help-build.js`; tests: none (docs)
+- [x] 8. Guard legacy `partyIds` migration writes in `lib/storage/partyRepo.ts` (Verity finding) — verify: unit tests pass; tests: T23
 
 ## Pre-Commit Code Review
 
@@ -47,6 +48,8 @@ Write the failing test first.
 - Campaign combat setup preselects the campaign party -> all scenarios -> 5
 - Party selection is cleared when combat ends -> both scenarios -> 5
 - Party selector is available in combat setup -> existing scenarios -> 5
+
+- Legacy migration preserves concurrent links -> Campaign migrated by another request -> 8
 
 ## Post-Merge
 

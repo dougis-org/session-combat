@@ -82,7 +82,7 @@ describe("storage.loadPartiesByCampaign", () => {
 
     // Assert it triggered migration
     expect(mockUpdateOne).toHaveBeenCalledWith(
-      { id: "camp-legacy" },
+      { id: "camp-legacy", partyIds: { $exists: false } },
       { $set: { partyIds: ["p-legacy"] } }
     );
   });
