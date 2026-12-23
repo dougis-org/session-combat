@@ -136,7 +136,7 @@ export const POST = withAuth(async (request, auth) => {
       return NextResponse.json({ error: linkResult.error }, { status: linkResult.status });
     }
 
-    return NextResponse.json(await withLinkedCampaignId(party), { status: 201 });
+    return NextResponse.json(await withLinkedCampaignId(party, campaignIdInput), { status: 201 });
   } catch (error) {
     console.error('Error creating party:', error);
     return NextResponse.json({ error: 'Failed to create party' }, { status: 500 });

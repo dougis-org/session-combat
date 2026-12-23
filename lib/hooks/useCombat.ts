@@ -56,6 +56,8 @@ export function useCombat(options: UseCombatOptions = {}) {
   const { toast, showToast } = useToast();
 
   useEffect(() => {
+    // A slower load for a previous campaign must not overwrite the current one.
+    let stale = false;
     const loadData = async () => {
       try {
         setLoading(true);
@@ -81,6 +83,7 @@ export function useCombat(options: UseCombatOptions = {}) {
           monstersRes.json(),
           partiesRes.json(),
         ]);
+        if (stale) return;
 
         setEncounters(encountersData || []);
         setCharacters(charactersData || []);
@@ -89,17 +92,24 @@ export function useCombat(options: UseCombatOptions = {}) {
         serverCombatIdRef.current = combatData?.id ?? null;
         setParties(partiesData || []);
         // Only the preselect depends on this, so a failure must not block combat.
-        linkedPartyIdsRef.current = campaignId ? await loadLinkedPartyIds(campaignId) : [];
+        const linkedPartyIds = campaignId ? await loadLinkedPartyIds(campaignId) : [];
+        if (stale) return;
+        linkedPartyIdsRef.current = linkedPartyIds;
         setSelectedPartyId(findDefaultPartyId(linkedPartyIdsRef.current, partiesData || [], charactersData || []));
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data');
+        if (!stale) setError(err instanceof Error ? err.message : 'Failed to load data');
       } finally {
-        setLoading(false);
-        setLoadingTemplates(false);
+        if (!stale) {
+          setLoading(false);
+          setLoadingTemplates(false);
+        }
       }
     };
 
     loadData();
+    return () => {
+      stale = true;
+    };
   }, [campaignId]);
 
   useEffect(() => {

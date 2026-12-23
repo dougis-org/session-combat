@@ -148,7 +148,7 @@ describe("backfillDefaultParties", () => {
     ) {
       if (party.userId === campaign.userId) {
         mine = party.id;
-        await campaigns.updateOne({ id: campaign.id }, { $set: { partyIds: [] } });
+        await campaigns.updateOne({ id: { $eq: campaign.id } }, { $set: { partyIds: [] } });
       }
       return realInsertOne.call(this, party);
     });
@@ -160,7 +160,7 @@ describe("backfillDefaultParties", () => {
     }
 
     expect(await linkedParties(campaign.id)).toEqual([]);
-    expect(await parties.findOne({ id: mine })).toBeNull();
+    expect(await parties.findOne({ id: { $eq: mine } })).toBeNull();
   });
 
   it("ignores a stale campaignId when the campaign's partyIds is empty", async () => {
@@ -194,7 +194,7 @@ describe("backfillDefaultParties", () => {
     ) {
       if (party.userId === campaign.userId) {
         mine = party.id;
-        await campaigns.updateOne({ id: campaign.id }, { $addToSet: { partyIds: otherId } });
+        await campaigns.updateOne({ id: { $eq: campaign.id } }, { $addToSet: { partyIds: otherId } });
       }
       return realInsertOne.call(this, party);
     });
@@ -206,7 +206,7 @@ describe("backfillDefaultParties", () => {
     }
 
     expect((await linkedParties(campaign.id)).map((p) => p.id)).toEqual([otherId]);
-    expect(await parties.findOne({ id: mine })).toBeNull();
+    expect(await parties.findOne({ id: { $eq: mine } })).toBeNull();
   });
 
   it("names the orphaned party and keeps the link error when cleanup fails", async () => {
@@ -226,7 +226,7 @@ describe("backfillDefaultParties", () => {
       const result = await backfillDefaultParties();
 
       expect(result.failed).toBeGreaterThanOrEqual(1);
-      const orphan = await parties.findOne({ userId: campaign.userId });
+      const orphan = await parties.findOne({ userId: { $eq: campaign.userId } });
       const logged = errorSpy.mock.calls.map((call) => String(call[0])).join("\n");
       expect(logged).toContain(orphan!.id);
       expect(errorSpy.mock.calls.map((call) => call[1])).toContain(linkError);

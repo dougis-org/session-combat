@@ -10,11 +10,13 @@ jest.mock("@/lib/db", () => ({ getDatabase: jest.fn() }));
 const UNMIGRATED = { id: "camp-1" };
 const ONLY_IF_UNMIGRATED = { id: "camp-1", partyIds: { $exists: false } };
 
+let findOne: jest.Mock;
+
 // Another request migrates the campaign between our read and our write.
 function mockRacedDb() {
   const updateOne = jest.fn().mockResolvedValueOnce({ matchedCount: 0 }).mockResolvedValue({ matchedCount: 1 });
   const collection = {
-    findOne: jest.fn().mockResolvedValue(UNMIGRATED),
+    findOne: (findOne = jest.fn().mockResolvedValue(UNMIGRATED)),
     find: jest.fn(() => ({ toArray: jest.fn().mockResolvedValue([{ id: "legacy-1", members: [] }]) })),
     updateOne,
   };
@@ -47,9 +49,10 @@ describe("legacy partyIds migration race", () => {
     ]);
   });
 
-  it("lazy migration on read never overwrites an existing list", async () => {
+  it("lazy migration on read returns the winning list without overwriting it", async () => {
     const updateOne = mockRacedDb();
-    await partyRepo.loadPartiesByCampaign("camp-1");
+    findOne.mockResolvedValueOnce(UNMIGRATED).mockResolvedValue({ id: "camp-1", partyIds: [] });
+    await expect(partyRepo.loadPartiesByCampaign("camp-1")).resolves.toEqual([]);
     expect(updateOne.mock.calls).toEqual([[ONLY_IF_UNMIGRATED, { $set: { partyIds: ["legacy-1"] } }]]);
   });
 });

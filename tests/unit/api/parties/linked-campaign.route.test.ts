@@ -68,4 +68,14 @@ describe("T6: party responses carry the live campaignId", () => {
     expect(updated.status).toBe(200);
     error.mockRestore();
   });
+
+  it("returns the requested link when derivation fails after linking", async () => {
+    const error = jest.spyOn(console, "error").mockImplementation(() => {});
+    repo.withLinkedCampaignIds.mockRejectedValue(new Error("db down"));
+
+    const created = await POST(makeRouteRequest(URL, "POST", { name: "New", characterIds: [], campaignId: "camp-1" }));
+
+    expect((await created.json()).campaignId).toBe("camp-1");
+    error.mockRestore();
+  });
 });

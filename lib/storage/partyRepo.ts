@@ -131,13 +131,16 @@ export async function loadPartiesByCampaign(campaignId: string): Promise<Party[]
           .find({ campaignId } as unknown as Filter<LegacyPartyDoc>)
           .toArray();
           
+        let migratedElsewhere = false;
         if (campaign) {
           try {
-            await migratePartyIds(campaignId, parties.map(p => p.id));
+            migratedElsewhere = !(await migratePartyIds(campaignId, parties.map(p => p.id)));
           } catch (e) {
             console.warn(`[migration] Failed to save migrated partyIds for campaign ${campaignId}:`, e);
           }
         }
+        // Someone else's list is now authoritative; our legacy snapshot is stale.
+        if (migratedElsewhere) return loadPartiesByCampaign(campaignId);
       }
 
       const duration = Date.now() - start;

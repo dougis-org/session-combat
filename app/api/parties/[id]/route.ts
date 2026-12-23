@@ -311,7 +311,7 @@ export const PUT = withAuthAndParams<Params>(async (request, auth, { id }) => {
       return NextResponse.json({ error: applied.error }, { status: applied.status });
     }
 
-    return NextResponse.json(await withLinkedCampaignId(updatedParty));
+    return NextResponse.json(await withLinkedCampaignId(updatedParty, campaignIdInput));
   } catch (error) {
     console.error('Error updating party:', error);
     return NextResponse.json({ error: 'Failed to update party' }, { status: 500 });
