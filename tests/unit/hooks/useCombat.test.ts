@@ -1051,7 +1051,8 @@ describe('useCombat campaign party default', () => {
     ['T21: non-campaign combat resets to none', undefined, null],
   ])('%s', async (_label, options, expected) => {
     await testHook(async result => {
-      await act(async () => { result.current.selectParty('p1'); });
+      // Start from the opposite of the expected default so a missing reset fails.
+      await act(async () => { result.current.selectParty(expected ? null : 'p1'); });
       await act(async () => { await result.current.endCombat(); });
       expect(result.current.selectedPartyId).toBe(expected);
     }, { ...data, combat: { ...makeCombatState([]), id: 'combat-1' } }, options);

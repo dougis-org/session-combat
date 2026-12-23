@@ -98,6 +98,14 @@ describe("backfillDefaultParties", () => {
     expect(linked[0]).not.toHaveProperty("campaignId");
   });
 
+  it("backfills a campaign whose partyIds only names a deleted party", async () => {
+    const campaign = await seedCampaign({ partyIds: [crypto.randomUUID()] });
+
+    await backfillDefaultParties();
+
+    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Main Party"]);
+  });
+
   it("does not touch a campaign that has a party in partyIds", async () => {
     const userId = crypto.randomUUID();
     const partyId = await seedParty(userId);
@@ -173,6 +181,35 @@ describe("backfillDefaultParties", () => {
 
     expect((await linkedParties(campaign.id)).map((p) => p.id)).toEqual([otherId]);
     expect(await parties.findOne({ id: mine })).toBeNull();
+  });
+
+  it("names the orphaned party and keeps the link error when cleanup fails", async () => {
+    const campaign = await seedCampaign();
+    const proto = Object.getPrototypeOf(parties) as Collection<Party>;
+    const realUpdateOne = proto.updateOne;
+    const linkError = new Error("link failed");
+    const updateSpy = jest.spyOn(proto, "updateOne").mockImplementation(function (this: Collection<Party>, ...args) {
+      return (args[0] as { id?: string }).id === campaign.id
+        ? Promise.reject(linkError)
+        : realUpdateOne.apply(this, args);
+    });
+    const deleteSpy = jest.spyOn(proto, "deleteOne").mockRejectedValue(new Error("delete failed"));
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const result = await backfillDefaultParties();
+
+      expect(result.failed).toBeGreaterThanOrEqual(1);
+      const orphan = await parties.findOne({ userId: campaign.userId });
+      const logged = errorSpy.mock.calls.map((call) => String(call[0])).join("\n");
+      expect(logged).toContain(orphan!.id);
+      expect(errorSpy.mock.calls.map((call) => call[1])).toContain(linkError);
+    } finally {
+      updateSpy.mockRestore();
+      deleteSpy.mockRestore();
+      errorSpy.mockRestore();
+      await parties.deleteMany({ userId: campaign.userId });
+    }
   });
 
   it("continues past a failed insert and reports it in the summary", async () => {

@@ -155,7 +155,8 @@ describe('PartyEditor — shared characters', () => {
 describe('PartyEditor — campaign link payload', () => {
   const save = async (change?: string) => {
     const onSave = jest.fn().mockResolvedValue(undefined);
-    render(React.createElement(PartyEditor, { ...defaultProps, onSave }));
+    const campaigns = [...defaultProps.campaigns, makeCampaign('camp-2', 'Campaign Beta')];
+    render(React.createElement(PartyEditor, { ...defaultProps, campaigns, onSave }));
     if (change !== undefined) {
       fireEvent.change(screen.getByRole('combobox'), { target: { value: change } });
     }
@@ -170,5 +171,9 @@ describe('PartyEditor — campaign link payload', () => {
 
   test('T10: sends an empty campaignId when None is selected', async () => {
     expect((await save('')).campaignId).toBe('');
+  });
+
+  test('sends the newly selected campaign', async () => {
+    expect((await save('camp-2')).campaignId).toBe('camp-2');
   });
 });

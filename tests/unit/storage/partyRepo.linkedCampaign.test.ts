@@ -33,9 +33,13 @@ describe("withLinkedCampaignIds", () => {
   });
 
   it("T2: keeps the stored value for a campaign without partyIds", async () => {
-    mockCampaigns([{ id: "c1" }]);
+    const find = mockCampaigns([{ id: "c1" }]);
     const [result] = await withLinkedCampaignIds([party("p1", "c1")]);
     expect(result.campaignId).toBe("c1");
+    // Unmigrated campaigns are only found by the stored id.
+    expect(find).toHaveBeenCalledWith({
+      $or: [{ partyIds: { $in: ["p1"] } }, { id: { $in: ["c1"] } }],
+    });
   });
 
   it.each([

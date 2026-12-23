@@ -84,7 +84,9 @@ export async function backfillDefaultParties(): Promise<{
             throw new Error("campaign changed or was deleted during backfill");
           }
         } catch (linkError) {
-          await parties.deleteOne({ id: party.id });
+          await parties.deleteOne({ id: party.id }).catch((cleanupError) => {
+            console.error(`  Orphaned party ${party.id}; delete it manually`, cleanupError);
+          });
           throw linkError;
         }
       }

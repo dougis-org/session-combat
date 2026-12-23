@@ -11,7 +11,10 @@ export function LinkedPartyNames({ campaignId, isDM }: { campaignId: string; isD
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/parties`)
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`Campaign parties request failed: ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
         if (!cancelled && Array.isArray(data)) {
           setLoaded({ campaignId, names: (data as Party[]).map((p) => p.name) });

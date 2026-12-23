@@ -358,14 +358,18 @@ describe('CampaignLayout', () => {
   });
 
   test.each([
-    ['T14: player with no linked party', []],
-    ['T15: failed party fetch', null],
-  ])('%s shows no party text', async (_label, parties) => {
+    ['T14: player with no linked party', [], false],
+    ['T15: failed party fetch, as DM', null, true],
+  ])('%s shows no party text', async (_label, parties, isDM) => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockUseIsDM.mockReturnValue({ isDM, loading: false, error: null });
     mockCampaignFetch(parties);
     renderLayout();
     await screen.findByRole('heading', { level: 1 });
     await act(async () => {});
     expect(screen.queryByText(/Part(y|ies)/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Members' })).toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledTimes(parties === null ? 1 : 0);
+    jest.mocked(console.error).mockRestore();
   });
 });
