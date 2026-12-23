@@ -139,12 +139,14 @@ function createFetchMock({
   combat = null,
   monsters = [],
   parties = [],
+  campaignParties = parties,
 }: {
   encounters?: unknown[];
   characters?: unknown[];
   combat?: unknown;
   monsters?: unknown[];
   parties?: unknown[];
+  campaignParties?: unknown[] | null;
 } = {}) {
   const mock = jest.fn(async (url: string, options?: RequestInit) => {
     if (url === '/api/combat' && options?.method === 'POST') {
@@ -162,6 +164,9 @@ function createFetchMock({
     if (url === '/api/combat') return response(combat);
     if (url === '/api/monsters') return response(monsters);
     if (url === '/api/parties') return response(parties);
+    if (url.match(/^\/api\/campaigns\/[^/]+\/parties$/)) {
+      return campaignParties ? response(campaignParties) : Promise.reject(new Error('offline'));
+    }
 
     return response(null, false);
   });
@@ -1036,6 +1041,21 @@ describe('useCombat campaign party default', () => {
     await testHook(result => {
       expect(result.current.selectedPartyId).toBe('p1');
     }, data, { campaignId: 'c1' });
+  });
+
+  test('preselects a linked party even when it displays another campaign', async () => {
+    const elsewhere = { ...data.parties[0], campaignId: 'other' };
+    await testHook(result => {
+      expect(result.current.selectedPartyId).toBe('p1');
+    }, { ...data, parties: [elsewhere] }, { campaignId: 'c1' });
+  });
+
+  test('preselects nothing and still loads when the campaign party request fails', async () => {
+    await testHook(result => {
+      expect(result.current.selectedPartyId).toBeNull();
+      expect(result.current.parties).toHaveLength(1);
+      expect(result.current.error).toBeNull();
+    }, { ...data, campaignParties: null }, { campaignId: 'c1' });
   });
 
   test('T19: a user override is what starts combat', async () => {

@@ -77,7 +77,7 @@ The default-party backfill SHALL treat `campaign.partyIds` as authoritative when
 #### Scenario: Unmigrated campaign without a party
 
 - **WHEN** a campaign has no `partyIds` array and no party stores its id
-- **THEN** a "Main Party" is created with `campaignId`, and the campaign is unmodified
+- **THEN** a "Main Party" is created and becomes the campaign's `partyIds`, without `campaignId`
 
 ### Requirement: Link derivation is bounded
 

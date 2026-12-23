@@ -155,22 +155,21 @@ describe('resolveCharactersForCombat', () => {
 
 describe('findDefaultPartyId', () => {
   const characters = [makeCharacter('char-1', 'Aria')];
-  const linked = (id: string, characterIds: string[]): Party => ({ ...makeParty(id, characterIds), campaignId: 'c1' });
+  const parties = [makeParty('p1', ['char-1']), makeParty('p2', ['char-1']), makeParty('empty', [])];
 
   it('T16: picks the only linked party with library characters', () => {
-    const parties = [linked('p1', ['char-1']), linked('empty', []), makeParty('other', ['char-1'])];
-    expect(findDefaultPartyId('c1', parties, characters)).toBe('p1');
+    expect(findDefaultPartyId(['p1', 'empty', 'not-mine'], parties, characters)).toBe('p1');
   });
 
   it('T17: picks nothing when the linked party resolves to no characters', () => {
-    expect(findDefaultPartyId('c1', [linked('p1', ['shared-only'])], characters)).toBeNull();
+    expect(findDefaultPartyId(['empty'], parties, characters)).toBeNull();
   });
 
   it('T18: picks nothing when several linked parties are eligible', () => {
-    expect(findDefaultPartyId('c1', [linked('p1', ['char-1']), linked('p2', ['char-1'])], characters)).toBeNull();
+    expect(findDefaultPartyId(['p1', 'p2'], parties, characters)).toBeNull();
   });
 
-  it('T21: picks nothing outside a campaign', () => {
-    expect(findDefaultPartyId(undefined, [linked('p1', ['char-1'])], characters)).toBeNull();
+  it('T21: picks nothing when no party is linked', () => {
+    expect(findDefaultPartyId([], parties, characters)).toBeNull();
   });
 });

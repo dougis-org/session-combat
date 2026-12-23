@@ -127,14 +127,40 @@ describe("backfillDefaultParties", () => {
     expect(await campaigns.findOne({ id: { $eq: campaign.id } })).toEqual(before);
   });
 
-  it("links by campaignId and leaves an unmigrated campaign unmodified", async () => {
+  it("links an unmigrated campaign through partyIds", async () => {
     const campaign = await seedUnmigratedCampaign();
-    const before = await campaigns.findOne({ id: { $eq: campaign.id } });
 
     await backfillDefaultParties();
 
-    expect(await parties.find({ campaignId: campaign.id }).toArray()).toHaveLength(1);
-    expect(await campaigns.findOne({ id: { $eq: campaign.id } })).toEqual(before);
+    const linked = await linkedParties(campaign.id);
+    expect(linked.map((p) => p.name)).toEqual(["Main Party"]);
+    expect(linked[0]).not.toHaveProperty("campaignId");
+  });
+
+  it("discards its party when an unmigrated campaign is migrated during the run", async () => {
+    const campaign = await seedUnmigratedCampaign();
+    const proto = Object.getPrototypeOf(parties) as { insertOne: typeof parties.insertOne };
+    const realInsertOne = proto.insertOne;
+    let mine: string | undefined;
+    const insertSpy = jest.spyOn(proto, "insertOne").mockImplementation(async function (
+      this: Collection<Party>,
+      party: Party & { _id?: unknown }
+    ) {
+      if (party.userId === campaign.userId) {
+        mine = party.id;
+        await campaigns.updateOne({ id: campaign.id }, { $set: { partyIds: [] } });
+      }
+      return realInsertOne.call(this, party);
+    });
+
+    try {
+      await backfillDefaultParties();
+    } finally {
+      insertSpy.mockRestore();
+    }
+
+    expect(await linkedParties(campaign.id)).toEqual([]);
+    expect(await parties.findOne({ id: mine })).toBeNull();
   });
 
   it("ignores a stale campaignId when the campaign's partyIds is empty", async () => {

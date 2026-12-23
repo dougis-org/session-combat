@@ -33,8 +33,9 @@
 
 ### Decision 4: Preselect in `useCombat`
 
-- Chosen: when `campaignId` is set and exactly one loaded party has that `campaignId` and resolves to at least one library character, select it on load; `endCombat` restores the same default. A pure helper in `lib/utils/partySelection.ts` computes it.
-- Alternatives: fetch campaign parties separately (those may be owned by others and absent from the dropdown); preselect the first of several (arbitrary).
+- Chosen: when `campaignId` is set and exactly one loaded party is linked to it and resolves to at least one library character, select it on load; `endCombat` restores the same default. A pure helper in `lib/utils/partySelection.ts` computes it.
+- Linked parties come from `GET /api/campaigns/{id}/parties` intersected with the loaded library, because one display `campaignId` per party hides multiple links; a failed request preselects nothing.
+- Alternatives: preselect the first of several (arbitrary).
 - Proposal element addressed: combat preselect.
 - Requirements and testability: `party-selection-for-combat`; helper and hook unit tests.
 
@@ -47,7 +48,7 @@
 
 ### Decision 6: Backfill follows `campaign.partyIds`
 
-- Chosen: candidates are chosen from `partyIds` when present, else the legacy `campaignId`; new parties are linked the same way, and a failed link deletes the new party.
+- Chosen: candidates are chosen from `partyIds` when present, else the legacy `campaignId`; new parties are always linked through `partyIds` (guarded on the value read), and a failed link deletes the new party.
 - Alternatives: retire the script (still needed for party-less campaigns).
 - Proposal element addressed: backfill duplicates.
 - Requirements and testability: `party-campaign-link-read`; integration tests.

@@ -59,13 +59,13 @@ export function findDuplicatePartyCharacters(
  * to library characters. An empty default would start combat with nobody.
  */
 export function findDefaultPartyId(
-  campaignId: string | undefined,
+  linkedPartyIds: string[],
   parties: Party[],
   characters: Character[]
 ): string | null {
-  if (!campaignId) return null;
+  const linked = new Set(linkedPartyIds);
   const eligible = parties.filter(
-    p => p.campaignId === campaignId && expandPartyToCharacters(p, characters).length > 0
+    p => linked.has(p.id) && expandPartyToCharacters(p, characters).length > 0
   );
   return eligible.length === 1 ? eligible[0].id : null;
 }

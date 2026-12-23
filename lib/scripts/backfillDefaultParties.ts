@@ -58,37 +58,33 @@ export async function backfillDefaultParties(): Promise<{
   const skipped = totalCampaigns - candidates.length;
 
   for (const campaign of candidates) {
-    const migrated = campaign.partyIds !== undefined;
     const party: Party = {
       id: crypto.randomUUID(),
       userId: campaign.userId,
       name: "Main Party",
       description: "",
       members: [],
-      ...(migrated ? {} : { campaignId: campaign.id }),
       createdAt: now,
       updatedAt: now,
     };
 
     try {
       await parties.insertOne(party as Party & { _id?: unknown });
-      if (migrated) {
-        try {
-          // Matches only if partyIds is unchanged since it was read, so a
-          // concurrent run or link cannot leave the campaign with an extra party.
-          const linked = await campaigns.updateOne(
-            { id: campaign.id, partyIds: campaign.partyIds },
-            { $addToSet: { partyIds: party.id } }
-          );
-          if (linked.matchedCount === 0) {
-            throw new Error("campaign changed or was deleted during backfill");
-          }
-        } catch (linkError) {
-          await parties.deleteOne({ id: party.id }).catch((cleanupError) => {
-            console.error(`  Orphaned party ${party.id}; delete it manually`, cleanupError);
-          });
-          throw linkError;
+      try {
+        // Matches only if partyIds is unchanged (or still absent) since it was
+        // read, so a concurrent run, link or migration cannot add a second party.
+        const linked = await campaigns.updateOne(
+          { id: campaign.id, partyIds: campaign.partyIds ?? { $exists: false } },
+          { $addToSet: { partyIds: party.id } }
+        );
+        if (linked.matchedCount === 0) {
+          throw new Error("campaign changed or was deleted during backfill");
         }
+      } catch (linkError) {
+        await parties.deleteOne({ id: party.id }).catch((cleanupError) => {
+          console.error(`  Orphaned party ${party.id}; delete it manually`, cleanupError);
+        });
+        throw linkError;
       }
       console.log(`  Backfilled: ${campaign.name} (${campaign.id})`);
       backfilled++;
