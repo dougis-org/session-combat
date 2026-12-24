@@ -9,7 +9,7 @@ The combat setup "From Library" panel SHALL display a party selector dropdown al
 
 #### Scenario: Party dropdown renders with no party selected by default
 
-- **WHEN** the user opens the combat setup page
+- **WHEN** the user opens the combat setup page outside a campaign
 - **THEN** a "Select Party (Optional)" dropdown is visible in the "From Library" panel below the encounter selector
 - **AND** the default selection is "No party (all characters)"
 
@@ -72,13 +72,17 @@ If a character would be added from a party but is already present in `setupComba
 
 ### Requirement: Party selection is cleared when combat ends
 
-When the user ends a combat session, the party selection state SHALL be reset to "no party selected."
+When the user ends a combat session, the party selection state SHALL be reset to the default for the current setup page.
 
 #### Scenario: Party selection cleared on endCombat
 
-- **WHEN** the user ends the current combat session
-- **THEN** the party selector resets to the default "No party (all characters)" state
-- **AND** the next combat setup starts with no party pre-selected
+- **WHEN** the user ends a combat session outside a campaign
+- **THEN** the party selector resets to "No party (all characters)"
+
+#### Scenario: Campaign default restored on endCombat
+
+- **WHEN** the user ends a campaign combat session and the campaign has a preselectable party
+- **THEN** the selector resets to that party
 
 ---
 
@@ -99,3 +103,28 @@ The logic for expanding a party to characters and detecting duplicates SHALL liv
 - **THEN** those characters are returned as duplicates
 - **AND** non-overlapping characters are not included in the result
 
+---
+
+### Requirement: Campaign combat setup preselects the campaign party
+
+Campaign-scoped combat setup SHALL preselect the user's party linked to that campaign when exactly one linked party resolves to at least one library character.
+
+#### Scenario: One linked party with characters
+
+- **WHEN** the user opens combat setup for campaign C, which has one linked party with characters
+- **THEN** that party is selected and the character count reflects it
+
+#### Scenario: Linked party is empty
+
+- **WHEN** the only linked party resolves to no library characters
+- **THEN** "No party (all characters)" is selected
+
+#### Scenario: Several eligible parties
+
+- **WHEN** two linked parties each resolve to characters
+- **THEN** "No party (all characters)" is selected
+
+#### Scenario: User override
+
+- **WHEN** the user selects another option after preselection
+- **THEN** that choice is used to start combat
