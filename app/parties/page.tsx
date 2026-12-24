@@ -335,7 +335,13 @@ export function PartyEditor({
     setSaving(true);
     try {
       await onSave(
-        { ...party, name: name.trim(), description: description.trim(), campaignId: campaignId },
+        {
+          ...party,
+          name: name.trim(),
+          description: description.trim(),
+          // Omitted means "no change" to the API; only send a selection the user altered.
+          campaignId: campaignId === (party.campaignId ?? '') ? undefined : campaignId,
+        },
         Array.from(characterIds)
       );
     } finally {

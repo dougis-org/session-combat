@@ -96,6 +96,18 @@ export async function deleteParty(id: string, userId: string): Promise<void> {
   );
 }
 
+/**
+ * Writes a migrated partyIds list only if the campaign still has none, so a
+ * concurrent writer is never overwritten. False means someone else migrated it.
+ */
+async function migratePartyIds(campaignId: string, partyIds: string[]): Promise<boolean> {
+  const db = await getDatabase();
+  const result = await db
+    .collection<CampaignPartyDoc>("campaigns")
+    .updateOne({ id: campaignId, partyIds: { $exists: false } }, { $set: { partyIds } });
+  return result?.matchedCount !== 0;
+}
+
 export async function loadPartiesByCampaign(campaignId: string): Promise<Party[]> {
   const start = Date.now();
   return runStorageOp(
@@ -119,17 +131,16 @@ export async function loadPartiesByCampaign(campaignId: string): Promise<Party[]
           .find({ campaignId } as unknown as Filter<LegacyPartyDoc>)
           .toArray();
           
+        let migratedElsewhere = false;
         if (campaign) {
           try {
-            const migratedPartyIds = parties.map(p => p.id);
-            await db.collection("campaigns").updateOne(
-              { id: campaignId },
-              { $set: { partyIds: migratedPartyIds } }
-            );
+            migratedElsewhere = !(await migratePartyIds(campaignId, parties.map(p => p.id)));
           } catch (e) {
             console.warn(`[migration] Failed to save migrated partyIds for campaign ${campaignId}:`, e);
           }
         }
+        // Someone else's list is now authoritative; our legacy snapshot is stale.
+        if (migratedElsewhere) return loadPartiesByCampaign(campaignId);
       }
 
       const duration = Date.now() - start;
@@ -203,16 +214,12 @@ export async function addPartyToCampaign(campaignId: string, partyId: string, ca
         .toArray();
       const migratedIds = legacyParties.map((p) => p.id);
       migratedIds.push(partyId);
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $set: { partyIds: migratedIds } }
-      );
-    } else {
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $addToSet: { partyIds: partyId } }
-      );
+      if (await migratePartyIds(campaignId, migratedIds)) return;
     }
+    await db.collection<CampaignPartyDoc>("campaigns").updateOne(
+      { id: campaignId },
+      { $addToSet: { partyIds: partyId } }
+    );
   });
 }
 
@@ -231,16 +238,12 @@ export async function removePartyFromCampaign(campaignId: string, partyId: strin
         .find({ campaignId } as unknown as Filter<LegacyPartyDoc>)
         .toArray();
       const migratedIds = legacyParties.map((p) => p.id).filter((id: string) => id !== partyId);
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $set: { partyIds: migratedIds } }
-      );
-    } else {
-      await db.collection<CampaignPartyDoc>("campaigns").updateOne(
-        { id: campaignId },
-        { $pull: { partyIds: partyId } }
-      );
+      if (await migratePartyIds(campaignId, migratedIds)) return;
     }
+    await db.collection<CampaignPartyDoc>("campaigns").updateOne(
+      { id: campaignId },
+      { $pull: { partyIds: partyId } }
+    );
   });
 }
 
@@ -295,6 +298,37 @@ async function findLinkedCampaignIds(partyId: string, legacyCampaignId: string |
  */
 export async function getLinkedCampaignIds(partyId: string, legacyCampaignId: string | undefined): Promise<string[]> {
   return findLinkedCampaignIds(partyId, legacyCampaignId);
+}
+
+/** Unmigrated campaigns (no partyIds) still rely on the party's stored campaignId. */
+function resolveCampaignId(party: Party, campaigns: CampaignPartyDoc[]): string | undefined {
+  const linked = campaigns.filter((c) => c.partyIds?.includes(party.id)).map((c) => c.id);
+  if (linked.length > 0) {
+    return party.campaignId && linked.includes(party.campaignId) ? party.campaignId : linked.sort()[0];
+  }
+  const stored = campaigns.find((c) => c.id === party.campaignId);
+  return stored && stored.partyIds === undefined ? stored.id : undefined;
+}
+
+/**
+ * Returns copies of the parties with `campaignId` reflecting the live link, for
+ * API responses only: never pass the result to saveParty.
+ */
+export async function withLinkedCampaignIds(parties: Party[]): Promise<Party[]> {
+  if (parties.length === 0) return [];
+  return runStorageOp({ name: "withLinkedCampaignIds", collection: "campaigns" }, async () => {
+    const db = await getDatabase();
+    const storedIds = parties.flatMap((p) => (p.campaignId ? [p.campaignId] : []));
+    const campaigns = await db
+      .collection<CampaignPartyDoc>("campaigns")
+      .find({ $or: [{ partyIds: { $in: parties.map((p) => p.id) } }, { id: { $in: storedIds } }] })
+      .toArray();
+    return parties.map((party) => {
+      const { campaignId: _stored, ...rest } = party;
+      const campaignId = resolveCampaignId(party, campaigns);
+      return campaignId ? { ...rest, campaignId } : rest;
+    });
+  });
 }
 
 export async function reassignPartyCampaign(
