@@ -36,6 +36,8 @@ Write the failing test first.
 
 ## PR and Merge
 
+Tasks 6 and 9 (T22, T24) ship in a follow-up PR from branch `fix-default-party-backfill`, merged after this one. Archive only after both merge.
+
 - [ ] Open the PR (no linked issue)
 - [ ] Drive it to merge with the `pr-reviewer` skill
 

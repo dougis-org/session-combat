@@ -22,7 +22,7 @@
 - Linked party name(s) in the campaign header, on every campaign tab.
 - Preselect the linked party in campaign combat setup.
 - Read-only report of likely already-unlinked parties.
-- Make `backfillDefaultParties` follow `campaign.partyIds` (at archive, hand-update `openspec/specs/scripts/spec.md`).
+- Make `backfillDefaultParties` follow `campaign.partyIds` (at archive, hand-update `openspec/specs/scripts/spec.md`). This and the unlinked-party report ship in a follow-up PR to keep each PR within the complexity gate.
 
 ### Out of Scope (non-goals)
 

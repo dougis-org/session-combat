@@ -25,12 +25,9 @@ afterEach(async () => {
     .find({ [TEST_MARKER_FIELD]: TEST_MARKER_VALUE })
     .toArray();
   const campaignIds = marked.map((c) => c.id);
-  const partyIds = marked.flatMap((c) => c.partyIds ?? []);
   await campaigns.deleteMany({ [TEST_MARKER_FIELD]: TEST_MARKER_VALUE });
   if (campaignIds.length > 0) {
-    await parties.deleteMany({
-      $or: [{ campaignId: { $in: campaignIds } }, { id: { $in: partyIds } }],
-    });
+    await parties.deleteMany({ campaignId: { $in: campaignIds } });
   }
 });
 
@@ -54,188 +51,69 @@ function seedCampaign(overrides: Partial<Campaign> = {}): Promise<Campaign> {
     .then(() => campaign);
 }
 
-function seedParty(userId: string, campaignId?: string): Promise<string> {
+function seedParty(campaignId: string, userId: string): Promise<void> {
   const party: Party = {
     id: crypto.randomUUID(),
     userId,
     name: "Existing Party",
     description: "",
     members: [],
-    ...(campaignId ? { campaignId } : {}),
+    campaignId,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  return parties.insertOne(party as Party & { _id?: unknown }).then(() => party.id);
-}
-
-// A campaign that predates campaigns.partyIds.
-function seedUnmigratedCampaign(): Promise<Campaign> {
-  return seedCampaign({ partyIds: undefined as unknown as string[] }).then(async (c) => {
-    await campaigns.updateOne({ id: c.id }, { $unset: { partyIds: "" } });
-    return c;
-  });
-}
-
-async function linkedParties(campaignId: string): Promise<Party[]> {
-  const campaign = await campaigns.findOne({ id: { $eq: campaignId } });
-  return parties.find({ id: { $in: campaign?.partyIds ?? [] } }).toArray();
+  return parties.insertOne(party as Party & { _id?: unknown }).then(() => undefined);
 }
 
 describe("backfillDefaultParties", () => {
-  it("creates and links a default Main Party for a campaign with no party", async () => {
+  it("creates a default Main Party for a campaign with no party", async () => {
     const campaign = await seedCampaign();
 
     await backfillDefaultParties();
 
-    const linked = await linkedParties(campaign.id);
-    expect(linked).toHaveLength(1);
-    expect(linked[0]).toMatchObject({
+    const created = await parties.findOne({ campaignId: { $eq: campaign.id } });
+    expect(created).toMatchObject({
+      campaignId: campaign.id,
       userId: campaign.userId,
       name: "Main Party",
       description: "",
       members: [],
     });
-    expect(linked[0]).not.toHaveProperty("campaignId");
   });
 
-  it("backfills a campaign whose partyIds only names a deleted party", async () => {
-    const campaign = await seedCampaign({ partyIds: [crypto.randomUUID()] });
-
-    await backfillDefaultParties();
-
-    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Main Party"]);
-  });
-
-  it("does not touch a campaign that has a party in partyIds", async () => {
-    const userId = crypto.randomUUID();
-    const partyId = await seedParty(userId);
-    const campaign = await seedCampaign({ userId, partyIds: [partyId] });
-
-    await backfillDefaultParties();
-
-    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Existing Party"]);
-  });
-
-  it("does not touch an unmigrated campaign with a party linked by campaignId", async () => {
-    const campaign = await seedUnmigratedCampaign();
-    await seedParty(campaign.userId, campaign.id);
-    const before = await campaigns.find({ id: campaign.id }).toArray();
-
-    await backfillDefaultParties();
-
-    expect(await parties.find({ campaignId: campaign.id }).toArray()).toHaveLength(1);
-    expect(await campaigns.find({ id: campaign.id }).toArray()).toEqual(before);
-  });
-
-  it("links an unmigrated campaign through partyIds", async () => {
-    const campaign = await seedUnmigratedCampaign();
-
-    await backfillDefaultParties();
-
-    const linked = await linkedParties(campaign.id);
-    expect(linked.map((p) => p.name)).toEqual(["Main Party"]);
-    expect(linked[0]).not.toHaveProperty("campaignId");
-  });
-
-  it("discards its party when an unmigrated campaign is migrated during the run", async () => {
-    const campaign = await seedUnmigratedCampaign();
-    const proto = Object.getPrototypeOf(parties) as { insertOne: typeof parties.insertOne };
-    const realInsertOne = proto.insertOne;
-    let mine: string | undefined;
-    const insertSpy = jest.spyOn(proto, "insertOne").mockImplementation(async function (
-      this: Collection<Party>,
-      party: Party & { _id?: unknown }
-    ) {
-      if (party.userId === campaign.userId) {
-        mine = party.id;
-        await campaigns.updateOne({ id: { $eq: campaign.id } }, { $set: { partyIds: [] } });
-      }
-      return realInsertOne.call(this, party);
-    });
-
-    try {
-      await backfillDefaultParties();
-    } finally {
-      insertSpy.mockRestore();
-    }
-
-    expect(await linkedParties(campaign.id)).toEqual([]);
-    expect(await parties.findOne({ id: { $eq: mine } })).toBeNull();
-  });
-
-  it("ignores a stale campaignId when the campaign's partyIds is empty", async () => {
+  it("does not touch a campaign that already has a party", async () => {
     const campaign = await seedCampaign();
-    await seedParty(campaign.userId, campaign.id);
+    await seedParty(campaign.id, campaign.userId);
 
     await backfillDefaultParties();
 
-    expect((await linkedParties(campaign.id)).map((p) => p.name)).toEqual(["Main Party"]);
+    const matchingParties = await parties.find({ campaignId: campaign.id }).toArray();
+    expect(matchingParties).toHaveLength(1);
+    expect(matchingParties[0].name).toBe("Existing Party");
+  });
+
+  it("does not modify the Campaign document", async () => {
+    const campaign = await seedCampaign();
+    const before = await campaigns.findOne({ id: { $eq: campaign.id } });
+
+    await backfillDefaultParties();
+
+    const after = await campaigns.findOne({ id: { $eq: campaign.id } });
+    expect(after).toEqual(before);
   });
 
   it("is idempotent — second run creates no additional party", async () => {
     const campaign = await seedCampaign();
 
     await backfillDefaultParties();
+    const afterFirst = await parties.find({ campaignId: campaign.id }).toArray();
+    expect(afterFirst).toHaveLength(1);
+
     const { backfilled } = await backfillDefaultParties();
 
-    expect(await linkedParties(campaign.id)).toHaveLength(1);
+    const afterSecond = await parties.find({ campaignId: campaign.id }).toArray();
+    expect(afterSecond).toHaveLength(1);
     expect(backfilled).toBe(0);
-  });
-
-  it("discards its party when the campaign gained one during the run", async () => {
-    const campaign = await seedCampaign();
-    const otherId = await seedParty(campaign.userId);
-    const proto = Object.getPrototypeOf(parties) as { insertOne: typeof parties.insertOne };
-    const realInsertOne = proto.insertOne;
-    let mine: string | undefined;
-    const insertSpy = jest.spyOn(proto, "insertOne").mockImplementation(async function (
-      this: Collection<Party>,
-      party: Party & { _id?: unknown }
-    ) {
-      if (party.userId === campaign.userId) {
-        mine = party.id;
-        await campaigns.updateOne({ id: { $eq: campaign.id } }, { $addToSet: { partyIds: otherId } });
-      }
-      return realInsertOne.call(this, party);
-    });
-
-    try {
-      await backfillDefaultParties();
-    } finally {
-      insertSpy.mockRestore();
-    }
-
-    expect((await linkedParties(campaign.id)).map((p) => p.id)).toEqual([otherId]);
-    expect(await parties.findOne({ id: { $eq: mine } })).toBeNull();
-  });
-
-  it("names the orphaned party and keeps the link error when cleanup fails", async () => {
-    const campaign = await seedCampaign();
-    const proto = Object.getPrototypeOf(parties) as Collection<Party>;
-    const realUpdateOne = proto.updateOne;
-    const linkError = new Error("link failed");
-    const updateSpy = jest.spyOn(proto, "updateOne").mockImplementation(function (this: Collection<Party>, ...args) {
-      return (args[0] as { id?: string }).id === campaign.id
-        ? Promise.reject(linkError)
-        : realUpdateOne.apply(this, args);
-    });
-    const deleteSpy = jest.spyOn(proto, "deleteOne").mockRejectedValue(new Error("delete failed"));
-    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
-
-    try {
-      const result = await backfillDefaultParties();
-
-      expect(result.failed).toBeGreaterThanOrEqual(1);
-      const [orphan] = await parties.find({ userId: campaign.userId }).toArray();
-      const logged = errorSpy.mock.calls.map((call) => String(call[0])).join("\n");
-      expect(logged).toContain(orphan.id);
-      expect(errorSpy.mock.calls.map((call) => call[1])).toContain(linkError);
-    } finally {
-      updateSpy.mockRestore();
-      deleteSpy.mockRestore();
-      errorSpy.mockRestore();
-      await parties.deleteMany({ userId: campaign.userId });
-    }
   });
 
   it("continues past a failed insert and reports it in the summary", async () => {
@@ -257,7 +135,7 @@ describe("backfillDefaultParties", () => {
         this: Collection<Party>,
         party: Party & { _id?: unknown }
       ) {
-        if (party.userId === first.userId) {
+        if (party.campaignId === first.id) {
           throw new Error("simulated insert failure");
         }
         return realInsertOne.call(this, party);
@@ -267,9 +145,12 @@ describe("backfillDefaultParties", () => {
       const result = await backfillDefaultParties();
 
       expect(result.failed).toBeGreaterThanOrEqual(1);
-      expect(await linkedParties(second.id)).toHaveLength(1);
+      const secondParty = await parties.findOne({ campaignId: { $eq: second.id } });
+      expect(secondParty).not.toBeNull();
     } finally {
       insertSpy.mockRestore();
+      // Clean up whichever campaign didn't get a party inserted due to the simulated failure
+      await parties.deleteMany({ campaignId: { $in: [first.id, second.id] } });
     }
   });
 });
