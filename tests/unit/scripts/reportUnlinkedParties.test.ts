@@ -15,6 +15,7 @@ describe("reportUnlinkedParties", () => {
         { id: "linked", userId: "u1", name: "Linked" },
         { id: "legacy", userId: "u1", name: "Legacy", campaignId: "c-legacy" },
         { id: "lost", userId: "u1", name: "Lost" },
+        { id: "forged", userId: "u1", name: "x\n  campaign: fake" },
       ],
       campaigns: [
         { id: "c-ok", userId: "u1", name: "Fine", partyIds: ["linked"] },
@@ -36,10 +37,11 @@ describe("reportUnlinkedParties", () => {
     const report = out.join("\n");
     expect(code).toBe(0);
     expect(report).toContain("User u1");
-    expect(report).toContain("party: Lost (lost)");
-    expect(report).toContain("campaign: Empty (c-empty)");
-    expect(report).toContain("campaign: Dangling (c-dangling)");
+    expect(report).toContain('party: "Lost" (lost)');
+    expect(report).toContain('campaign: "Empty" (c-empty)');
+    expect(report).toContain('campaign: "Dangling" (c-dangling)');
     expect(report).not.toMatch(/\((linked|legacy|c-ok|c-legacy)\)/);
+    expect(report).not.toContain("\n  campaign: fake");
     expect(report).not.toContain("secret");
     expect(close).toHaveBeenCalled();
   });

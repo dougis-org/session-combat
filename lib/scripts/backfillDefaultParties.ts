@@ -1,6 +1,12 @@
 import { getDatabase } from "../db";
 import { Campaign, Party } from "../types";
 
+// Campaign creation saves the party id before the party itself.
+const CREATION_GRACE_MS = 5 * 60 * 1000;
+
+// Run while no one is editing campaigns: a campaign edit in flight saves the
+// whole document and can drop a link added here.
+
 export async function backfillDefaultParties(): Promise<{
   backfilled: number;
   skipped: number;
@@ -40,6 +46,7 @@ export async function backfillDefaultParties(): Promise<{
       // campaignId only counts for campaigns that predate it.
       {
         $match: {
+          createdAt: { $not: { $gt: new Date(Date.now() - CREATION_GRACE_MS) } },
           $or: [
             { partyIds: { $exists: true }, liveParties: { $size: 0 } },
             { partyIds: { $exists: false }, legacyParties: { $size: 0 } },
@@ -81,9 +88,13 @@ export async function backfillDefaultParties(): Promise<{
           throw new Error("campaign changed or was deleted during backfill");
         }
       } catch (linkError) {
-        await parties.deleteOne({ id: party.id }).catch((cleanupError) => {
-          console.error(`  Orphaned party ${party.id}; delete it manually`, cleanupError);
-        });
+        // The write may have applied despite the error, so unlink before deleting.
+        await campaigns
+          .updateOne({ id: campaign.id }, { $pull: { partyIds: party.id } })
+          .then(() => parties.deleteOne({ id: party.id }))
+          .catch((cleanupError) => {
+            console.error(`  Orphaned party ${party.id}; delete it manually`, cleanupError);
+          });
         throw linkError;
       }
       console.log(`  Backfilled: ${campaign.name} (${campaign.id})`);

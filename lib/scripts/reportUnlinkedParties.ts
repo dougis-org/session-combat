@@ -51,8 +51,8 @@ export async function runReportCli(
     );
     for (const [userId, { parties, campaigns }] of byUser) {
       io.out(`User ${userId} (candidates; a party may have been unlinked on purpose)`);
-      parties.forEach((p) => io.out(`  party: ${p.name} (${p.id})`));
-      campaigns.forEach((c) => io.out(`  campaign: ${c.name} (${c.id})`));
+      parties.forEach((p) => io.out(`  party: ${JSON.stringify(p.name)} (${p.id})`));
+      campaigns.forEach((c) => io.out(`  campaign: ${JSON.stringify(c.name)} (${c.id})`));
     }
     io.out(`Summary: users=${byUser.size}. No data was modified.`);
     return 0;

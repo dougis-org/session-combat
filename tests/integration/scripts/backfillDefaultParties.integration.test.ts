@@ -209,13 +209,43 @@ describe("backfillDefaultParties", () => {
     expect(await parties.findOne({ id: { $eq: mine } })).toBeNull();
   });
 
+  it("leaves no dangling id when the link applies but reports an error", async () => {
+    const campaign = await seedCampaign();
+    const proto = Object.getPrototypeOf(parties) as Collection<Party>;
+    const realUpdateOne = proto.updateOne;
+    const updateSpy = jest.spyOn(proto, "updateOne").mockImplementation(async function (this: Collection<Party>, ...args) {
+      const result = await realUpdateOne.apply(this, args);
+      if ((args[0] as { id?: string }).id === campaign.id && "$addToSet" in args[1]) {
+        throw new Error("write concern failed");
+      }
+      return result;
+    });
+
+    try {
+      await backfillDefaultParties();
+    } finally {
+      updateSpy.mockRestore();
+    }
+
+    expect((await campaigns.find({ id: campaign.id }).toArray())[0].partyIds).toEqual([]);
+    expect(await parties.find({ userId: campaign.userId }).toArray()).toHaveLength(0);
+  });
+
+  it("skips a campaign that may still be in the middle of being created", async () => {
+    const campaign = await seedCampaign({ partyIds: [crypto.randomUUID()], createdAt: new Date() });
+
+    await backfillDefaultParties();
+
+    expect(await parties.find({ userId: campaign.userId }).toArray()).toHaveLength(0);
+  });
+
   it("names the orphaned party and keeps the link error when cleanup fails", async () => {
     const campaign = await seedCampaign();
     const proto = Object.getPrototypeOf(parties) as Collection<Party>;
     const realUpdateOne = proto.updateOne;
     const linkError = new Error("link failed");
     const updateSpy = jest.spyOn(proto, "updateOne").mockImplementation(function (this: Collection<Party>, ...args) {
-      return (args[0] as { id?: string }).id === campaign.id
+      return (args[0] as { id?: string }).id === campaign.id && "$addToSet" in args[1]
         ? Promise.reject(linkError)
         : realUpdateOne.apply(this, args);
     });
