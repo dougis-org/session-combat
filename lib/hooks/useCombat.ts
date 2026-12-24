@@ -3,11 +3,22 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { CombatState, CombatantState, Encounter, Character, Party, InitiativeRoll, Monster, MonsterTemplate } from '@/lib/types';
 import { resetIncomingLegendaryPool, sortCombatants, buildLairCombatant, buildCombatantFromSource, buildInitiativeRoll } from '@/lib/utils/combat';
-import { resolveCharactersForCombat } from '@/lib/utils/partySelection';
+import { findDefaultPartyId, resolveCharactersForCombat } from '@/lib/utils/partySelection';
 import { processRoundEnd } from '@/lib/combat/conditionExpiry';
 import { isRemovedFromPlay } from '@/lib/combat/removedFromPlay';
 import { pushHpHistory, popHpHistory, getHpHistoryStack, clearCombatHistory } from '@/lib/utils/hpHistory';
 import { useToast } from '@/lib/components/Toast';
+
+async function loadLinkedPartyIds(campaignId: string): Promise<string[]> {
+  try {
+    const res = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}/parties`);
+    if (!res.ok) throw new Error(`Campaign parties request failed: ${res.status}`);
+    return ((await res.json()) as Party[]).map(p => p.id);
+  } catch (error) {
+    console.error('Failed to load campaign parties:', error);
+    return [];
+  }
+}
 
 export interface UseCombatOptions {
   campaignId?: string;
@@ -27,6 +38,7 @@ export function useCombat(options: UseCombatOptions = {}) {
   const [setupCombatants, setSetupCombatants] = useState<CombatantState[]>([]);
   const [parties, setParties] = useState<Party[]>([]);
   const [selectedPartyId, setSelectedPartyId] = useState<string | null>(null);
+  const linkedPartyIdsRef = useRef<string[]>([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
   const [selectedDetailCombatantId, setSelectedDetailCombatantId] = useState<string | null>(null);
   const [detailPosition, setDetailPosition] = useState<{top: number, left: number} | null>(null);
@@ -44,6 +56,8 @@ export function useCombat(options: UseCombatOptions = {}) {
   const { toast, showToast } = useToast();
 
   useEffect(() => {
+    // A slower load for a previous campaign must not overwrite the current one.
+    let stale = false;
     const loadData = async () => {
       try {
         setLoading(true);
@@ -69,6 +83,7 @@ export function useCombat(options: UseCombatOptions = {}) {
           monstersRes.json(),
           partiesRes.json(),
         ]);
+        if (stale) return;
 
         setEncounters(encountersData || []);
         setCharacters(charactersData || []);
@@ -76,15 +91,25 @@ export function useCombat(options: UseCombatOptions = {}) {
         setCombatState(combatData || null);
         serverCombatIdRef.current = combatData?.id ?? null;
         setParties(partiesData || []);
+        // Only the preselect depends on this, so a failure must not block combat.
+        const linkedPartyIds = campaignId ? await loadLinkedPartyIds(campaignId) : [];
+        if (stale) return;
+        linkedPartyIdsRef.current = linkedPartyIds;
+        setSelectedPartyId(findDefaultPartyId(linkedPartyIdsRef.current, partiesData || [], charactersData || []));
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data');
+        if (!stale) setError(err instanceof Error ? err.message : 'Failed to load data');
       } finally {
-        setLoading(false);
-        setLoadingTemplates(false);
+        if (!stale) {
+          setLoading(false);
+          setLoadingTemplates(false);
+        }
       }
     };
 
     loadData();
+    return () => {
+      stale = true;
+    };
   }, [campaignId]);
 
   useEffect(() => {
@@ -310,7 +335,7 @@ export function useCombat(options: UseCombatOptions = {}) {
       clearCombatHistory(combatState.id);
       setCombatState(null);
       setSetupCombatants([]);
-      setSelectedPartyId(null);
+      setSelectedPartyId(findDefaultPartyId(linkedPartyIdsRef.current, parties, characters));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to end combat');
     }

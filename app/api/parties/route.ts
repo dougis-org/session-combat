@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/middleware';
 import * as partyRepo from '@/lib/storage/partyRepo';
+import { withLinkedCampaignId } from '@/lib/storage/partyResponse';
 import { Party, PartyMember } from '@/lib/types';
 import { validateEntityIdArray, parseCampaignIdInput, CampaignIdInput } from '@/lib/validation/core';
 import { PartyCampaignAuthorizationError } from '@/lib/storage/errors';
@@ -85,7 +86,7 @@ async function linkNewPartyToCampaign(
 export const GET = withAuth(async (_request, auth) => {
   try {
     const parties = await partyRepo.loadParties(auth.userId);
-    return NextResponse.json(parties);
+    return NextResponse.json(await partyRepo.withLinkedCampaignIds(parties));
   } catch (error) {
     console.error('Error fetching parties:', error);
     return NextResponse.json({ error: 'Failed to fetch parties' }, { status: 500 });
@@ -135,7 +136,7 @@ export const POST = withAuth(async (request, auth) => {
       return NextResponse.json({ error: linkResult.error }, { status: linkResult.status });
     }
 
-    return NextResponse.json(party, { status: 201 });
+    return NextResponse.json(await withLinkedCampaignId(party, campaignIdInput), { status: 201 });
   } catch (error) {
     console.error('Error creating party:', error);
     return NextResponse.json({ error: 'Failed to create party' }, { status: 500 });

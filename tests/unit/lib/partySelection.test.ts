@@ -1,4 +1,4 @@
-import { expandPartyToCharacters, findDuplicatePartyCharacters, resolveCharactersForCombat } from '@/lib/utils/partySelection';
+import { expandPartyToCharacters, findDefaultPartyId, findDuplicatePartyCharacters, resolveCharactersForCombat } from '@/lib/utils/partySelection';
 import { Party, Character } from '@/lib/types';
 
 const makeCharacter = (id: string, name: string): Character =>
@@ -150,5 +150,26 @@ describe('resolveCharactersForCombat', () => {
     const emptyParties: Party[] = [makeParty('p-empty', [])];
     const result = resolveCharactersForCombat('p-empty', emptyParties, characters, []);
     expect(result).toEqual([]);
+  });
+});
+
+describe('findDefaultPartyId', () => {
+  const characters = [makeCharacter('char-1', 'Aria')];
+  const parties = [makeParty('p1', ['char-1']), makeParty('p2', ['char-1']), makeParty('empty', [])];
+
+  it('T16: picks the only linked party with library characters', () => {
+    expect(findDefaultPartyId(['p1', 'empty', 'not-mine'], parties, characters)).toBe('p1');
+  });
+
+  it('T17: picks nothing when the linked party resolves to no characters', () => {
+    expect(findDefaultPartyId(['empty'], parties, characters)).toBeNull();
+  });
+
+  it('T18: picks nothing when several linked parties are eligible', () => {
+    expect(findDefaultPartyId(['p1', 'p2'], parties, characters)).toBeNull();
+  });
+
+  it('T21: picks nothing when no party is linked', () => {
+    expect(findDefaultPartyId([], parties, characters)).toBeNull();
   });
 });

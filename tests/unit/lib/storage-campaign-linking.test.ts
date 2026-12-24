@@ -55,7 +55,7 @@ describe("storage.addPartyToCampaign", () => {
     await storage.addPartyToCampaign("camp-1", "new-party", "dm-user");
 
     expect(mockUpdateOne).toHaveBeenCalledWith(
-      { id: "camp-1" },
+      { id: "camp-1", partyIds: { $exists: false } },
       { $set: { partyIds: ["legacy-1", "legacy-2", "new-party"] } }
     );
   });
@@ -132,7 +132,7 @@ describe("storage.removePartyFromCampaign", () => {
     await storage.removePartyFromCampaign("camp-1", "party-1", "dm-user");
 
     expect(mockUpdateOne).toHaveBeenCalledWith(
-      { id: "camp-1" },
+      { id: "camp-1", partyIds: { $exists: false } },
       { $set: { partyIds: ["party-2"] } }
     );
   });

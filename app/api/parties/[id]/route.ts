@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withAuthAndParams } from '@/lib/middleware';
 import * as partyRepo from '@/lib/storage/partyRepo';
+import { withLinkedCampaignId } from '@/lib/storage/partyResponse';
 import { Party, PartyMember } from '@/lib/types';
 import { validateEntityIdArray, validateEntityId, parseCampaignIdInput, CampaignIdInput } from '@/lib/validation/core';
 import { PartyCampaignAuthorizationError } from '@/lib/storage/errors';
@@ -251,7 +252,8 @@ export const GET = withAuthAndParams<Params>(async (_request, auth, { id }) => {
     if (!party) {
       return NextResponse.json({ error: 'Party not found' }, { status: 404 });
     }
-    return NextResponse.json(party);
+    const [linked] = await partyRepo.withLinkedCampaignIds([party]);
+    return NextResponse.json(linked);
   } catch (error) {
     console.error('Error fetching party:', error);
     return NextResponse.json({ error: 'Failed to fetch party' }, { status: 500 });
@@ -309,7 +311,7 @@ export const PUT = withAuthAndParams<Params>(async (request, auth, { id }) => {
       return NextResponse.json({ error: applied.error }, { status: applied.status });
     }
 
-    return NextResponse.json(updatedParty);
+    return NextResponse.json(await withLinkedCampaignId(updatedParty, campaignIdInput));
   } catch (error) {
     console.error('Error updating party:', error);
     return NextResponse.json({ error: 'Failed to update party' }, { status: 500 });

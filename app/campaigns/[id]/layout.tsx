@@ -5,6 +5,7 @@ import { useParams, usePathname } from 'next/navigation'
 import { CampaignChat } from '@/lib/components/CampaignChat'
 import { SessionControl } from '@/lib/components/SessionControl'
 import { CampaignRoleProvider, useIsDM } from '@/lib/hooks/useIsDM'
+import { LinkedPartyNames } from '@/lib/components/LinkedPartyNames'
 import Link from 'next/link'
 
 function CampaignLayoutShell({
@@ -35,7 +36,10 @@ function CampaignLayoutShell({
 
   const header = campaignName && (
     <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h1 className="text-3xl font-bold text-white">{campaignName}</h1>
+      <div>
+        <h1 className="text-3xl font-bold text-white">{campaignName}</h1>
+        <LinkedPartyNames campaignId={id} isDM={isDM} />
+      </div>
       <SessionControl campaignId={id} />
     </header>
   )

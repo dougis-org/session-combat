@@ -240,7 +240,7 @@ describe('CampaignLayout', () => {
     expect(screen.getByTestId('campaign-chat')).toBeInTheDocument();
   });
 
-  test('TC-3.10: Single fetch call (no extra network requests)', async () => {
+  test('TC-3.10: Fetches only the campaign and its parties', async () => {
     render(
       <CampaignLayout>
         <div>Children content</div>
@@ -248,8 +248,9 @@ describe('CampaignLayout', () => {
     );
 
     await waitFor(() => screen.getByRole('heading'));
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(global.fetch).toHaveBeenCalledWith('/api/campaigns/test-id');
+    expect(global.fetch).toHaveBeenCalledWith('/api/campaigns/test-id/parties');
   });
 
 
@@ -321,4 +322,54 @@ describe('CampaignLayout', () => {
     expect(guideTab).toHaveClass('bg-blue-600');
   });
 
+  const mockCampaignFetch = (parties: unknown) => {
+    global.fetch = jest.fn((url: string) =>
+      Promise.resolve({
+        ok: parties !== null || !url.endsWith('/parties'),
+        json: async () => (url.endsWith('/parties') ? parties : { name: 'Test Campaign' }),
+      } as Response)
+    ) as jest.Mock;
+  };
+  const renderLayout = () =>
+    render(
+      <CampaignLayout>
+        <div>Children content</div>
+      </CampaignLayout>
+    );
+
+  test('T11: header names the linked party', async () => {
+    mockCampaignFetch([{ id: 'p1', name: 'Main Party' }]);
+    renderLayout();
+    expect(await screen.findByText('Party: Main Party')).toBeInTheDocument();
+  });
+
+  test('T12: header names several linked parties', async () => {
+    mockCampaignFetch([{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }]);
+    renderLayout();
+    expect(await screen.findByText('Parties: A, B')).toBeInTheDocument();
+  });
+
+  test('T13: DM sees a no-party message linking to Parties', async () => {
+    mockUseIsDM.mockReturnValue({ isDM: true, loading: false, error: null });
+    mockCampaignFetch([]);
+    renderLayout();
+    expect(await screen.findByText(/No party linked/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'add one in Parties' })).toHaveAttribute('href', '/parties');
+  });
+
+  test.each([
+    ['T14: player with no linked party', [], false],
+    ['T15: failed party fetch, as DM', null, true],
+  ])('%s shows no party text', async (_label, parties, isDM) => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockUseIsDM.mockReturnValue({ isDM, loading: false, error: null });
+    mockCampaignFetch(parties);
+    renderLayout();
+    await screen.findByRole('heading', { level: 1 });
+    await act(async () => {});
+    expect(screen.queryByText(/Part(y|ies)/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Members' })).toBeInTheDocument();
+    expect(console.error).toHaveBeenCalledTimes(parties === null ? 1 : 0);
+    jest.mocked(console.error).mockRestore();
+  });
 });

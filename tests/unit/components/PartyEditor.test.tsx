@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { PartyEditor } from '@/app/parties/page';
 import { SharedCharacterEntry, Party, Character, Campaign } from '@/lib/types';
 
@@ -149,5 +149,31 @@ describe('PartyEditor — shared characters', () => {
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: 'camp-1' } });
     expect(defaultProps.onCampaignChange).toHaveBeenCalledWith('camp-1');
+  });
+});
+
+describe('PartyEditor — campaign link payload', () => {
+  const save = async (change?: string) => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+    const campaigns = [...defaultProps.campaigns, makeCampaign('camp-2', 'Campaign Beta')];
+    render(React.createElement(PartyEditor, { ...defaultProps, campaigns, onSave }));
+    if (change !== undefined) {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: change } });
+    }
+    fireEvent.click(screen.getByTestId('save-btn'));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    return onSave.mock.calls[0][0];
+  };
+
+  test('T9: omits campaignId when the selection is unchanged', async () => {
+    expect((await save()).campaignId).toBeUndefined();
+  });
+
+  test('T10: sends an empty campaignId when None is selected', async () => {
+    expect((await save('')).campaignId).toBe('');
+  });
+
+  test('sends the newly selected campaign', async () => {
+    expect((await save('camp-2')).campaignId).toBe('camp-2');
   });
 });
