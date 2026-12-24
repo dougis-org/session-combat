@@ -62,7 +62,7 @@ Writing a migrated `partyIds` list SHALL apply only while the campaign has no `p
 
 ### Requirement: Default-party backfill follows the live link
 
-The default-party backfill SHALL treat `campaign.partyIds` as authoritative when present, and SHALL link any party it creates there. This supersedes the `scripts` capability where that requires setting `campaignId` or leaving the campaign unmodified.
+The default-party backfill SHALL treat `campaign.partyIds` as authoritative when present, and SHALL link any party it creates there. It SHALL skip campaigns created within the last five minutes, and SHALL NOT leave a reference to a party it removes. This supersedes the `scripts` capability where that requires setting `campaignId` or leaving the campaign unmodified.
 
 #### Scenario: Party linked through partyIds
 
