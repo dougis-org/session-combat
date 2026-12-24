@@ -4,34 +4,47 @@ This document details *changes* to requirements and is additive to the [`design.
 
 ### Requirement: ADDED backfillDefaultParties finds campaigns with no associated party
 
-The system SHALL identify every `Campaign` document that has zero `Party` documents where `party.campaignId` equals the campaign's `id`.
+The system SHALL identify every `Campaign` document with no associated party. When the campaign has a `partyIds` array, it is authoritative: the campaign has no party when `partyIds` names no existing `Party`. When the campaign has no `partyIds` array, the campaign has no party when no `Party` has `campaignId` equal to the campaign's `id`. Campaigns created within the last five minutes SHALL be skipped.
 
-#### Scenario: Campaign with no party is identified
+#### Scenario: Unmigrated campaign with no party is identified
 
-- **Given** a `campaigns` collection containing a campaign with `id: "camp-1"` and no `Party` document has `campaignId: "camp-1"`
+- **Given** a campaign with `id: "camp-1"` and no `partyIds` array, and no `Party` document has `campaignId: "camp-1"`
 - **When** the backfill script's candidate query runs
 - **Then** `camp-1` is included in the set of campaigns to backfill
 
+#### Scenario: Migrated campaign naming no existing party is identified
+
+- **Given** a campaign whose `partyIds` names no existing `Party`
+- **When** the backfill script's candidate query runs
+- **Then** the campaign is included, even if some `Party` stores its id as `campaignId`
+
 #### Scenario: Campaign with an existing party is excluded
 
-- **Given** a `campaigns` collection containing a campaign with `id: "camp-2"` and a `Party` document exists with `campaignId: "camp-2"`
+- **Given** a campaign whose `partyIds` names an existing `Party`, or a campaign without `partyIds` whose id is some `Party`'s `campaignId`
 - **When** the backfill script's candidate query runs
-- **Then** `camp-2` is not included in the set of campaigns to backfill, and no new `Party` document is created for it
+- **Then** the campaign is not included, and no new `Party` document is created for it
+
+#### Scenario: Newly created campaign is skipped
+
+- **Given** a campaign created less than five minutes ago with no associated party
+- **When** the backfill script's candidate query runs
+- **Then** the campaign is not included
 
 ### Requirement: ADDED backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
 
-The system SHALL create, for each campaign identified as missing a party, exactly one `Party` document with `name: "Main Party"`, `description: ""`, `members: []`, `campaignId` set to the campaign's `id`, and `userId` set to the campaign's `userId`.
+The system SHALL create, for each campaign identified as missing a party, exactly one `Party` document with `name: "Main Party"`, `description: ""`, `members: []`, `userId` set to the campaign's `userId`, and no `campaignId`. The party SHALL be linked by adding its id to the campaign's `partyIds`.
 
 #### Scenario: Default party created for a party-less campaign
 
 - **Given** a campaign with `id: "camp-1"`, `userId: "user-1"`, and no associated `Party`
 - **When** the backfill script runs
-- **Then** exactly one new `Party` document is created with `campaignId: "camp-1"`, `userId: "user-1"`, `name: "Main Party"`, `description: ""`, and `members: []`
+- **Then** exactly one new `Party` document is created with `userId: "user-1"`, `name: "Main Party"`, `description: ""`, `members: []`, and no `campaignId`
+- **And** `camp-1`'s `partyIds` contains the new party's id
 
 #### Scenario: Backfilled party is indistinguishable in shape from a #474-created party
 
 - **Given** a `Party` document created by `POST /api/campaigns` (per `app/api/campaigns/route.ts`) and a `Party` document created by the backfill script
-- **When** both documents' field sets are compared (excluding `id`, `createdAt`, `updatedAt`, and `campaignId` values, which are naturally instance-specific)
+- **When** both documents' field sets are compared (excluding `id`, `createdAt`, `updatedAt`, and `campaignId`)
 - **Then** both have identical shape: `name: "Main Party"`, `description: ""`, `members: []`, and a `userId` matching their respective campaign's owner
 
 ### Requirement: ADDED backfillDefaultParties is idempotent across repeated runs
@@ -44,15 +57,21 @@ The system SHALL produce no additional `Party` documents when run again after a 
 - **When** the script is run a second time
 - **Then** no new `Party` document is created for that campaign, and the run's summary count reflects zero additional backfills for it
 
-### Requirement: ADDED backfillDefaultParties does not modify Campaign documents
+### Requirement: ADDED backfillDefaultParties modifies only the campaign's party link
 
-The system SHALL only insert new `Party` documents; it SHALL NOT modify any field on any `Campaign` document.
+The only change the system SHALL make to a `Campaign` document is adding the new party's id to `partyIds`, and only while `partyIds` is unchanged (or still absent) since it was read. It SHALL NOT leave a reference to a party it removes.
 
-#### Scenario: Campaign document is untouched after backfill
+#### Scenario: Only partyIds changes
 
-- **Given** a campaign with a known `updatedAt` timestamp and no associated party
+- **Given** a campaign with no associated party
 - **When** the backfill script runs and creates a `Party` for it
-- **Then** the campaign's own document (including its `updatedAt` timestamp and all other fields) is unchanged
+- **Then** the campaign's `partyIds` gains the new party's id and its other fields are unchanged
+
+#### Scenario: Campaign changes during backfill
+
+- **Given** a candidate campaign whose `partyIds` changes, or which is deleted, after it was read
+- **When** the script tries to link the new party
+- **Then** the script unlinks and deletes the new party and reports that campaign as failed
 
 ## MODIFIED Requirements
 
@@ -69,7 +88,7 @@ None.
 - Proposal element "must not touch campaigns that already have at least one party" -> Requirement: backfillDefaultParties finds campaigns with no associated party (exclusion scenario)
 - Proposal element "must reuse the exact Party shape from app/api/campaigns/route.ts" -> Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
 - Proposal element "safe to re-run (idempotent)" -> Requirement: backfillDefaultParties is idempotent across repeated runs
-- Proposal element "must not alter Campaign documents" -> Requirement: backfillDefaultParties does not modify Campaign documents
+- Proposal element "must not alter Campaign documents" (superseded by fix-party-campaign-link-display) -> Requirement: backfillDefaultParties modifies only the campaign's party link
 - Design Decision 1 (aggregation query) -> Requirement: backfillDefaultParties finds campaigns with no associated party
 - Design Decision 2 (exact Party shape) -> Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
 - Requirements -> Tasks: implementation of the query, the Party construction, and manual verification of idempotency (see tasks.md)

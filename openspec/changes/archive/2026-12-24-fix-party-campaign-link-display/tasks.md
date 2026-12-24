@@ -6,7 +6,7 @@ Ownership: Implementer: agent via `/opsx:apply` | Reviewer(s): repository owner 
 
 ## Preparation
 
-- [ ] Enter the worktree `.worktrees/fix-party-campaign-link-display` and confirm the branch is pushed to remote
+- [x] Enter the worktree `.worktrees/fix-party-campaign-link-display` and confirm the branch is pushed to remote
 
 ## Preflight
 
@@ -32,14 +32,14 @@ Write the failing test first.
 
 ## Validation
 
-- [ ] Run the repo's CI-equivalent checks (tests, build, lint/static analysis, security, coverage) and make them pass before pushing (apply skill, step 7)
+- [x] Run the repo's CI-equivalent checks (tests, build, lint/static analysis, security, coverage) and make them pass before pushing (apply skill, step 7)
 
 ## PR and Merge
 
 Tasks 6 and 9 (T22, T24) ship in a follow-up PR from branch `fix-default-party-backfill`, merged after this one. Archive only after both merge.
 
-- [ ] Open the PR (no linked issue)
-- [ ] Drive it to merge with the `pr-reviewer` skill
+- [x] Open the PR (no linked issue)
+- [x] Drive it to merge with the `pr-reviewer` skill
 
 ## Traceability
 
@@ -58,7 +58,7 @@ Tasks 6 and 9 (T22, T24) ship in a follow-up PR from branch `fix-default-party-b
 
 ## Post-Merge
 
-- [ ] Run `/opsx:archive`
+- [x] Run `/opsx:archive`
 
 ## Workflow follow-up
 
