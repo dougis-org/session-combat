@@ -9,7 +9,7 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) standards plus these requirements.
 - Human review before merge
 - No breaking changes without documented approval
 - Test-Driven Development (TDD): write failing tests first, then implement
-- **Mandatory OpenSpec usage**: Use the OpenSpec toolchain and workflows (`/openspec:explore`, `/openspec:propose`, `/openspec:apply` or their `/opsx-*` workflow equivalents) for all feature development and bug fixes. The repository uses a custom OpenSpec schema managed via the `.github/openspec-shared` Git submodule. Never implement changes without an active OpenSpec change. Exempt: PRs that change only tests, only CI configuration or only documentation, archive PRs, and automated `openspec-shared` sync PRs. A PR that mixes exempt files with any other file is not exempt.
+- **Mandatory OpenSpec usage**: Use the OpenSpec toolchain and workflows (`/openspec:explore`, `/openspec:propose`, `/openspec:apply` or their `/opsx-*` workflow equivalents) for all feature development and bug fixes. The repository uses a custom OpenSpec schema managed via the `.github/openspec-shared` Git submodule. Never implement changes without an active OpenSpec change. Exempt: PRs that change only tests, CI configuration, documentation or dependency versions (`package.json` dependency fields and lockfiles), or any mix of these; archive PRs; automated `openspec-shared` sync PRs; Dependabot PRs. Any application code requires a change, including code that adapts to a breaking dependency update.
 
 ## OpenSpec Workflow
 
