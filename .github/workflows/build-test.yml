@@ -175,6 +175,7 @@ jobs:
 
   regression-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [check-changes, build]
     if: needs.check-changes.outputs.docs_only != 'true'
 
@@ -183,7 +184,7 @@ jobs:
 
     services:
       mongodb:
-        image: mongo:6.0
+        image: mongo:8
         ports:
           - 27017:27017
         options: >-
@@ -205,8 +206,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers with system dependencies
-        run: npx playwright install --with-deps
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        run: npx playwright install --with-deps chromium
 
       - name: Wait for MongoDB to be ready
         run: |
