@@ -11,3 +11,5 @@ permissions:
 jobs:
   openspec:
     uses: dougis-org/cicd-tooling/.github/workflows/openspec-gate.yml@main
+    with:
+      extra-test-patterns: jest.setup.ts
