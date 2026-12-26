@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the Playwright E2E regression test coverage in `tests/e2e/characters.spec.ts` for data-driven character creation, form validation, dropdowns, multiclassing, persistence, editing, and deletion.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines character soft-deletion using a `deletedAt` timestamp so deleted characters are excluded from active lists and detail queries while preserving database records and backward compatibility with legacy documents.
 
 ## Requirements
 
@@ -62,20 +62,6 @@ The GET endpoint for a specific character (GET /api/characters/{id}) SHALL retur
 #### Scenario: Accessing active character succeeds normally
 - **WHEN** a user calls GET /api/characters/{id} for an active character
 - **THEN** the response returns status 200 with full character data
-
-### Requirement: Soft delete maintains data integrity with parties
-
-When a character is soft deleted, the system SHALL remove references to that character from any parties that include it. This operation SHALL occur atomically with the soft delete.
-
-#### Scenario: Character is removed from parties on soft delete
-- **WHEN** a user deletes a character that is referenced in parties
-- **THEN** the character ID is removed from all party `characterIds` arrays
-- **THEN** the character no longer appears in any party's combatant list
-
-#### Scenario: Deletion succeeds even if character not in any party
-- **WHEN** a user deletes a character that belongs to no parties
-- **THEN** the delete operation succeeds
-- **THEN** the character is marked as deleted
 
 ### Requirement: Backward compatibility with existing characters
 

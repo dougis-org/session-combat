@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `CharacterMiniSummary` compact read-only character card component, including its identity, badge, combat-stat rendering, partial-data resilience, and zero-network behavior.
 
 ## Requirements
 
@@ -51,3 +51,23 @@ The system SHALL provide a `CharacterMiniSummary` component in `lib/components/C
 - **Given** `CharacterMiniSummary` is rendered with `classes={[]}`
 - **When** the component mounts
 - **Then** the component renders without throwing; no class/level line is shown
+
+### Requirement: CharacterMiniSummary partial-data reliability
+
+`CharacterMiniSummary` SHALL render with fallback values and without throwing when optional character data such as `race` or `classes` is missing or empty.
+
+#### Scenario: No crash on partial character data
+
+- **Given** `CharacterMiniSummary` is rendered with `race={undefined}` and `classes={[]}`
+- **When** the component mounts
+- **Then** it renders successfully with fallback values and does not throw a runtime error
+
+### Requirement: CharacterMiniSummary zero-network performance
+
+`CharacterMiniSummary` SHALL render purely from its props and MUST NOT initiate any `fetch` or HTTP requests.
+
+#### Scenario: No network requests made by CharacterMiniSummary
+
+- **Given** `CharacterMiniSummary` is rendered with all required props
+- **When** the component mounts
+- **Then** no `fetch` or HTTP requests are initiated by the component

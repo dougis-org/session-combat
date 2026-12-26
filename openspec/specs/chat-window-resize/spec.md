@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `CampaignChat` expand toggle between compact overlay and large side-by-side layout, vertical drag-to-resize handle with persisted custom height and screen-size guard, `onSizeChange` callback, drag render performance, and unmount listener cleanup.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ The system SHALL render a drag handle at the top edge of the chat panel in compa
 
 ### Requirement: Custom height persistence with screen guard
 
-The system SHALL persist the user's custom drag height to localStorage and restore it on reload, discarding the saved value if the screen dimensions differ by more than 100px in either dimension.
+The system SHALL persist the user's custom drag height via user preferences (`chat.size`) and restore it on reload, discarding the saved value if the screen dimensions differ by more than 100px in either dimension.
 
 #### Scenario: Custom height restored on same screen
 
@@ -67,9 +67,9 @@ The system SHALL persist the user's custom drag height to localStorage and resto
 - **When** the user reloads the page on a screen of 1280×800 (difference >100px)
 - **Then** the chat panel renders at the default 33vh height
 
-#### Scenario: localStorage error does not crash chat
+#### Scenario: Invalid or unavailable persisted size does not crash chat
 
-- **Given** localStorage is unavailable or throws on read
+- **Given** persisted `chat.size` preferences are unavailable or malformed
 - **When** the chat panel mounts
 - **Then** the panel renders at the default 33vh height with no error thrown
 
@@ -105,7 +105,9 @@ The system SHALL support an optional `onSizeChange?: (isLarge: boolean) => void`
 - **When** the user clicks the expand button to collapse
 - **Then** `onSizeChange(false)` is called
 
-### Requirement: Performance
+### Requirement: Chat drag resize render performance
+
+During a drag-to-resize gesture, `CampaignChat` SHALL update the drawer height directly on the DOM during `mousemove` and commit React state only on `mouseup`.
 
 #### Scenario: Drag does not trigger excessive re-renders
 
@@ -113,11 +115,9 @@ The system SHALL support an optional `onSizeChange?: (isLarge: boolean) => void`
 - **When** the mousemove events fire
 - **Then** React state is only updated on mouseup (not on every pixel of movement), keeping re-renders to one per drag gesture
 
-### Requirement: Security
+### Requirement: Chat drag listener cleanup reliability
 
-See functional scenario: "localStorage error does not crash chat" — localStorage reads are wrapped in existing `safeGet` helpers that prevent error propagation. No sensitive data is stored. No new XSS vectors are introduced (no user-supplied content written to DOM; height is a numeric value from a drag gesture).
-
-### Requirement: Reliability
+`CampaignChat` SHALL remove active document `mousemove` and `mouseup` drag listeners when the component unmounts mid-drag.
 
 #### Scenario: Event listeners cleaned up on unmount during drag
 

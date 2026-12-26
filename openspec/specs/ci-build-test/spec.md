@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change ci-coverage-codacy. Update Purpose after archive.
+Defines the `Build & Test` GitHub Actions workflow (`.github/workflows/build-test.yml`), including unit test execution and coverage scripts, Chromium Playwright regression performance settings and browser coverage collection, coverage auditability, and Node.js runtime version alignment with `package.json` engines.
 
 ## Requirements
 
@@ -34,35 +34,6 @@ The `package.json` SHALL include a `test:unit` script that runs Jest with covera
 #### Scenario: Unit tests runnable locally
 - **WHEN** a developer runs `npm run test:unit`
 - **THEN** Jest executes all unit tests and outputs a coverage report
-
-### Requirement: Unit test coverage uploaded to Codacy as partial
-The `unit-tests` CI job SHALL upload `coverage/lcov.info` to Codacy as a partial coverage report if the file exists.
-
-#### Scenario: Coverage file present
-- **WHEN** `coverage/lcov.info` exists after unit tests complete
-- **THEN** the Codacy reporter is invoked once with `report --partial -r coverage/lcov.info` (language auto-detected from the LCOV file paths)
-
-#### Scenario: Coverage file absent
-- **WHEN** `coverage/lcov.info` does not exist
-- **THEN** the upload step logs a message and exits without error
-
-### Requirement: Integration test coverage uploaded to Codacy as partial
-The `integration-tests` CI job SHALL upload `coverage/lcov.info` to Codacy as a partial coverage report if the file exists.
-
-#### Scenario: Integration coverage uploaded
-- **WHEN** the integration test job completes and `coverage/lcov.info` exists
-- **THEN** the Codacy reporter uploads it with `report --partial -r coverage/lcov.info` (single invocation, language auto-detected)
-
-### Requirement: Coverage finalized after all test jobs complete
-A `finalize-coverage` CI job SHALL run after all test jobs (unit, integration, regression) complete and SHALL send the Codacy `final` signal to commit the combined coverage.
-
-#### Scenario: All jobs succeed
-- **WHEN** unit-tests, integration-tests, and regression-tests all complete (success or failure)
-- **THEN** `finalize-coverage` runs and calls `./codacy-coverage-reporter.sh final`
-
-#### Scenario: One job fails
-- **WHEN** any test job fails
-- **THEN** `finalize-coverage` still runs (uses `if: always()`) and calls `final` so Codacy receives a complete report
 
 ### Requirement: Regression CI job uses explicit performance execution settings
 The `regression-tests` job in `.github/workflows/build-test.yml` SHALL run Playwright with an explicit, documented worker strategy and a Chromium-specific browser scope rather than relying on implicit defaults.
@@ -101,41 +72,30 @@ coverage totals.
   CI job outputs used for Codacy uploads
 
 ### Requirement: Non-instrumented suites are not implied to contribute coverage
-The `Build & Test` capability SHALL distinguish between suites that validate behavior and suites that contribute LCOV coverage totals. With E2E instrumentation active, the `regression-tests` job now contributes coverage. The workflow SHALL log clearly when any expected coverage artifact is missing.
+The `Build & Test` capability SHALL distinguish between suites that validate behavior and suites that contribute LCOV coverage totals. With E2E instrumentation active, the `regression-tests` job contributes coverage by uploading `coverage-e2e/lcov.info` as an artifact for `upload-and-finalize-coverage`, and missing coverage artifacts SHALL be ignored without failing coverage finalization.
 
 #### Scenario: E2E coverage file present
 - **WHEN** the `regression-tests` job completes and `coverage-e2e/lcov.info` exists
-- **THEN** the Codacy reporter uploads it with `report --partial -r coverage-e2e/lcov.info`
+- **THEN** the `e2e-lcov` artifact is uploaded and `upload-and-finalize-coverage` submits it to Codacy
 
 #### Scenario: E2E coverage file absent
 - **WHEN** `coverage-e2e/lcov.info` does not exist after the regression job completes
-- **THEN** the upload step logs a message and exits without error
-- **AND** does not block the `finalize-coverage` job
+- **THEN** the artifact upload ignores the missing file and exits without error
+- **AND** does not block the `upload-and-finalize-coverage` job
 
 ### Requirement: Playwright browser coverage is collected in a separate Chromium-only job
-The `Build & Test` capability SHALL collect Playwright browser coverage in the existing `regression-tests` job, which already runs Chromium-only in CI. The `regression-tests` job SHALL set `GENERATE_SOURCE_MAPS: true` on its build step so that coverage output maps to source files. This requirement replaces the prior conditional framing ("If Playwright-contributed coverage is enabled") — coverage collection is now active.
+The `Build & Test` capability SHALL collect Playwright browser coverage in the Chromium-only `regression-tests` job using the `.next/` artifact built by the standalone `build` job with `GENERATE_SOURCE_MAPS` enabled for non-docs runs.
 
 #### Scenario: Chromium-only browser coverage job runs
-- **WHEN** the `regression-tests` job executes
-- **THEN** the app is built with `GENERATE_SOURCE_MAPS=true`
-- **AND** Playwright collects V8 browser coverage via Chromium
+- **WHEN** a non-docs workflow runs `build` followed by `regression-tests`
+- **THEN** the `build` job compiles the app with `GENERATE_SOURCE_MAPS=true` and uploads the `next-build` artifact
+- **AND** `regression-tests` downloads `next-build` and collects V8 browser coverage via Chromium
 - **AND** `coverage-e2e/lcov.info` is produced at the end of the test run
 
 #### Scenario: Browser coverage is merged without claiming server execution
-- **WHEN** the `regression-tests` job uploads a coverage report
+- **WHEN** the `upload-and-finalize-coverage` job uploads the E2E coverage report
 - **THEN** only source-mapped client-side files are credited from that report
 - **AND** maintainers do not treat the Playwright browser coverage artifact as evidence that `app/api/**` or other server-only modules were exercised
-
-### Requirement: E2E coverage uploaded to Codacy as partial from regression job
-The `regression-tests` CI job SHALL upload `coverage-e2e/lcov.info` to Codacy as a partial coverage report after Playwright tests complete, using the same pattern as unit and integration jobs.
-
-#### Scenario: Partial upload succeeds
-- **WHEN** `coverage-e2e/lcov.info` exists and `CODACY_API_TOKEN` is set
-- **THEN** the Codacy reporter is invoked with `report --partial -r coverage-e2e/lcov.info`
-
-#### Scenario: Missing API token on fork PR
-- **WHEN** `CODACY_API_TOKEN` is not set (fork PR or missing secret)
-- **THEN** the upload step logs a skip message and exits 0 without failing the job
 
 ### Requirement: Coverage denominator changes are auditable
 The `Build & Test` capability SHALL require any change to coverage collection or

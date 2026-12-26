@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `ci-gate` umbrella job in `.github/workflows/build-test.yml`, its role as the required branch-protection check for the workflow, and its evaluation reliability and latency budget.
 
 ## Requirements
 
@@ -50,22 +50,22 @@ Branch protection for `main` SHALL require `ci-gate` instead of individual workf
 - **When** a contributor attempts to merge
 - **Then** GitHub blocks the merge due to the Codacy Quality required check
 
-### Requirement: Reliability
+### Requirement: ci-gate evaluation reliability
 
-#### Scenario: ci-gate logic is trivially simple and cannot itself error
+The `ci-gate` job SHALL evaluate upstream pass/fail status via the conditional shell expression `contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')` and skip PR comment management gracefully if `./lib/github-comments.js` is absent on the base ref.
 
-- **Given** any workflow run
+#### Scenario: ci-gate shell evaluation determines gate outcome reliably
+
+- **Given** any workflow run after upstream jobs finish
 - **When** the `ci-gate` job executes
-- **Then** the job body consists solely of a single conditional shell check (`contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')`) with no external dependencies, ensuring it cannot fail for infrastructure reasons
+- **Then** missing `./lib/github-comments.js` on the base ref is skipped without error, and the final pass/fail verdict is decided by the shell conditional `contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')`
 
-### Requirement: Performance
+### Requirement: ci-gate execution performance
+
+The `ci-gate` job SHALL complete within 30 seconds after upstream jobs finish without running dependency installs or builds.
 
 #### Scenario: ci-gate adds no meaningful latency
 
 - **Given** all upstream jobs have completed
 - **When** the `ci-gate` job runs
-- **Then** the job completes within 30 seconds (shell conditional only, no installs or network calls)
-
-### Requirement: Security
-
-The `ci-gate` job requires no additional permissions beyond the workflow default. See functional scenarios above for access-control behaviour.
+- **Then** the job completes within 30 seconds (no dependency installs or builds)

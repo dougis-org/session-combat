@@ -2,27 +2,27 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the compact character list cards with inline stat-block disclosure, dedicated `/characters/[id]` detail and edit view, collapsed-card rendering efficiency, and invalid-ID error handling.
 
 ## Requirements
 
 ### Requirement: Character Card Expansion
 
-The system SHALL allow users to toggle the display of full character details inline within the character listing.
+The system SHALL allow users to toggle the display of full character details inline within the character listing via the "Stat Block" disclosure control.
 
 #### Scenario: Expanding character details
 
 - **Given** a user is viewing the character list
-- **When** the user clicks "Expand" on a character card
+- **When** the user clicks the "Stat Block" disclosure toggle on a collapsed character card
 - **Then** the card expands to show the full `CreatureStatBlock` for that character
-- **And** the "Expand" button changes to "Collapse"
+- **And** the disclosure control reflects the expanded state
 
 #### Scenario: Collapsing character details
 
 - **Given** a user has expanded a character card
-- **When** the user clicks "Collapse"
+- **When** the user clicks the "Stat Block" disclosure toggle again
 - **Then** the card collapses to hide the `CreatureStatBlock`
-- **And** the "Collapse" button changes to "Expand"
+- **And** the disclosure control reflects the collapsed state
 
 ### Requirement: Dedicated Character Detail View
 
@@ -52,7 +52,9 @@ The system SHALL display a compact summary of each character by default rather t
 - **Then** each character card displays only the name, class/level, race, HP, and AC
 - **And** the full `CreatureStatBlock` is hidden by default
 
-### Requirement: Performance
+### Requirement: Character list collapsed-card rendering performance
+
+The character list SHALL omit `CreatureStatBlock` DOM nodes for collapsed cards on initial render to keep time-to-interactive fast.
 
 #### Scenario: Client-side rendering efficiency
 
@@ -60,11 +62,9 @@ The system SHALL display a compact summary of each character by default rather t
 - **When** navigating to the `/characters` list
 - **Then** the initial render omits the complex `CreatureStatBlock` DOM nodes for all collapsed cards, improving time-to-interactive.
 
-### Requirement: Security
+### Requirement: Character detail invalid-ID reliability
 
-> See functional scenarios: Access control is handled natively by the existing `ProtectedRoute` and `/api/characters/[id]` endpoint ownership checks.
-
-### Requirement: Reliability
+The `/characters/[id]` page SHALL display a "Character not found" error state instead of crashing when given an invalid or missing character ID.
 
 #### Scenario: Graceful handling of invalid character ID
 

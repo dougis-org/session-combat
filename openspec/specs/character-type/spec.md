@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `characterType` classification (`character`, `npc`, `companion`) across the Character data model, CRUD and filtering API endpoints, `CharacterEditor`, characters list grouping, and party member grouping.
 
 ## Requirements
 
@@ -154,6 +154,8 @@ The system SHALL accept `characterType` as an optional field in POST and PUT req
 
 ### Requirement: Reliability — backward compatibility
 
+The system SHALL default characters lacking a persisted `characterType` field to `'character'` in API responses and UI grouping.
+
 #### Scenario: Existing character without characterType field in BSON
 
 - **Given** a character document in the database that has no `characterType` key at the BSON level
@@ -163,6 +165,8 @@ The system SHALL accept `characterType` as an optional field in POST and PUT req
 
 ### Requirement: Security — character API requires authentication
 
+The `/api/characters` endpoints SHALL require authentication and return HTTP 401 without leaking character data for unauthenticated requests.
+
 #### Scenario: Unauthenticated request to characters API
 
 - **Given** a request with no valid session or auth token
@@ -171,6 +175,8 @@ The system SHALL accept `characterType` as an optional field in POST and PUT req
 - **And** no character data is returned
 
 ### Requirement: Performance — character list load time
+
+Filtering `/api/characters` by `characterType` SHALL maintain the existing list endpoint latency budget without regression for users with up to 50 characters.
 
 #### Scenario: List with filter remains fast
 

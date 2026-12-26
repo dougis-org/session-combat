@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines generic D&D 5e character test-helper factories in `tests/helpers/characterTestHelpers.ts`, their scope comment, and backward-compatible re-exports in `tests/unit/import/testFactories.ts` and `tests/helpers/dndBeyondImport.ts`.
 
 ## Requirements
 
@@ -79,18 +79,10 @@ The system SHALL re-export all factories from `tests/helpers/characterTestHelper
 
 ### Requirement: `createImportedCharacterDraft` retained as alias in `dndBeyondImport.ts`
 
-`createImportedCharacterDraft` is re-exported from `dndBeyondImport.ts` as a backward-compatible alias for `createCharacterData`:
+`tests/helpers/dndBeyondImport.ts` SHALL re-export `createCharacterData` as `createImportedCharacterDraft` as a backward-compatible alias while `createCharacterData` from `characterTestHelpers.ts` remains the canonical name.
 
-```typescript
-export { createCharacterData as createImportedCharacterDraft };
-```
+#### Scenario: Alias import resolves to `createCharacterData`
 
-This keeps existing callers working without modification. The canonical name going forward is `createCharacterData` from `characterTestHelpers.ts`.
-
-### Requirement: Reliability
-
-#### Scenario: Existing tests unaffected
-
-- **Given** all test files that previously used `createImportedCharacterDraft` are updated to use `createCharacterData`
-- **When** the full unit test suite runs (`npm run test:unit`)
-- **Then** zero test failures introduced by this change
+- **Given** a test file imports `createImportedCharacterDraft` from `@/tests/helpers/dndBeyondImport`
+- **When** `createImportedCharacterDraft()` is called
+- **Then** it invokes `createCharacterData` from `tests/helpers/characterTestHelpers.ts` and returns a valid `ImportedCharacterDraft`

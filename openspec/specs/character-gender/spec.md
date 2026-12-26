@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the optional `gender` field on characters across the TypeScript model, `CharacterEditor` UI, character card subtitle rendering, REST API validation, and E2E creation helper.
 
 ## Requirements
 
@@ -154,6 +154,8 @@ The `createCharacter()` helper in `tests/e2e/helpers/actions.ts` SHALL accept an
 
 ### Requirement: Security — Input length bounded
 
+The system SHALL accept `gender` values up to 50 characters and reject values exceeding 50 characters with HTTP 400 on POST and PUT requests.
+
 #### Scenario: Gender value at boundary
 
 - **Given** a POST or PUT request with `gender` exactly 50 characters long
@@ -168,6 +170,8 @@ The `createCharacter()` helper in `tests/e2e/helpers/actions.ts` SHALL accept an
 
 ### Requirement: Reliability — Existing characters unaffected
 
+The system SHALL render existing characters that have no `gender` field without errors or missing data.
+
 #### Scenario: Character without gender field loaded
 
 - **Given** an existing character record in the database with no `gender` field
@@ -175,6 +179,8 @@ The `createCharacter()` helper in `tests/e2e/helpers/actions.ts` SHALL accept an
 - **Then** the card renders correctly with race displayed as before — no error or missing data
 
 ### Requirement: Accessibility — Gender input is keyboard accessible
+
+The `CharacterEditor` gender input SHALL be focusable via keyboard navigation and expose `"Character gender"` via `aria-label`.
 
 #### Scenario: Input reachable via keyboard
 

@@ -1,107 +1,107 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-campaigns-page,createRoot render pattern,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
-campaigns-page,IS_REACT_ACT_ENVIRONMENT global mutation,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
-campaigns-page,@jest-environment jsdom docblock,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
-campaigns-page,CampaignsPage tests use RTL render and screen queries,2026-06-04-rtl-migrate-page-tests,,,8,,2026-06-04-rtl-migrate-page-tests
-campaigns-page,Reliability,2026-06-04-rtl-migrate-page-tests,,,1,,2026-06-04-rtl-migrate-page-tests
-chapter-active-indicator,Display-only current chapter block,main,,,3,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Active chapter row indicator,main,,,3,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Per-row activate button for inactive chapters,main,,,3,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Chapter row layout includes status control,main,,,2,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Interactive current-chapter select dropdown,main,removed,,0,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Performance,main,,,0,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Security,main,,,0,,2026-07-01-campaign-chapter-active-indicator
-chapter-active-indicator,Reliability,main,,,1,,2026-07-01-campaign-chapter-active-indicator
-chapter-management,Collapsible Chapter List Editor,2026-05-22-campaign-chapter-management,,,3,,2026-05-22-campaign-chapter-management
-chapter-management,Current Chapter Selector,2026-05-22-campaign-chapter-management,,,3,,2026-05-22-campaign-chapter-management
-chapter-management,Active Chapter Dashboard Display,2026-05-22-campaign-chapter-management,,,2,,2026-05-22-campaign-chapter-management
-chapter-management,API Chapters and Active Chapter Integration,2026-05-22-campaign-chapter-management,,,2,,2026-05-22-campaign-chapter-management
-chapter-management,Reliability,2026-05-22-campaign-chapter-management,,,1,,2026-05-22-campaign-chapter-management
-character-gender,Gender field on Character type,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Gender input in CharacterEditor,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Gender persists through create flow,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Gender persists through edit flow,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Gender displayed prepended to race on character card,main,,,4,,2026-04-07-add-character-gender-field
-character-gender,API accepts and validates gender on POST,main,,,3,,2026-04-07-add-character-gender-field
-character-gender,API accepts and validates gender on PUT,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,`createCharacter()` E2E helper accepts optional gender,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Security — Input length bounded,main,,,2,,2026-04-07-add-character-gender-field
-character-gender,Reliability — Existing characters unaffected,main,,,1,,2026-04-07-add-character-gender-field
-character-gender,Accessibility — Gender input is keyboard accessible,main,,,1,,2026-04-07-add-character-gender-field
-character-mini-summary,CharacterMiniSummary component,main,,,7,,2026-05-22-party-dashboard-member-expansion
-character-mini-summary,Reliability,2026-05-22-party-dashboard-member-expansion,,,1,,2026-05-22-party-dashboard-member-expansion
-character-mini-summary,Performance,2026-05-22-party-dashboard-member-expansion,,,1,,2026-05-22-party-dashboard-member-expansion
-character-regression-tests,Character creation happy-path is data-driven across class/race/alignment variants,main,,,2,,2026-04-05-character-party-regression-tests
-character-regression-tests,Character creation validates empty name,main,,,2,,2026-04-05-character-party-regression-tests
-character-regression-tests,Character creation validates HP exceeds maxHP,main,,,1,,2026-04-05-character-party-regression-tests
-character-regression-tests,"Character form exposes class, race, and alignment dropdowns",main,,,3,,2026-04-05-character-party-regression-tests
-character-regression-tests,Multiclass support is testable via the character form,main,,,2,,2026-04-05-character-party-regression-tests
-character-regression-tests,Created character appears in list with class/level info,main,,,1,,2026-04-05-character-party-regression-tests
-character-regression-tests,Character can be edited and name change persists,main,,,1,,2026-04-05-character-party-regression-tests
-character-regression-tests,Character can be deleted,main,,,1,,2026-04-05-character-party-regression-tests
-character-soft-delete,Character model includes soft delete timestamp,main,,,2,,2026-03-16-character-soft-delete
-character-soft-delete,Delete operation soft deletes character,main,,,2,,2026-03-16-character-soft-delete
-character-soft-delete,Character lists exclude soft-deleted characters,main,,,3,,2026-03-16-character-soft-delete
-character-soft-delete,Character detail endpoint returns 404 for deleted characters,main,,,2,,2026-03-16-character-soft-delete
-character-soft-delete,Soft delete maintains data integrity with parties,main,,,2,,2026-03-16-character-soft-delete
-character-soft-delete,Backward compatibility with existing characters,main,,,2,,2026-03-16-character-soft-delete
-character-storage-wiring,Character API routes call characterRepo directly for character persistence,main,,,2,,2026-09-22-migrate-character-repo-callers
-character-storage-wiring,Security,main,,,0,,2026-09-22-migrate-character-repo-callers
-character-storage-wiring,Reliability,main,,,1,,2026-09-22-migrate-character-repo-callers
-character-test-helpers,`createAbilityScores` factory,main,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createClassEntry` factory,main,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createCharacterData` factory (moved from `dndBeyondImport.ts`),main,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,scope-defining header comment in `characterTestHelpers.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`testFactories.ts` re-exports,main,,,1,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createImportedCharacterDraft` retained as alias in `dndBeyondImport.ts`,main,,,0,,
-character-test-helpers,Reliability,main,,,1,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createImportedCharacterDraft` from `dndBeyondImport.ts`,2026-06-04-expand-test-helper-factories,removed,,0,,2026-06-04-expand-test-helper-factories
-character-type,Character carries a characterType field,main,,,4,,2026-05-22-travelling-npcs-character-type
-character-type,characterType persists through update,main,,,2,,2026-05-22-travelling-npcs-character-type
-character-type,GET /api/characters supports characterType filter,main,,,4,,2026-05-22-travelling-npcs-character-type
-character-type,Characters list groups members by type,main,,,3,,2026-05-22-travelling-npcs-character-type
-character-type,CharacterEditor includes Type selector,main,,,2,,2026-05-22-travelling-npcs-character-type
-character-type,PartyEditor splits members by characterType,main,,,2,,2026-05-22-travelling-npcs-character-type
-character-type,Character CRUD API accepts characterType field,main,,,1,,2026-05-22-travelling-npcs-character-type
-character-type,Reliability — backward compatibility,main,,,1,,2026-05-22-travelling-npcs-character-type
-character-type,Security — character API requires authentication,main,,,1,,2026-05-22-travelling-npcs-character-type
-character-type,Performance — character list load time,main,,,1,,2026-05-22-travelling-npcs-character-type
-character-ui,Character Card Expansion,main,,,2,,2026-08-22-character-ui-update
-character-ui,Dedicated Character Detail View,main,,,2,,2026-08-22-character-ui-update
-character-ui,Character Listing Display,main,,,1,,2026-08-22-character-ui-update
-character-ui,Inline editor component definition,main,removed,,0,,2026-08-22-character-ui-update
-character-ui,Performance,main,,,1,,2026-08-22-character-ui-update
-character-ui,Security,main,,,0,,2026-08-22-character-ui-update
-character-ui,Reliability,main,,,1,,2026-08-22-character-ui-update
-chat-window-resize,Expand toggle — compact to large mode,main,,,3,,2026-06-30-chat-window-resize
-chat-window-resize,Drag-to-resize handle,main,,,3,,2026-06-30-chat-window-resize
-chat-window-resize,Custom height persistence with screen guard,main,,,3,,2026-06-30-chat-window-resize
-chat-window-resize,Side-by-side layout in large mode,main,,,2,,2026-06-30-chat-window-resize
-chat-window-resize,CampaignChat accepts onSizeChange prop,main,,,2,,2026-06-30-chat-window-resize
-chat-window-resize,Performance,main,,,1,,2026-06-30-chat-window-resize
-chat-window-resize,Security,main,,,0,,2026-06-30-chat-window-resize
-chat-window-resize,Reliability,main,,,1,,2026-06-30-chat-window-resize
-ci-build-test,Workflow renamed to build-test,main,,,2,,2026-03-11-ci-coverage-codacy
-ci-build-test,Unit tests run in CI with coverage,main,,,2,,2026-03-11-ci-coverage-codacy
-ci-build-test,npm script for unit tests exists,main,,,1,,2026-03-11-ci-coverage-codacy
-ci-build-test,Unit test coverage uploaded to Codacy as partial,main,,,2,,2026-03-11-ci-coverage-codacy
-ci-build-test,Integration test coverage uploaded to Codacy as partial,main,,,1,,2026-03-11-ci-coverage-codacy
-ci-build-test,Coverage finalized after all test jobs complete,main,,,2,,2026-03-11-ci-coverage-codacy
-ci-build-test,Regression CI job uses explicit performance execution settings,main,,,2,,2026-03-13-optimize-playwright-regression-test-suite-performance
-ci-build-test,Regression CI job reports performance evidence,main,,,2,,2026-03-13-optimize-playwright-regression-test-suite-performance
-ci-build-test,Coverage reporting inputs are reproducible,main,,,1,,2026-03-21-increase-test-coverage
-ci-build-test,Non-instrumented suites are not implied to contribute coverage,main,,,2,,2026-03-25-e2e-coverage-instrumentation
-ci-build-test,Playwright browser coverage is collected in a separate Chromium-only job,main,,,2,,2026-03-25-e2e-coverage-instrumentation
-ci-build-test,E2E coverage uploaded to Codacy as partial from regression job,main,,,2,,2026-03-25-e2e-coverage-instrumentation
-ci-build-test,Coverage denominator changes are auditable,main,,,1,,2026-03-21-increase-test-coverage
-ci-build-test,Runtime Node major matches engines,main,,,3,,2026-12-09-deps-node-24-runtime
-ci-gate,ci-gate umbrella job,main,,,4,,2026-06-13-issue-405-doc-only-ci-skip
-ci-gate,Branch protection required checks,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
-ci-gate,Individual job names as required branch-protection checks,main,removed,,0,,2026-06-13-issue-405-doc-only-ci-skip
-ci-gate,Reliability,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
-ci-gate,Performance,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
-ci-gate,Security,main,,,0,,2026-06-13-issue-405-doc-only-ci-skip
-ci-lint-gate,FR1 — Dedicated lint CI job gates all test jobs,2026-04-10-fix-lint-workflow,,,2,,2026-04-10-fix-lint-workflow
-ci-lint-gate,NFR1 — Lint job is deterministic and has no external service dependencies,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
-ci-lint-gate,Reliability,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
-ci-lint-gate,Performance,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
+campaigns-page,createRoot render pattern,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests removed createRoot pattern; tests/unit/components/CampaignsPage.test.tsx uses RTL render
+campaigns-page,IS_REACT_ACT_ENVIRONMENT global mutation,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests removed per-file global mutation from tests/unit/components/CampaignsPage.test.tsx
+campaigns-page,@jest-environment jsdom docblock,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests removed redundant docblock from tests/unit/components/CampaignsPage.test.tsx
+campaigns-page,CampaignsPage tests use RTL render and screen queries,2026-06-04-rtl-migrate-page-tests,not-current,,8,,2026-06-04-rtl-migrate-page-tests one-time RTL test migration of tests/unit/components/CampaignsPage.test.tsx
+campaigns-page,Reliability,2026-06-04-rtl-migrate-page-tests,not-current,,1,,2026-06-04-rtl-migrate-page-tests one-time RTL test migration verification for tests/unit/components/CampaignsPage.test.tsx
+chapter-active-indicator,Display-only current chapter block,main,kept,Display-only current chapter block,3,3,app/campaigns/CampaignEditor.tsx tests/unit/components/CampaignEditor.test.tsx confirmed current-chapter-display
+chapter-active-indicator,Active chapter row indicator,main,kept,Active chapter row indicator,3,3,app/campaigns/CampaignEditor.tsx tests/unit/components/CampaignEditor.test.tsx confirmed active-chapter-indicator
+chapter-active-indicator,Per-row activate button for inactive chapters,main,kept,Per-row activate button for inactive chapters,3,3,app/campaigns/CampaignEditor.tsx tests/unit/components/CampaignEditor.test.tsx confirmed activate-chapter button
+chapter-active-indicator,Chapter row layout includes status control,main,reworded,Chapter row layout includes status control,2,2,2026-07-01-chapter-drag-reorder app/campaigns/CampaignEditor.tsx added SHALL and updated row layout from move buttons to drag handle
+chapter-active-indicator,Interactive current-chapter select dropdown,main,removed,,0,,2026-07-01-campaign-chapter-active-indicator app/campaigns/CampaignEditor.tsx select dropdown removed
+chapter-active-indicator,Performance,main,not-current,,0,,2026-07-01-campaign-chapter-active-indicator 2026-12-16-campaign-editor-status-autosave change-time NFR with no latency budget; autosave now runs on chapter selection
+chapter-active-indicator,Security,main,not-current,,0,,2026-07-01-campaign-chapter-active-indicator 2026-12-16-campaign-editor-status-autosave change-time NFR with no security requirement; autosave now runs on chapter selection
+chapter-active-indicator,Reliability,main,reworded,Active chapter removal reliability,1,1,app/campaigns/CampaignEditor.tsx added SHALL and unique name; handleRemoveChapter clears currentChapterId
+chapter-management,Collapsible Chapter List Editor,2026-05-22-campaign-chapter-management,replaced,,3,,openspec/specs/campaign-chapter-management/spec.md already holds this requirement under campaign-chapter-management
+chapter-management,Current Chapter Selector,2026-05-22-campaign-chapter-management,replaced,,3,,2026-07-01-campaign-chapter-active-indicator replaced select dropdown with display block and per-row activate buttons in app/campaigns/CampaignEditor.tsx
+chapter-management,Active Chapter Dashboard Display,2026-05-22-campaign-chapter-management,replaced,,2,,openspec/specs/campaign-chapter-management/spec.md already holds this requirement under campaign-chapter-management
+chapter-management,API Chapters and Active Chapter Integration,2026-05-22-campaign-chapter-management,replaced,,2,,openspec/specs/campaign-chapter-management/spec.md already holds this requirement under campaign-chapter-management
+chapter-management,Reliability,2026-05-22-campaign-chapter-management,replaced,,1,,openspec/specs/campaign-chapter-management/spec.md already holds this requirement under campaign-chapter-management
+character-gender,Gender field on Character type,main,kept,Gender field on Character type,2,2,lib/types.ts confirmed optional gender string on Character
+character-gender,Gender input in CharacterEditor,main,kept,Gender input in CharacterEditor,2,2,lib/components/CharacterEditor.tsx confirmed aria-label Character gender input
+character-gender,Gender persists through create flow,main,kept,Gender persists through create flow,2,2,lib/components/CharacterEditor.tsx tests/e2e/characters.spec.ts confirmed gender create persistence
+character-gender,Gender persists through edit flow,main,kept,Gender persists through edit flow,2,2,lib/components/CharacterEditor.tsx tests/e2e/characters.spec.ts confirmed gender edit and clear persistence
+character-gender,Gender displayed prepended to race on character card,main,kept,Gender displayed prepended to race on character card,4,4,lib/components/CharacterDescription.tsx tests/e2e/characters.spec.ts confirmed gender prepended to race
+character-gender,API accepts and validates gender on POST,main,kept,API accepts and validates gender on POST,3,3,app/api/characters/route.ts lib/validation/character.ts confirmed 50-char validation on POST
+character-gender,API accepts and validates gender on PUT,main,kept,API accepts and validates gender on PUT,2,2,app/api/characters/[id]/route.ts lib/validation/character.ts confirmed 50-char validation on PUT
+character-gender,`createCharacter()` E2E helper accepts optional gender,main,kept,`createCharacter()` E2E helper accepts optional gender,2,2,tests/e2e/helpers/actions.ts confirmed optional gender parameter
+character-gender,Security — Input length bounded,main,reworded,Security — Input length bounded,2,2,lib/validation/character.ts added SHALL statement for 50-char boundary
+character-gender,Reliability — Existing characters unaffected,main,reworded,Reliability — Existing characters unaffected,1,1,lib/components/CharacterDescription.tsx added SHALL statement for missing gender compatibility
+character-gender,Accessibility — Gender input is keyboard accessible,main,reworded,Accessibility — Gender input is keyboard accessible,1,1,lib/components/CharacterEditor.tsx added SHALL statement for keyboard focus and aria-label
+character-mini-summary,CharacterMiniSummary component,main,kept,CharacterMiniSummary component,7,7,lib/components/CharacterMiniSummary.tsx confirmed identity, badges, stats, and fallbacks
+character-mini-summary,Reliability,2026-05-22-party-dashboard-member-expansion,restored,CharacterMiniSummary partial-data reliability,1,1,lib/components/CharacterMiniSummary.tsx renders fallback values when race is undefined or classes is empty
+character-mini-summary,Performance,2026-05-22-party-dashboard-member-expansion,restored,CharacterMiniSummary zero-network performance,1,1,lib/components/CharacterMiniSummary.tsx pure presentational component with no fetch calls
+character-regression-tests,Character creation happy-path is data-driven across class/race/alignment variants,main,kept,Character creation happy-path is data-driven across class/race/alignment variants,2,2,tests/e2e/characters.spec.ts tests/e2e/fixtures/characters.json confirmed 6 fixture variants
+character-regression-tests,Character creation validates empty name,main,kept,Character creation validates empty name,2,2,tests/e2e/characters.spec.ts confirmed empty and whitespace name tests
+character-regression-tests,Character creation validates HP exceeds maxHP,main,kept,Character creation validates HP exceeds maxHP,1,1,tests/e2e/characters.spec.ts confirmed hp > maxHp validation test
+character-regression-tests,"Character form exposes class, race, and alignment dropdowns",main,kept,"Character form exposes class, race, and alignment dropdowns",3,3,tests/e2e/characters.spec.ts confirmed class, race, and alignment dropdown tests
+character-regression-tests,Multiclass support is testable via the character form,main,kept,Multiclass support is testable via the character form,2,2,tests/e2e/characters.spec.ts confirmed Add Class and disabled Remove tests
+character-regression-tests,Created character appears in list with class/level info,main,kept,Created character appears in list with class/level info,1,1,tests/e2e/characters.spec.ts confirmed Paladin Level 1 persistence test
+character-regression-tests,Character can be edited and name change persists,main,kept,Character can be edited and name change persists,1,1,tests/e2e/characters.spec.ts confirmed edit name persistence test
+character-regression-tests,Character can be deleted,main,kept,Character can be deleted,1,1,tests/e2e/characters.spec.ts confirmed delete character test
+character-soft-delete,Character model includes soft delete timestamp,main,kept,Character model includes soft delete timestamp,2,2,lib/types.ts confirmed optional deletedAt on Character
+character-soft-delete,Delete operation soft deletes character,main,kept,Delete operation soft deletes character,2,2,app/api/characters/[id]/route.ts lib/storage/characterRepo.ts sets deletedAt and returns 200
+character-soft-delete,Character lists exclude soft-deleted characters,main,kept,Character lists exclude soft-deleted characters,3,3,lib/storage/characterRepo.ts uses characters_active view with deletedAt null fallback
+character-soft-delete,Character detail endpoint returns 404 for deleted characters,main,kept,Character detail endpoint returns 404 for deleted characters,2,2,app/api/characters/[id]/route.ts returns 404 Character not found for deleted characters
+character-soft-delete,Soft delete maintains data integrity with parties,main,replaced,,2,,2026-05-23-campaign-session-journal lib/storage/characterRepo.ts sets members.$[elem].leftAt instead of removing from characterIds
+character-soft-delete,Backward compatibility with existing characters,main,kept,Backward compatibility with existing characters,2,2,lib/storage/characterRepo.ts MongoDB deletedAt null filter matches null and missing fields
+character-storage-wiring,Character API routes call characterRepo directly for character persistence,main,reworded,Character API routes call characterRepo directly for character persistence,2,2,app/api/characters/route.ts app/api/campaigns/[id]/characters/[cid]/route.ts updated second scenario as other domains also migrated off storage facade
+character-storage-wiring,Security,main,not-current,,0,,2026-09-22-migrate-character-repo-callers migration-time NFR stating auth is unchanged
+character-storage-wiring,Reliability,main,not-current,,1,,2026-09-22-migrate-character-repo-callers one-time migration parity check
+character-test-helpers,`createAbilityScores` factory,main,kept,`createAbilityScores` factory,2,2,tests/helpers/characterTestHelpers.ts confirmed createAbilityScores defaults and overrides
+character-test-helpers,`createClassEntry` factory,main,kept,`createClassEntry` factory,2,2,tests/helpers/characterTestHelpers.ts confirmed createClassEntry
+character-test-helpers,`createCharacterData` factory (moved from `dndBeyondImport.ts`),main,kept,`createCharacterData` factory (moved from `dndBeyondImport.ts`),2,2,tests/helpers/characterTestHelpers.ts confirmed createCharacterData
+character-test-helpers,scope-defining header comment in `characterTestHelpers.ts`,main,kept,scope-defining header comment in `characterTestHelpers.ts`,1,1,tests/helpers/characterTestHelpers.ts confirmed header comment on lines 1-4
+character-test-helpers,`testFactories.ts` re-exports,main,kept,`testFactories.ts` re-exports,1,1,tests/unit/import/testFactories.ts confirmed re-exports from characterTestHelpers
+character-test-helpers,`createImportedCharacterDraft` retained as alias in `dndBeyondImport.ts`,main,reworded,`createImportedCharacterDraft` retained as alias in `dndBeyondImport.ts`,0,1,tests/helpers/dndBeyondImport.ts added SHALL and scenario for backward-compatible alias re-export
+character-test-helpers,Reliability,main,not-current,,1,,2026-06-04-expand-test-helper-factories one-time migration check for zero test failures
+character-test-helpers,`createImportedCharacterDraft` from `dndBeyondImport.ts`,2026-06-04-expand-test-helper-factories,removed,,0,,2026-06-04-expand-test-helper-factories canonical factory moved to tests/helpers/characterTestHelpers.ts
+character-type,Character carries a characterType field,main,kept,Character carries a characterType field,4,4,app/api/characters/route.ts lib/types.ts lib/validation/character.ts confirmed characterType storage and validation
+character-type,characterType persists through update,main,kept,characterType persists through update,2,2,app/api/characters/[id]/route.ts confirmed PUT update and omission preservation
+character-type,GET /api/characters supports characterType filter,main,kept,GET /api/characters supports characterType filter,4,4,app/api/characters/route.ts confirmed characterType query filtering
+character-type,Characters list groups members by type,main,kept,Characters list groups members by type,3,3,app/characters/page.tsx confirmed type filter and grouped sections
+character-type,CharacterEditor includes Type selector,main,kept,CharacterEditor includes Type selector,2,2,lib/components/CharacterEditor.tsx confirmed Type select options and default
+character-type,PartyEditor splits members by characterType,main,kept,PartyEditor splits members by characterType,2,2,app/parties/page.tsx confirmed party member grouping by characterType
+character-type,Character CRUD API accepts characterType field,main,kept,Character CRUD API accepts characterType field,1,1,app/api/characters/route.ts app/api/characters/[id]/route.ts confirmed optional characterType field
+character-type,Reliability — backward compatibility,main,reworded,Reliability — backward compatibility,1,1,app/api/characters/route.ts lib/types.ts added SHALL statement for getCharacterType default
+character-type,Security — character API requires authentication,main,reworded,Security — character API requires authentication,1,1,app/api/characters/route.ts added SHALL statement for withAuth 401 enforcement
+character-type,Performance — character list load time,main,reworded,Performance — character list load time,1,1,app/api/characters/route.ts added SHALL statement for list filter latency budget
+character-ui,Character Card Expansion,main,reworded,Character Card Expansion,2,2,2026-09-14-add-lucide-icons-disclosure lib/components/CharacterCard.tsx updated toggle wording to Disclosure Stat Block
+character-ui,Dedicated Character Detail View,main,kept,Dedicated Character Detail View,2,2,lib/components/CharacterCard.tsx app/characters/[id]/page.tsx confirmed /characters/[id] detail and edit view
+character-ui,Character Listing Display,main,kept,Character Listing Display,1,1,lib/components/CharacterCard.tsx confirmed compact summary with collapsed CreatureStatBlock
+character-ui,Inline editor component definition,main,removed,,0,,2026-08-22-character-ui-update app/characters/page.tsx uses lib/components/CharacterEditor.tsx
+character-ui,Performance,main,reworded,Character list collapsed-card rendering performance,1,1,lib/components/CharacterCard.tsx added SHALL and unique name; CreatureStatBlock omitted when collapsed
+character-ui,Security,main,not-current,,0,,2026-08-22-character-ui-update change-time pointer to existing ProtectedRoute and API ownership checks
+character-ui,Reliability,main,reworded,Character detail invalid-ID reliability,1,1,app/characters/[id]/page.tsx added SHALL and unique name for Character not found state
+chat-window-resize,Expand toggle — compact to large mode,main,kept,Expand toggle — compact to large mode,3,3,lib/components/CampaignChat/useDockState.ts tests/unit/components/CampaignChat/CampaignChat.resize.test.tsx confirmed expand toggle
+chat-window-resize,Drag-to-resize handle,main,kept,Drag-to-resize handle,3,3,lib/components/CampaignChat/useDockState.ts tests/unit/components/CampaignChat/CampaignChat.resize.test.tsx confirmed drag handle and 150px clamp
+chat-window-resize,Custom height persistence with screen guard,main,reworded,Custom height persistence with screen guard,3,3,2026-09-01-add-user-preference-persistence lib/components/CampaignChat/useDockState.ts persists chat.size via usePreferences with 100px screen guard
+chat-window-resize,Side-by-side layout in large mode,main,kept,Side-by-side layout in large mode,2,2,app/campaigns/[id]/layout.tsx confirmed isChatLarge horizontal flex layout
+chat-window-resize,CampaignChat accepts onSizeChange prop,main,kept,CampaignChat accepts onSizeChange prop,2,2,lib/components/CampaignChat/useDockState.ts tests/unit/components/CampaignChat/CampaignChat.resize.test.tsx confirmed onSizeChange
+chat-window-resize,Performance,main,reworded,Chat drag resize render performance,1,1,lib/components/CampaignChat/useDockState.ts added SHALL and unique name; updates DOM directly on mousemove and dispatches on mouseup
+chat-window-resize,Security,main,not-current,,0,,2026-06-30-chat-window-resize 2026-09-01-add-user-preference-persistence change-time NFR pointer to removed safeGet helper
+chat-window-resize,Reliability,main,reworded,Chat drag listener cleanup reliability,1,1,lib/components/CampaignChat/useDockState.ts added SHALL and unique name; cleans up mousemove and mouseup listeners on unmount
+ci-build-test,Workflow renamed to build-test,main,kept,Workflow renamed to build-test,2,2,.github/workflows/build-test.yml confirmed Build & Test workflow on push and PR to main
+ci-build-test,Unit tests run in CI with coverage,main,kept,Unit tests run in CI with coverage,2,2,.github/workflows/build-test.yml confirmed unit-tests job runs npm run test:unit and produces coverage/lcov.info
+ci-build-test,npm script for unit tests exists,main,kept,npm script for unit tests exists,1,1,package.json confirmed test:unit runs jest with --coverage
+ci-build-test,Unit test coverage uploaded to Codacy as partial,main,replaced,,2,,2026-06-13-issue-405-doc-only-ci-skip consolidated per-job Codacy uploads into upload-and-finalize-coverage in .github/workflows/build-test.yml
+ci-build-test,Integration test coverage uploaded to Codacy as partial,main,replaced,,1,,2026-06-13-issue-405-doc-only-ci-skip consolidated per-job Codacy uploads into upload-and-finalize-coverage in .github/workflows/build-test.yml
+ci-build-test,Coverage finalized after all test jobs complete,main,replaced,,2,,2026-06-13-issue-405-doc-only-ci-skip replaced finalize-coverage with upload-and-finalize-coverage in .github/workflows/build-test.yml
+ci-build-test,Regression CI job uses explicit performance execution settings,main,kept,Regression CI job uses explicit performance execution settings,2,2,.github/workflows/build-test.yml confirmed REGRESSION_WORKERS=4 and CHROMIUM_ONLY=true
+ci-build-test,Regression CI job reports performance evidence,main,kept,Regression CI job reports performance evidence,2,2,.github/workflows/build-test.yml confirmed EXIT trap logs browser scope, workers, and duration
+ci-build-test,Coverage reporting inputs are reproducible,main,kept,Coverage reporting inputs are reproducible,1,1,package.json .github/workflows/build-test.yml confirmed reproducible coverage scripts
+ci-build-test,Non-instrumented suites are not implied to contribute coverage,main,reworded,Non-instrumented suites are not implied to contribute coverage,2,2,2026-06-13-issue-405-doc-only-ci-skip .github/workflows/build-test.yml updated upload path to e2e-lcov artifact and upload-and-finalize-coverage
+ci-build-test,Playwright browser coverage is collected in a separate Chromium-only job,main,reworded,Playwright browser coverage is collected in a separate Chromium-only job,2,2,2026-06-13-issue-405-doc-only-ci-skip .github/workflows/build-test.yml updated to reflect standalone build job setting GENERATE_SOURCE_MAPS
+ci-build-test,E2E coverage uploaded to Codacy as partial from regression job,main,replaced,,2,,2026-06-13-issue-405-doc-only-ci-skip consolidated per-job Codacy uploads into upload-and-finalize-coverage in .github/workflows/build-test.yml
+ci-build-test,Coverage denominator changes are auditable,main,kept,Coverage denominator changes are auditable,1,1,2026-03-21-increase-test-coverage ongoing coverage auditability policy
+ci-build-test,Runtime Node major matches engines,main,kept,Runtime Node major matches engines,3,3,package.json Dockerfile .github/workflows/build-test.yml confirmed Node 24.23.0 and @types/node ^24.19.4
+ci-gate,ci-gate umbrella job,main,kept,ci-gate umbrella job,4,4,.github/workflows/build-test.yml confirmed ci-gate umbrella job and upstream evaluation
+ci-gate,Branch protection required checks,main,kept,Branch protection required checks,2,2,2026-06-13-issue-405-doc-only-ci-skip .github/workflows/build-test.yml confirmed ci-gate required check design
+ci-gate,Individual job names as required branch-protection checks,main,removed,,0,,2026-06-13-issue-405-doc-only-ci-skip removed individual job required checks
+ci-gate,Reliability,main,reworded,ci-gate evaluation reliability,1,1,2026-07-11-build-test-failure-comments .github/workflows/build-test.yml added SHALL and unique name; skips missing github-comments.js and evaluates via shell conditional
+ci-gate,Performance,main,reworded,ci-gate execution performance,1,1,.github/workflows/build-test.yml added SHALL and unique name for 30s completion budget
+ci-gate,Security,main,replaced,,0,,2026-07-11-build-test-failure-comments added issues: write permission and base-ref checkout to ci-gate in .github/workflows/build-test.yml
+ci-lint-gate,FR1 — Dedicated lint CI job gates all test jobs,2026-04-10-fix-lint-workflow,merged,Dedicated lint CI job gates all test jobs,2,2,openspec/specs/ci-lint-gate/spec.md .github/workflows/build-test.yml already present in main spec without FR1 prefix
+ci-lint-gate,NFR1 — Lint job is deterministic and has no external service dependencies,2026-04-10-fix-lint-workflow,merged,Lint job is deterministic and has no external service dependencies,1,1,openspec/specs/ci-lint-gate/spec.md .github/workflows/build-test.yml already present in main spec without NFR1 prefix
+ci-lint-gate,Reliability,2026-04-10-fix-lint-workflow,merged,Lint job is deterministic and has no external service dependencies,1,1,openspec/specs/ci-lint-gate/spec.md .github/workflows/build-test.yml covered by no-external-services requirement in main spec
+ci-lint-gate,Performance,2026-04-10-fix-lint-workflow,merged,Lint job completes quickly for fast feedback,1,1,openspec/specs/ci-lint-gate/spec.md .github/workflows/build-test.yml already present in main spec under Lint job completes quickly for fast feedback

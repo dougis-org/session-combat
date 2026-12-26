@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the active-chapter display block, per-row active/inactive status controls, and active-chapter removal cleanup in the campaign editor's chapter list.
 
 ## Requirements
 
@@ -81,36 +81,30 @@ The system SHALL render a 🚩 activate button on every chapter row that is not 
 
 ### Requirement: Chapter row layout includes status control
 
-The chapter row layout is updated from `[Ch.N] [title] [▲][▼] [Remove]` to `[Ch.N] [title] [ACTIVE pill OR 🚩 button] [▲][▼] [Remove]`.
+Each chapter row SHALL render the drag handle, chapter number label, title input, status control (ACTIVE pill or 🚩 activate button), and Remove button in order.
 
 #### Scenario: Active chapter row layout
 
 - **Given** chapter X is the active chapter
 - **When** its row renders
-- **Then** the row contains: chapter number label, title input, ACTIVE pill (`active-chapter-indicator-{X.id}`), ▲ button, ▼ button, Remove button — in that order
+- **Then** the row contains: drag handle (`drag-handle-{index}`), chapter number label, title input, ACTIVE pill (`active-chapter-indicator-{X.id}`), and Remove button — in that order
 - **And** no activate button is present on this row
 
 #### Scenario: Inactive chapter row layout
 
 - **Given** chapter Y is not the active chapter
 - **When** its row renders
-- **Then** the row contains: chapter number label, title input, 🚩 activate button (`activate-chapter-{Y.id}`), ▲ button, ▼ button, Remove button — in that order
+- **Then** the row contains: drag handle (`drag-handle-{index}`), chapter number label, title input, 🚩 activate button (`activate-chapter-{Y.id}`), and Remove button — in that order
 - **And** no ACTIVE pill is present on this row
 
-### Requirement: Performance
+### Requirement: Active chapter removal reliability
 
-No latency budget applies — this change is purely client-side React state rendering with no new network requests.
-
-### Requirement: Security
-
-See functional scenarios above. No new access-control surface is introduced. The activate button calls `setCurrentChapterId` (local state only); no privileged API calls are involved.
-
-### Requirement: Reliability
+The system SHALL clear `currentChapterId` when the currently active chapter is removed so no orphaned active indicator remains.
 
 #### Scenario: Active chapter deleted while set as current
 
 - **Given** chapter X is the active chapter
 - **When** the user clicks Remove on chapter X's row
-- **Then** `currentChapterId` is cleared (existing behavior via `handleRemoveChapter`)
+- **Then** `currentChapterId` is cleared (via `handleRemoveChapter`)
 - **And** `current-chapter-display` shows "-- No active chapter --"
 - **And** no orphaned ACTIVE pill remains in the list
