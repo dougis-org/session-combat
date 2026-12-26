@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines member-aware campaign access control via `getMember`, `loadCampaignByIdAny`, and `assertCampaignAccess`, allowing active members to read campaigns and restricting write routes to DMs.
 
 ## Requirements
 
@@ -181,8 +181,20 @@ The system SHALL restrict PATCH, DELETE on `/api/campaigns/[id]`, POST and sub-r
 
 ### Requirement: Security
 
-All denial responses use HTTP 404 with body `{ error: 'Campaign not found' }` — never 403 and never a body that reveals campaign existence. This invariant is enforced by `assertCampaignAccess` and is covered by the denial scenarios in the functional requirements above (non-member denial, pending/declined member denial, player write denial).
+All campaign access denial responses SHALL return HTTP 404 with body `{ error: 'Campaign not found' }` and SHALL NOT return 403 or reveal whether a campaign exists.
+
+#### Scenario: Unauthorized access hides campaign existence
+
+- **Given** an authenticated user who is not an active member of campaign `[id]`
+- **When** the user requests a protected campaign route
+- **Then** `assertCampaignAccess` returns HTTP 404 with `{ error: 'Campaign not found' }` without revealing whether the campaign exists
 
 ### Requirement: Reliability
 
-Orphaned membership records (member record exists but campaign document is missing) are handled gracefully. See the "Member record exists but campaign document is missing" scenario under the `assertCampaignAccess` functional requirement above.
+Orphaned membership records referencing a missing campaign document SHALL be handled gracefully by returning HTTP 404 rather than throwing an unhandled error.
+
+#### Scenario: Orphaned membership returns 404
+
+- **Given** an active `campaignMembers` record exists whose campaign document no longer exists
+- **When** `assertCampaignAccess(campaignId, userId)` is called
+- **Then** HTTP 404 with `{ error: 'Campaign not found' }` is returned without throwing

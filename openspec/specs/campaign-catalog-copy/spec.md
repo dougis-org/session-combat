@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `POST /api/campaigns/global/[id]/copy` behavior that creates a campaign with an active DM membership record, enforces authentication, and rolls back on partial failure.
 
 ## Requirements
 
@@ -38,8 +38,20 @@ The system SHALL, when a user copies a global campaign template, persist both a 
 
 ### Requirement: Reliability
 
-The system SHALL ensure no orphaned campaign or member records remain in the database if a partial failure occurs during the copy process, as specified in the functional "Scenario: Member insert failure — campaign rolled back".
+The system SHALL ensure no orphaned campaign or member records remain in the database if a partial failure occurs during the copy process.
+
+#### Scenario: Rollback cleans up campaign on member insert failure
+
+- **Given** `storage.saveCampaign` succeeds during a template copy
+- **When** `storage.addMember` throws an error
+- **Then** `storage.deleteCampaign` is invoked to remove the newly created campaign and HTTP `500` is returned
 
 ### Requirement: Security
 
-> Unauthenticated requests to the copy endpoint are rejected with HTTP 401 by the `withAuthAndParams` middleware before any copy logic executes; no distinct NFAC scenario is needed beyond the auth middleware guarantee.
+`POST /api/campaigns/global/[id]/copy` SHALL require authentication via `withAuthAndParams` and reject unauthenticated requests with HTTP `401` before executing any copy logic.
+
+#### Scenario: Unauthenticated copy request rejected
+
+- **Given** no authentication credentials are provided
+- **When** a client sends `POST /api/campaigns/global/<templateId>/copy`
+- **Then** the response status is `401` and no campaign or membership record is created

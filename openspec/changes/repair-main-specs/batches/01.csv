@@ -1,106 +1,106 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-accept-decline-api,`User.username` — now required,main,,,1,,2026-06-06-accept-decline-api
-accept-decline-api,`PublicUser` interface,main,,,1,,2026-06-06-accept-decline-api
-accept-decline-api,`storage.getUserById`,main,,,3,,2026-06-06-accept-decline-api
-accept-decline-api,`storage.getUsersByIds`,main,,,3,,2026-06-06-accept-decline-api
-accept-decline-api,`storage.listInvitationsForUser`,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — accept invitation,main,,,1,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — decline invitation,main,,,1,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — idempotent repeat,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — conflict on mismatched action,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — not found,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — input validation,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,`GET /api/me/invitations` — list pending invitations,main,,,4,,2026-06-06-accept-decline-api
-accept-decline-api,Security,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,Reliability,main,,,2,,2026-06-06-accept-decline-api
-accept-decline-api,Performance,main,,,1,,2026-06-06-accept-decline-api
-active-combat-view,ActiveCombatView renders combatant list,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Next turn button dispatches nextTurn callback,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Active combatant is visually distinguished,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Encounter description modal is controlled by showEncounterDescription,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Remove combatant confirm flow triggers removeCombatant,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Reliability,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-session-lifecycle,`Campaign.activeSessionId` field,main,,,2,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,`POST /api/campaigns/:id/sessions/active` — open session,main,,,4,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,`DELETE /api/campaigns/:id/sessions/active` — close session,main,,,4,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,`DELETE ?force=true` — force-reset stale active session,main,,,3,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,`SessionLog` persisted independently of active session pointer,main,,,1,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,`normalizeCampaign` passes through `activeSessionId`,main,,,2,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,Security,main,,,0,,2026-06-09-campaign-active-session-lifecycle
-active-session-lifecycle,Reliability,main,,,1,,2026-06-09-campaign-active-session-lifecycle
-ad-hoc-combat,Show in-progress campaign banner,main,,,3,,2026-08-27-add-in-progress-campaign-banner
-ad-hoc-combat,Performance,main,,,1,,2026-08-27-add-in-progress-campaign-banner
-adr-test-helper-layers,ADR document,main,,,1,,2026-06-04-expand-test-helper-factories
-alignment-api-validation,Unrestricted alignment values in API,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select
-alignment-api-validation,Alignment validation on all write endpoints,2026-04-08-centralize-alignment-select,,,4,,2026-04-08-centralize-alignment-select
-alignment-api-validation,Character and monster write endpoints,2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-api-validation,Security / Data integrity,2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-api-validation,Reliability,2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-select-component,Inline alignment select markup in character and monster editors,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select
-alignment-select-component,AlignmentSelect reusable component,2026-04-08-centralize-alignment-select,,,4,,2026-04-08-centralize-alignment-select
-alignment-select-component,Character editor alignment field,2026-04-08-centralize-alignment-select,,,2,,2026-04-08-centralize-alignment-select
-alignment-select-component,Monster editor alignment field,2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-select-component,Accessibility,2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-type-safety,Loose string typing for alignment on entity interfaces,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select
-alignment-type-safety,Strict DnDAlignment typing on entity interfaces,2026-04-08-centralize-alignment-select,,,2,,2026-04-08-centralize-alignment-select
-alignment-type-safety,"Character, MonsterTemplate, Monster alignment field type",2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-alignment-type-safety,Type safety (compile-time enforcement),2026-04-08-centralize-alignment-select,,,1,,2026-04-08-centralize-alignment-select
-auth,Missing Configuration Logging,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Guaranteed Execution of Background Email Promise,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Anti-Enumeration Dummy Delay,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Case-Insensitive Email Lookup,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Performance,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Security,main,,,1,,2026-08-23-fix-password-reset-emails
-auth,Reliability,main,,,1,,2026-08-23-fix-password-reset-emails
-auth-coverage-tests,Parallel-safe test execution,main,,,0,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Test data generation,main,,,0,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Unit test coverage for lib/auth.ts token functions,main,,,7,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Integration test coverage for POST /api/auth/register route,main,,,5,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Integration test coverage for POST /api/auth/login route,main,,,5,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Integration test coverage for POST /api/auth/logout route,main,,,4,,2026-03-16-wave-1-auth-coverage
-auth-coverage-tests,Coverage measurement and reporting,main,,,3,,2026-03-16-wave-1-auth-coverage
-auth-me,`GET /api/auth/me` response includes username,main,,,3,,2026-05-31-username-validation-and-registration
-auth-me,Reliability,main,,,0,,2026-05-31-username-validation-and-registration
-build-test-comments,Pull Request Build Failure Comments,main,,,4,,2026-07-11-build-test-failure-comments
-build-test-comments,central CI gate checks,main,,,1,,2026-07-11-build-test-failure-comments
-build-test-comments,Performance,main,,,1,,2026-07-11-build-test-failure-comments
-build-test-comments,Security,main,,,0,,2026-07-11-build-test-failure-comments
-build-test-comments,Reliability,main,,,1,,2026-07-11-build-test-failure-comments
-campaign-access,`getMember` storage method,main,,,2,,2026-06-05-member-aware-campaign-access
-campaign-access,`loadCampaignByIdAny` storage method,main,,,2,,2026-06-05-member-aware-campaign-access
-campaign-access,`assertCampaignAccess` utility,main,,,5,,2026-06-05-member-aware-campaign-access
-campaign-access,`GET /api/campaigns/[id]` accessible to active members,main,,,3,,2026-06-05-member-aware-campaign-access
-campaign-access,`GET /api/campaigns/[id]/sessions` accessible to active members,main,,,2,,2026-06-05-member-aware-campaign-access
-campaign-access,`GET /api/campaigns/[id]/combat-events` accessible to active members,main,,,2,,2026-06-05-member-aware-campaign-access
-campaign-access,Campaign write routes are DM-only,main,,,8,,2026-06-05-member-aware-campaign-access
-campaign-access,`findCampaign` owner-only helper,main,removed,,0,,2026-06-05-member-aware-campaign-access
-campaign-access,Security,main,,,0,,2026-06-05-member-aware-campaign-access
-campaign-access,Reliability,main,,,0,,2026-06-05-member-aware-campaign-access
-campaign-card-layout,Status chip is always visible alongside the campaign name,main,,,2,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,"Action buttons rendered below the header row, never overlapping it",main,,,2,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,Long campaign names truncate gracefully,main,,,1,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,All existing action links and buttons remain functional,main,,,3,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,Campaign card DOM structure,main,,,1,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,Performance,main,,,0,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,Security,main,,,0,,2026-06-14-campaign-layout-two-row-cards
-campaign-card-layout,Reliability,main,,,2,,2026-06-14-campaign-layout-two-row-cards
-campaign-catalog,Campaign catalog list is alphabetically sorted,main,,,2,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog,Campaign catalog UI supports name search,main,,,3,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog,Performance,main,,,1,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog,Security,main,,,0,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog-copy,Campaign copy creates accessible campaign with member record,main,,,3,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog-copy,Reliability,main,,,0,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog-copy,Security,main,,,0,,2026-06-14-fix-campaign-catalog-copy
-campaign-catalog-ui,Campaign Catalog section on dashboard,main,,,3,,2026-05-22-campaign-library
-campaign-catalog-ui,Copy button triggers template copy,main,,,3,,2026-05-22-campaign-library
-campaign-catalog-ui,CampaignEditor handles chapters array,main,,,2,,2026-05-22-campaign-library
-campaign-catalog-ui,CampaignEditor no longer uses currentChapter / currentChapterOrder,main,,,1,,2026-05-22-campaign-library
-campaign-catalog-ui,currentChapter and currentChapterOrder inputs from CampaignEditor,main,removed,,0,,2026-05-22-campaign-library
-campaign-catalog-ui,Performance,main,,,1,,2026-05-22-campaign-library
-campaign-catalog-ui,Security,main,,,1,,2026-05-22-campaign-library
-campaign-catalog-ui,Reliability,main,,,1,,2026-05-22-campaign-library
-campaign-chapter-management,Collapsible Chapter List Editor,main,,,3,,
-campaign-chapter-management,Current Chapter Selector,main,,,3,,
-campaign-chapter-management,Active Chapter Dashboard Display,main,,,2,,
-campaign-chapter-management,API Chapters and Active Chapter Integration,main,,,2,,
-campaign-chapter-management,Reliability,main,,,1,,
+accept-decline-api,`User.username` — now required,main,mismatch,`User.username` — now required,1,1,lib/types.ts:290; spec requires User.username as string but code has optional username?: string (reverted in PR #381 without an archived change)
+accept-decline-api,`PublicUser` interface,main,kept,`PublicUser` interface,1,1,lib/types.ts:303-306
+accept-decline-api,`storage.getUserById`,main,kept,`storage.getUserById`,3,3,lib/storage/membershipRepo.ts:134-147 lib/storage.ts:268
+accept-decline-api,`storage.getUsersByIds`,main,kept,`storage.getUsersByIds`,3,3,lib/storage/membershipRepo.ts:149-176 lib/storage.ts:270
+accept-decline-api,`storage.listInvitationsForUser`,main,kept,`storage.listInvitationsForUser`,2,2,lib/storage/membershipRepo.ts:116-132 lib/storage.ts:272
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — accept invitation,main,kept,`PATCH /api/campaigns/[id]/members/me` — accept invitation,1,1,app/api/campaigns/[id]/members/me/route.ts:41-46
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — decline invitation,main,kept,`PATCH /api/campaigns/[id]/members/me` — decline invitation,1,1,app/api/campaigns/[id]/members/me/route.ts:48-52
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — idempotent repeat,main,kept,`PATCH /api/campaigns/[id]/members/me` — idempotent repeat,2,2,app/api/campaigns/[id]/members/me/route.ts:42-50
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — conflict on mismatched action,main,kept,`PATCH /api/campaigns/[id]/members/me` — conflict on mismatched action,2,2,app/api/campaigns/[id]/members/me/route.ts:43-50
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — not found,main,kept,`PATCH /api/campaigns/[id]/members/me` — not found,2,2,app/api/campaigns/[id]/members/me/route.ts:35-37
+accept-decline-api,`PATCH /api/campaigns/[id]/members/me` — input validation,main,kept,`PATCH /api/campaigns/[id]/members/me` — input validation,2,2,app/api/campaigns/[id]/members/me/route.ts:21-31
+accept-decline-api,`GET /api/me/invitations` — list pending invitations,main,kept,`GET /api/me/invitations` — list pending invitations,4,4,app/api/me/invitations/route.ts:14-56
+accept-decline-api,Security,main,reworded,Security,2,2,app/api/campaigns/[id]/members/me/route.ts:20 app/api/me/invitations/route.ts:14; added SHALL wording
+accept-decline-api,Reliability,main,reworded,Reliability,2,2,app/api/campaigns/[id]/members/me/route.ts:53-56 app/api/me/invitations/route.ts:53-56; added SHALL wording
+accept-decline-api,Performance,main,reworded,Performance,1,1,app/api/me/invitations/route.ts:30-33; added SHALL wording
+active-combat-view,ActiveCombatView renders combatant list,main,kept,ActiveCombatView renders combatant list,2,2,tests/unit/components/ActiveCombatView.test.tsx:41-44 tests/unit/components/ActiveCombatView.test.tsx:99-116
+active-combat-view,Next turn button dispatches nextTurn callback,main,kept,Next turn button dispatches nextTurn callback,1,1,tests/unit/components/ActiveCombatView.test.tsx:118-129
+active-combat-view,Active combatant is visually distinguished,main,kept,Active combatant is visually distinguished,1,1,tests/unit/components/ActiveCombatView.test.tsx:131-139
+active-combat-view,Encounter description modal is controlled by showEncounterDescription,main,kept,Encounter description modal is controlled by showEncounterDescription,2,2,tests/unit/components/ActiveCombatView.test.tsx:162-172
+active-combat-view,Remove combatant confirm flow triggers removeCombatant,main,kept,Remove combatant confirm flow triggers removeCombatant,1,1,tests/unit/components/ActiveCombatView.test.tsx:174-182
+active-combat-view,Reliability,main,reworded,Reliability,1,1,tests/unit/components/ActiveCombatView.test.tsx:20-28; added SHALL wording
+active-session-lifecycle,`Campaign.activeSessionId` field,main,kept,`Campaign.activeSessionId` field,2,2,lib/types.ts:684 lib/storage/campaignRepo.ts:124-165
+active-session-lifecycle,`POST /api/campaigns/:id/sessions/active` — open session,main,kept,`POST /api/campaigns/:id/sessions/active` — open session,4,4,app/api/campaigns/[id]/sessions/active/route.ts:11-70
+active-session-lifecycle,`DELETE /api/campaigns/:id/sessions/active` — close session,main,kept,`DELETE /api/campaigns/:id/sessions/active` — close session,4,4,app/api/campaigns/[id]/sessions/active/route.ts:72-98
+active-session-lifecycle,`DELETE ?force=true` — force-reset stale active session,main,kept,`DELETE ?force=true` — force-reset stale active session,3,3,app/api/campaigns/[id]/sessions/active/route.ts:80-93
+active-session-lifecycle,`SessionLog` persisted independently of active session pointer,main,kept,`SessionLog` persisted independently of active session pointer,1,1,app/api/campaigns/[id]/sessions/active/route.ts:87-89
+active-session-lifecycle,`normalizeCampaign` passes through `activeSessionId`,main,kept,`normalizeCampaign` passes through `activeSessionId`,2,2,lib/storage/campaignRepo.ts:13-22
+active-session-lifecycle,Security,main,reworded,Security,0,1,app/api/campaigns/[id]/sessions/active/route.ts:17 app/api/campaigns/[id]/sessions/active/route.ts:66-69; added SHALL wording and scenario
+active-session-lifecycle,Reliability,main,reworded,Reliability,1,1,lib/storage/campaignRepo.ts:135-138; added SHALL wording
+ad-hoc-combat,Show in-progress campaign banner,main,kept,Show in-progress campaign banner,3,3,lib/components/ActiveCampaignBanner.tsx:20-136 tests/unit/components/ActiveCampaignBanner.test.tsx
+ad-hoc-combat,Performance,main,reworded,Performance,1,1,lib/components/ActiveCampaignBanner.tsx:51-57; added SHALL wording
+adr-test-helper-layers,ADR document,main,kept,ADR document,1,1,tests/helpers/open5eTestHelpers.ts tests/helpers/characterTestHelpers.ts tests/helpers/dndBeyondTestHelpers.ts
+alignment-api-validation,Unrestricted alignment values in API,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select; removed in its own change
+alignment-api-validation,Alignment validation on all write endpoints,2026-04-08-centralize-alignment-select,split,Write endpoints reject invalid alignment values | Write endpoints normalize valid alignment input,4,5,app/api/monsters/route.ts lib/validation/character.ts; rewritten as two requirements in main spec
+alignment-api-validation,Character and monster write endpoints,2026-04-08-centralize-alignment-select,reworded,Alignment validation runs before database writes,1,1,app/api/monsters/route.ts lib/validation/character.ts; rewritten in main spec
+alignment-api-validation,Security / Data integrity,2026-04-08-centralize-alignment-select,merged,Write endpoints reject invalid alignment values,1,1,app/api/monsters/route.ts; covered by reject invalid alignment requirement in main spec
+alignment-api-validation,Reliability,2026-04-08-centralize-alignment-select,merged,Write endpoints normalize valid alignment input,1,4,app/api/monsters/route.ts; covered by normalize valid alignment requirement in main spec
+alignment-select-component,Inline alignment select markup in character and monster editors,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select; removed in its own change
+alignment-select-component,AlignmentSelect reusable component,2026-04-08-centralize-alignment-select,reworded,A reusable AlignmentSelect component exists,4,4,lib/components/AlignmentSelect.tsx tests/unit/components/AlignmentSelect.test.tsx; rewritten in main spec
+alignment-select-component,Character editor alignment field,2026-04-08-centralize-alignment-select,reworded,Character editor uses AlignmentSelect,2,1,lib/components/AlignmentSelect.tsx; scenarios: unused AbilityScores import check was one-time lint cleanup
+alignment-select-component,Monster editor alignment field,2026-04-08-centralize-alignment-select,reworded,Monster editor uses AlignmentSelect,1,1,lib/components/AlignmentSelect.tsx; rewritten in main spec
+alignment-select-component,Accessibility,2026-04-08-centralize-alignment-select,merged,A reusable AlignmentSelect component exists,1,4,lib/components/AlignmentSelect.tsx:26-31; label and aria-label covered in main spec
+alignment-type-safety,Loose string typing for alignment on entity interfaces,2026-04-08-centralize-alignment-select,removed,,0,,2026-04-08-centralize-alignment-select; removed in its own change
+alignment-type-safety,Strict DnDAlignment typing on entity interfaces,2026-04-08-centralize-alignment-select,split,Character alignment uses DnDAlignment | MonsterTemplate alignment uses DnDAlignment | Monster alignment uses DnDAlignment,2,3,lib/types.ts:379 lib/types.ts:412 lib/types.ts:468; split per entity in main spec
+alignment-type-safety,"Character, MonsterTemplate, Monster alignment field type",2026-04-08-centralize-alignment-select,merged,Character alignment uses DnDAlignment,1,1,lib/types.ts:379; covered by per-entity requirements in main spec
+alignment-type-safety,Type safety (compile-time enforcement),2026-04-08-centralize-alignment-select,merged,Character alignment uses DnDAlignment,1,1,lib/types.ts:379 lib/types.ts:412 lib/types.ts:468; compile-time type safety covered in main spec
+auth,Missing Configuration Logging,main,kept,Missing Configuration Logging,1,1,lib/email.ts:7-12 app/api/auth/password/forgot/route.ts:73-78
+auth,Guaranteed Execution of Background Email Promise,main,kept,Guaranteed Execution of Background Email Promise,1,1,app/api/auth/password/forgot/route.ts:69-72
+auth,Anti-Enumeration Dummy Delay,main,kept,Anti-Enumeration Dummy Delay,1,1,app/api/auth/password/forgot/route.ts:80-90
+auth,Case-Insensitive Email Lookup,main,kept,Case-Insensitive Email Lookup,1,1,app/api/auth/password/forgot/route.ts:55-56
+auth,Performance,main,reworded,Performance,1,1,app/api/auth/password/forgot/route.ts:80-92; added SHALL wording
+auth,Security,main,reworded,Security,1,1,app/api/auth/password/forgot/route.ts:12 app/api/auth/password/forgot/route.ts:80-93; added SHALL wording and completed scenario
+auth,Reliability,main,reworded,Reliability,1,1,app/api/auth/password/forgot/route.ts:73-78; added SHALL wording
+auth-coverage-tests,Parallel-safe test execution,main,reworded,Parallel-safe test execution,0,1,tests/unit/lib/auth.test.ts tests/integration/api/auth/register.test.ts; added scenario
+auth-coverage-tests,Test data generation,main,reworded,Test data generation,0,1,tests/integration/auth.test.helpers.ts tests/unit/lib/auth.test.helpers.ts; added scenario
+auth-coverage-tests,Unit test coverage for lib/auth.ts token functions,main,kept,Unit test coverage for lib/auth.ts token functions,7,7,tests/unit/lib/auth.test.ts
+auth-coverage-tests,Integration test coverage for POST /api/auth/register route,main,kept,Integration test coverage for POST /api/auth/register route,5,5,tests/integration/api/auth/register.test.ts
+auth-coverage-tests,Integration test coverage for POST /api/auth/login route,main,kept,Integration test coverage for POST /api/auth/login route,5,5,tests/integration/api/auth/login.test.ts
+auth-coverage-tests,Integration test coverage for POST /api/auth/logout route,main,kept,Integration test coverage for POST /api/auth/logout route,4,4,tests/integration/api/auth/logout.test.ts
+auth-coverage-tests,Coverage measurement and reporting,main,not-current,,3,,2026-03-16-wave-1-auth-coverage; one-time Wave 1 baseline-vs-final coverage delta measurement for issue #72
+auth-me,`GET /api/auth/me` response includes username,main,kept,`GET /api/auth/me` response includes username,3,3,app/api/auth/me/route.ts:5-30 tests/unit/api/auth/me.test.ts
+auth-me,Reliability,main,reworded,Reliability,0,1,app/api/auth/me/route.ts:8-14; added SHALL wording and fallback scenario
+build-test-comments,Pull Request Build Failure Comments,main,kept,Pull Request Build Failure Comments,4,4,lib/github-comments.js:1-86 .github/workflows/build-test.yml:409-455
+build-test-comments,central CI gate checks,main,kept,central CI gate checks,1,1,.github/workflows/build-test.yml:409-455
+build-test-comments,Performance,main,reworded,Performance,1,1,lib/github-comments.js:25-86; added SHALL wording
+build-test-comments,Security,main,reworded,Security,0,1,.github/workflows/build-test.yml:422-436 lib/github-comments.js:87-90; added SHALL wording and scenario
+build-test-comments,Reliability,main,reworded,Reliability,1,1,lib/github-comments.js:87-90; added SHALL wording
+campaign-access,`getMember` storage method,main,kept,`getMember` storage method,2,2,lib/storage/membershipRepo.ts lib/storage.ts
+campaign-access,`loadCampaignByIdAny` storage method,main,kept,`loadCampaignByIdAny` storage method,2,2,lib/storage/campaignRepo.ts:167-178
+campaign-access,`assertCampaignAccess` utility,main,kept,`assertCampaignAccess` utility,5,5,lib/utils/campaign.ts:8-17
+campaign-access,`GET /api/campaigns/[id]` accessible to active members,main,kept,`GET /api/campaigns/[id]` accessible to active members,3,3,app/api/campaigns/[id]/route.ts:9-24
+campaign-access,`GET /api/campaigns/[id]/sessions` accessible to active members,main,kept,`GET /api/campaigns/[id]/sessions` accessible to active members,2,2,app/api/campaigns/[id]/sessions/route.ts:32-46
+campaign-access,`GET /api/campaigns/[id]/combat-events` accessible to active members,main,kept,`GET /api/campaigns/[id]/combat-events` accessible to active members,2,2,app/api/campaigns/[id]/combat-events/route.ts:7-30
+campaign-access,Campaign write routes are DM-only,main,kept,Campaign write routes are DM-only,8,8,app/api/campaigns/[id]/route.ts:32 app/api/campaigns/[id]/sessions/route.ts:54
+campaign-access,`findCampaign` owner-only helper,main,removed,,0,,2026-06-05-member-aware-campaign-access lib/utils/campaign.ts:8-17
+campaign-access,Security,main,reworded,Security,0,1,lib/utils/campaign.ts:6 lib/utils/campaign.ts:13-15; added SHALL wording and scenario
+campaign-access,Reliability,main,reworded,Reliability,0,1,lib/utils/campaign.ts:14-15; added SHALL wording and scenario
+campaign-card-layout,Status chip is always visible alongside the campaign name,main,kept,Status chip is always visible alongside the campaign name,2,2,lib/components/CampaignCardHeader.tsx:44-49
+campaign-card-layout,"Action buttons rendered below the header row, never overlapping it",main,kept,"Action buttons rendered below the header row, never overlapping it",2,2,app/campaigns/page.tsx:610-641
+campaign-card-layout,Long campaign names truncate gracefully,main,kept,Long campaign names truncate gracefully,1,1,lib/components/CampaignCardHeader.tsx:45
+campaign-card-layout,All existing action links and buttons remain functional,main,kept,All existing action links and buttons remain functional,3,3,app/campaigns/page.tsx:614-641
+campaign-card-layout,Campaign card DOM structure,main,kept,Campaign card DOM structure,1,1,lib/components/CampaignCardHeader.tsx:41-55 app/campaigns/page.tsx:610-641
+campaign-card-layout,Performance,main,not-current,,0,,2026-06-14-campaign-layout-two-row-cards; one-time change note stating no performance budget changes
+campaign-card-layout,Security,main,not-current,,0,,2026-06-14-campaign-layout-two-row-cards; one-time change note stating no security surface changes
+campaign-card-layout,Reliability,main,not-current,,2,,2026-06-14-campaign-layout-two-row-cards; one-time PR verification checks (no new dependencies and unit tests pass)
+campaign-catalog,Campaign catalog list is alphabetically sorted,main,kept,Campaign catalog list is alphabetically sorted,2,2,lib/storage/campaignTemplateRepo.ts:22-23 app/api/campaigns/global/route.ts:9-17
+campaign-catalog,Campaign catalog UI supports name search,main,kept,Campaign catalog UI supports name search,3,3,app/campaigns/page.tsx:58 app/campaigns/page.tsx:325 app/campaigns/page.tsx:658-667
+campaign-catalog,Performance,main,reworded,Performance,1,1,app/campaigns/page.tsx:325; added SHALL wording
+campaign-catalog,Security,main,replaced,,0,,2026-12-08-fix-campaign-route-validation-auth app/api/campaigns/global/route.ts:9; replaced by authenticated GET /api/campaigns/global in campaign-template-admin
+campaign-catalog-copy,Campaign copy creates accessible campaign with member record,main,kept,Campaign copy creates accessible campaign with member record,3,3,app/api/campaigns/global/[id]/copy/route.ts:13-115
+campaign-catalog-copy,Reliability,main,reworded,Reliability,0,1,app/api/campaigns/global/[id]/copy/route.ts:100-108; added scenario
+campaign-catalog-copy,Security,main,reworded,Security,0,1,app/api/campaigns/global/[id]/copy/route.ts:13; added SHALL wording and scenario
+campaign-catalog-ui,Campaign Catalog section on dashboard,main,kept,Campaign Catalog section on dashboard,3,3,app/campaigns/page.tsx:648-699
+campaign-catalog-ui,Copy button triggers template copy,main,kept,Copy button triggers template copy,3,3,app/campaigns/page.tsx:681-691
+campaign-catalog-ui,CampaignEditor handles chapters array,main,kept,CampaignEditor handles chapters array,2,2,app/campaigns/CampaignEditor.tsx:529-590
+campaign-catalog-ui,CampaignEditor no longer uses currentChapter / currentChapterOrder,main,kept,CampaignEditor no longer uses currentChapter / currentChapterOrder,1,1,app/campaigns/CampaignEditor.tsx
+campaign-catalog-ui,currentChapter and currentChapterOrder inputs from CampaignEditor,main,removed,,0,,2026-05-22-campaign-library app/campaigns/CampaignEditor.tsx
+campaign-catalog-ui,Performance,main,reworded,Performance,1,1,app/campaigns/page.tsx:54 app/campaigns/page.tsx:650-651; added SHALL wording
+campaign-catalog-ui,Security,main,reworded,Security,1,1,app/api/campaigns/global/[id]/copy/route.ts:13; added SHALL wording
+campaign-catalog-ui,Reliability,main,reworded,Reliability,1,1,app/campaigns/page.tsx:55 app/campaigns/page.tsx:652-653; added SHALL wording
+campaign-chapter-management,Collapsible Chapter List Editor,main,reworded,Collapsible Chapter List Editor,3,2,app/campaigns/CampaignEditor.tsx:530-589 2026-07-01-chapter-drag-reorder; scenarios: Move Up/Down reorder scenario replaced by drag-and-drop in 2026-07-01-chapter-drag-reorder
+campaign-chapter-management,Current Chapter Selector,main,replaced,,3,,2026-07-01-campaign-chapter-active-indicator app/campaigns/CampaignEditor.tsx:546-569; replaced by chapter-active-indicator display block and per-row activate controls
+campaign-chapter-management,Active Chapter Dashboard Display,main,kept,Active Chapter Dashboard Display,2,2,app/campaigns/page.tsx:22-41
+campaign-chapter-management,API Chapters and Active Chapter Integration,main,kept,API Chapters and Active Chapter Integration,2,2,app/api/campaigns/route.ts:39-65 app/api/campaigns/[id]/route.ts:53-78 lib/utils/campaign.ts:24-75
+campaign-chapter-management,Reliability,main,reworded,Reliability,1,1,lib/storage/campaignRepo.ts:13-22; added SHALL wording

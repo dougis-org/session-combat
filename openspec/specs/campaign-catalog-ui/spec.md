@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the Campaign Catalog section on the campaigns dashboard, template copy button interactions, chapter-array handling in `CampaignEditor`, and non-blocking catalog loading and error resilience.
 
 ## Requirements
 
@@ -82,6 +82,8 @@ The system SHALL remove the `currentChapter` text input and `currentChapterOrder
 
 ### Requirement: Performance
 
+Loading global campaign templates SHALL NOT block rendering of the user's own campaigns on the dashboard.
+
 #### Scenario: Catalog fetch does not block user campaigns render
 
 - **Given** the campaign dashboard loads
@@ -90,6 +92,8 @@ The system SHALL remove the `currentChapter` text input and `currentChapterOrder
 
 ### Requirement: Security
 
+Copying a catalog template SHALL require an authenticated session, rejecting unauthenticated requests with HTTP `401` without creating a campaign.
+
 #### Scenario: Copy button requires authenticated session
 
 - **Given** an unauthenticated user somehow accesses the campaign dashboard
@@ -97,6 +101,8 @@ The system SHALL remove the `currentChapter` text input and `currentChapterOrder
 - **Then** the POST request returns `401` and an appropriate error is shown — no campaign is created
 
 ### Requirement: Reliability
+
+A failed `GET /api/campaigns/global` request SHALL display an error state in the catalog section without crashing or hiding the user's own campaigns.
 
 #### Scenario: Catalog fetch failure does not crash the dashboard
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Documents the three-layer test helper architecture under `tests/helpers/` separating source-specific raw API helpers (`open5eTestHelpers.ts`, `dndBeyondTestHelpers.ts`) from generic D&D 5e character factories (`characterTestHelpers.ts`).
 
 ## Requirements
 

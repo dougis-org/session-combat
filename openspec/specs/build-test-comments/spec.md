@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines GitHub PR build-failure comment management in `lib/github-comments.js` and its execution in the `ci-gate` job of `.github/workflows/build-test.yml`.
 
 ## Requirements
 
@@ -46,6 +46,8 @@ The `ci-gate` job in the `build-test.yml` workflow SHALL perform the PR comment 
 
 ### Requirement: Performance
 
+PR comment listing, creation, updating, and deletion operations SHALL complete within 15 seconds.
+
 #### Scenario: Latency budget
 
 - **Given** a successful or failed workflow run.
@@ -54,10 +56,17 @@ The `ci-gate` job in the `build-test.yml` workflow SHALL perform the PR comment 
 
 ### Requirement: Security
 
-- See Reliability Scenario: Recovery behavior (Fork PR tolerance) below.
-- The `GITHUB_TOKEN` credentials must not be logged or leaked in output.
+The comment management step SHALL NOT log or leak `GITHUB_TOKEN` credentials in workflow output and SHALL execute the comment script from the base ref rather than untrusted PR code.
+
+#### Scenario: Credentials are never logged
+
+- **Given** the `ci-gate` job runs `lib/github-comments.js` on a pull request
+- **When** comment operations succeed or fail
+- **Then** `GITHUB_TOKEN` is never printed to workflow logs and the script is loaded from the base ref
 
 ### Requirement: Reliability
+
+The comment management step SHALL catch API permission errors (such as on fork PRs with read-only tokens), log a warning, and exit successfully without blocking the PR build.
 
 #### Scenario: Recovery behavior (Fork PR tolerance)
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the two-row stacked layout for campaign cards on the campaigns dashboard so the status chip remains visible beside truncated titles and action buttons sit on a dedicated row below.
 
 ## Requirements
 
@@ -84,25 +84,3 @@ The existing single-row `flex justify-between` layout for campaign cards SHALL b
 - **Given** the campaign list renders a campaign card
 - **When** the card DOM is inspected
 - **Then** there is no single flex container that holds both the status chip and action buttons as siblings
-
-### Requirement: Performance
-
-No performance budget changes. This is a pure DOM restructure with no new rendering work.
-
-### Requirement: Security
-
-No security surface changes. See functional scenarios — no access control is altered.
-
-### Requirement: Reliability
-
-#### Scenario: No new dependencies
-
-- **Given** the change is implemented
-- **When** `git diff package.json package-lock.json` is inspected
-- **Then** no new packages have been added or version-bumped as a result of this change
-
-#### Scenario: Existing unit tests pass
-
-- **Given** the layout refactor is applied
-- **When** `npm run test:unit` is executed
-- **Then** all tests pass with no new failures

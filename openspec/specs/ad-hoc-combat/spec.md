@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the dismissible in-progress campaign banner rendered on the ad hoc combat setup screen when the user has active campaigns.
 
 ## Requirements
 
@@ -39,6 +39,8 @@ The system SHALL show a dismissible banner on the ad hoc combat setup screen if 
 - **And** upon reloading the page within the same session, the banner does not reappear
 
 ### Requirement: Performance
+
+The in-progress campaign banner SHALL silently fail to render when `/api/campaigns` fails or times out so ad hoc combat setup rendering is not blocked.
 
 #### Scenario: Fetch failure handling
 

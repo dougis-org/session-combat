@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `GET /api/auth/me` response contract including the authenticated user's `username` field and graceful fallback behavior when user profile lookup fails.
 
 ## Requirements
 
@@ -30,4 +30,10 @@ The system SHALL include the authenticated user's `username` in the `GET /api/au
 
 ### Requirement: Reliability
 
-_(covered by functional scenarios above)_
+If the user lookup fails in `GET /api/auth/me`, the endpoint SHALL log the error and still return `200` with `isAdmin: false` and `username: undefined`.
+
+#### Scenario: User lookup failure falls back gracefully
+
+- **Given** an authenticated user with a valid auth cookie
+- **When** `getUserById` throws an unexpected error during `GET /api/auth/me`
+- **Then** the error is logged server-side and the endpoint returns `200` with `isAdmin: false` and `username` omitted

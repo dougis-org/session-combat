@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines user lookup storage helpers, the `PATCH /api/campaigns/[id]/members/me` invitation response state machine, and the `GET /api/me/invitations` pending invitations endpoint.
 
 ## Requirements
 
@@ -213,6 +213,8 @@ The system SHALL return all pending (`"invited"`) campaign invitations for the a
 
 ### Requirement: Security
 
+Both `/api/campaigns/[id]/members/me` and `/api/me/invitations` SHALL require authentication and reject unauthenticated requests with `401 Unauthorized`.
+
 #### Scenario: Unauthenticated PATCH rejected
 
 - **Given** no authentication token
@@ -227,6 +229,8 @@ The system SHALL return all pending (`"invited"`) campaign invitations for the a
 
 ### Requirement: Reliability
 
+Both `/api/campaigns/[id]/members/me` and `/api/me/invitations` SHALL return `500` without leaking internal error details and log unexpected storage errors server-side.
+
 #### Scenario: Storage error on PATCH surfaces as 500
 
 - **Given** an authenticated invited user
@@ -240,6 +244,8 @@ The system SHALL return all pending (`"invited"`) campaign invitations for the a
 - **Then** the response is `500`; no internal error details are in the response body
 
 ### Requirement: Performance
+
+`GET /api/me/invitations` SHALL batch inviter username lookups into a single `getUsersByIds` call rather than performing per-invitation lookups.
 
 #### Scenario: Invitations list uses batch user lookup
 

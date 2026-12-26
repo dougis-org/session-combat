@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines UI rendering, turn progression, modal visibility, and combatant removal behavior for `ActiveCombatView` as verified by its component tests.
 
 ## Requirements
 
@@ -69,6 +69,8 @@ The system SHALL call `removeCombatant()` when the user confirms the remove acti
 - **Then** `removeCombatant` is called with the expected combatant ID
 
 ### Requirement: Reliability
+
+`ActiveCombatView` unit tests SHALL execute deterministically in jsdom without real network or timer dependencies.
 
 #### Scenario: Tests pass consistently in CI
 

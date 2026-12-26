@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `Campaign.activeSessionId` field, the `POST` and `DELETE` active session lifecycle endpoints, independent `SessionLog` persistence, and campaign normalization pass-through.
 
 ## Requirements
 
@@ -136,13 +136,17 @@ The system SHALL continue to normalize campaign documents correctly when `active
 
 ### Requirement: Security
 
-See functional scenarios:
-- "Non-DM member is rejected" (POST and DELETE)
-- "Unauthenticated request rejected" (POST and DELETE)
+The active session endpoints SHALL restrict access to authenticated DM members and SHALL NOT expose internal database state in error responses.
 
-No additional security properties. `activeSessionId` is not a secret token; it is a foreign key to a `SessionLog.id` that the DM created. Error bodies do not expose internal DB state.
+#### Scenario: Internal error body omits database details
+
+- **Given** an authenticated DM calls `POST /api/campaigns/:id/sessions/active` or `DELETE /api/campaigns/:id/sessions/active`
+- **When** an unexpected storage failure occurs
+- **Then** the response is `500` with a generic error message and no internal database details
 
 ### Requirement: Reliability
+
+`setActiveCampaignSession` SHALL update `activeSessionId` and `updatedAt` via an atomic MongoDB `$set` operation without overwriting other campaign fields.
 
 #### Scenario: Concurrent write safety
 

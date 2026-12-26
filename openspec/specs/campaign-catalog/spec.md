@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines alphabetical sorting for global campaign templates returned by `GET /api/campaigns/global` and synchronous client-side name search in the Campaign Catalog UI.
 
 ## Requirements
 
@@ -47,12 +47,10 @@ The system SHALL provide a text input in the catalog section that filters the di
 
 ### Requirement: Performance
 
+Catalog search filtering SHALL run synchronously on loaded client state without issuing additional network requests.
+
 #### Scenario: Search filtering is synchronous
 
 - **Given** templates are already loaded into component state
 - **When** the user types in the search input
 - **Then** the filtered list updates without a network request (no additional API calls observed)
-
-### Requirement: Security
-
-> See functional scenarios above — all catalog access is unauthenticated read (public catalog); no access-control scenarios are needed here. The copy action security is covered in `specs/campaign-catalog-copy/spec.md`.

@@ -2,15 +2,23 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines unit and integration test coverage requirements for `lib/auth.ts` token utilities and the `/api/auth/register`, `/api/auth/login`, and `/api/auth/logout` endpoints, including parallel-safe execution and isolated test data generation.
 
 ## Requirements
 
 ### Requirement: Parallel-safe test execution
 All unit and integration tests MUST be parallel-safe: each test independently sets up and tears down its own state (database connections, test data, fixtures). No shared global state, no interdependencies between tests. Tests SHALL pass when run sequentially or in parallel (via `jest --maxWorkers=5` or similar). Parallel execution MUST complete within 10 minutes maximum (to prevent infinite loops from test hangs; performance optimization is a later phase).
 
+#### Scenario: Auth tests run safely in parallel
+- **WHEN** the auth unit and integration test suites run concurrently across multiple Jest workers
+- **THEN** all tests pass without shared-state interference or race conditions
+
 ### Requirement: Test data generation
 Unit and integration tests SHALL generate fresh user data for each test run (no shared state, no reuse across tests). Read-only seeded catalog data (Monsters, characters, etc) MAY be used as reference data.
+
+#### Scenario: Each test generates isolated user data
+- **WHEN** an auth integration test registers or authenticates a test user
+- **THEN** it uses freshly generated unique user credentials that do not collide with other tests
 
 ### Requirement: Unit test coverage for lib/auth.ts token functions
 The system SHALL have comprehensive unit tests for all token generation, validation, and expiry logic in `lib/auth.ts`, covering normal paths, edge cases, and error conditions. Tests SHALL cover internal and private functions if they are widely used; centralized testing of internal behavior is a good practice for maintainability. Security-specific tests (e.g., password hashing verification, salt iterations) are OUT OF SCOPE for Wave 1 and deferred to security hardening phase.
@@ -107,18 +115,3 @@ The system SHALL have comprehensive integration tests for logout, covering sessi
 #### Scenario: Reject logout with invalid token
 - **WHEN** a test POSTs to `/api/auth/logout` with malformed or expired token
 - **THEN** response status is 401, no error logged for valid session
-
-### Requirement: Coverage measurement and reporting
-The system SHALL measure and report coverage deltas for auth module before and after test implementation.
-
-#### Scenario: Baseline coverage captured
-- **WHEN** coverage run completes before new tests are written
-- **THEN** coverage summary shows 0% for lib/auth.ts and /api/auth/* modules
-
-#### Scenario: Final coverage captured and compared
-- **WHEN** all Wave 1 auth tests pass and coverage is re-run
-- **THEN** coverage summary shows >50% for lib/auth.ts and >60% for /api/auth/* modules, delta documented in issue #72
-
-#### Scenario: Codacy receives updated coverage
-- **WHEN** final coverage artifacts (lcov.info) are uploaded to Codacy
-- **THEN** Codacy project shows updated line coverage including new auth test contributions

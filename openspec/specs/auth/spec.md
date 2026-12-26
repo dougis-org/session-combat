@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines password reset request handling in `/api/auth/password/forgot`, including missing Mailtrap configuration logging, awaited email dispatch, anti-enumeration timing protection, and case-insensitive email lookup.
 
 ## Requirements
 
@@ -53,6 +53,8 @@ The system SHALL lookup user emails case-insensitively during password reset req
 
 ### Requirement: Performance
 
+The forgot-password endpoint SHALL complete 95th percentile requests within 1500ms, including dummy delay or email dispatch.
+
 #### Scenario: Response Latency Budget
 
 - **Given** the forgot password route is being called
@@ -61,11 +63,17 @@ The system SHALL lookup user emails case-insensitively during password reset req
 
 ### Requirement: Security
 
+The forgot-password endpoint SHALL prevent account enumeration by returning the same generic 200 OK response and timing profile for both existing and non-existent email addresses.
+
 #### Scenario: Anti-enumeration
 
-See functional scenario: Non-existent user request (Anti-Enumeration Dummy Delay)
+- **Given** a password reset request for an email address that does not exist
+- **When** the server processes the request
+- **Then** the server executes a dummy hash and randomized delay and returns the same generic 200 OK response as for an existing user
 
 ### Requirement: Reliability
+
+The forgot-password endpoint SHALL catch and log Mailtrap delivery errors and still return 200 OK without leaking 500 errors.
 
 #### Scenario: Mailtrap Service Down
 

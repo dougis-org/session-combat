@@ -2,13 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the collapsible chapter list editor in `CampaignEditor.tsx`, active chapter display on campaign cards, REST API chapter sanitization and persistence, and legacy campaign normalization.
 
 ## Requirements
 
 ### Requirement: Collapsible Chapter List Editor
 
-The system SHALL provide a collapsible "Chapter List" section in `CampaignEditor.tsx` allowing DMs to dynamically manage chapter lists (add, remove, edit titles, and reorder).
+The system SHALL provide a collapsible "Chapter List" section in `CampaignEditor.tsx` allowing DMs to dynamically manage chapter lists (add, remove, and edit titles).
 
 #### Scenario: DM adds a new chapter to a campaign
 - **Given** the campaign editor is open
@@ -19,30 +19,6 @@ The system SHALL provide a collapsible "Chapter List" section in `CampaignEditor
 - **Given** the campaign editor has a chapter list with 3 chapters
 - **When** the DM clicks "Remove" on the second chapter
 - **Then** that chapter row is deleted, the third chapter is shifted up to order index 1, and the total chapter count becomes 2.
-
-#### Scenario: DM reorders chapters using Move Up/Down buttons
-- **Given** the campaign editor has chapters "A" (order 0) and "B" (order 1)
-- **When** the DM clicks the "▲" (Move Up) button on chapter "B"
-- **Then** chapter "B" is swapped to order 0, chapter "A" becomes order 1, and the DOM sequence updates to reflect this change.
-
-### Requirement: Current Chapter Selector
-
-The system SHALL render a "Current Chapter" select element in the campaign editor when chapters are present, mapping `currentChapterId` to chapter titles.
-
-#### Scenario: DM selects a current active chapter
-- **Given** a campaign has chapters "Ch. 1: Arrival" and "Ch. 2: Inn"
-- **When** the DM selects "Ch. 2: Inn" in the "Current Chapter" dropdown and saves the campaign
-- **Then** the campaign object is saved with `currentChapterId` set to the ID of "Ch. 2: Inn".
-
-#### Scenario: Active chapter fallback when no chapters are defined
-- **Given** a campaign has no chapters
-- **When** the campaign editor is opened
-- **Then** the "Current Chapter" picker displays an informative message stating "No chapters defined" and does not render a select dropdown.
-
-#### Scenario: Safe cleanup when active chapter is deleted
-- **Given** a campaign has "Ch. 1: Arrival" selected as the active chapter
-- **When** the DM clicks "Remove" on "Ch. 1: Arrival" and saves the campaign
-- **Then** `currentChapterId` is automatically cleared and saved as `undefined`.
 
 ### Requirement: Active Chapter Dashboard Display
 
@@ -73,6 +49,8 @@ The campaigns REST API endpoints SHALL extract, sanitize, and validate the `chap
 - **Then** the updated campaign is returned and persisted with the new details.
 
 ### Requirement: Reliability
+
+Legacy campaign documents lacking `chapters` or `currentChapterId` fields SHALL be normalized safely on load without crashing.
 
 #### Scenario: Legacy campaign recovery
 - **Given** a legacy campaign document exists in MongoDB with missing `chapters` or `currentChapterId` fields
