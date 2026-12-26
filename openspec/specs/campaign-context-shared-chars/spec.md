@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how `fetchCampaignContext` fetches and merges shared player characters alongside DM-owned characters in parallel, enforces the active-share reactive guard, and degrades gracefully on fetch failure.
 
 ## Requirements
 
@@ -46,7 +46,9 @@ The system SHALL include shared player characters in `CampaignContext.characters
 - **When** the function executes
 - **Then** `GET /api/campaigns/[id]/characters` is fetched in the same `Promise.all` as `GET /api/parties` and `GET /api/characters`; no sequential blocking between the three fetches
 
-### Requirement: Performance
+### Requirement: Performance of shared-character context fetch
+
+The system SHALL execute the shared-character fetch in parallel with the other campaign context fetches so no sequential round-trip is added.
 
 #### Scenario: No additional sequential round-trips added
 
@@ -54,7 +56,9 @@ The system SHALL include shared player characters in `CampaignContext.characters
 - **When** network requests are observed
 - **Then** the shared-character fetch (`GET /api/campaigns/[id]/characters`) executes in parallel with the existing fetches; total context load time increases only by the max of (shared-char fetch latency vs. existing parallel fetches), not by an additive sequential latency
 
-### Requirement: Reliability
+### Requirement: Reliability of shared-character fetch degradation
+
+The system SHALL degrade gracefully to DM-owned characters and log an error without throwing when the shared-character fetch fails.
 
 #### Scenario: Shared-character fetch failure degrades gracefully
 

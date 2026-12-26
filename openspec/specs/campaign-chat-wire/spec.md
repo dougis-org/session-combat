@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines live-data wiring for `CampaignChat`, including SSE message streaming, feed rendering, history loading, unread badges, member fetching, visibility controls, `@mention` whisper targeting, optimistic message sending with deduplication and rollback, and unit test suite organization.
 
 ## Requirements
 
@@ -188,12 +188,6 @@ The system SHALL detect `@word` in the composer textarea and display a dropdown 
 - **When** the dropdown is rendered
 - **Then** no member items are shown (dropdown is empty or not rendered)
 
-#### Scenario: Clearing @mention text resets visibility to Group
-
-- **Given** a mention has been selected and visibility is `direct`
-- **When** the user deletes the `@alice` text from the textarea
-- **Then** visibility resets to `{ scope: "group" }` and the dropdown does not appear
-
 #### Scenario: Second @mention replaces previous whisper target
 
 - **Given** `@alice` has been selected as whisper target (`visibility.toUserId = alice.userId`)
@@ -227,48 +221,6 @@ The system SHALL POST `{ text, visibility }` to `/api/campaigns/[id]/messages` w
 - **Given** a POST request is in flight
 - **When** the composer is rendered
 - **Then** the Send button and textarea are both `disabled`
-
-### Requirement: CampaignChat dock shell renders globally
-
-The system SHALL render `CampaignChat` on every campaign page (`/campaigns/[id]/…`) rather than on every page of the application. The component is now mounted in `app/campaigns/[id]/layout.tsx` and removed from `app/layout.tsx`.
-
-#### Scenario: Pill present on campaign page initial render
-
-- **Given** a user navigates to a campaign route (e.g., `/campaigns/abc123`)
-- **When** the page renders
-- **Then** a button with accessible name matching `/chat/i` is present in the document
-
-#### Scenario: Pill absent on non-campaign pages
-
-- **Given** a user is on the home page, parties page, or any route outside `/campaigns/[id]/…`
-- **When** the page renders
-- **Then** no `CampaignChat` pill is present in the document
-
-### Requirement: Reliability — no layout regression
-
-#### Scenario: Existing CampaignChat dock shell tests continue to pass
-
-- **Given** the `CampaignChat.test.tsx` file is decomposed
-- **When** the full unit test suite runs after this change
-- **Then** all previously passing dock shell tests pass successfully across the decomposed files under `tests/unit/components/CampaignChat/`
-
-### Requirement: Reliability — LocalStore failure does not crash
-
-See functional scenario: **Scenario: LocalStore unavailable — unread count degrades gracefully**
-
-### Requirement: Reliability — members fetch failure does not crash
-
-See functional scenario: **Scenario: Members fetch failure does not crash composer**
-
-### Requirement: Security — send requires open stream
-
-See functional scenario: **Scenario: Composer is disabled when stream is not open**
-
-> Note: Authorization enforcement (only active members may send) is handled server-side by the existing `POST /api/campaigns/[id]/messages` route (specified in issue-314 specs). No additional client-side auth enforcement is required beyond the disabled-state guard above.
-
-### Requirement: Performance — history not fetched until dock opens
-
-See functional scenario: **Scenario: History is not fetched on mount (dock collapsed)**
 
 ### Requirement: Test suite location for CampaignChat live-data wiring
 

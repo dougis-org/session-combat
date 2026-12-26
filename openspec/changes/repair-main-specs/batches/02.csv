@@ -1,103 +1,103 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-campaign-character-shares,`CampaignCharacterShare` type,main,,,1,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`campaignCharacterShares` unique compound index,main,,,3,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`DuplicateShareError`,main,,,1,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`storage.addShare`,main,,,2,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`storage.removeShare`,main,,,2,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`storage.listSharesForCampaign`,main,,,2,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`POST /api/campaigns/[id]/characters` — share a character,main,,,8,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`GET /api/campaigns/[id]/characters` — list caller's shares,main,,,3,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character,main,,,4,,2026-06-07-campaign-character-sharing
-campaign-character-shares,Player character-sharing UI on campaign view,main,,,5,,2026-06-07-campaign-character-sharing
-campaign-character-shares,Character-share routes validate path ids,main,,,3,,2026-12-08-fix-campaign-route-validation-auth
-campaign-character-shares,Performance,main,,,1,,2026-06-07-campaign-character-sharing
-campaign-character-shares,`GET /api/campaigns/[id]/characters` — role-aware response,main,,,6,,
-campaign-character-shares,Security,2026-12-08-fix-campaign-route-validation-auth,,,0,,2026-12-08-fix-campaign-route-validation-auth
-campaign-character-shares,Reliability,2026-06-07-campaign-character-sharing,,,1,,2026-06-07-campaign-character-sharing
-campaign-character-shares-dm-get,`GET /api/campaigns/[id]/characters` — role-aware response,2026-06-08-party-builder-shared-characters,,,6,,2026-06-08-party-builder-shared-characters
-campaign-character-shares-dm-get,Security,2026-06-08-party-builder-shared-characters,,,0,,2026-06-08-party-builder-shared-characters
-campaign-chat-dock,CampaignChat dock shell renders on campaign pages,main,,,2,,
-campaign-chat-dock,Collapse/expand toggle,main,,,4,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Pin-open control persisted to LocalStore,main,,,5,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Keyboard accessibility,main,,,3,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Test suite location for CampaignChat dock shell,main,,,1,,2026-07-01-decompose-campaign-chat-tests
-campaign-chat-dock,Source location for CampaignChat submodules,main,,,4,,2026-08-30-remove-chat-docked-dice
-campaign-chat-dock,Escape closes topmost popover first,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
-campaign-chat-dock,CampaignChat dock shell renders globally,2026-06-09-campaign-chat-dock-shell,,,2,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Reliability — SSR safety,2026-06-09-campaign-chat-dock-shell,,,1,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Reliability — no layout regression,2026-06-09-campaign-chat-dock-shell,,,1,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-dock,Security,2026-06-09-campaign-chat-dock-shell,,,0,,2026-06-09-campaign-chat-dock-shell
-campaign-chat-wire,CampaignChat accepts campaignId prop and mounts in campaign layout,main,,,2,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,CampaignChat connects to SSE stream for live messages,main,,,3,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,"Message feed renders sender, timestamp, visibility marker, and text",main,,,3,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,History loads on dock open with infinite scroll,main,,,5,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Unread badge on collapsed pill,main,,,4,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Members fetched for @mention autocomplete,main,,,2,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Composer with visibility selector,main,,,3,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,@mention autocomplete for whisper targeting,main,,,5,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Send message via POST,main,,,4,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,CampaignChat dock shell renders globally,main,,,2,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Reliability — no layout regression,main,,,1,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Reliability — LocalStore failure does not crash,main,,,0,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Reliability — members fetch failure does not crash,main,,,0,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Security — send requires open stream,main,,,0,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Performance — history not fetched until dock opens,main,,,0,,2026-06-18-issue-315-chat-dock-wire
-campaign-chat-wire,Test suite location for CampaignChat live-data wiring,main,,,2,,2026-12-06-split-campaignchat-rollfeed-tests
-campaign-chat-wire,Whisper recipient persists,main,,,3,,2026-12-10-fix-chat-whisper-and-dice-mod
-campaign-chat-wire,Mention dropdown keyboard navigation,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
-campaign-chat-wire,Sent messages render once,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
-campaign-chat-wire,Send failure rolls back,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
-campaign-context,`fetchCampaignContext` returns all parties and merged members,main,,,3,,2026-05-25-prompt-builder-campaign-child
-campaign-context,`fetchCampaignContext` resolves current chapter,main,,,2,,2026-05-25-prompt-builder-campaign-child
-campaign-context,`fetchCampaignContext` resolves character objects for party members,main,,,2,,2026-05-25-prompt-builder-campaign-child
-campaign-context,fetches execute in parallel,main,,,1,,2026-05-25-prompt-builder-campaign-child
-campaign-context,`CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`,main,,,1,,2026-05-25-prompt-builder-campaign-child
-campaign-context,Performance,main,,,1,,2026-05-25-prompt-builder-campaign-child
-campaign-context,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
-campaign-context-shared-chars,`fetchCampaignContext` — includes shared player characters,main,,,6,,2026-06-08-party-builder-shared-characters
-campaign-context-shared-chars,Performance,main,,,1,,2026-06-08-party-builder-shared-characters
-campaign-context-shared-chars,Reliability,main,,,1,,2026-06-08-party-builder-shared-characters
-campaign-copy,POST /api/campaigns/global/[id]/copy — user copies template,main,,,6,,2026-05-22-campaign-library
-campaign-copy,Template copy validates template id with bounded validator,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
-campaign-copy,Security,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
-campaign-copy,Reliability,main,,,1,,2026-05-22-campaign-library
-campaign-crud,Campaign CRUD API,main,,,11,,2026-05-21-campaign-management
-campaign-crud,Campaign creation auto-creates a default party,main,,,2,,2026-07-07-auto-create-default-party
-campaign-crud,Campaign creation rolls back the default party on later failure,main,,,2,,2026-07-07-auto-create-default-party
-campaign-crud,Campaign list entries are labeled with the caller's membership role and status,main,,,5,,2026-09-13-member-visible-campaign-list
-campaign-crud,Invited campaign list entries support inline accept/decline,main,,,3,,2026-09-13-member-visible-campaign-list
-campaign-crud,Creating a campaign with all fields,main,,,0,,2026-07-07-auto-create-default-party
-campaign-crud,Listing campaigns returns only the user's own campaigns,main,,,1,,2026-09-13-member-visible-campaign-list
-campaign-crud,Security,main,,,2,,2026-09-13-member-visible-campaign-list
-campaign-crud,Reliability,main,,,2,,2026-09-13-member-visible-campaign-list
-campaign-dashboard,Campaign Dashboard page,main,,,5,,2026-05-21-campaign-management
-campaign-dashboard,Campaign Dashboard as app landing page,main,,,1,,2026-05-21-campaign-management
-campaign-dashboard,"""Campaigns"" as first nav item",main,,,1,,2026-05-21-campaign-management
-campaign-dashboard,Default landing page,main,,,1,,2026-05-21-campaign-management
-campaign-dashboard,Security,main,,,1,,2026-05-21-campaign-management
-campaign-dashboard-sessions,Session Log button in Active Campaigns action row,main,,,2,,2026-06-27-campaign-session-access
-campaign-dashboard-sessions,Active Campaign card action row,main,,,1,,2026-06-27-campaign-session-access
-campaign-dashboard-sessions,Session section always renders on Active Campaign card,main,,,3,,2026-06-27-campaign-session-access
-campaign-dashboard-sessions,Performance,main,,,1,,2026-06-27-campaign-session-access
-campaign-dashboard-sessions,Security,main,,,0,,2026-06-27-campaign-session-access
-campaign-dashboard-sessions,Reliability,main,,,1,,2026-06-27-campaign-session-access
-campaign-deletion,Cascade delete of Party rows on campaign deletion,main,,,2,,2026-07-11-cascade-delete-campaign-children
-campaign-deletion,Cascade delete of CampaignMember rows on campaign deletion,main,,,1,,2026-07-11-cascade-delete-campaign-children
-campaign-deletion,"Cascade delete of SessionLog, CampaignRoll, CampaignCharacterShare, SavedContent, and CampaignMessage rows on campaign deletion",main,,,2,,2026-07-11-cascade-delete-campaign-children
-campaign-deletion,Campaign deletion removes the Campaign document,main,,,1,,2026-07-11-cascade-delete-campaign-children
-campaign-deletion,Reliability,main,,,1,,2026-07-11-cascade-delete-campaign-children
-campaign-deletion,Security,main,,,0,,2026-07-11-cascade-delete-campaign-children
-campaign-editor,RTL render pattern,main,,,2,,
-campaign-editor,Accessible button queries,main,,,3,,
-campaign-editor,Label-based input queries,main,,,2,,
-campaign-editor,testId-based queries for unlabelled controls,main,,,3,,
-campaign-editor,userEvent.setup() interaction pattern,main,,,3,,
-campaign-editor,openChapters helper,main,,,2,,
-campaign-editor,Chapter display assertion uses input values,main,,,1,,
-campaign-editor,CampaignEditor test setup/teardown,main,,,1,,
-campaign-editor,createReactRoot / unmountReactRoot usage,main,removed,,0,,
-campaign-editor,container / root module-level variables,main,removed,,0,,
-campaign-editor,findButton / getInput local helpers,main,removed,,0,,
-campaign-editor,raw act() / dispatchEvent interactions,main,removed,,0,,
-campaign-editor,Reliability,main,,,1,,
-campaign-editor,No legacy imports,main,,,1,,
+campaign-character-shares,`CampaignCharacterShare` type,main,kept,`CampaignCharacterShare` type,1,1,lib/types.ts
+campaign-character-shares,`campaignCharacterShares` unique compound index,main,kept,`campaignCharacterShares` unique compound index,3,3,lib/db.ts
+campaign-character-shares,`DuplicateShareError`,main,kept,`DuplicateShareError`,1,1,lib/errors.ts; lib/storage/shareRepo.ts
+campaign-character-shares,`storage.addShare`,main,kept,`storage.addShare`,2,2,lib/storage.ts; lib/storage/shareRepo.ts
+campaign-character-shares,`storage.removeShare`,main,kept,`storage.removeShare`,2,2,lib/storage.ts; lib/storage/shareRepo.ts
+campaign-character-shares,`storage.listSharesForCampaign`,main,kept,`storage.listSharesForCampaign`,2,2,lib/storage.ts; lib/storage/shareRepo.ts
+campaign-character-shares,`POST /api/campaigns/[id]/characters` — share a character,main,kept,`POST /api/campaigns/[id]/characters` — share a character,8,8,app/api/campaigns/[id]/characters/route.ts
+campaign-character-shares,`GET /api/campaigns/[id]/characters` — list caller's shares,main,replaced,,3,,2026-06-08-party-builder-shared-characters; superseded by role-aware GET requirement
+campaign-character-shares,`DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character,main,kept,`DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character,4,4,app/api/campaigns/[id]/characters/[cid]/route.ts
+campaign-character-shares,Player character-sharing UI on campaign view,main,mismatch,Player character-sharing UI on campaign view,5,5,lib/components/SharedCharactersPanel.tsx; 2026-07-07-party-membership-panel; component exists and is unit-tested but not rendered on any campaign view page in app/
+campaign-character-shares,Character-share routes validate path ids,main,kept,Character-share routes validate path ids,3,3,app/api/campaigns/[id]/characters/route.ts; app/api/campaigns/[id]/characters/[cid]/route.ts; lib/validation/core.ts
+campaign-character-shares,Performance,main,reworded,Performance of listing character shares,1,1,lib/storage/shareRepo.ts; added SHALL statement and subject to name
+campaign-character-shares,`GET /api/campaigns/[id]/characters` — role-aware response,main,kept,`GET /api/campaigns/[id]/characters` — role-aware response,6,6,app/api/campaigns/[id]/characters/route.ts; lib/storage/partyRepo.ts; lib/types.ts
+campaign-character-shares,Security,2026-12-08-fix-campaign-route-validation-auth,merged,Character-share routes validate path ids,0,3,2026-12-08-fix-campaign-route-validation-auth; NFAC pointer covered by Character-share routes validate path ids
+campaign-character-shares,Reliability,2026-06-07-campaign-character-sharing,merged,`POST /api/campaigns/[id]/characters` — share a character,1,8,app/api/campaigns/[id]/characters/route.ts; no phantom share on 404 covered by Character not found scenario
+campaign-character-shares-dm-get,`GET /api/campaigns/[id]/characters` — role-aware response,2026-06-08-party-builder-shared-characters,merged,campaign-character-shares#`GET /api/campaigns/[id]/characters` — role-aware response,6,6,2026-06-08-party-builder-shared-characters; already merged into campaign-character-shares spec
+campaign-character-shares-dm-get,Security,2026-06-08-party-builder-shared-characters,merged,campaign-character-shares#`GET /api/campaigns/[id]/characters` — role-aware response,0,6,2026-06-08-party-builder-shared-characters; NFAC pointer covered by role-aware GET functional scenarios
+campaign-chat-dock,CampaignChat dock shell renders on campaign pages,main,kept,CampaignChat dock shell renders on campaign pages,2,2,app/campaigns/[id]/layout.tsx; lib/components/CampaignChat/index.tsx
+campaign-chat-dock,Collapse/expand toggle,main,kept,Collapse/expand toggle,4,4,lib/components/CampaignChat/index.tsx; lib/components/CampaignChat/useDockState.ts
+campaign-chat-dock,Pin-open control persisted to LocalStore,main,reworded,Pin-open control persisted via user preferences,5,5,2026-09-01-add-user-preference-persistence; lib/components/CampaignChat/useDockState.ts; pin persistence moved from LocalStore campaign-chat-pin to usePreferences chat.pinned
+campaign-chat-dock,Keyboard accessibility,main,kept,Keyboard accessibility,3,3,lib/components/CampaignChat/index.tsx
+campaign-chat-dock,Test suite location for CampaignChat dock shell,main,kept,Test suite location for CampaignChat dock shell,1,1,tests/unit/components/CampaignChat/CampaignChat.drawer.test.tsx
+campaign-chat-dock,Source location for CampaignChat submodules,main,reworded,Source location for CampaignChat submodules,4,4,lib/components/CampaignChat/index.tsx; 2026-08-30-remove-chat-docked-dice; shortened requirement text under 500 chars
+campaign-chat-dock,Escape closes topmost popover first,main,kept,Escape closes topmost popover first,2,2,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/useDockState.ts
+campaign-chat-dock,CampaignChat dock shell renders globally,2026-06-09-campaign-chat-dock-shell,replaced,,2,,2026-06-18-issue-315-chat-dock-wire; app/campaigns/[id]/layout.tsx; moved from global app/layout.tsx to campaign layout
+campaign-chat-dock,Reliability — SSR safety,2026-06-09-campaign-chat-dock-shell,restored,Reliability — SSR safety,1,1,tests/unit/components/CampaignChat/CampaignChat.ssr.test.tsx; 2026-06-09-campaign-chat-dock-shell; restored SSR safety requirement verified by CampaignChat.ssr.test.tsx
+campaign-chat-dock,Reliability — no layout regression,2026-06-09-campaign-chat-dock-shell,not-current,,1,,2026-06-18-issue-315-chat-dock-wire; app/layout.tsx; one-time regression check for mounting in app/layout.tsx which was removed
+campaign-chat-dock,Security,2026-06-09-campaign-chat-dock-shell,not-current,,0,,2026-06-09-campaign-chat-dock-shell; placeholder NFAC note stating no security requirement applies
+campaign-chat-wire,CampaignChat accepts campaignId prop and mounts in campaign layout,main,kept,CampaignChat accepts campaignId prop and mounts in campaign layout,2,2,app/campaigns/[id]/layout.tsx; lib/components/CampaignChat/index.tsx
+campaign-chat-wire,CampaignChat connects to SSE stream for live messages,main,kept,CampaignChat connects to SSE stream for live messages,3,3,lib/components/CampaignChat/useChatFeed.ts
+campaign-chat-wire,"Message feed renders sender, timestamp, visibility marker, and text",main,kept,"Message feed renders sender, timestamp, visibility marker, and text",3,3,lib/components/CampaignChat/ChatFeed.tsx
+campaign-chat-wire,History loads on dock open with infinite scroll,main,mismatch,History loads on dock open with infinite scroll,5,5,lib/components/CampaignChat/useHistoryPagination.ts; tests/unit/components/CampaignChat/CampaignChat.history.test.tsx; spec says page=1&perPage=30 and page=2 but code/tests use cursor pagination (limit=30 and before=nextCursor)
+campaign-chat-wire,Unread badge on collapsed pill,main,kept,Unread badge on collapsed pill,4,4,lib/components/CampaignChat/useChatFeed.ts; lib/components/CampaignChat/index.tsx
+campaign-chat-wire,Members fetched for @mention autocomplete,main,kept,Members fetched for @mention autocomplete,2,2,lib/components/CampaignChat/useMembers.ts
+campaign-chat-wire,Composer with visibility selector,main,kept,Composer with visibility selector,3,3,lib/components/CampaignChat/Composer.tsx; lib/components/CampaignChat/useComposer.ts
+campaign-chat-wire,@mention autocomplete for whisper targeting,main,reworded,@mention autocomplete for whisper targeting,5,4,lib/components/CampaignChat/useComposer.ts; 2026-12-10-fix-chat-whisper-and-dice-mod; scenarios: Clearing @mention text resets visibility to Group superseded by Whisper recipient persists
+campaign-chat-wire,Send message via POST,main,kept,Send message via POST,4,4,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/Composer.tsx
+campaign-chat-wire,CampaignChat dock shell renders globally,main,merged,CampaignChat accepts campaignId prop and mounts in campaign layout,2,2,app/campaigns/[id]/layout.tsx; 2026-06-18-issue-315-chat-dock-wire; duplicate of CampaignChat accepts campaignId prop and mounts in campaign layout
+campaign-chat-wire,Reliability — no layout regression,main,not-current,,1,,2026-07-01-decompose-campaign-chat-tests; one-time regression check for test file decomposition
+campaign-chat-wire,Reliability — LocalStore failure does not crash,main,merged,Unread badge on collapsed pill,0,4,lib/components/CampaignChat/useChatFeed.ts; NFAC pointer covered by Unread badge on collapsed pill
+campaign-chat-wire,Reliability — members fetch failure does not crash,main,merged,Members fetched for @mention autocomplete,0,2,lib/components/CampaignChat/useMembers.ts; NFAC pointer covered by Members fetched for @mention autocomplete
+campaign-chat-wire,Security — send requires open stream,main,merged,Composer with visibility selector,0,3,lib/components/CampaignChat/Composer.tsx; NFAC pointer covered by Composer with visibility selector
+campaign-chat-wire,Performance — history not fetched until dock opens,main,merged,History loads on dock open with infinite scroll,0,5,lib/components/CampaignChat/useHistoryPagination.ts; NFAC pointer covered by History loads on dock open with infinite scroll
+campaign-chat-wire,Test suite location for CampaignChat live-data wiring,main,kept,Test suite location for CampaignChat live-data wiring,2,2,tests/unit/components/CampaignChat/helpers.tsx; 2026-12-06-split-campaignchat-rollfeed-tests
+campaign-chat-wire,Whisper recipient persists,main,kept,Whisper recipient persists,3,3,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/Composer.tsx
+campaign-chat-wire,Mention dropdown keyboard navigation,main,kept,Mention dropdown keyboard navigation,2,2,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/Composer.tsx
+campaign-chat-wire,Sent messages render once,main,kept,Sent messages render once,2,2,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/useChatFeed.ts
+campaign-chat-wire,Send failure rolls back,main,kept,Send failure rolls back,2,2,lib/components/CampaignChat/useComposer.ts; lib/components/CampaignChat/Composer.tsx
+campaign-context,`fetchCampaignContext` returns all parties and merged members,main,kept,`fetchCampaignContext` returns all parties and merged members,3,3,lib/utils/campaignContext.ts
+campaign-context,`fetchCampaignContext` resolves current chapter,main,kept,`fetchCampaignContext` resolves current chapter,2,2,lib/utils/campaignContext.ts
+campaign-context,`fetchCampaignContext` resolves character objects for party members,main,kept,`fetchCampaignContext` resolves character objects for party members,2,2,lib/utils/campaignContext.ts
+campaign-context,fetches execute in parallel,main,kept,fetches execute in parallel,1,1,lib/utils/campaignContext.ts
+campaign-context,`CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`,main,kept,`CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`,1,1,lib/types.ts
+campaign-context,Performance,main,reworded,Performance of campaign context loading,1,1,lib/utils/campaignContext.ts; lib/hooks/useCampaignContext.ts; added SHALL statement and subject to name
+campaign-context,Reliability,main,reworded,Reliability of campaign context error handling,1,1,lib/hooks/useCampaignContext.ts; lib/utils/campaignContext.ts; added SHALL statement and subject to name
+campaign-context-shared-chars,`fetchCampaignContext` — includes shared player characters,main,kept,`fetchCampaignContext` — includes shared player characters,6,6,lib/utils/campaignContext.ts
+campaign-context-shared-chars,Performance,main,reworded,Performance of shared-character context fetch,1,1,lib/utils/campaignContext.ts; added SHALL statement and subject to name
+campaign-context-shared-chars,Reliability,main,reworded,Reliability of shared-character fetch degradation,1,1,lib/utils/campaignContext.ts; added SHALL statement and subject to name
+campaign-copy,POST /api/campaigns/global/[id]/copy — user copies template,main,reworded,POST /api/campaigns/global/[id]/copy — user copies template,6,6,app/api/campaigns/global/[id]/copy/route.ts; 2026-12-16-campaign-editor-status-autosave; updated active: false to status: planning
+campaign-copy,Template copy validates template id with bounded validator,main,kept,Template copy validates template id with bounded validator,2,2,app/api/campaigns/global/[id]/copy/route.ts; lib/validation/core.ts
+campaign-copy,Security,main,reworded,Security of template copy,2,2,app/api/campaigns/global/[id]/copy/route.ts; added SHALL statement and subject to name
+campaign-copy,Reliability,main,reworded,Reliability of copied campaign independence,1,1,app/api/campaigns/global/[id]/copy/route.ts; added SHALL statement and subject to name
+campaign-crud,Campaign CRUD API,main,reworded,Campaign CRUD API,11,11,app/api/campaigns/route.ts; app/api/campaigns/[id]/route.ts; 2026-12-16-campaign-editor-status-autosave; updated active to status and currentChapter to currentChapterId
+campaign-crud,Campaign creation auto-creates a default party,main,reworded,Campaign creation auto-creates a default party,2,2,app/api/campaigns/route.ts; 2026-08-31-decouple-parties; updated party link from party.campaignId to campaign.partyIds
+campaign-crud,Campaign creation rolls back the default party on later failure,main,kept,Campaign creation rolls back the default party on later failure,2,2,app/api/campaigns/route.ts
+campaign-crud,Campaign list entries are labeled with the caller's membership role and status,main,reworded,Campaign list entries are labeled with the caller's membership role and status,5,5,app/api/campaigns/route.ts; 2026-12-10-tighten-role-boundaries-onboarding; removed DM-private notes from player-visible field list
+campaign-crud,Invited campaign list entries support inline accept/decline,main,kept,Invited campaign list entries support inline accept/decline,3,3,app/campaigns/page.tsx
+campaign-crud,Creating a campaign with all fields,main,merged,Campaign CRUD API,0,11,2026-07-07-auto-create-default-party; unmerged delta pointer already reflected in Campaign CRUD API
+campaign-crud,Listing campaigns returns only the user's own campaigns,main,merged,Campaign CRUD API,1,11,2026-09-13-member-visible-campaign-list; unmerged delta already reflected in Campaign CRUD API
+campaign-crud,Security,main,reworded,Security of campaign CRUD endpoints,2,2,app/api/campaigns/route.ts; app/api/campaigns/[id]/route.ts; added SHALL statement and subject to name
+campaign-crud,Reliability,main,reworded,Reliability of campaign CRUD error handling and rollback,2,2,app/api/campaigns/route.ts; app/api/campaigns/[id]/route.ts; added SHALL statement and subject to name
+campaign-dashboard,Campaign Dashboard page,main,kept,Campaign Dashboard page,5,5,app/campaigns/page.tsx
+campaign-dashboard,Campaign Dashboard as app landing page,main,kept,Campaign Dashboard as app landing page,1,1,app/page.tsx
+campaign-dashboard,"""Campaigns"" as first nav item",main,kept,"""Campaigns"" as first nav item",1,1,lib/components/NavBar.tsx
+campaign-dashboard,Default landing page,main,kept,Default landing page,1,1,app/page.tsx
+campaign-dashboard,Security,main,reworded,Security of Campaign Dashboard authentication,1,1,app/campaigns/page.tsx; app/page.tsx; added SHALL statement and subject to name
+campaign-dashboard-sessions,Session Log button in Active Campaigns action row,main,kept,Session Log button in Active Campaigns action row,2,2,app/campaigns/page.tsx
+campaign-dashboard-sessions,Active Campaign card action row,main,kept,Active Campaign card action row,1,1,app/campaigns/page.tsx
+campaign-dashboard-sessions,Session section always renders on Active Campaign card,main,kept,Session section always renders on Active Campaign card,3,3,app/campaigns/page.tsx
+campaign-dashboard-sessions,Performance,main,reworded,Performance of Active Campaigns session fetch,1,1,app/campaigns/page.tsx; added SHALL statement and subject to name
+campaign-dashboard-sessions,Security,main,not-current,,0,,2026-06-27-campaign-session-access; placeholder NFAC note stating no new security requirement applies
+campaign-dashboard-sessions,Reliability,main,reworded,Reliability of Active Campaigns session fetch fallback,1,1,app/campaigns/page.tsx; added SHALL statement and subject to name
+campaign-deletion,Cascade delete of Party rows on campaign deletion,main,replaced,,2,,2026-08-31-decouple-parties; lib/storage/campaignRepo.ts; parties decoupled from campaigns and no longer cascade-deleted on campaign deletion
+campaign-deletion,Cascade delete of CampaignMember rows on campaign deletion,main,kept,Cascade delete of CampaignMember rows on campaign deletion,1,1,lib/storage/campaignRepo.ts
+campaign-deletion,"Cascade delete of SessionLog, CampaignRoll, CampaignCharacterShare, SavedContent, and CampaignMessage rows on campaign deletion",main,kept,"Cascade delete of SessionLog, CampaignRoll, CampaignCharacterShare, SavedContent, and CampaignMessage rows on campaign deletion",2,2,lib/storage/campaignRepo.ts
+campaign-deletion,Campaign deletion removes the Campaign document,main,kept,Campaign deletion removes the Campaign document,1,1,lib/storage/campaignRepo.ts
+campaign-deletion,Reliability,main,reworded,Reliability of campaign deletion retryability,1,1,lib/storage/campaignRepo.ts; added SHALL statement and subject to name
+campaign-deletion,Security,main,not-current,,0,,2026-07-11-cascade-delete-campaign-children; placeholder NFAC note stating access control is out of scope
+campaign-editor,RTL render pattern,main,not-current,,2,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,Accessible button queries,main,not-current,,3,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,Label-based input queries,main,not-current,,2,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,testId-based queries for unlabelled controls,main,not-current,,3,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,userEvent.setup() interaction pattern,main,not-current,,3,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,openChapters helper,main,not-current,,2,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,Chapter display assertion uses input values,main,not-current,,1,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,CampaignEditor test setup/teardown,main,not-current,,1,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite specification from rtl-migration/campaign-editor.md
+campaign-editor,createReactRoot / unmountReactRoot usage,main,removed,,0,,tests/unit/components/CampaignEditor.test.tsx; removed legacy test helper during one-time RTL test migration
+campaign-editor,container / root module-level variables,main,removed,,0,,tests/unit/components/CampaignEditor.test.tsx; removed legacy test variables during one-time RTL test migration
+campaign-editor,findButton / getInput local helpers,main,removed,,0,,tests/unit/components/CampaignEditor.test.tsx; removed legacy test helpers during one-time RTL test migration
+campaign-editor,raw act() / dispatchEvent interactions,main,removed,,0,,tests/unit/components/CampaignEditor.test.tsx; removed legacy test helpers during one-time RTL test migration
+campaign-editor,Reliability,main,not-current,,1,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite verification
+campaign-editor,No legacy imports,main,not-current,,1,,tests/unit/components/CampaignEditor.test.tsx; one-time RTL test rewrite verification

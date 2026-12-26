@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the authenticated `POST /api/campaigns/global/[id]/copy` endpoint for copying global campaign templates into independent user-owned campaigns, including template ID validation, authentication scoping, and independence from template deletion.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ The system SHALL expose an authenticated `POST /api/campaigns/global/[id]/copy` 
   - `chapters` is a deep copy of the template's chapters array (new `id`s generated for each chapter)
   - `currentChapterId` is set to the id of the first chapter if chapters are present, otherwise undefined
   - `templateId` equals the source template's `id`
-  - `active` is `false`
+  - `status` is `"planning"`
 
 #### Scenario: Unauthenticated copy attempt is rejected
 
@@ -71,7 +71,9 @@ The system SHALL reject `POST /api/campaigns/global/[id]/copy` requests whose te
 - **When** the copy route is called
 - **Then** behavior matches the existing copy flow (201 or 404)
 
-### Requirement: Security
+### Requirement: Security of template copy
+
+The system SHALL require an authenticated user session for `POST /api/campaigns/global/[id]/copy` and SHALL derive the new campaign's `userId` exclusively from the authenticated session.
 
 #### Scenario: Copy requires authenticated session
 
@@ -85,7 +87,9 @@ The system SHALL reject `POST /api/campaigns/global/[id]/copy` requests whose te
 - **When** `POST /api/campaigns/global/[id]/copy` is called
 - **Then** the resulting Campaign's `userId` is always derived from the session, never from the request body
 
-### Requirement: Reliability
+### Requirement: Reliability of copied campaign independence
+
+The system SHALL keep copied campaigns readable with all chapters intact even after their source global template is deleted.
 
 #### Scenario: Template deletion does not cascade to copied campaigns
 

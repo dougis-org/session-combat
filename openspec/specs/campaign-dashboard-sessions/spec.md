@@ -54,9 +54,9 @@ The system SHALL render a session section on every Active Campaigns Dashboard ca
 - **When** an active campaign's last session has `milestone: true`
 - **Then** the session section displays a "Milestone" badge alongside the session info
 
-### Requirement: Performance
+### Requirement: Performance of Active Campaigns session fetch
 
-No additional network requests introduced by this change.
+The system SHALL render the Active Campaigns session section without issuing any additional network requests beyond the existing `?limit=1` session fetch.
 
 #### Scenario: No extra fetch for session section empty state
 
@@ -64,11 +64,9 @@ No additional network requests introduced by this change.
 - **When** the Active Campaigns Dashboard renders
 - **Then** no additional fetch calls are made beyond the existing `?limit=1` session fetch (which returns an empty array, already handled)
 
-### Requirement: Security
+### Requirement: Reliability of Active Campaigns session fetch fallback
 
-See functional scenarios above — no new access-controlled endpoints are introduced. All links point to existing protected routes.
-
-### Requirement: Reliability
+The system SHALL degrade gracefully to the no-sessions empty state CTA without throwing an unhandled error when the `/api/campaigns/${id}/sessions?limit=1` fetch fails.
 
 #### Scenario: Session fetch failure degrades gracefully
 

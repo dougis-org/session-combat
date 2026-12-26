@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the authenticated campaign CRUD REST API (`/api/campaigns` and `/api/campaigns/[id]`), default party creation and failure rollback, membership role/status annotations on campaign lists, inline invitation responses, and access-control/reliability guarantees.
 
 ## Requirements
 
@@ -34,8 +34,6 @@ The system SHALL provide authenticated REST API endpoints to create, read, updat
 - **When** user B calls `GET /api/campaigns`
 - **Then** the response contains campaign Y (with `memberRole: "player"`) and does not contain campaign X
 
-(Supersedes the earlier owner-only scenario — see "MODIFIED Listing campaigns returns only the user's own campaigns" below.)
-
 #### Scenario: Listing campaigns when none exist
 
 - **Given** an authenticated user with no campaigns
@@ -57,14 +55,14 @@ The system SHALL provide authenticated REST API endpoints to create, read, updat
 #### Scenario: Patching a campaign updates only provided fields
 
 - **Given** an authenticated user with an existing campaign
-- **When** they PATCH `/api/campaigns/[id]` with `{ currentChapter: "Chapter 5" }`
-- **Then** only `currentChapter` and `updatedAt` change; all other fields remain as before
+- **When** they PATCH `/api/campaigns/[id]` with `{ currentChapterId: "ch-5" }`
+- **Then** only `currentChapterId` and `updatedAt` change; all other fields remain as before
 
 #### Scenario: Multiple campaigns can be active simultaneously
 
 - **Given** an authenticated user
-- **When** they create two campaigns both with `active: true`
-- **Then** both persist with `active: true`; no deactivation side-effect occurs
+- **When** they create two campaigns both with `status: "active"`
+- **Then** both persist with `status: "active"`; no deactivation side-effect occurs
 
 #### Scenario: Deleting a campaign
 
@@ -80,13 +78,13 @@ The system SHALL provide authenticated REST API endpoints to create, read, updat
 
 ### Requirement: Campaign creation auto-creates a default party
 
-The system SHALL create a default `Party` named "Main Party", linked to the new campaign via `campaignId` and owned by the creating user, whenever a campaign is created via `POST /api/campaigns`.
+The system SHALL create a default `Party` named "Main Party", linked to the new campaign via `campaign.partyIds` and owned by the creating user, whenever a campaign is created via `POST /api/campaigns`.
 
 #### Scenario: Creating a campaign creates a linked default party
 
 - **Given** an authenticated user
 - **When** they POST `/api/campaigns` with `{ name: "My Campaign" }`
-- **Then** the response is 201 with the campaign object (unchanged shape); a `Party` exists with `name: "Main Party"`, `campaignId` equal to the new campaign's `id`, `userId` equal to the authenticated user's id, and an empty `members` array
+- **Then** the response is 201 with the campaign object containing `partyIds: [party.id]`; a `Party` exists with `name: "Main Party"`, `userId` equal to the authenticated user's id, and an empty `members` array
 
 #### Scenario: Default party is created before the DM member record
 
@@ -124,7 +122,7 @@ The system SHALL annotate each campaign returned by `GET /api/campaigns` with th
 
 - **Given** user B holds an `active`, `player` `CampaignMember` record for campaign X owned by user A
 - **When** user B calls `GET /api/campaigns`
-- **Then** campaign X appears in user B's response with `memberRole: "player"` and `memberStatus: "active"`, alongside its full campaign fields (`name`, `moduleName`, `status`, `chapters`, `notes`, etc.)
+- **Then** campaign X appears in user B's response with `memberRole: "player"` and `memberStatus: "active"`, alongside its player-visible campaign fields (`name`, `moduleName`, `status`, `chapters`, etc.; DM-private `notes` omitted)
 
 #### Scenario: Campaign a user has been invited to but not yet accepted is labeled with status "invited"
 
@@ -166,23 +164,9 @@ The system SHALL allow a user to accept or decline an `invited` campaign members
 - **When** the list renders campaign X's card
 - **Then** the card does not render a link to `/campaigns/[id-of-X]` or any of its sub-pages (Members, Session Log, etc.), since `assertCampaignAccess` requires `memberStatus: "active"` and would 404 an invited-only member
 
-### Requirement: Creating a campaign with all fields
+### Requirement: Security of campaign CRUD endpoints
 
-The system SHALL provide authenticated REST API endpoints to create, read, update, and delete campaigns scoped to the authenticated user, and creating a campaign SHALL additionally result in a default `Party` linked to it.
-
-See the "Creating a campaign with all fields" scenario above in the scenarios section for the updated behavior.
-
-### Requirement: Listing campaigns returns only the user's own campaigns
-
-The system SHALL return, from `GET /api/campaigns`, every campaign for which the authenticated user holds an `active` or `invited` `CampaignMember` record — not only campaigns the user owns — annotated per the "Campaign list entries are labeled with the caller's membership role and status" requirement above.
-
-#### Scenario: Listing campaigns returns owned and member campaigns, not unrelated ones
-
-- **Given** user A owns campaign X; user B holds an `active` `player` membership on campaign Y (owned by user C); user B holds no membership on campaign X
-- **When** user B calls `GET /api/campaigns`
-- **Then** the response contains campaign Y (with `memberRole: "player"`) and does not contain campaign X
-
-### Requirement: Security
+The system SHALL require authentication on all campaign CRUD endpoints and SHALL return 404 when a user attempts to access or modify another user's campaign without authorization.
 
 #### Scenario: User isolation
 
@@ -196,7 +180,9 @@ The system SHALL return, from `GET /api/campaigns`, every campaign for which the
 - **When** any of the five campaign endpoints is called
 - **Then** the response is 401
 
-### Requirement: Reliability
+### Requirement: Reliability of campaign CRUD error handling and rollback
+
+The system SHALL return 404 gracefully for non-existent campaign IDs and SHALL attempt independent rollback deletions of partially created campaign and party records on `POST /api/campaigns` failure.
 
 #### Scenario: Missing campaign handled gracefully
 

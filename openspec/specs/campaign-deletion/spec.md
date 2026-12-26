@@ -2,25 +2,9 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines cascade deletion behavior for `storage.deleteCampaign`, ensuring dependent campaign-scoped collections are deleted before removing the `Campaign` document so deletion remains retryable after partial failure.
 
 ## Requirements
-
-### Requirement: Cascade delete of Party rows on campaign deletion
-
-The system SHALL delete all `Party` documents whose `campaignId` matches the deleted campaign's `id` when `storage.deleteCampaign` is called.
-
-#### Scenario: Campaign with multiple parties is deleted
-
-- **Given** a campaign has two `Party` documents with `campaignId` equal to the campaign's `id`, and a third `Party` document belongs to a different campaign
-- **When** `storage.deleteCampaign` is called for that campaign
-- **Then** both parties belonging to the deleted campaign are removed, and the unrelated party belonging to the other campaign remains untouched
-
-#### Scenario: Campaign with no parties is deleted
-
-- **Given** a campaign has zero `Party` documents referencing it
-- **When** `storage.deleteCampaign` is called for that campaign
-- **Then** the call resolves without throwing and no `Party` documents are affected
 
 ### Requirement: Cascade delete of CampaignMember rows on campaign deletion
 
@@ -58,16 +42,12 @@ The system SHALL delete the `Campaign` document only after the cascade deletes o
 - **When** `storage.deleteCampaign` is called
 - **Then** the cascade `deleteMany` calls are issued before the `campaigns.deleteOne` call, so that if the process fails before reaching the final delete, the `Campaign` document still exists and the operation remains retryable
 
-### Requirement: Reliability
+### Requirement: Reliability of campaign deletion retryability
+
+The system SHALL remain idempotent and retryable after a partial failure during campaign deletion so a subsequent `storage.deleteCampaign` call removes any remaining data and the `Campaign` document without error.
 
 #### Scenario: Retryability after partial failure
 
 - **Given** a hypothetical crash occurs after the cascade `deleteMany` calls complete but before `campaigns.deleteOne` runs
 - **When** `storage.deleteCampaign` is invoked again for the same campaign
 - **Then** the retry succeeds: the already-empty collections are no-ops and the `Campaign` document is removed, leaving no orphaned data
-
-See functional scenario: "Campaign document is removed last, after cascade" for the ordering guarantee this relies on.
-
-### Requirement: Security
-
-Access control for campaign deletion (DM-only, via `assertCampaignAccess` in the route handler) is unchanged by this feature and is not re-specified here. See existing route-level authorization behavior in `app/api/campaigns/[id]/route.ts`, which is out of scope for this change.

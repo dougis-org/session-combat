@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the data model, MongoDB indexing, storage operations, API endpoints, and player UI for sharing player-owned characters into campaigns and exposing role-aware share listings to players and DMs.
 
 ## Requirements
 
@@ -148,28 +148,6 @@ The system SHALL allow an authenticated active player-member to share one of the
 - **When** `POST /api/campaigns/C/characters` with body `{}` or missing `characterId` is called
 - **Then** response is `400 Bad Request`
 
-### Requirement: `GET /api/campaigns/[id]/characters` — list caller's shares
-
-The system SHALL allow an authenticated active member to list the characters they have shared into a campaign by `GET /api/campaigns/[id]/characters`.
-
-#### Scenario: Player retrieves their shares
-
-- **Given** user U (active player) has shared characters X and Y into campaign C
-- **When** `GET /api/campaigns/C/characters` is called by U
-- **Then** response is `200` with an array containing exactly the two share records for U; no other player's shares appear
-
-#### Scenario: Non-member cannot list
-
-- **Given** user U is not a member of campaign C
-- **When** `GET /api/campaigns/C/characters` is called by U
-- **Then** response is `403 Forbidden`
-
-#### Scenario: Empty list for player with no shares
-
-- **Given** user U is an active player-member of campaign C but has not shared any characters
-- **When** `GET /api/campaigns/C/characters` is called by U
-- **Then** response is `200` with an empty array
-
 ### Requirement: `DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character
 
 The system SHALL allow an authenticated active player-member to remove their own character share from a campaign.
@@ -254,7 +232,9 @@ The system SHALL validate the campaign id on `POST` and `GET /api/campaigns/[id]
 - **When** any of the three routes is called
 - **Then** responses match existing behavior (201/200/204, 403, 404)
 
-### Requirement: Performance
+### Requirement: Performance of listing character shares
+
+The system SHALL fetch a player's character shares for a campaign in a single database query.
 
 #### Scenario: List query is bounded
 

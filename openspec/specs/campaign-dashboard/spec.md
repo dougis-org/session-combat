@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the Campaign Dashboard at `/campaigns` as the authenticated app landing page, including inline campaign create/edit/delete workflows, root-route navigation, top-bar navigation placement, and authentication enforcement.
 
 ## Requirements
 
@@ -70,7 +70,9 @@ The system SHALL redirect or render the Campaign Dashboard for the root route (p
 - **When** they navigate to the app root
 - **Then** they see the Campaign Dashboard, not the previous default page
 
-### Requirement: Security
+### Requirement: Security of Campaign Dashboard authentication
+
+The system SHALL require authentication to access the Campaign Dashboard at `/campaigns` or `/` and SHALL redirect unauthenticated visitors to the login page or display an authentication error.
 
 #### Scenario: Dashboard requires authentication
 

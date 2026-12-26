@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines `fetchCampaignContext`, `useCampaignContext`, and the `CampaignContext` and `BuiltPrompt` types for loading a campaign's linked parties, merged members, current chapter, and active characters in parallel.
 
 ## Requirements
 
@@ -81,7 +81,9 @@ The system SHALL export `CampaignContext` and `BuiltPrompt` from `lib/types.ts` 
 - **When** `app/campaigns/[id]/prompts/page.tsx` and `app/campaigns/[id]/sessions/page.tsx` import them
 - **Then** TypeScript compilation succeeds with no type errors
 
-### Requirement: Performance
+### Requirement: Performance of campaign context loading
+
+The system SHALL resolve campaign context fetches in a single parallel batch without serial awaits between endpoints.
 
 #### Scenario: Parallel fetch completes within acceptable latency
 
@@ -89,7 +91,9 @@ The system SHALL export `CampaignContext` and `BuiltPrompt` from `lib/types.ts` 
 - **When** `useCampaignContext(campaignId)` mounts
 - **Then** `loading` transitions to `false` after a single `Promise.all` resolution (no serial awaits between fetches)
 
-### Requirement: Reliability
+### Requirement: Reliability of campaign context error handling
+
+The system SHALL surface non-OK core fetch responses as an error state in `useCampaignContext` without unhandled promise rejections.
 
 #### Scenario: Fetch failure surfaces as error state
 

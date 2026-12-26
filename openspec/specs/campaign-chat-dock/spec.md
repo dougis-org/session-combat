@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `CampaignChat` dock shell mounted on campaign pages, including collapse/expand behavior, pin persistence via user preferences, keyboard accessibility, SSR safety, submodule layout, and test suite structure.
 
 ## Requirements
 
@@ -50,31 +50,31 @@ The system SHALL toggle between collapsed (pill) and expanded (drawer) states on
 - **When** the user presses the Escape key
 - **Then** no error occurs and the dock remains collapsed
 
-### Requirement: Pin-open control persisted to LocalStore
+### Requirement: Pin-open control persisted via user preferences
 
-The system SHALL persist the pin preference using `LocalStore` under the key `campaign-chat-pin`, and restore it on mount.
+The system SHALL persist the pin preference using `usePreferences()` under the `chat.pinned` key, and restore it on mount.
 
 #### Scenario: Pin button toggles to pinned state
 
 - **Given** the dock is expanded and not pinned
 - **When** the user clicks the pin button
-- **Then** the pin button has `aria-pressed="true"` and `LocalStore.set` is called with key `campaign-chat-pin` and value `true`
+- **Then** the pin button has `aria-pressed="true"` and `setPreference` is called with key `chat.pinned` and value `true`
 
 #### Scenario: Pin button toggles to unpinned state
 
 - **Given** the dock is expanded and pinned (`aria-pressed="true"`)
 - **When** the user clicks the pin button
-- **Then** the pin button has `aria-pressed="false"` and `LocalStore.remove` is called with key `campaign-chat-pin`
+- **Then** the pin button has `aria-pressed="false"` and `setPreference` is called with key `chat.pinned` and value `false`
 
 #### Scenario: Dock opens on mount when pin is stored
 
-- **Given** `LocalStore.get('campaign-chat-pin')` returns `true`
+- **Given** `preferences.chat.pinned` is `true`
 - **When** the component mounts
 - **Then** the element with `role="complementary"` is present in the document (drawer expanded)
 
 #### Scenario: Dock starts collapsed when pin is not stored
 
-- **Given** `LocalStore.get('campaign-chat-pin')` returns `null`
+- **Given** `preferences.chat.pinned` is `false`
 - **When** the component mounts
 - **Then** the element with `role="complementary"` is not present in the document
 
@@ -118,7 +118,7 @@ The unit tests verifying the `CampaignChat` dock shell behavior (drawer visibili
 
 ### Requirement: Source location for CampaignChat submodules
 
-The source implementing the `CampaignChat` dock shell, feed, composer, and dock-state logic SHALL be organized under `lib/components/CampaignChat/` as `index.tsx` (coordinator), `ChatFeed.tsx`, `Composer.tsx`, `useDockState.ts`, `useChatFeed.ts`, `useHistoryPagination.ts`, `useComposer.ts`, `useMembers.ts`, and `DragHandle.tsx`, in place of the single `lib/components/CampaignChat.tsx` file, with **no dice-pool selection, roll-submission, or dice-pool-wiring hook** remaining in any of these files. The `useCampaignDice.ts` hook that previously lived here was deleted by `remove-chat-docked-dice` (2026-08-30); all dice-pool and roll-submission logic lives in `lib/dice/` and is consumed only by `GlobalDiceFab` (see `dice-pool-shared-state` and `global-dice-fab` capabilities). The public import `import { CampaignChat } from '@/lib/components/CampaignChat'` SHALL continue to resolve unchanged.
+The `CampaignChat` source SHALL live under `lib/components/CampaignChat/` as `index.tsx`, `ChatFeed.tsx`, `Composer.tsx`, `useDockState.ts`, `useChatFeed.ts`, `useHistoryPagination.ts`, `useComposer.ts`, `useMembers.ts`, and `DragHandle.tsx`, with no dice-pool selection, roll-submission, or dice-wiring code in any of those files. The public import `import { CampaignChat } from '@/lib/components/CampaignChat'` SHALL continue to resolve unchanged.
 
 #### Scenario: Public import path is unaffected by the split
 
@@ -168,3 +168,13 @@ The system SHALL close only the open `MentionDropdown` when Escape is pressed wh
 - **Given** the dropdown was just closed by Escape
 - **When** the user presses Escape again
 - **Then** the dock collapses
+
+### Requirement: Reliability — SSR safety
+
+The system SHALL server-render `CampaignChat` without accessing browser-only globals such as `document` or `localStorage`.
+
+#### Scenario: No localStorage or document access during server render
+
+- **Given** the component is rendered in a Node.js (non-browser) environment
+- **When** the module is imported and the component tree is server-rendered
+- **Then** no `localStorage` or `document` access is attempted and rendering does not throw
