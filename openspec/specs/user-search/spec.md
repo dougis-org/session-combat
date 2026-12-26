@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide an authenticated prefix-based user search endpoint (`GET /api/users/search`) that returns up to 15 matching `{ id, username }` pairs while excluding the caller. Protect the endpoint with input validation, regex metacharacter escaping, per-user rate limiting, and strict PII-safe projections.
 
 ## Requirements
 
@@ -110,16 +110,10 @@ The system SHALL return HTTP 401 for requests without a valid session token.
 
 ### Requirement: Security — Regex injection prevention
 
+The system SHALL escape regular expression metacharacters in the `q` parameter before constructing the username prefix query.
+
 #### Scenario: Metacharacter in query
 
 - **Given** a user is authenticated
 - **When** `GET /api/users/search?q=.*` or `q=(test` is requested
 - **Then** the response is 200 with results matching only literal usernames starting with those characters as a literal prefix (not a wildcard match); no server error
-
-### Requirement: Security — Access control
-
-See "Unauthenticated access denied" above.
-
-### Requirement: Reliability — Graceful empty state
-
-See "No matches" scenario under "User search endpoint" above.

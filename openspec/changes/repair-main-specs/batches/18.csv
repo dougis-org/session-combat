@@ -1,42 +1,42 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-user-preferences,Preferences persist across sessions and devices,main,,,4,,2026-09-17-auto-scroll-next-combatant
-user-preferences,Preferences load on authentication,main,,,3,,2026-09-01-add-user-preference-persistence
-user-preferences,Changing a preference persists it,main,,,3,,2026-09-01-add-user-preference-persistence
-user-preferences,Invalid preference updates are rejected,main,,,4,,2026-09-01-add-user-preference-persistence
-user-preferences,Existing local preferences are adopted on first login,main,,,2,,2026-09-01-add-user-preference-persistence
-user-preferences,Existing preference hooks keep their contract,main,,,2,,2026-09-01-add-user-preference-persistence
-user-preferences,Preferences sync across tabs,main,,,1,,2026-09-01-add-user-preference-persistence
-user-preferences,Anonymous users use local-only preferences,main,,,1,,2026-09-01-add-user-preference-persistence
-user-preferences,Preference persistence degrades gracefully,main,,,2,,2026-09-01-add-user-preference-persistence
-user-preferences,User model carries optional preferences,main,,,1,,2026-09-01-add-user-preference-persistence
-user-preferences,Performance,main,,,2,,2026-09-17-auto-scroll-next-combatant
-user-preferences,Security,main,,,2,,2026-09-17-auto-scroll-next-combatant
-user-preferences,Reliability,main,,,3,,2026-09-17-auto-scroll-next-combatant
-user-preferences,Operability,main,,,1,,2026-09-01-add-user-preference-persistence
-user-preferences,Help preference domain defaults,main,,,2,,2026-12-11-help-inline-tips-prefs
-user-preferences,Help preferences are strictly validated,main,,,2,,2026-12-11-help-inline-tips-prefs
-user-preferences,Help preferences persist as sparse deltas,main,,,3,,2026-12-11-help-inline-tips-prefs
-user-search,User search endpoint,main,,,4,,
-user-search,Self-exclusion from search results,main,,,1,,
-user-search,Input validation,main,,,4,,
-user-search,PII safety,main,,,1,,
-user-search,Rate limiting on search endpoint,main,,,2,,
-user-search,Unauthenticated access denied,main,,,1,,
-user-search,Security — Regex injection prevention,main,,,1,,
-user-search,Security — Access control,main,,,0,,
-user-search,Reliability — Graceful empty state,main,,,0,,
-userevent-setup,Use `userEvent.setup()` instance for all interactions,main,,,0,,
-userevent-setup,All tests continue to pass after migration,main,,,0,,
-username-model,Username field on User type,main,,,2,,2026-05-30-add-username-to-user-model
-username-model,Sparse unique index on users.username,main,,,4,,2026-05-30-add-username-to-user-model
-username-model,Idempotent username backfill script,main,,,4,,2026-05-30-add-username-to-user-model
-username-model,Reliability,main,,,2,,2026-05-30-add-username-to-user-model
-username-registration,Username required at registration,main,,,7,,2026-05-31-username-validation-and-registration
-username-registration,Security,main,,,1,,2026-05-31-username-validation-and-registration
-username-registration,Reliability,main,,,1,,2026-05-31-username-validation-and-registration
-username-validation,Username validation module,main,,,13,,2026-05-31-username-validation-and-registration
-username-validation,Reliability,main,,,1,,2026-05-31-username-validation-and-registration
-uuid-generation,UUID generation uses Node built-in instead of the `uuid` package,main,,,5,,2026-05-29-remove-uuid-dependency
-uuid-generation,Dependency on `uuid` npm package,main,removed,,0,,2026-05-29-remove-uuid-dependency
-uuid-generation,Reliability,main,,,1,,2026-05-29-remove-uuid-dependency
-uuid-generation,Operability,main,,,2,,2026-05-29-remove-uuid-dependency
+user-preferences,Preferences persist across sessions and devices,main,kept,Preferences persist across sessions and devices,4,4,lib/storage/userPreferencesRepo.ts lib/preferences/schema.ts 2026-09-17-auto-scroll-next-combatant; sparse server-side preference delta persistence verified
+user-preferences,Preferences load on authentication,main,kept,Preferences load on authentication,3,3,lib/preferences/usePreferences.tsx app/api/me/preferences/route.ts app/api/auth/me/route.ts; single GET /api/me/preferences fetch on auth and auth/me unchanged
+user-preferences,Changing a preference persists it,main,kept,Changing a preference persists it,3,3,lib/preferences/usePreferences.tsx lib/storage/userPreferencesRepo.ts; optimistic update + mirror + debounced PATCH verified
+user-preferences,Invalid preference updates are rejected,main,kept,Invalid preference updates are rejected,4,4,lib/preferences/schema.ts app/api/me/preferences/route.ts; validatePreferencePatch rejects invalid bodies/values and strips unknown keys
+user-preferences,Existing local preferences are adopted on first login,main,kept,Existing local preferences are adopted on first login,2,2,lib/preferences/usePreferences.tsx; LEGACY_KEYS adoption on first hydration without overwriting serverStored
+user-preferences,Existing preference hooks keep their contract,main,kept,Existing preference hooks keep their contract,2,2,lib/dice/useDiceFabPreferences.ts lib/components/CampaignChat/useDockState.ts; both hooks delegate to usePreferences with preserved return shapes
+user-preferences,Preferences sync across tabs,main,kept,Preferences sync across tabs,1,1,lib/preferences/usePreferences.tsx; window storage listener updates state without sending PATCH
+user-preferences,Anonymous users use local-only preferences,main,kept,Anonymous users use local-only preferences,1,1,lib/preferences/usePreferences.tsx; logged-out path skips /api/me/preferences requests
+user-preferences,Preference persistence degrades gracefully,main,kept,Preference persistence degrades gracefully,2,2,lib/preferences/usePreferences.tsx; safeGet/safeSet warn on storage errors and flush re-queues failed PATCH
+user-preferences,User model carries optional preferences,main,kept,User model carries optional preferences,1,1,lib/types.ts; User.preferences optional sub-document verified
+user-preferences,Performance,main,kept,Performance,2,2,lib/storage/userPreferencesRepo.ts lib/preferences/usePreferences.tsx; preferences projection and local mirror first paint verified
+user-preferences,Security,main,reworded,Security,2,2,app/api/me/preferences/route.ts lib/preferences/schema.ts; removed verbose cross-reference bullet to stay under 500 chars
+user-preferences,Reliability,main,kept,Reliability,3,3,lib/preferences/usePreferences.tsx lib/preferences/schema.ts 2026-09-17-auto-scroll-next-combatant; pending delta retry and resolvePreferences fallback verified
+user-preferences,Operability,main,kept,Operability,1,1,lib/storage/userPreferencesRepo.ts; getUserPreferences and updateUserPreferences wrapped in runStorageOp
+user-preferences,Help preference domain defaults,main,kept,Help preference domain defaults,2,2,lib/preferences/schema.ts 2026-12-11-help-inline-tips-prefs; DEFAULT_PREFERENCES.help and resolvePreferences verified
+user-preferences,Help preferences are strictly validated,main,kept,Help preferences are strictly validated,2,2,lib/preferences/schema.ts 2026-12-11-help-inline-tips-prefs; HELP_DISMISSED_TIPS_MAX and HELP_TIP_ID_PATTERN enforced
+user-preferences,Help preferences persist as sparse deltas,main,kept,Help preferences persist as sparse deltas,3,3,lib/preferences/schema.ts lib/preferences/usePreferences.tsx 2026-12-11-help-inline-tips-prefs; partitionPreferenceDelta unsets defaults and provider syncs help.*
+user-search,User search endpoint,main,kept,User search endpoint,4,4,app/api/users/search/route.ts tests/integration/users-search.integration.test.ts; GET /api/users/search case-insensitive prefix regex with limit 15
+user-search,Self-exclusion from search results,main,kept,Self-exclusion from search results,1,1,app/api/users/search/route.ts; _id $ne callerId filter verified
+user-search,Input validation,main,kept,Input validation,4,4,app/api/users/search/route.ts tests/unit/api/users/search/route.unit.test.ts; missing/empty/>50 q returns 400
+user-search,PII safety,main,kept,PII safety,1,1,app/api/users/search/route.ts; projection limited to username and response maps only id and username
+user-search,Rate limiting on search endpoint,main,kept,Rate limiting on search endpoint,2,2,app/api/users/search/route.ts; checkRateLimit 20 req per 60s returns 429 on excess
+user-search,Unauthenticated access denied,main,kept,Unauthenticated access denied,1,1,app/api/users/search/route.ts; withAuth enforces 401 when unauthenticated
+user-search,Security — Regex injection prevention,main,reworded,Security — Regex injection prevention,1,1,app/api/users/search/route.ts; added SHALL statement for escapeRegex(q)
+user-search,Security — Access control,main,merged,Unauthenticated access denied,0,1,app/api/users/search/route.ts; stub pointer merged into Unauthenticated access denied
+user-search,Reliability — Graceful empty state,main,merged,User search endpoint,0,4,app/api/users/search/route.ts; stub pointer merged into User search endpoint No matches scenario
+userevent-setup,Use `userEvent.setup()` instance for all interactions,main,mismatch,Use `userEvent.setup()` instance for all interactions,0,3,tests/unit/hooks/useConfirmDialog.test.tsx tests/unit/components/SectionEditor.test.tsx; 18 RTL test files call static userEvent.click/type/selectOptions despite spec ban and restored 3 scenarios from base
+userevent-setup,All tests continue to pass after migration,main,not-current,,0,,2026-06-06-rtl-userevent-setup-migration; one-time migration check with no ongoing behavior
+username-model,Username field on User type,main,kept,Username field on User type,2,2,lib/types.ts 2026-05-30-add-username-to-user-model; User.username?: string verified
+username-model,Sparse unique index on users.username,main,kept,Sparse unique index on users.username,4,4,lib/db.ts tests/integration/username-model.test.ts 2026-05-30-add-username-to-user-model; unique sparse index in isolated try/catch verified
+username-model,Idempotent username backfill script,main,kept,Idempotent username backfill script,4,4,scripts/backfill-usernames.ts tests/integration/backfill-usernames.test.ts 2026-05-30-add-username-to-user-model; script present and idempotent
+username-model,Reliability,main,reworded,Reliability,2,2,lib/db.ts scripts/backfill-usernames.ts 2026-05-30-add-username-to-user-model; added SHALL statement for non-fatal index creation and safe re-run
+username-registration,Username required at registration,main,kept,Username required at registration,7,7,app/api/auth/register/route.ts tests/integration/api/auth/register.test.ts 2026-05-31-username-validation-and-registration; registration validates username and handles 400/409
+username-registration,Security,main,reworded,Security,1,1,app/api/auth/register/route.ts lib/validation/username.ts 2026-05-31-username-validation-and-registration; added SHALL statement for reserved word rejection
+username-registration,Reliability,main,reworded,Reliability,1,1,app/api/auth/register/route.ts lib/db.ts 2026-05-31-username-validation-and-registration; added SHALL statement for concurrent duplicate 11000 handling
+username-validation,Username validation module,main,kept,Username validation module,13,13,lib/validation/username.ts tests/unit/lib/validation/username.test.ts 2026-05-31-username-validation-and-registration; length 4-20 charset and reserved words verified
+username-validation,Reliability,main,reworded,Reliability,1,1,lib/validation/username.ts 2026-05-31-username-validation-and-registration; added SHALL statement for pure deterministic validation
+uuid-generation,UUID generation uses Node built-in instead of the `uuid` package,main,kept,UUID generation uses Node built-in instead of the `uuid` package,5,5,lib/import/transformMonster.ts lib/import/transformSpell.ts lib/api/spell-helpers.ts tests/e2e/helpers/actions.ts tests/e2e/helpers/isolation.ts 2026-05-29-remove-uuid-dependency; all use node:crypto randomUUID
+uuid-generation,Dependency on `uuid` npm package,main,removed,,0,,2026-05-29-remove-uuid-dependency package.json; uuid and @types/uuid removed
+uuid-generation,Reliability,main,reworded,Reliability,1,1,lib/import/transformMonster.ts lib/api/spell-helpers.ts 2026-05-29-remove-uuid-dependency; added SHALL statement for CSPRNG crypto.randomUUID
+uuid-generation,Operability,main,reworded,Operability,2,2,package.json package-lock.json 2026-05-29-remove-uuid-dependency; added SHALL statement for no uuid imports or dependency

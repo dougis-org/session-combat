@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Persist each authenticated user's non-default UI preferences (dice-fab and chat-dock settings) server-side so they follow the user across sessions and devices, while keeping an offline-first local mirror for instant first paint. Implementation: `lib/preferences/schema.ts`, `lib/preferences/usePreferences.tsx`, `lib/storage/userPreferencesRepo.ts`, `app/api/me/preferences/route.ts`. Design rationale: `openspec/changes/archive/2026-09-01-add-user-preference-persistence/design.md`.
+Persist each authenticated user's non-default UI preferences (dice, chat, combat, and help settings) as sparse deltas on the server so they follow the user across sessions and devices. Maintain an offline-first local storage mirror for instant first paint, cross-tab synchronization, and local-only anonymous usage.
 
 ## Requirements
 
@@ -266,13 +266,6 @@ The system SHALL load preferences with at most one additional HTTP request beyon
 ### Requirement: Security
 
 The system SHALL scope every preference read and write to the authenticated session's user id, reject unauthenticated requests, and reject payloads that do not match the preference schema.
-
-- Access control for reading and writing preferences, unauthenticated rejection, and
-  rejection of invalid payloads are fully specified by the functional scenarios. See
-  functional scenarios: "New user receives resolved defaults", "Single preference fetch
-  on auth success", "Non-object body is rejected", "Wrongly-typed value is rejected",
-  "Out-of-range value is rejected", "Unknown keys are stripped", "Logged-out user
-  toggles a preference".
 
 #### Scenario: Preferences are scoped to the authenticated user
 

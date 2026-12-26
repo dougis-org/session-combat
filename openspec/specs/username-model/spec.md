@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the optional `username` field on the `User` model, enforce case-sensitive uniqueness with a sparse MongoDB index on `users.username`, and provide an idempotent backfill script for user documents that lack a username.
 
 ## Requirements
 
@@ -79,6 +79,8 @@ The system SHALL provide a one-shot migration script that assigns a username (de
 - **Then** no documents are modified and no errors are thrown
 
 ### Requirement: Reliability
+
+The system SHALL treat `users.username` index creation failures as non-fatal during database initialization and SHALL keep the username backfill script safe to re-run without modifying already-assigned usernames.
 
 #### Scenario: Index creation failure is non-fatal
 

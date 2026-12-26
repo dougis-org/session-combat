@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Require a valid, non-reserved, unique username during account registration (`POST /api/auth/register`), returning HTTP 400 for missing or invalid usernames and HTTP 409 for duplicate usernames or emails.
 
 ## Requirements
 
@@ -54,6 +54,8 @@ The system SHALL require a `username` field in `POST /api/auth/register` and rej
 
 ### Requirement: Security
 
+The system SHALL reject registration attempts that use a reserved username in any casing with HTTP 400 and SHALL NOT create an account.
+
 #### Scenario: Reserved words cannot be registered regardless of casing
 
 - **Given** the reserved word `"moderator"` in any casing (`"Moderator"`, `"MODERATOR"`)
@@ -61,6 +63,8 @@ The system SHALL require a `username` field in `POST /api/auth/register` and rej
 - **Then** the response is `400` — the account is not created
 
 ### Requirement: Reliability
+
+The system SHALL handle concurrent duplicate username registrations via the database unique index by returning HTTP 409 without creating duplicate user documents.
 
 #### Scenario: Concurrent duplicate registration is handled by DB index
 

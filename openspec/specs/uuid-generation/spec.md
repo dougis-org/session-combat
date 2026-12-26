@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Generate RFC 4122 v4 UUIDs for entity IDs and E2E test helpers using Node's built-in `crypto.randomUUID()` without depending on the `uuid` npm package.
 
 ## Requirements
 
@@ -42,6 +42,8 @@ The system SHALL generate RFC 4122 v4 UUIDs for entity IDs using `crypto.randomU
 
 ### Requirement: Reliability
 
+The system SHALL generate UUIDs from the platform CSPRNG via Node's built-in `crypto.randomUUID()`.
+
 #### Scenario: UUID generation is cryptographically random
 
 - **Given** the system is running on Node 25.6.1
@@ -49,6 +51,8 @@ The system SHALL generate RFC 4122 v4 UUIDs for entity IDs using `crypto.randomU
 - **Then** the output is drawn from the platform CSPRNG (same guarantee as `uuid` v4), confirmed by Node.js documentation and implementation
 
 ### Requirement: Operability
+
+The repository SHALL contain no imports of the `uuid` npm package and SHALL omit `uuid` and `@types/uuid` from `package.json` and `package-lock.json`.
 
 #### Scenario: No uuid references remain after migration
 

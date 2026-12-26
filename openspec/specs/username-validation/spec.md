@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide the pure `validateUsername` validation module (`lib/validation/username.ts`) that enforces username type, length (4 to 20 characters), allowed character set, and case-insensitive reserved-word restrictions.
 
 ## Requirements
 
@@ -89,6 +89,8 @@ The system SHALL provide a `validateUsername(value: unknown): ValidationResult` 
 - **Then** it returns `{ valid: false, errors: [{ field: "username", message: "..." }] }` with a message indicating the username must be a string
 
 ### Requirement: Reliability
+
+The system SHALL implement `validateUsername` as a pure, deterministic function with no side effects.
 
 #### Scenario: Validation is a pure function with no side effects
 
