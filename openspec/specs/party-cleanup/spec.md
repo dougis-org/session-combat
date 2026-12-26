@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines proactive party membership cleanup via `setPartyMemberLeftAt` when characters are unshared or campaign members are removed, along with campaign share listing and `loadPartiesByCampaign` timing observability.
 
 ## Requirements
 
@@ -90,11 +90,11 @@ The system SHALL expose `storage.listAllSharesForCampaign(campaignId: string): P
 
 ### Requirement: `loadPartiesByCampaign` storage method with timing observability
 
-The system SHALL expose `storage.loadPartiesByCampaign(campaignId: string): Promise<Party[]>` that returns all parties with `campaignId` matching, logging `[perf] loadPartiesByCampaign <campaignId>: <ms>ms` to `console.log` when query duration exceeds 10ms.
+The system SHALL expose `storage.loadPartiesByCampaign(campaignId: string): Promise<Party[]>` that returns all parties belonging to the specified campaign, logging `[perf] loadPartiesByCampaign <campaignId>: <ms>ms` to `console.log` when query duration exceeds 10ms.
 
 #### Scenario: Returns only parties in the specified campaign
 
-- **Given** parties P1 (campaignId: C) and P2 (campaignId: D) exist
+- **Given** parties P1 (associated with campaign C) and P2 (associated with campaign D) exist
 - **When** `loadPartiesByCampaign('C')` is called
 - **Then** only P1 is returned
 
@@ -104,16 +104,12 @@ The system SHALL expose `storage.loadPartiesByCampaign(campaignId: string): Prom
 - **When** `loadPartiesByCampaign` is called
 - **Then** a `[perf]` line is written to `console.log` containing the campaignId and duration in ms
 
-### Requirement: Reliability
-
-#### Scenario: Cleanup errors do not degrade primary operations
-
-See functional scenarios: "Unshare cleanup failure does not fail the response", "Member removal cleanup failure does not fail the response", "Storage error does not propagate". No distinct NFAC reliability scenario needed.
-
 ### Requirement: Performance (observability)
+
+The system SHALL emit a `[perf] loadPartiesByCampaign` log line whenever `loadPartiesByCampaign` takes longer than 10ms.
 
 #### Scenario: Perf log baseline established
 
 - **Given** `loadPartiesByCampaign` is called during a cleanup operation
 - **When** the query completes in any duration
-- **Then** if duration > 10ms, a `[perf] loadPartiesByCampaign` log line is emitted; this provides data to justify a future `campaignId` index on the `parties` collection
+- **Then** if duration > 10ms, a `[perf] loadPartiesByCampaign` log line is emitted

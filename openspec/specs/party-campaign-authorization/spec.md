@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines active-DM authorization for linking, relinking, or unlinking parties and campaigns in both API routes and `partyRepo`, along with strict request validation for `campaignId` and `PUT /api/parties/[id]` bodies.
 
 ## Requirements
 
@@ -90,11 +90,9 @@ The system SHALL reject a `PUT /api/parties/[id]` request whose parsed JSON body
 - **When** the route handler processes the request
 - **Then** processing proceeds as today (subject to the other requirements in this spec)
 
-### Requirement: Security
-
-See functional scenarios: "Non-DM active campaign member is rejected", "DM of a different campaign is rejected", "Direct repository call bypassing the route is still authorized". No additional non-functional security scenario beyond what is already covered functionally.
-
 ### Requirement: Reliability
+
+The system SHALL return a typed HTTP 400 response for malformed party request inputs rather than an unhandled HTTP 500.
 
 #### Scenario: Malformed input never produces an unhandled 500
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change party-selection-for-combat. Update Purpose after archive.
+Defines party selection in combat setup, including campaign party preselection, scoping which characters enter combat, deduplicating against quick-entry combatants, resetting selection on combat end, and isolating pure selection utilities in `lib/utils/partySelection.ts`.
 
 ## Requirements
 
@@ -87,14 +87,14 @@ The logic for expanding a party to characters and detecting duplicates SHALL liv
 
 #### Scenario: expandPartyToCharacters returns correct character list
 
-- **WHEN** `expandPartyToCharacters(party, characters)` is called with a party containing character IDs
-- **THEN** it returns the character objects whose IDs are in `party.characterIds`
+- **WHEN** `expandPartyToCharacters(party, characters)` is called with a party containing active members
+- **THEN** it returns the character objects whose IDs match active entries in `party.members` (no `leftAt`)
 - **AND** characters not in the party are excluded
 
 #### Scenario: findDuplicatePartyCharacters detects existing combatants
 
 - **WHEN** `findDuplicatePartyCharacters(partyCharacters, setupCombatants)` is called
-- **AND** some party characters have IDs that appear as substrings in setupCombatants IDs
+- **AND** some party characters have IDs matching `character-${id}` prefixes in `setupCombatants` IDs
 - **THEN** those characters are returned as duplicates
 - **AND** non-overlapping characters are not included in the result
 

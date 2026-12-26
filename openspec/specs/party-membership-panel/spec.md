@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the per-party character membership panel on the campaign page, enabling active campaign players to independently toggle their own characters in or out of each campaign party with optimistic UI and error rollback.
 
 ## Requirements
 
@@ -60,16 +60,10 @@ The system SHALL render one membership panel per party in the current campaign o
 
 ### Requirement: Performance
 
+The campaign parties list request used to render membership panels SHALL complete within 500ms under normal load.
+
 #### Scenario: Latency budget
 
 - **Given** a campaign page load under normal conditions
 - **When** the campaign's parties are fetched to render the panels
 - **Then** the parties list request completes within 500ms under normal load
-
-### Requirement: Security
-
-See functional scenarios in [`specs/party-management/spec.md`](../party-management/spec.md): "Non-member denied", "Inactive member denied". The panel itself performs no authorization decisions client-side; all access control is enforced server-side by the GET and PUT endpoints.
-
-### Requirement: Reliability
-
-See functional scenario above: "Toggle failure reverts UI state".

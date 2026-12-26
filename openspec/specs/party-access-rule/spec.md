@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines character-sharing authorization for campaign parties via `canAddToCampaignParty` and its enforcement on party creation (`POST /api/parties`) and update (`PUT /api/parties/[id]`) endpoints.
 
 ## Requirements
 
@@ -96,13 +96,9 @@ The system SHALL reject `PUT /api/parties/[id]` with HTTP 403 if any newly added
 - **When** DM calls `PUT /api/parties/P` adding X
 - **Then** response is HTTP 200 without share lookup
 
-### Requirement: Security
-
-See functional scenarios: "POST with unshared character is rejected", "PUT adding unshared character is rejected", "Character from removed member is rejected".
-
-No distinct NFAC security scenarios — all access-control cases are fully covered by the functional scenarios above.
-
 ### Requirement: Performance
+
+The system SHALL execute `canAddToCampaignParty` access checks using indexed lookups so party saves incur under 200ms of additional latency for up to 10 character additions.
 
 #### Scenario: Access rule check latency
 

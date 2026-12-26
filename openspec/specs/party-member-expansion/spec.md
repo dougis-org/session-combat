@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how party cards on the parties page display party members grouped by `characterType` using `CharacterMiniSummary` cards instead of a comma-separated name list, without extra network requests.
 
 ## Requirements
 
@@ -19,31 +19,31 @@ The system SHALL render party members in the party list card grouped into sectio
 #### Scenario: Party with only player characters renders one section
 
 - **Given** a party whose members all have `characterType="character"` (or no `characterType` set)
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** only the "Player Characters" section is visible; "Travelling NPCs" and "Companions" sections are not rendered
 
 #### Scenario: Party with NPCs and no PCs hides the PC section
 
 - **Given** a party whose members all have `characterType="npc"`
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** only the "Travelling NPCs" section is visible; "Player Characters" and "Companions" sections are not rendered
 
 #### Scenario: Each member card shows name, race, class, level, AC, HP
 
 - **Given** a party member character with known name, race, class, level, AC, and HP
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** all six fields are visible within that member's mini-summary card
 
 #### Scenario: Party with zero members shows no member sections
 
 - **Given** a party with `characterIds: []`
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** no member sections are rendered (existing empty-member behavior preserved)
 
 #### Scenario: Member with no characterType defaults to Player Characters
 
 - **Given** a party member character with `characterType` undefined
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** that member appears in the "Player Characters" section
 
 ### Requirement: Party card member display replaces comma list
@@ -53,5 +53,15 @@ The system SHALL no longer render party members as a comma-separated name string
 #### Scenario: Comma-separated name list is no longer rendered
 
 - **Given** a party with three members
-- **When** the party card is rendered
+- **When** the party card is rendered on the parties page
 - **Then** no comma-joined name string appears; members appear only in grouped `CharacterMiniSummary` cards
+
+### Requirement: Performance
+
+The parties page SHALL render grouped party member cards using already-loaded party and character data without issuing additional network requests.
+
+#### Scenario: No additional network requests when rendering grouped party members
+
+- **Given** the parties page has loaded all character and party data
+- **When** party cards render grouped member sections
+- **Then** no additional `fetch` or HTTP requests are made

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the password reset UI pages at `/forgot-password` and `/reset-password`, the forgot-password link on `/login`, loading-state accessibility, and client-side token handling.
 
 ## Requirements
 
@@ -110,6 +110,8 @@ The system SHALL display a "Forgot password?" link on the login page that naviga
 
 ### Requirement: Accessibility
 
+Password reset forms SHALL disable the submit button and communicate the loading state while submission is in progress.
+
 #### Scenario: Form controls are accessible during loading
 
 - **Given** the form is in a loading state
@@ -117,6 +119,8 @@ The system SHALL display a "Forgot password?" link on the login page that naviga
 - **Then** the button is marked as disabled and the loading state is communicated
 
 ### Requirement: Security
+
+The reset-password page SHALL pass the reset token directly to the reset API request and SHALL NOT persist it in `localStorage` or `sessionStorage`.
 
 #### Scenario: Token not persisted beyond the API call
 

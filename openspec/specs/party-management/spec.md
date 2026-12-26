@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines player-driven party membership updates (`PUT /api/campaigns/{id}/members/{userId}/parties/{partyId}`) and campaign-scoped party listing (`GET /api/campaigns/{id}/parties`) for active campaign members.
 
 ## Requirements
 
@@ -64,6 +64,8 @@ The system SHALL allow any active member of a campaign (any role) to retrieve al
 
 ### Requirement: Performance
 
+The campaign party listing and member update endpoints SHALL respond within 500ms under normal load.
+
 #### Scenario: Latency budget
 
 - **Given** a standard API request under normal load
@@ -78,7 +80,7 @@ The system SHALL allow any active member of a campaign (any role) to retrieve al
 
 ### Requirement: Security
 
-See functional scenarios: "Player attempts to add unowned character", "Non-member denied", "Inactive member denied".
+The party management endpoints SHALL reject requests from non-members and inactive members with HTTP 403 or 404.
 
 #### Scenario: Cross-tenant denial
 
@@ -87,6 +89,8 @@ See functional scenarios: "Player attempts to add unowned character", "Non-membe
 - **Then** a 403 Forbidden or 404 Not Found is returned
 
 ### Requirement: Reliability
+
+The party management endpoints SHALL preserve unrelated members' entries during updates and return a generic HTTP 500 error without leaking internal details when storage reads fail.
 
 #### Scenario: Concurrent updates
 

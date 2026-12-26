@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `PartyMember` membership model with `addedAt` and `leftAt` timestamps, lazy migration from legacy `characterIds`, cascade soft-delete behavior when characters are deleted, and party creation initialization.
 
 ## Requirements
 
@@ -84,6 +84,8 @@ The system SHALL accept `characterIds` on POST `/api/parties` and convert them t
 
 ### Requirement: Reliability
 
+The system SHALL migrate legacy party `characterIds` to active `members` entries with `addedAt` set to `party.createdAt` without losing any characters.
+
 #### Scenario: No party data loss during migration
 
 - **Given** an existing production party with `characterIds` and no `members`
@@ -92,6 +94,8 @@ The system SHALL accept `characterIds` on POST `/api/parties` and convert them t
 - **And** no characters are lost
 
 ### Requirement: Security
+
+The party detail endpoint SHALL restrict access to a party's membership history to its owning user and return HTTP 404 for other users.
 
 #### Scenario: Party members only accessible to owner
 

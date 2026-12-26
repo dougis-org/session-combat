@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the decoupled relationship between campaigns and parties, where campaigns reference participating parties via `partyIds`, preserve party documents on campaign deletion, and lazily migrate legacy `campaignId` links.
 
 ## Requirements
 
@@ -34,6 +34,8 @@ The system SHALL NOT delete Party documents when their hosting Campaign is delet
 
 ### Requirement: Performance
 
+The system SHALL fetch a campaign's associated parties using a single database query without N+1 queries.
+
 #### Scenario: Load parties by campaign latency
 
 - **Given** a Campaign with 5 associated parties
@@ -42,13 +44,17 @@ The system SHALL NOT delete Party documents when their hosting Campaign is delet
 
 ### Requirement: Security
 
-> If access-control rejections are already fully specified by functional scenarios above, replace the scenario below with a cross-reference: "See functional scenarios: [scenario name(s)]". Only add a distinct scenario here if there is a security property not expressed by the functional requirements (e.g., audit log written, token not leaked in error body).
+The system SHALL scope party records to their owning user's `userId` for read, save, and delete operations.
 
 #### Scenario: Access control
 
-See functional scenarios: No net new access control rules are introduced; parties remain scoped to their owner's `userId`.
+- **Given** a Party owned by a user
+- **When** party load, save, or delete operations run for a different `userId`
+- **Then** the operations remain scoped to the caller's `userId` and do not expose or modify another user's parties
 
 ### Requirement: Reliability
+
+The system SHALL ignore invalid party IDs in a campaign's `partyIds` array and return valid parties without crashing.
 
 #### Scenario: Recovery behavior
 

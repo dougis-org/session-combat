@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the supporting infrastructure for password resets: in-memory rate limiting (`lib/rate-limit.ts`), Mailtrap email delivery (`lib/email.ts`), reset token generation, hashing, storage, validation, and consumption (`lib/reset-tokens.ts`), and the unique `password_reset_tokens.tokenHash` index.
 
 ## Requirements
 
@@ -70,7 +70,7 @@ The system SHALL generate, store, validate, and consume one-time password reset 
 
 - **Given** `storeResetToken(userId, hashA)` has been called
 - **When** `storeResetToken(userId, hashB)` is called
-- **Then** prior token documents for the same `userId` are deleted before the new token is inserted
+- **Then** prior token documents for the same `userId` are replaced so only the new token remains active
 
 #### Scenario: Expired token is rejected
 
@@ -114,6 +114,8 @@ The system SHALL maintain a unique index on `password_reset_tokens.tokenHash` to
 
 ### Requirement: Security
 
+The system SHALL store only the SHA-256 hash of a password reset token in MongoDB and SHALL NEVER persist the raw token.
+
 #### Scenario: Raw token never stored
 
 - **Given** `storeResetToken(userId, tokenHash)` is called
@@ -121,6 +123,8 @@ The system SHALL maintain a unique index on `password_reset_tokens.tokenHash` to
 - **Then** the stored document contains only the SHA-256 hash, not the raw token
 
 ### Requirement: Reliability
+
+`storeResetToken` SHALL replace any existing reset token for the same user so at most one active token document exists per user.
 
 #### Scenario: storeResetToken is idempotent per user
 

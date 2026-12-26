@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the end-to-end regression test suite in `tests/e2e/parties.spec.ts` covering data-driven party creation, form validation, empty-character states, member display, editing, and deletion.
 
 ## Requirements
 

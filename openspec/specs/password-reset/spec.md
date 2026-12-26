@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines end-to-end security properties of the password reset flow, including generic forgot-password responses, hashed expiring one-time reset tokens, rate limiting, and session invalidation after a successful reset.
 
 ## Requirements
 

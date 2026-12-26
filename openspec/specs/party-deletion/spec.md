@@ -2,15 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines authenticated party deletion via `DELETE /api/parties/[id]`, ensuring records are permanently removed from MongoDB and scoped to the owning user.
 
 ## Requirements
 
 ### Requirement: Party deletion removes the record from the database
 
 The system SHALL delete the party document from MongoDB when a confirmed delete request is received, such that the party does not reappear after the UI refreshes.
-
-Previously the deletion silently failed (`deleteOne` matched zero documents) because `loadParties` returned entities with `id` set to the MongoDB ObjectId string instead of the stored UUID. The corrected loader returns the UUID, making the `deleteOne({ id, userId })` query match correctly.
 
 #### Scenario: Confirmed deletion removes party from list
 
@@ -43,6 +41,8 @@ Previously the deletion silently failed (`deleteOne` matched zero documents) bec
 
 ### Requirement: Reliability
 
+The delete endpoint SHALL return HTTP 200 with `{ message: 'Party deleted successfully' }` only after deleting the party document from MongoDB.
+
 #### Scenario: Delete API response reflects actual outcome
 
 - **Given** a party exists in the database
@@ -51,6 +51,8 @@ Previously the deletion silently failed (`deleteOne` matched zero documents) bec
 - **And** the party document no longer exists in the `parties` collection
 
 ### Requirement: Security
+
+The delete endpoint SHALL scope party lookup and deletion to the authenticated user's `userId` and return HTTP 404 when targeting another user's party.
 
 #### Scenario: User cannot delete another user's party
 

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the HTTP API contracts for `POST /api/auth/password/forgot` and `POST /api/auth/password/reset`, including generic anti-enumeration responses, token and password validation, session invalidation, rate limiting, and resilient email error handling.
 
 ## Requirements
 
 ### Requirement: POST /api/auth/password/forgot endpoint
 
-The system SHALL accept a forgot-password request, return an identical response for known and unknown email addresses, and fire off a reset email asynchronously when the email is registered.
+The system SHALL accept a forgot-password request, return an identical response for known and unknown email addresses, and store a reset token and send the reset email before returning when the email is registered.
 
 #### Scenario: Known email returns generic 200
 
@@ -34,7 +34,7 @@ The system SHALL accept a forgot-password request, return an identical response 
 - **When** `POST /api/auth/password/forgot` is called
 - **Then** the response is 429
 
-#### Scenario: Known email triggers async token generation and email send
+#### Scenario: Known email triggers token generation and email send
 
 - **Given** a registered user's email address
 - **When** `POST /api/auth/password/forgot` is called and a 200 is returned
@@ -92,15 +92,9 @@ The system SHALL accept a reset-password request, validate the token and new pas
 - **When** `POST /api/auth/password/reset` is called
 - **Then** the response is 429
 
-### Requirement: Security
-
-#### Scenario: No timing oracle on forgot endpoint
-
-- **Given** known and unknown email requests
-- **When** both are processed
-- **Then** both responses are returned at the same logical code point (after a single indexed DB lookup), with email send happening asynchronously after the response
-
 ### Requirement: Reliability
+
+The forgot-password endpoint SHALL still return HTTP 200 and log the error server-side when email delivery fails.
 
 #### Scenario: Email send failure does not affect 200 response
 

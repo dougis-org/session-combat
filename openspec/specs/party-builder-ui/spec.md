@@ -2,13 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how `PartyEditor` displays and manages characters shared by campaign members alongside DM-owned characters when editing a campaign-linked party.
 
 ## Requirements
 
 ### Requirement: `PartyEditor` — surfaces shared characters when campaign is selected
 
-The system SHALL show a second character group ("Shared by Campaign Members") in the `PartyEditor` when a `campaignId` is selected. Shared characters SHALL be grouped by owner, exclude soft-deleted characters, and be selectable alongside DM-owned characters. When no `campaignId` is selected, only DM-owned characters SHALL be shown (existing behavior).
+The system SHALL show a second character group ("Shared by Campaign Members") in the `PartyEditor` when a `campaignId` is selected. Shared characters SHALL be grouped by owner, exclude soft-deleted characters, and be selectable alongside DM-owned characters. When no `campaignId` is selected, only DM-owned characters SHALL be shown.
 
 #### Scenario: Shared characters shown when campaignId selected
 
@@ -51,7 +51,3 @@ The system SHALL show a second character group ("Shared by Campaign Members") in
 - **Given** the DM opens `PartyEditor` for a campaign party
 - **When** the `GET /api/campaigns/[id]/characters` fetch is in progress
 - **Then** the shared characters section shows a loading indicator (or is absent until resolved)
-
-### Requirement: Security
-
-See functional scenario: "No shared characters section when no campaignId". The UI only fetches and renders shared characters when a campaign is explicitly associated — no shared character data is surfaced in non-campaign contexts.

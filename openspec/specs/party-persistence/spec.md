@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines party persistence identity semantics in `partyRepo.saveParty`, ensuring party upserts match on the application-level UUID `id` and `userId` without requiring MongoDB `_id`.
 
 ## Requirements
 
