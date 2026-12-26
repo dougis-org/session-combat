@@ -1,105 +1,105 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-campaign-encounter-linking,GET /api/campaigns/[id]/encounters resolves linked encounters for any active member,main,,,4,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,"POST /api/campaigns/[id]/encounters links an existing encounter, DM only",main,,,4,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,"DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only",main,,,3,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,POST /api/encounters accepts optional campaignId to create and link in one request,main,,,4,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,Performance,main,,,1,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,Security,main,,,0,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-linking,Reliability,main,,,1,,2026-08-24-campaign-encounter-link-api
-campaign-encounter-management-ui,Campaign encounters page lists only the current campaign's linked encounters,main,,,3,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,Linked-encounter cards show the encounter's monster roster,main,,,2,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,DM edits a linked encounter inline from the campaign encounters page,main,,,4,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,Campaign encounters page renders read-only for non-DM members,main,,,3,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,Campaign encounters page offers no encounter-deletion action,main,,,1,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,"""Link Existing Encounter"" picker filters client-side and excludes already-linked encounters",main,,,5,,2026-08-24-campaign-encounters-management-screen
-campaign-encounter-management-ui,"""Create New Encounter"" reuses EncounterEditor and links the result to the campaign",main,,,2,,2026-08-24-campaign-encounters-management-screen
-campaign-encounter-management-ui,"""Unlink"" removes the campaign association without deleting the encounter",main,,,3,,2026-08-24-campaign-encounters-management-screen
-campaign-encounter-management-ui,In-flight mutation buttons are disabled to prevent duplicate submissions,main,,,1,,2026-08-24-campaign-encounters-management-screen
-campaign-encounter-management-ui,Campaign layout nav includes Encounters and Combat tabs,main,,,2,,2026-08-24-campaign-encounters-management-screen
-campaign-encounter-management-ui,Non-functional acceptance criteria,main,,,4,,
-campaign-encounter-management-ui,Performance,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,Security,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-management-ui,Reliability,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
-campaign-encounter-picker,Empty state for campaign combat setup without linked encounters,main,,,1,,2026-08-24-scope-campaign-encounter-picker
-campaign-encounter-picker,Scope combat setup encounters to campaign,main,,,2,,2026-08-24-scope-campaign-encounter-picker
-campaign-encounter-picker,Performance,main,,,1,,2026-08-24-scope-campaign-encounter-picker
-campaign-encounter-picker,Operability,main,,,1,,2026-08-24-scope-campaign-encounter-picker
-campaign-members,CampaignMember type and role enum,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-members,`campaignMembers` unique compound index,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
-campaign-members,`DuplicateMemberError`,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-members,`storage.addMember`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
-campaign-members,`storage.updateMember`,2026-05-31-campaign-members-collection,,,3,,2026-05-31-campaign-members-collection
-campaign-members,`storage.listMembersForCampaign`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
-campaign-members,`storage.listCampaignsForMember`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
-campaign-members,DM membership seeding on campaign creation,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
-campaign-members,Campaign creation route,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-members,Reliability,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-members,Security,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-members,Performance,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-campaign-message-type,`MessageKind` type exported from `lib/types.ts`,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-campaign-message-type,`CampaignMessage` interface — add optional `kind` and `attachmentId` fields,main,,,3,,2026-06-20-gridfs-attachment-upload-serve
-campaign-message-type,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-campaign-messages,CampaignMessage type and collection,main,,,2,,2026-06-14-issue-314-campaign-messages
-campaign-messages,POST /api/campaigns/[id]/messages — send a message,main,,,7,,2026-06-14-issue-314-campaign-messages
-campaign-messages,GET /api/campaigns/[id]/messages — paginated visibility-filtered history,main,,,10,,2026-06-14-issue-314-campaign-messages
-campaign-messages,SSE stream emits message events to eligible subscribers,main,,,4,,2026-06-14-issue-314-campaign-messages
-campaign-messages,CampaignStreamEvent — message variant added,main,,,1,,2026-06-14-issue-314-campaign-messages
-campaign-messages,transport subscribe() — userId parameter,main,,,2,,2026-06-14-issue-314-campaign-messages
-campaign-messages,Performance,main,,,1,,2026-06-14-issue-314-campaign-messages
-campaign-messages,Security,main,,,1,,2026-06-14-issue-314-campaign-messages
-campaign-messages,Reliability,main,,,1,,2026-06-14-issue-314-campaign-messages
-campaign-model,Campaign status field,main,,,4,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign notes field,main,,,3,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign copy sets status to 'planning',main,,,1,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign dashboard filters by status,main,,,3,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign status badge in list,main,,,1,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign dashboard shows notes snippet,main,,,2,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign form — status selector,main,,,3,,2026-12-16-campaign-editor-status-autosave
-campaign-model,Campaign edit form — auto-save,main,,,7,,2026-12-16-campaign-editor-status-autosave
-campaign-model,Campaign form — notes textarea,main,,,2,,2026-05-26-campaign-notes-and-status
-campaign-model,Security — notes stored as plain string,main,,,1,,
-campaign-model,Reliability — legacy document compatibility,main,,,3,,
-campaign-model,Campaign encounter links field,main,,,5,,2026-08-23-add-campaign-encounter-ids
-campaign-model,`active: boolean` on Campaign,2026-05-26-campaign-notes-and-status,removed,,0,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign form — status dropdown replaces active checkbox,2026-05-26-campaign-notes-and-status,,,2,,2026-05-26-campaign-notes-and-status
-campaign-model,Security,2026-05-26-campaign-notes-and-status,,,1,,2026-05-26-campaign-notes-and-status
-campaign-model,Reliability,2026-05-26-campaign-notes-and-status,,,1,,2026-05-26-campaign-notes-and-status
-campaign-model,Campaign form — status dropdown,2026-12-16-campaign-editor-status-autosave,removed,,0,,2026-12-16-campaign-editor-status-autosave
-campaign-model-expansion,CampaignChapter type,main,,,2,,2026-05-22-campaign-library
-campaign-model-expansion,CampaignTemplate type,main,,,2,,2026-05-22-campaign-library
-campaign-model-expansion,chapters and currentChapterId to Campaign,main,,,2,,2026-05-22-campaign-library
-campaign-model-expansion,templateId to Campaign,main,,,2,,2026-05-22-campaign-library
-campaign-model-expansion,Campaign model removes legacy chapter fields,main,,,1,,2026-05-22-campaign-library
-campaign-model-expansion,currentChapter and currentChapterOrder fields,main,removed,,0,,2026-05-22-campaign-library
-campaign-model-expansion,Security,main,,,1,,2026-05-22-campaign-library
-campaign-model-expansion,Reliability,main,,,1,,2026-05-22-campaign-library
-campaign-nav-encounter-fix,"Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions",main,,,3,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-nav-encounter-fix,E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker,main,,,2,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-nav-encounter-fix,E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping,main,,,1,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-nav-encounter-fix,Performance,main,,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-nav-encounter-fix,Security,main,,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-nav-encounter-fix,Reliability,main,,,1,,2026-08-26-campaign-nav-fix-and-encounter-tests
-campaign-party-association,Party can be associated with a campaign,main,,,4,,2026-05-21-campaign-management
-campaign-party-association,Parties UI shows campaign selector,main,,,2,,2026-05-21-campaign-management
-campaign-party-association,Party model includes optional campaignId,main,,,1,,2026-05-21-campaign-management
-campaign-party-association,Reliability,main,,,1,,2026-05-21-campaign-management
-campaign-party-association,Security,main,,,1,,2026-05-21-campaign-management
-campaign-subnav,Campaign name header in sub-nav,main,,,2,,2026-06-27-campaign-session-access
-campaign-subnav,"Shared background surface across header, nav, content, and chat",main,,,3,,2026-07-09-fix-campaign-subnav-theming
-campaign-subnav,Tab bar on campaign sub-pages,main,,,6,,2026-07-09-fix-campaign-subnav-theming
-campaign-subnav,Campaign sub-page layout wrapping,main,,,2,,2026-07-09-fix-campaign-subnav-theming
-campaign-subnav,Performance,main,,,1,,2026-07-09-fix-campaign-subnav-theming
-campaign-subnav,Security,main,,,0,,2026-06-27-campaign-session-access
-campaign-subnav,Reliability,main,,,0,,2026-07-09-fix-campaign-subnav-theming
-campaign-template-admin,GET /api/campaigns/global — authenticated list,main,,,3,,2026-12-08-fix-campaign-route-validation-auth
-campaign-template-admin,POST /api/campaigns/global — admin creates template,main,,,4,,2026-05-22-campaign-library
-campaign-template-admin,DELETE /api/campaigns/global/[id] — admin deletes template,main,,,4,,2026-12-08-fix-campaign-route-validation-auth
-campaign-template-admin,PUT /api/campaigns/global — seed stub,main,,,2,,2026-05-22-campaign-library
-campaign-template-admin,storage functions for global campaign templates,main,,,3,,2026-05-22-campaign-library
-campaign-template-admin,Security,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
-campaign-template-admin,Reliability,main,,,1,,2026-05-22-campaign-library
-campaign-template-admin,GET /api/campaigns/global — public list,2026-05-22-campaign-library,,,2,,2026-05-22-campaign-library
-campaign-templates,None,2026-09-02-populate-campaigns-g4,removed,,1,,2026-09-02-populate-campaigns-g4
-campaign-templates,Performance,2026-08-30-campaign-encounter-templates,,,1,,2026-08-30-campaign-encounter-templates
-campaign-templates,Security,2026-08-30-campaign-encounter-templates,,,0,,2026-08-30-campaign-encounter-templates
-campaign-templates,Reliability,2026-08-30-campaign-encounter-templates,,,1,,2026-08-30-campaign-encounter-templates
+campaign-encounter-linking,GET /api/campaigns/[id]/encounters resolves linked encounters for any active member,main,kept,GET /api/campaigns/[id]/encounters resolves linked encounters for any active member,4,4,app/api/campaigns/[id]/encounters/route.ts; lib/storage/encounterRepo.ts GET resolves linked encounters for active members
+campaign-encounter-linking,"POST /api/campaigns/[id]/encounters links an existing encounter, DM only",main,kept,"POST /api/campaigns/[id]/encounters links an existing encounter, DM only",4,4,app/api/campaigns/[id]/encounters/route.ts; lib/storage/encounterRepo.ts POST links owned encounter for DM only
+campaign-encounter-linking,"DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only",main,kept,"DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only",3,3,app/api/campaigns/[id]/encounters/[encounterId]/route.ts; lib/storage/encounterRepo.ts DELETE pulls encounterId without deleting encounter
+campaign-encounter-linking,POST /api/encounters accepts optional campaignId to create and link in one request,main,kept,POST /api/encounters accepts optional campaignId to create and link in one request,4,4,app/api/encounters/route.ts optional campaignId creates and links with linkWarning on link failure
+campaign-encounter-linking,Performance,main,reworded,Performance,1,1,lib/storage/encounterRepo.ts added SHALL wording for single $in query in loadEncountersByIds
+campaign-encounter-linking,Security,main,reworded,Security,0,1,app/api/campaigns/[id]/encounters/route.ts; app/api/campaigns/[id]/encounters/[encounterId]/route.ts added SHALL and 404 access-control scenario
+campaign-encounter-linking,Reliability,main,reworded,Reliability,1,1,app/api/encounters/route.ts added SHALL wording for durable encounter persistence on link failure
+campaign-encounter-management-ui,Campaign encounters page lists only the current campaign's linked encounters,main,reworded,Campaign encounters page lists only the current campaign's linked encounters,3,3,app/campaigns/[id]/encounters/page.tsx tightened requirement text under 500 chars without changing meaning
+campaign-encounter-management-ui,Linked-encounter cards show the encounter's monster roster,main,kept,Linked-encounter cards show the encounter's monster roster,2,2,lib/components/EncounterCard.tsx renders Monsters (N) heading and per-monster HP/AC rows
+campaign-encounter-management-ui,DM edits a linked encounter inline from the campaign encounters page,main,reworded,DM edits a linked encounter inline from the campaign encounters page,4,4,app/campaigns/[id]/encounters/page.tsx tightened requirement text under 500 chars without changing meaning
+campaign-encounter-management-ui,Campaign encounters page renders read-only for non-DM members,main,reworded,Campaign encounters page renders read-only for non-DM members,3,3,app/campaigns/[id]/encounters/page.tsx tightened requirement text under 500 chars without changing meaning
+campaign-encounter-management-ui,Campaign encounters page offers no encounter-deletion action,main,kept,Campaign encounters page offers no encounter-deletion action,1,1,app/campaigns/[id]/encounters/page.tsx renders only Edit and Unlink actions
+campaign-encounter-management-ui,"""Link Existing Encounter"" picker filters client-side and excludes already-linked encounters",main,kept,"""Link Existing Encounter"" picker filters client-side and excludes already-linked encounters",5,5,app/campaigns/[id]/encounters/page.tsx fetches /api/encounters once and filters client-side
+campaign-encounter-management-ui,"""Create New Encounter"" reuses EncounterEditor and links the result to the campaign",main,kept,"""Create New Encounter"" reuses EncounterEditor and links the result to the campaign",2,2,app/campaigns/[id]/encounters/page.tsx renders EncounterEditor and posts campaignId with linkWarning handling
+campaign-encounter-management-ui,"""Unlink"" removes the campaign association without deleting the encounter",main,kept,"""Unlink"" removes the campaign association without deleting the encounter",3,3,app/campaigns/[id]/encounters/page.tsx confirms unlink copy and calls DELETE /api/campaigns/[id]/encounters/[encounterId]
+campaign-encounter-management-ui,In-flight mutation buttons are disabled to prevent duplicate submissions,main,kept,In-flight mutation buttons are disabled to prevent duplicate submissions,1,1,app/campaigns/[id]/encounters/page.tsx disables link button via linkingId/linkingIdRef while in flight
+campaign-encounter-management-ui,Campaign layout nav includes Encounters and Combat tabs,main,kept,Campaign layout nav includes Encounters and Combat tabs,2,2,app/campaigns/[id]/layout.tsx includes Encounters and Combat links with aria-current active state
+campaign-encounter-management-ui,Non-functional acceptance criteria,main,kept,Non-functional acceptance criteria,4,4,"app/campaigns/[id]/encounters/page.tsx covers picker single fetch, useIsDM check, server edit auth, and failed-edit list consistency"
+campaign-encounter-management-ui,Performance,2026-08-30-campaign-encounter-edit-parity,merged,Non-functional acceptance criteria,1,4,2026-08-30-campaign-encounter-edit-parity; openspec/specs/campaign-encounter-management-ui/spec.md merged into Non-functional acceptance criteria
+campaign-encounter-management-ui,Security,2026-08-30-campaign-encounter-edit-parity,merged,Non-functional acceptance criteria,1,4,2026-08-30-campaign-encounter-edit-parity; openspec/specs/campaign-encounter-management-ui/spec.md merged into Non-functional acceptance criteria
+campaign-encounter-management-ui,Reliability,2026-08-30-campaign-encounter-edit-parity,merged,Non-functional acceptance criteria,1,4,2026-08-30-campaign-encounter-edit-parity; openspec/specs/campaign-encounter-management-ui/spec.md merged into Non-functional acceptance criteria
+campaign-encounter-picker,Empty state for campaign combat setup without linked encounters,main,kept,Empty state for campaign combat setup without linked encounters,1,1,lib/components/CombatSetupView.tsx renders empty state with link to campaign encounters when zero linked encounters
+campaign-encounter-picker,Scope combat setup encounters to campaign,main,kept,Scope combat setup encounters to campaign,2,2,lib/hooks/useCombat.ts fetches /api/campaigns/${campaignId}/encounters when campaignId is present else /api/encounters
+campaign-encounter-picker,Performance,main,reworded,Performance,1,1,lib/hooks/useCombat.ts added SHALL wording for single encounters fetch on initialization
+campaign-encounter-picker,Operability,main,reworded,Operability,1,1,lib/hooks/useCombat.ts; lib/components/CombatSetupView.tsx added SHALL wording for error fallback without crashing
+campaign-members,CampaignMember type and role enum,2026-05-31-campaign-members-collection,restored,CampaignMember type and role enum,1,1,lib/types.ts; openspec/specs/invite-api/spec.md restored with current history field and MEMBER_ROLES/MemberRole
+campaign-members,`campaignMembers` unique compound index,2026-05-31-campaign-members-collection,restored,`campaignMembers` unique compound index,2,2,"lib/db.ts restored unique compound index on campaignMembers.{campaignId, userId}"
+campaign-members,`DuplicateMemberError`,2026-05-31-campaign-members-collection,restored,`DuplicateMemberError`,1,1,lib/errors.ts; lib/storage/membershipRepo.ts restored typed DuplicateMemberError
+campaign-members,`storage.addMember`,2026-05-31-campaign-members-collection,restored,`storage.addMember`,2,2,lib/storage/membershipRepo.ts restored addMember persistence and duplicate rejection
+campaign-members,`storage.updateMember`,2026-05-31-campaign-members-collection,replaced,,3,,openspec/specs/invite-api/spec.md; lib/storage/membershipRepo.ts replaced by updateMemberStatus
+campaign-members,`storage.listMembersForCampaign`,2026-05-31-campaign-members-collection,restored,`storage.listMembersForCampaign`,2,2,lib/storage/membershipRepo.ts restored listMembersForCampaign query
+campaign-members,`storage.listCampaignsForMember`,2026-05-31-campaign-members-collection,removed,,2,,2026-09-13-member-visible-campaign-list; 2026-09-13-migrate-campaign-callers deleted listCampaignsForMember and CampaignMemberSummary
+campaign-members,DM membership seeding on campaign creation,2026-05-31-campaign-members-collection,restored,DM membership seeding on campaign creation,2,2,app/api/campaigns/route.ts restored DM membership seeding with history entry and rollback
+campaign-members,Campaign creation route,2026-05-31-campaign-members-collection,replaced,,1,,openspec/specs/campaign-crud/spec.md; app/api/campaigns/route.ts superseded by campaign-crud creation and default-party rollback
+campaign-members,Reliability,2026-05-31-campaign-members-collection,replaced,,1,,openspec/specs/campaign-crud/spec.md; app/api/campaigns/route.ts superseded by Campaign creation rolls back the default party on later failure
+campaign-members,Security,2026-05-31-campaign-members-collection,removed,,1,,2026-09-13-member-visible-campaign-list listCampaignsForMember deleted
+campaign-members,Performance,2026-05-31-campaign-members-collection,removed,,1,,2026-09-13-member-visible-campaign-list listCampaignsForMember deleted
+campaign-message-type,`MessageKind` type exported from `lib/types.ts`,main,kept,`MessageKind` type exported from `lib/types.ts`,1,1,"lib/types.ts exports MessageKind = 'chat' | 'scene'"
+campaign-message-type,`CampaignMessage` interface — add optional `kind` and `attachmentId` fields,main,kept,`CampaignMessage` interface — add optional `kind` and `attachmentId` fields,3,3,lib/types.ts CampaignMessage defines optional kind and attachmentId
+campaign-message-type,Reliability,main,reworded,Reliability,1,1,lib/types.ts added SHALL wording for optional fields requiring no migration
+campaign-messages,CampaignMessage type and collection,main,kept,CampaignMessage type and collection,2,2,"lib/types.ts; lib/db.ts campaignMessages collection and {campaignId, createdAt} index"
+campaign-messages,POST /api/campaigns/[id]/messages — send a message,main,kept,POST /api/campaigns/[id]/messages — send a message,7,7,"app/api/campaigns/[id]/messages/route.ts validates membership, body, visibility, and persists message"
+campaign-messages,GET /api/campaigns/[id]/messages — paginated visibility-filtered history,main,kept,GET /api/campaigns/[id]/messages — paginated visibility-filtered history,10,10,app/api/campaigns/[id]/messages/route.ts visibility-filtered cursor-paginated history
+campaign-messages,SSE stream emits message events to eligible subscribers,main,kept,SSE stream emits message events to eligible subscribers,4,4,app/api/campaigns/[id]/messages/route.ts; lib/server/transport.ts emitFiltered with canSeeMessage
+campaign-messages,CampaignStreamEvent — message variant added,main,kept,CampaignStreamEvent — message variant added,1,1,lib/types.ts CampaignStreamEvent includes message variant
+campaign-messages,transport subscribe() — userId parameter,main,kept,transport subscribe() — userId parameter,2,2,"lib/server/transport.ts subscribe(campaignId, userId, onEvent) registers and unsubscribes by userId"
+campaign-messages,Performance,main,reworded,Performance,1,1,lib/db.ts; app/api/campaigns/[id]/messages/route.ts added SHALL wording for indexed paginated history query
+campaign-messages,Security,main,reworded,Security,1,1,app/api/campaigns/[id]/messages/route.ts added SHALL wording for generic 403 error without message content
+campaign-messages,Reliability,main,reworded,Reliability,1,1,app/api/campaigns/[id]/messages/route.ts added SHALL wording for DB persistence before SSE emit
+campaign-model,Campaign status field,main,kept,Campaign status field,4,4,lib/types.ts; app/api/campaigns/route.ts; app/api/campaigns/[id]/route.ts validates CAMPAIGN_STATUSES
+campaign-model,Campaign notes field,main,kept,Campaign notes field,3,3,"app/api/campaigns/route.ts; app/api/campaigns/[id]/route.ts persists notes up to 10,000 chars"
+campaign-model,Campaign copy sets status to 'planning',main,kept,Campaign copy sets status to 'planning',1,1,app/api/campaigns/global/[id]/copy/route.ts sets status: 'planning'
+campaign-model,Campaign dashboard filters by status,main,kept,Campaign dashboard filters by status,3,3,app/campaigns/page.tsx filters Active Campaigns section by status === 'active' with CTA
+campaign-model,Campaign status badge in list,main,kept,Campaign status badge in list,1,1,lib/components/CampaignCardHeader.tsx renders status badge colors
+campaign-model,Campaign dashboard shows notes snippet,main,kept,Campaign dashboard shows notes snippet,2,2,app/campaigns/page.tsx renders DM Notes snippet when non-empty
+campaign-model,Campaign form — status selector,main,kept,Campaign form — status selector,3,3,app/campaigns/CampaignEditor.tsx renders 4-state status pill group
+campaign-model,Campaign edit form — auto-save,main,kept,Campaign edit form — auto-save,7,7,"app/campaigns/CampaignEditor.tsx auto-saves edits with debounce, flush, validation, and retry"
+campaign-model,Campaign form — notes textarea,main,kept,Campaign form — notes textarea,2,2,app/campaigns/CampaignEditor.tsx renders notes textarea with maxLength={10000}
+campaign-model,Security — notes stored as plain string,main,reworded,Security — notes stored as plain string,1,1,app/api/campaigns/[id]/route.ts; app/campaigns/CampaignEditor.tsx added SHALL wording for plain-string notes storage
+campaign-model,Reliability — legacy document compatibility,main,kept,Reliability — legacy document compatibility,3,3,lib/storage/campaignRepo.ts normalizeCampaign defaults status to 'active' and notes to ''
+campaign-model,Campaign encounter links field,main,kept,Campaign encounter links field,5,5,lib/types.ts; lib/storage/campaignRepo.ts encounterIds field and normalization
+campaign-model,`active: boolean` on Campaign,2026-05-26-campaign-notes-and-status,removed,,0,,2026-05-26-campaign-notes-and-status; lib/types.ts active boolean removed in favor of status
+campaign-model,Campaign form — status dropdown replaces active checkbox,2026-05-26-campaign-notes-and-status,replaced,,2,,2026-12-16-campaign-editor-status-autosave; app/campaigns/CampaignEditor.tsx replaced dropdown with status selector pill group
+campaign-model,Security,2026-05-26-campaign-notes-and-status,merged,Security — notes stored as plain string,1,1,2026-05-26-campaign-notes-and-status; openspec/specs/campaign-model/spec.md merged into Security — notes stored as plain string
+campaign-model,Reliability,2026-05-26-campaign-notes-and-status,merged,Reliability — legacy document compatibility,1,3,2026-05-26-campaign-notes-and-status; openspec/specs/campaign-model/spec.md merged into Reliability — legacy document compatibility
+campaign-model,Campaign form — status dropdown,2026-12-16-campaign-editor-status-autosave,removed,,0,,2026-12-16-campaign-editor-status-autosave; app/campaigns/CampaignEditor.tsx dropdown removed
+campaign-model-expansion,CampaignChapter type,main,kept,CampaignChapter type,2,2,lib/types.ts defines CampaignChapter interface
+campaign-model-expansion,CampaignTemplate type,main,kept,CampaignTemplate type,2,2,lib/types.ts defines CampaignTemplate interface
+campaign-model-expansion,chapters and currentChapterId to Campaign,main,kept,chapters and currentChapterId to Campaign,2,2,lib/types.ts Campaign includes chapters and optional currentChapterId
+campaign-model-expansion,templateId to Campaign,main,kept,templateId to Campaign,2,2,lib/types.ts; app/api/campaigns/global/[id]/copy/route.ts Campaign includes optional templateId
+campaign-model-expansion,Campaign model removes legacy chapter fields,main,kept,Campaign model removes legacy chapter fields,1,1,lib/types.ts Campaign has no currentChapter or currentChapterOrder
+campaign-model-expansion,currentChapter and currentChapterOrder fields,main,removed,,0,,2026-05-22-campaign-library; lib/types.ts legacy flat chapter fields removed
+campaign-model-expansion,Security,main,reworded,Security,1,1,lib/types.ts added SHALL wording restricting chapter/template fields to campaign metadata
+campaign-model-expansion,Reliability,main,reworded,Reliability,1,1,lib/storage/campaignRepo.ts added SHALL wording for legacy chapters defaulting to []
+campaign-nav-encounter-fix,"Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions",main,kept,"Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions",3,3,app/campaigns/page.tsx; tests/e2e/campaign-combat-linking.spec.ts renders Encounters and Start Combat links
+campaign-nav-encounter-fix,E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker,main,kept,E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker,2,2,tests/e2e/campaign-combat-linking.spec.ts verifies link/unlink updates picker without affecting /encounters
+campaign-nav-encounter-fix,E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping,main,kept,E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping,1,1,tests/e2e/campaign-combat-linking.spec.ts verifies /combat Quick Entry and unscoped picker
+campaign-nav-encounter-fix,Performance,main,not-current,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests explicitly marked Not applicable (no runtime latency budget)
+campaign-nav-encounter-fix,Security,main,not-current,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests explicitly states no new access-control scenario applies
+campaign-nav-encounter-fix,Reliability,main,reworded,Reliability,1,1,tests/e2e/campaign-combat-linking.spec.ts added SHALL wording for settled-state E2E assertions
+campaign-party-association,Party can be associated with a campaign,main,reworded,Party can be associated with a campaign,4,4,2026-12-24-fix-party-campaign-link-display; app/api/parties/route.ts; app/api/parties/[id]/route.ts updated to reflect PUT and campaign.partyIds backing
+campaign-party-association,Parties UI shows campaign selector,main,kept,Parties UI shows campaign selector,2,2,app/parties/page.tsx renders campaign dropdown and No Campaign fallback
+campaign-party-association,Party model includes optional campaignId,main,kept,Party model includes optional campaignId,1,1,lib/types.ts Party interface retains optional campaignId
+campaign-party-association,Reliability,main,reworded,Reliability,1,1,lib/storage/partyRepo.ts; app/parties/page.tsx added SHALL wording for unresolved dangling campaignId
+campaign-party-association,Security,main,reworded,Security,1,1,app/api/parties/route.ts; app/api/parties/[id]/route.ts added SHALL wording for 403 on unauthorized campaign link
+campaign-subnav,Campaign name header in sub-nav,main,kept,Campaign name header in sub-nav,2,2,app/campaigns/[id]/layout.tsx fetches /api/campaigns/[id] and renders campaign name header
+campaign-subnav,"Shared background surface across header, nav, content, and chat",main,kept,"Shared background surface across header, nav, content, and chat",3,3,app/campaigns/[id]/layout.tsx owns continuous bg-gray-900 surface in default and expanded chat states
+campaign-subnav,Tab bar on campaign sub-pages,main,reworded,Tab bar on campaign sub-pages,6,6,"2026-08-24-campaign-encounters-management-screen; app/campaigns/[id]/layout.tsx updated tab list to include Encounters, Combat, and DM-only Prompts/Guide"
+campaign-subnav,Campaign sub-page layout wrapping,main,kept,Campaign sub-page layout wrapping,2,2,"app/campaigns/[id]/layout.tsx wraps sub-pages with header, nav, children, and CampaignChat"
+campaign-subnav,Performance,main,reworded,Performance,1,1,app/campaigns/[id]/layout.tsx added SHALL wording for single /api/campaigns/[id] fetch
+campaign-subnav,Security,main,reworded,Security,0,1,app/campaigns/[id]/layout.tsx added SHALL and non-DM tab visibility scenario
+campaign-subnav,Reliability,main,reworded,Reliability,0,1,app/campaigns/[id]/layout.tsx added SHALL and fetch-failure layout resilience scenario
+campaign-template-admin,GET /api/campaigns/global — authenticated list,main,kept,GET /api/campaigns/global — authenticated list,3,3,app/api/campaigns/global/route.ts uses withAuth to return global templates
+campaign-template-admin,POST /api/campaigns/global — admin creates template,main,kept,POST /api/campaigns/global — admin creates template,4,4,app/api/campaigns/global/route.ts uses requireAdmin to create global template
+campaign-template-admin,DELETE /api/campaigns/global/[id] — admin deletes template,main,kept,DELETE /api/campaigns/global/[id] — admin deletes template,4,4,app/api/campaigns/global/[id]/route.ts uses requireAdmin and validateEntityId before delete
+campaign-template-admin,PUT /api/campaigns/global — seed stub,main,kept,PUT /api/campaigns/global — seed stub,2,2,app/api/campaigns/global/route.ts uses requireAdmin and returns 501
+campaign-template-admin,storage functions for global campaign templates,main,kept,storage functions for global campaign templates,3,3,"lib/storage/campaignTemplateRepo.ts exports loadGlobalCampaignTemplates, saveCampaignTemplate, deleteCampaignTemplate"
+campaign-template-admin,Security,main,reworded,Security,2,2,app/api/campaigns/global/route.ts; app/api/campaigns/global/[id]/route.ts added SHALL wording for requireAdmin enforcement
+campaign-template-admin,Reliability,main,reworded,Reliability,1,1,app/api/campaigns/global/route.ts added SHALL wording for 500 error handling on DB failure
+campaign-template-admin,GET /api/campaigns/global — public list,2026-05-22-campaign-library,replaced,,2,,2026-12-08-fix-campaign-route-validation-auth; app/api/campaigns/global/route.ts replaced public list with authenticated list
+campaign-templates,None,2026-09-02-populate-campaigns-g4,removed,,1,,2026-09-02-populate-campaigns-g4 placeholder REMOVED None entry
+campaign-templates,Performance,2026-08-30-campaign-encounter-templates,merged,Encounter insertion performance,1,1,2026-08-30-campaign-encounter-templates; openspec/specs/campaign-templates/spec.md renamed to Encounter insertion performance
+campaign-templates,Security,2026-08-30-campaign-encounter-templates,not-current,,0,,2026-08-30-campaign-encounter-templates explicitly states no new security properties introduced
+campaign-templates,Reliability,2026-08-30-campaign-encounter-templates,merged,Encounter insertion reliability,1,1,2026-08-30-campaign-encounter-templates; openspec/specs/campaign-templates/spec.md renamed to Encounter insertion reliability

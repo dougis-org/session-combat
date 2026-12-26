@@ -204,6 +204,8 @@ The system SHALL present a notes textarea in the campaign create/edit form.
 
 ### Requirement: Security — notes stored as plain string
 
+The system SHALL store and return campaign `notes` as a plain string without HTML processing or script execution.
+
 #### Scenario: Notes stored as plain string — no XSS vector
 
 - **Given** a DM submits notes containing `<script>alert(1)</script>`

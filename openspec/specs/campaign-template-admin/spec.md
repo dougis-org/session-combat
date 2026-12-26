@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the global campaign template API endpoints (`GET`, `POST`, `PUT` `/api/campaigns/global` and `DELETE /api/campaigns/global/[id]`) and their backing template storage operations, including authentication and admin-only write enforcement.
 
 ## Requirements
 
@@ -124,6 +124,8 @@ The system SHALL add `loadGlobalCampaignTemplates()`, `saveCampaignTemplate(temp
 
 ### Requirement: Security
 
+The system SHALL require an authenticated admin session via `requireAdmin` on all write endpoints (`POST`, `PUT`, `DELETE`) under `/api/campaigns/global`, returning `401` when unauthenticated and `403` for non-admin users.
+
 #### Scenario: Admin writes require session
 
 - **Given** a request with no session (unauthenticated)
@@ -137,6 +139,8 @@ The system SHALL add `loadGlobalCampaignTemplates()`, `saveCampaignTemplate(temp
 - **Then** the route returns that response immediately without executing further logic
 
 ### Requirement: Reliability
+
+The system SHALL return HTTP `500 Internal Server Error` with a descriptive error message when a database error occurs while handling `GET /api/campaigns/global`.
 
 #### Scenario: DB error on GET
 

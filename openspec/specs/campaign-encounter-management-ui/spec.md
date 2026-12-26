@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Defines the campaign-scoped encounters management screen (`app/campaigns/[id]/encounters/page.tsx`): how a campaign DM lists, links, creates, edits, and unlinks the encounters attached to a campaign, and how the screen renders for non-DM members. Related history: [`2026-08-24-campaign-encounters-management-screen`](../../changes/archive/2026-08-24-campaign-encounters-management-screen/design.md) and [`2026-08-30-campaign-encounter-edit-parity`](../../changes/archive/2026-08-30-campaign-encounter-edit-parity/design.md).
+Defines the campaign-scoped encounters management screen (`app/campaigns/[id]/encounters/page.tsx`): how a campaign DM lists, links, creates, edits, and unlinks encounters attached to a campaign, and how the screen renders read-only for non-DM members.
 
 ## Requirements
 
 ### Requirement: Campaign encounters page lists only the current campaign's linked encounters
 
-The system SHALL provide `app/campaigns/[id]/encounters/page.tsx`, which on load calls `GET /api/campaigns/[id]/encounters` and renders exactly the returned encounters, with no client-side filtering by campaign (the API already scopes the result). Each rendered card SHALL present the encounter's name, its description when present, and its monster roster, matching the presentation of the global `/encounters` list. The page SHALL be reachable by any active campaign member; management controls are governed by the "Campaign encounters page renders read-only for non-DM members" requirement.
+The system SHALL provide `app/campaigns/[id]/encounters/page.tsx`, reachable by any active campaign member, which calls `GET /api/campaigns/[id]/encounters` and renders exactly the returned encounters without client-side campaign filtering. Each card SHALL display the encounter name, description when present, and monster roster, matching the global `/encounters` list.
 
 #### Scenario: Campaign with linked encounters
 
@@ -46,7 +46,7 @@ The system SHALL render, for each linked encounter on `app/campaigns/[id]/encoun
 
 ### Requirement: DM edits a linked encounter inline from the campaign encounters page
 
-The system SHALL provide an "Edit" action per linked-encounter card, visible only to the campaign DM, that opens `EncounterEditor` inline for that encounter (`isNew={false}`). On save the system SHALL call `PUT /api/encounters/[id]` with the edited `name`, `description`, and `monsters`; on success it SHALL close the editor and refetch the linked-encounters list via `GET /api/campaigns/[id]/encounters`; on failure it SHALL display the server error message in the page error banner and leave the editor open.
+The system SHALL provide a DM-only "Edit" action per linked-encounter card that opens `EncounterEditor` inline (`isNew={false}`). On save it SHALL call `PUT /api/encounters/[id]` with the updated `name`, `description`, and `monsters`, closing the editor and refetching linked encounters on success or showing the server error while keeping the editor open on failure.
 
 #### Scenario: DM edits a linked encounter and saves
 
@@ -75,7 +75,7 @@ The system SHALL provide an "Edit" action per linked-encounter card, visible onl
 
 ### Requirement: Campaign encounters page renders read-only for non-DM members
 
-The system SHALL determine the current user's campaign role on `app/campaigns/[id]/encounters/page.tsx` (via `useIsDM(campaignId)` or an equivalent that resolves the caller's active role). While the role is still resolving, the page SHALL render the linked-encounters list without any management controls. Once resolved, the "Link Existing Encounter", "Create New Encounter", "Edit", and "Unlink" controls SHALL be rendered only when the current user is an active DM of the campaign; a non-DM member SHALL see the linked-encounters list (name, description, monster roster) with no management controls and no error.
+The system SHALL resolve the current user's campaign role on `app/campaigns/[id]/encounters/page.tsx` and render management controls ("Link Existing Encounter", "Create New Encounter", "Edit", and "Unlink") only for an active DM. While the role is resolving or when the user is not a DM, the page SHALL render the linked-encounters list read-only with no management controls and no error.
 
 #### Scenario: Non-DM member sees a read-only list
 

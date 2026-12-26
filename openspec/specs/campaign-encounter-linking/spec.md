@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the REST API endpoints for linking, listing, creating-and-linking, and unlinking encounters associated with a campaign, including member read access and DM-only mutation rules.
 
 ## Requirements
 
@@ -114,6 +114,8 @@ The system SHALL extend `POST /api/encounters` to accept an optional `campaignId
 
 ### Requirement: Performance
 
+The system SHALL resolve all linked encounters for a campaign in a single database query using `$in`, rather than issuing one query per encounter ID.
+
 #### Scenario: Resolving linked encounters is a single query
 
 - **Given** a campaign with 20 linked encounter ids
@@ -122,9 +124,17 @@ The system SHALL extend `POST /api/encounters` to accept an optional `campaignId
 
 ### Requirement: Security
 
-See functional scenarios: "Non-member is rejected", "Player member cannot link", "Player member cannot unlink", "Linking an encounter you don't own is rejected", "Requester is not the campaign's DM". All access-control rejections across every new/modified route return `404`, never `403`, per Design Decision 5.
+The system SHALL return HTTP `404`, never `403`, for all campaign-encounter access-control rejections across every encounter-linking route.
+
+#### Scenario: Access-control rejections return 404
+
+- **Given** a non-member, a non-DM player attempting a mutation, or a DM referencing an encounter they do not own
+- **When** they call any campaign encounter-linking endpoint
+- **Then** the server responds with HTTP `404` and does not expose whether the campaign or encounter exists
 
 ### Requirement: Reliability
+
+The system SHALL durably persist a newly created encounter in `POST /api/encounters` even if the subsequent campaign link operation fails.
 
 #### Scenario: Partial failure in create+link never loses the created encounter
 

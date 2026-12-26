@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how the combat setup view scopes its encounter picker to a campaign's linked encounters when a campaign context is present, including its empty state and error handling.
 
 ## Requirements
 
@@ -35,6 +35,8 @@ The system SHALL scope the encounters fetched and displayed in the combat setup 
 
 ### Requirement: Performance
 
+The system SHALL fetch encounters in a single API call to the appropriate encounters endpoint when `useCombat` initializes.
+
 #### Scenario: API Fetch behavior
 
 - **Given** the component is mounting
@@ -42,6 +44,8 @@ The system SHALL scope the encounters fetched and displayed in the combat setup 
 - **Then** it makes exactly one fetch call to the appropriate encounters API endpoint
 
 ### Requirement: Operability
+
+The system SHALL render `CombatSetupView` without crashing and display an appropriate fallback or error state when the encounters API returns an error or null.
 
 #### Scenario: Missing encounter data grace
 

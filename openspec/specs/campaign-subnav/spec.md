@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To provide a consistent navigation header and tab bar (Members, Sessions, Prompts, Library) on all campaign sub-pages (`/campaigns/[id]/*`), with active tab highlighting based on the current route pathname, and a single continuous dark background surface owned by the shared layout.
+Defines the shared campaign sub-page layout (`app/campaigns/[id]/layout.tsx`), including the campaign name header, route-aware tab bar, and continuous dark background surface across header, navigation, content, and chat.
 
 ## Requirements
 
@@ -46,13 +46,13 @@ The system SHALL render the campaign name header, the tab bar, the active sub-pa
 
 ### Requirement: Tab bar on campaign sub-pages
 
-The system SHALL render a tab bar with four tabs — Members, Sessions, Prompts, Library — on all campaign sub-pages via the shared layout, with the active tab visually indicated by a solid filled-pill background (`bg-blue-600`) rather than a bottom-border underline, and legible against the shared `bg-gray-900` surface. Inactive tabs SHALL render as plain gray text with no background chip or border.
+The system SHALL render a tab bar on all campaign sub-pages via the shared layout (Members, Sessions, Library, Encounters, and Combat for all members, plus Prompts and Guide for DMs), with the active tab visually indicated by a solid filled-pill background (`bg-blue-600`) and legible white text against the shared `bg-gray-900` surface. Inactive tabs SHALL render as plain gray text with no background chip or border.
 
-#### Scenario: All four tabs render on Members page
+#### Scenario: Core tabs render on Members page
 
-- **Given** a user is on `/campaigns/${id}` (Members page)
+- **Given** a DM is on `/campaigns/${id}` (Members page)
 - **When** the layout renders
-- **Then** four tabs are visible: Members, Sessions, Prompts, Library
+- **Then** the campaign tabs render, including Members, Sessions, Prompts, Library, Encounters, Combat, and Guide
 
 #### Scenario: Active tab renders as a filled pill
 
@@ -111,20 +111,30 @@ The system SHALL wrap all campaign sub-page content with the campaign name heade
 
 ### Requirement: Performance
 
-No additional network requests. The campaign name is read from the existing `/api/campaigns/${id}` fetch already present in the layout.
+The shared layout SHALL fetch the campaign name in a single request to `/api/campaigns/${id}` without issuing duplicate campaign fetches.
 
-#### Scenario: Single fetch for both name and activeSessionId
+#### Scenario: Single fetch for campaign name in layout
 
 - **Given** a user navigates to any campaign sub-page
 - **When** the layout mounts
-- **Then** exactly one fetch to `/api/campaigns/${id}` is made (same as before), and both `name` and `activeSessionId` are read from the single response
+- **Then** exactly one fetch to `/api/campaigns/${id}` is made to resolve the campaign name
 
 ### Requirement: Security
 
-All tab bar links point to existing ProtectedRoute-wrapped pages. No new access-controlled surfaces are introduced.
+All campaign sub-nav tab links SHALL point to `ProtectedRoute`-wrapped pages, and DM-only tabs (Prompts and Guide) SHALL be hidden from non-DM members.
 
-See functional scenarios above for navigation behavior.
+#### Scenario: Non-DM member does not see DM-only tabs
+
+- **Given** a signed-in non-DM player member on `/campaigns/${id}`
+- **When** the campaign layout tab bar renders
+- **Then** Members, Sessions, Library, Encounters, and Combat links are shown while Prompts and Guide are omitted
 
 ### Requirement: Reliability
 
-See functional scenario "Header degrades gracefully on fetch failure" — tab bar renders even when campaign name is unavailable. See also "Background does not depend on individual page content height" — the shared background must not regress into a partial/seamed appearance regardless of per-page content length or chat panel state.
+The shared campaign layout SHALL render the tab bar and continuous `bg-gray-900` surface without error even when the campaign name fetch fails or page content is shorter than the viewport.
+
+#### Scenario: Tab bar and background remain intact when campaign fetch fails
+
+- **Given** `GET /api/campaigns/${id}` fails when mounting the campaign layout
+- **When** the layout renders
+- **Then** the tab bar and `bg-gray-900 min-h-screen` layout container still render without throwing an error

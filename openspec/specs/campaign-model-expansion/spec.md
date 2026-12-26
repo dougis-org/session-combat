@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `CampaignChapter` and `CampaignTemplate` types and the `chapters`, `currentChapterId`, and `templateId` fields on `Campaign` in `lib/types.ts`, including legacy document normalization and removal of legacy flat chapter fields.
 
 ## Requirements
 
@@ -82,6 +82,8 @@ The system SHALL remove `currentChapter: string` and `currentChapterOrder: numbe
 
 ### Requirement: Security
 
+The system SHALL restrict `CampaignChapter` and `CampaignTemplate` fields to campaign metadata (such as title, description, levelRange, and location) with no PII or credentials exposed.
+
 #### Scenario: No sensitive data in chapter fields
 
 - **Given** a CampaignChapter or CampaignTemplate document
@@ -89,6 +91,8 @@ The system SHALL remove `currentChapter: string` and `currentChapterOrder: numbe
 - **Then** all fields are campaign metadata only (title, description, etc.) — no PII or credentials are present
 
 ### Requirement: Reliability
+
+The system SHALL default missing `chapters` fields on legacy Campaign documents to `[]` and leave `currentChapterId` undefined when reading from MongoDB.
 
 #### Scenario: Legacy campaign documents without chapters field
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `MessageKind` union type (`'chat' | 'scene'`) and the optional `kind` and `attachmentId` fields on `CampaignMessage` in `lib/types.ts`, preserving backward compatibility with existing chat messages.
 
 ## Requirements
 
@@ -39,6 +39,8 @@ The system SHALL extend the `CampaignMessage` interface with `kind?: MessageKind
 - **Then** all tests pass (no regressions from the additive type change)
 
 ### Requirement: Reliability
+
+The system SHALL keep `kind` and `attachmentId` optional on `CampaignMessage` so existing `campaignMessages` documents remain readable without requiring a database migration.
 
 #### Scenario: No database migration required
 

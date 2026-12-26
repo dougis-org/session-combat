@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the campaign list card links for Encounters and Start Combat and the end-to-end test coverage verifying campaign-scoped and ad hoc combat encounter selection.
 
 ## Requirements
 
@@ -54,15 +54,9 @@ The system SHALL be covered by an automated end-to-end test verifying the ad hoc
 - **When** the user adds combatants via Quick Entry and starts combat
 - **Then** the active combat screen renders successfully, regardless of the state of any campaign's linked encounters
 
-### Requirement: Performance
-
-Not applicable — this change is presentational (two links) and test-only; it introduces no new runtime code path with a latency budget of its own.
-
-### Requirement: Security
-
-See functional scenarios: this change touches no authentication, authorization, or data-access logic (Non-Goals: no route or data-model changes). No new access-control scenario applies.
-
 ### Requirement: Reliability
+
+The campaign-combat-linking E2E tests SHALL assert on final, settled UI state rather than fixed sleeps so repeated CI runs pass consistently.
 
 #### Scenario: New E2E tests do not introduce flakiness
 

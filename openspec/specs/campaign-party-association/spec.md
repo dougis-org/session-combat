@@ -2,19 +2,19 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how parties associate with campaigns via an optional `campaignId` API/UI field backed by `campaign.partyIds`, including the party form campaign selector, dangling reference handling, and DM authorization checks.
 
 ## Requirements
 
 ### Requirement: Party can be associated with a campaign
 
-The system SHALL allow a party to carry an optional `campaignId` reference to a campaign owned by the same user.
+The system SHALL allow a party to be associated with a campaign via `campaignId` in party create and update requests (stored in `campaign.partyIds` and projected onto party responses) when the caller is an active DM of that campaign.
 
 #### Scenario: Creating a party with a campaignId
 
-- **Given** an authenticated user with an existing campaign
-- **When** they create a party with `{ name, campaignId: "<campaign-id>" }`
-- **Then** the party is persisted with the `campaignId`; the response includes the `campaignId`
+- **Given** an authenticated user who is an active DM of an existing campaign
+- **When** they POST a party with `{ name, campaignId: "<campaign-id>" }`
+- **Then** the party is linked in the campaign's `partyIds` and the response includes `campaignId`
 
 #### Scenario: Creating a party without a campaignId
 
@@ -24,15 +24,15 @@ The system SHALL allow a party to carry an optional `campaignId` reference to a 
 
 #### Scenario: Updating a party to associate it with a campaign
 
-- **Given** an authenticated user with an existing party and campaign
-- **When** they PATCH the party to set `campaignId`
-- **Then** the party is updated with the new `campaignId`
+- **Given** an authenticated user who is an active DM of a campaign with an existing party
+- **When** they PUT the party with `campaignId` set
+- **Then** the party is linked to the new campaign and the response includes the updated `campaignId`
 
 #### Scenario: Deleting a campaign does not delete associated parties
 
-- **Given** a party with `campaignId` pointing to an existing campaign
+- **Given** a party associated with an existing campaign
 - **When** the campaign is deleted
-- **Then** the party still exists; its `campaignId` now references a deleted campaign (dangling reference)
+- **Then** the party still exists and is returned without a `campaignId` once the campaign is gone
 
 ### Requirement: Parties UI shows campaign selector
 
@@ -62,6 +62,8 @@ The `Party` interface SHALL include an optional `campaignId?: string` field.
 
 ### Requirement: Reliability
 
+The system SHALL load parties without error when a stored `campaignId` references a campaign that no longer exists, treating the link as unresolved.
+
 #### Scenario: Dangling campaignId handled without error
 
 - **Given** a party with a `campaignId` that no longer exists in the campaigns collection
@@ -70,8 +72,10 @@ The `Party` interface SHALL include an optional `campaignId?: string` field.
 
 ### Requirement: Security
 
+The system SHALL reject attempts to associate a party with a campaign for which the caller is not an active DM, returning HTTP `403`.
+
 #### Scenario: Users cannot associate a party with another user's campaign
 
-- **Given** user A owns campaign X; user B owns a party
+- **Given** user A owns campaign X; user B owns a party and is not an active DM of campaign X
 - **When** user B tries to set `campaignId` to campaign X's ID
-- **Then** the API either rejects the association (400/403) or silently stores it but never exposes campaign X's data to user B
+- **Then** the API rejects the association with HTTP `403` and never exposes campaign X's data to user B

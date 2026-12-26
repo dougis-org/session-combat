@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines campaign messaging persistence (`campaignMessages`), visibility-filtered `POST` and paginated `GET` endpoints at `/api/campaigns/[id]/messages`, and filtered SSE `message` event delivery via `lib/server/transport.ts`.
 
 ## Requirements
 
@@ -188,6 +188,8 @@ The `subscribe()` function in `lib/server/transport.ts` SHALL accept a `userId` 
 
 ### Requirement: Performance
 
+The system SHALL serve paginated message history queries using the `{ campaignId, createdAt }` compound index so `GET /api/campaigns/[id]/messages` stays fast on large campaigns.
+
 #### Scenario: History GET latency with large dataset
 
 - **Given** a campaign with 1,000 messages and the `{campaignId, createdAt}` compound index in place
@@ -196,14 +198,7 @@ The `subscribe()` function in `lib/server/transport.ts` SHALL accept a `userId` 
 
 ### Requirement: Security
 
-> Access-control rejections are fully specified by functional scenarios:
-> - "Non-member cannot send a message"
-> - "Inactive member cannot send a message"
-> - "Player cannot retrieve direct messages not addressed to them"
-> - "Player cannot retrieve dm-only messages"
-> - "Direct message reaches only sender and recipient"
-> - "dm-only message reaches DM and sender only"
-> - "Non-member cannot read history"
+The system SHALL NOT leak message content in `403` error responses to unauthenticated or unauthorized callers.
 
 #### Scenario: Message body not leaked in 403 response
 
@@ -212,6 +207,8 @@ The `subscribe()` function in `lib/server/transport.ts` SHALL accept a `userId` 
 - **Then** the `403` response body contains no message content — only a generic error message
 
 ### Requirement: Reliability
+
+The system SHALL persist each message to MongoDB before attempting SSE delivery so messages remain retrievable via `GET` even if SSE push fails or no subscribers are connected.
 
 #### Scenario: Message retrievable via GET even if SSE push did not fire
 
