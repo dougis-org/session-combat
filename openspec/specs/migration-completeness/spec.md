@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines test-user helper usage rules for auth integration tests (`login.test.ts` and `register.test.ts`).
 
 ## Requirements
 
@@ -31,11 +31,3 @@ The system SHALL keep `registerUser` from `auth.test.helpers.ts` as the mechanis
 - **Given** `register.test.ts` after migration
 - **When** tests for 409 conflict, invalid emails, weak passwords, missing fields run
 - **Then** all pass; `registerUser` is still the call used (not `registerTestUser`)
-
-### Requirement: Reliability
-
-#### Scenario: TypeScript compile confirms all renames are complete
-
-- **Given** all 14 modified test files
-- **When** `tsc --noEmit` runs
-- **Then** zero type errors related to `createTestUser` / `registerTestUser` signature mismatches

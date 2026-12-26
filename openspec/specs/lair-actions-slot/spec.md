@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `LairActionsSlot` component's inactive pill and active expanded panel rendering, charge restoration, and next-turn callback behavior.
 
 ## Requirements
 
@@ -52,8 +52,6 @@ The system SHALL call `onUpdate` with all lair action charges restored when "Res
 
 The system SHALL call `onNextTurn` when the appropriate next-turn control is activated in the active state.
 
-> **Note:** Test coverage for this scenario was deferred from this change (T2 covers render and restore only). A future change should add the corresponding test case.
-
 #### Scenario: Active panel exposes next turn trigger
 
 - **Given** a combatant with `isActive: true` and an `onNextTurn` callback
@@ -61,6 +59,8 @@ The system SHALL call `onNextTurn` when the appropriate next-turn control is act
 - **Then** `onNextTurn` is called
 
 ### Requirement: Reliability
+
+The `LairActionsSlot` unit tests SHALL pass reliably in the jsdom test environment.
 
 #### Scenario: Tests pass in jsdom CI environment
 

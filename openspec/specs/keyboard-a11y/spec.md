@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines keyboard-accessible chapter drag-handle sorting and focus visibility in the campaign editor.
 
 ## Requirements
 
@@ -29,6 +29,8 @@ The system SHALL allow keyboard users to reorder chapters by focusing the drag h
 - **Then** the chapter returns to its original position (no state change)
 
 ### Requirement: Accessibility
+
+The system SHALL keep the chapter drag handle focus ring visible without clipping when a keyboard user tabs to it.
 
 #### Scenario: Handle focus not clipped by container
 

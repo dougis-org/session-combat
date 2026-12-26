@@ -2,70 +2,44 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the direct `membershipRepo` import rule for membership-domain storage callers across routes, utilities, and sibling repositories so production code does not route membership operations through the `storage` facade.
 
 ## Requirements
 
 ### Requirement: Callers use membershipRepo for membership operations
 
-The system SHALL route every call to a membership-domain operation (`addMember`, `updateMemberStatus`, `listMembersForCampaign`, `getMember`, `listInvitationsForUser`, `getUserById`, `getUsersByIds`) from the 15 identified caller files through a direct `membershipRepo` import (named imports from `@/lib/storage/membershipRepo`, or a relative `./membershipRepo` import for `lib/storage/partyRepo.ts`) rather than through the `storage` facade.
-
-The 15 files are: `lib/utils/campaign.ts`, `lib/server/transport.ts`, `lib/storage/partyRepo.ts`, `app/api/campaigns/[id]/parties/route.ts`, `app/api/campaigns/[id]/members/[userId]/parties/[partyId]/route.ts`, `app/api/campaigns/route.ts`, `app/api/me/invitations/route.ts`, `app/api/campaigns/[id]/members/route.ts`, `app/api/campaigns/[id]/members/me/route.ts`, `app/api/campaigns/[id]/characters/[cid]/route.ts`, `app/api/campaigns/[id]/characters/route.ts`, `app/api/campaigns/[id]/members/[userId]/route.ts`, `app/api/campaigns/[id]/rolls/route.ts`, `app/api/campaigns/[id]/messages/route.ts`, `app/api/campaigns/global/[id]/copy/route.ts`.
+The system SHALL route every call to a membership-domain operation (`addMember`, `updateMemberStatus`, `listMembersForCampaign`, `getMember`, `listInvitationsForUser`, `getUserById`, `getUsersByIds`) in production caller files through a direct `membershipRepo` import (`@/lib/storage/membershipRepo`, or `./membershipRepo` within `lib/storage/`) rather than through the `storage` facade.
 
 #### Scenario: Checking campaign access calls membershipRepo directly
 
 - **Given** `lib/utils/campaign.ts`'s `assertCampaignAccess` needs to verify a user's membership in a campaign
-- **When** the migration is applied
+- **When** it looks up the user's membership
 - **Then** it calls `getMember(...)` imported from `@/lib/storage/membershipRepo`, not `storage.getMember(...)`
 
-#### Scenario: Internal repo-to-repo call is migrated
+#### Scenario: Internal repo-to-repo call uses sibling import
 
 - **Given** `lib/storage/partyRepo.ts` needs to verify a sharing user's campaign membership before building a shared-character entry
-- **When** the migration is applied
-- **Then** it calls `getMember(...)` imported from `./membershipRepo` (a sibling module under `lib/storage/`), not `storage.getMember(...)`
+- **When** it checks membership
+- **Then** it calls `getMember(...)` imported from `./membershipRepo`, not `storage.getMember(...)`
 
-#### Scenario: Duplicate-member error handling is preserved after migration
+#### Scenario: Duplicate-member error handling is preserved
 
 - **Given** `app/api/campaigns/[id]/members/route.ts`'s POST handler calls `addMember` and catches `error instanceof DuplicateMemberError` to return a 409
-- **When** the migration is applied
-- **Then** the handler calls `addMember(...)` imported from `@/lib/storage/membershipRepo`, and the existing `instanceof DuplicateMemberError` catch branch is unchanged and still returns 409 on a duplicate key
-
-### Requirement: Non-membership calls in mixed-domain files remain on the storage facade
-
-The system SHALL continue routing calls to non-membership-domain operations (`removeShare`, `addShare`, `listSharesForCampaign`, `listAllSharesForCampaign`, `loadCharacterById`, `loadPartiesByCampaign`, `saveParty`, `listCampaignRolls`, `saveCampaignRoll`, `loadGlobalCampaignTemplateById`) in the 7 mixed-domain files through the existing `storage` import, unchanged.
-
-The 7 mixed-domain files are: `lib/storage/partyRepo.ts`, `app/api/campaigns/[id]/characters/[cid]/route.ts`, `app/api/campaigns/[id]/characters/route.ts`, `app/api/campaigns/[id]/members/[userId]/route.ts`, `app/api/campaigns/[id]/rolls/route.ts`, `app/api/campaigns/[id]/messages/route.ts`, `app/api/campaigns/global/[id]/copy/route.ts`.
-
-#### Scenario: Share removal in a characters route stays on storage
-
-- **Given** `app/api/campaigns/[id]/characters/[cid]/route.ts`'s handler checks membership before removing a character share
-- **When** the migration is applied
-- **Then** the membership check calls `getMember(...)` from `membershipRepo`, and the subsequent share removal still calls `storage.removeShare(...)`
-
-#### Scenario: Campaign-template lookup in the copy route stays on storage
-
-- **Given** `app/api/campaigns/global/[id]/copy/route.ts` loads a global campaign template before adding the creator as a member
-- **When** the migration is applied
-- **Then** the template lookup still calls `storage.loadGlobalCampaignTemplateById(...)`, and only the subsequent `addMember` call switches to `membershipRepo`
-
-### Requirement: Performance
-
-*(Not applicable — this is a static import/call-site refactor with no change to runtime query patterns, indexing, or request volume. No new scenario required.)*
-
-### Requirement: Security
-
-See functional scenario: "Duplicate-member error handling is preserved after migration" (covers that no new attack surface or altered access-control/error-handling path is introduced — the facade's method signatures, error types, and delegation targets are unchanged in behavior).
+- **When** a duplicate membership insert occurs
+- **Then** the handler calls `addMember(...)` imported from `@/lib/storage/membershipRepo` and still returns `409` on `DuplicateMemberError`
 
 ### Requirement: Reliability
 
-#### Scenario: No behavior change under identical inputs
+The system SHALL preserve membership operation behavior and SHALL NOT contain production calls to `storage.<membershipMethod>(` outside `lib/storage.ts` and tests.
 
-- **Given** the full existing membership, campaign-access, party, character-share, roll, and messages test suites (unit + integration) pass against the pre-change code
-- **When** the same test suites run against the post-change code, with only mock targets updated from `storage.<method>` to `membershipRepo.<method>` where production code now calls `membershipRepo`
-- **Then** every test's expected values, call counts, and error conditions remain identical — no test's assertions about behavior (as opposed to which module was called) need to change
+#### Scenario: Membership behavior is preserved across callers
 
-#### Scenario: Grep sweep confirms complete migration
+- **Given** the membership, campaign-access, party, character-share, roll, and messages test suites run against `membershipRepo` callers
+- **When** callers execute membership operations directly against `membershipRepo`
+- **Then** expected return values, call counts, and error conditions match the facade behavior
 
-- **Given** the migration is complete across all 15 files
-- **When** a repo-wide search for `storage\.(addMember|updateMemberStatus|listMembersForCampaign|getMember|listInvitationsForUser|getUserById|getUsersByIds)\(` is run, excluding `tests/**` and `.verity/.snapshot/**`
+#### Scenario: Repo-wide grep confirms no facade membership calls remain
+
+- **Given** the production codebase under `app/` and `lib/` (excluding `lib/storage.ts`, `tests/**`, and `.verity/.snapshot/**`)
+- **When** searching for `storage\.(addMember|updateMemberStatus|listMembersForCampaign|getMember|listInvitationsForUser|getUserById|getUsersByIds)\(`
 - **Then** zero matches remain

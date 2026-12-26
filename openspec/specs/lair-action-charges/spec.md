@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines runtime per-action charge tracking, decrement on use, manual charge editing and restoration, and pure charge utility functions for lair actions during combat.
 
 ## Requirements
 

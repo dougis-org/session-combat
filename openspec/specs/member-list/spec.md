@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `GET /api/campaigns/[id]/members` endpoint and the campaign home page member list UI, including role-based visibility and query efficiency.
 
 ## Requirements
 
@@ -53,6 +53,8 @@ The system SHALL expose `GET /api/campaigns/[id]/members` returning all members 
 - **Then** the invite search section is visible and each member row (except their own) has a Remove button
 
 ### Requirement: Performance
+
+The system SHALL load the enriched campaign member list using two database queries without N+1 lookups.
 
 #### Scenario: Member list loaded with no N+1 queries
 

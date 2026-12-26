@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the loot item data model and validation, authentication, user isolation, and error-handling behavior of the `/api/items` endpoint.
 
 ## Requirements
 
@@ -92,9 +92,9 @@ When provided, the system SHALL reject POST requests where `quantity` is not a p
 - **When** POST `/api/items` is called with `weight: -1`
 - **Then** the response status is `400` and the body contains `{ "error": "Weight must be a non-negative number" }`
 
-### Requirement: POST validates `name` (existing, unchanged behavior)
+### Requirement: POST validates `name`
 
-The system SHALL reject POST requests where `name` is missing or empty/whitespace. (This requirement exists in the current route; no logic change, but it is now tested.)
+The system SHALL reject POST requests where `name` is missing or empty/whitespace.
 
 #### Scenario: POST with missing name returns 400
 
@@ -109,6 +109,8 @@ The system SHALL reject POST requests where `name` is missing or empty/whitespac
 - **Then** the response status is `400` and the body contains `{ "error": "Item name is required" }`
 
 ### Requirement: Security
+
+The system SHALL require authentication for GET and POST `/api/items` and SHALL restrict GET results to items owned by the authenticated user.
 
 #### Scenario: GET requires authentication
 
@@ -129,6 +131,8 @@ The system SHALL reject POST requests where `name` is missing or empty/whitespac
 - **Then** the response contains only user A's items — no items belonging to user B are returned
 
 ### Requirement: Reliability
+
+The system SHALL return `500` with an error payload when database queries or inserts fail on `/api/items`.
 
 #### Scenario: GET returns 500 on DB error
 

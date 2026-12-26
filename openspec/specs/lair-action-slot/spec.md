@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the lair pseudo-combatant type in `CombatantState`, initiative-20 sorting, add/remove flows, visual presentation, skipping, and description editability rules for lair action slots.
 
 ## Requirements
 

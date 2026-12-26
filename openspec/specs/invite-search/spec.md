@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the DM user search and invite UI on the campaign home page, including access control and graceful degradation when user search fails.
 
 ## Requirements
 
@@ -48,6 +48,8 @@ The system SHALL allow a DM to type a username prefix into a search box, see mat
 
 ### Requirement: Security
 
+The system SHALL reject campaign invite attempts from non-DM members with `403 Forbidden`.
+
 #### Scenario: Non-DM cannot invite
 
 - **Given** the current user has `role: "player"` in the campaign
@@ -55,6 +57,8 @@ The system SHALL allow a DM to type a username prefix into a search box, see mat
 - **Then** the response is `403 Forbidden`
 
 ### Requirement: Reliability
+
+The system SHALL degrade gracefully when user search fails by hiding the results dropdown without throwing an unhandled error.
 
 #### Scenario: Search API failure degrades gracefully
 

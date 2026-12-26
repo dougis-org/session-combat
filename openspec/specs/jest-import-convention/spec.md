@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the Jest global import convention, `@testing-library/jest-dom` type augmentation in `jest.setup.ts`, the ESLint restriction against `@jest/globals` imports in tests, and contributor documentation in `docs/TESTING.md`.
 
 ## Requirements
 
@@ -69,19 +69,3 @@ The system SHALL augment both the global jest namespace and the `@jest/globals` 
 - **Given** the file `jest.setup.ts`
 - **When** it is read
 - **Then** it contains both `import '@testing-library/jest-dom'` and `import '@testing-library/jest-dom/jest-globals'`, and a comment explaining why both are present
-
-### Requirement: Operability — no new runtime dependencies
-
-#### Scenario: package.json unchanged
-
-- **Given** the implementation is complete
-- **When** `git diff package.json` is examined
-- **Then** no new entries appear in `dependencies` or `devDependencies`
-
-### Requirement: Reliability — unit test suite continues to pass
-
-#### Scenario: All unit tests pass after import stripping
-
-- **Given** all `@jest/globals` imports have been removed from the 5 affected test files
-- **When** `npm run test:unit` is executed
-- **Then** it exits 0 with all previously-passing tests still passing (≥ 1776 tests)

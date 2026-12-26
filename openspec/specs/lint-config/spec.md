@@ -93,3 +93,13 @@ The system SHALL source `languageOptions.globals` in `eslint.config.mjs` from `g
 - **Given** the installed `globals` major version
 - **When** `eslint.config.mjs` is loaded
 - **Then** `globals.browser` and `globals.node` are defined and `npm run lint` produces no new `no-undef` findings versus `main`
+
+### Requirement: Reliability
+
+The system SHALL produce deterministic lint output and exit codes across consecutive runs when no source files have changed.
+
+#### Scenario: Lint is deterministic across runs
+
+- **Given** no source files have changed
+- **When** `npm run lint` is run twice consecutively
+- **Then** both runs produce identical output and exit with the same code

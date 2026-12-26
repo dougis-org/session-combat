@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `LegendaryActionsPanel` component's display of remaining legendary actions and its spend and restore controls.
 
 ## Requirements
 
@@ -55,6 +55,8 @@ The system SHALL call `onUpdate` with full remaining count when the "Restore All
 - **Then** `onUpdate` is called with a payload reflecting `legendaryActionsRemaining: 3`
 
 ### Requirement: Reliability
+
+The `LegendaryActionsPanel` unit tests SHALL pass reliably in the jsdom test environment.
 
 #### Scenario: Tests pass in jsdom CI environment
 

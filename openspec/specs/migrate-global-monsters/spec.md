@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `migrateGlobalMonsters` script's side-effect-free module import, idempotent `"SRD"` source tagging of untagged global monsters, and direct CLI execution behavior.
 
 ## Requirements
 
@@ -49,6 +49,8 @@ The system SHALL produce no additional changes when called a second time after a
 - **Then** `modifiedCount === 0`
 
 ### Requirement: Reliability
+
+The system SHALL execute `migrateGlobalMonsters` and exit with code 0 on success when the script is invoked directly from the CLI.
 
 #### Scenario: Direct CLI execution still works after guard is added
 

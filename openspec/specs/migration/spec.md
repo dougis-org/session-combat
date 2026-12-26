@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the campaign encounters backfill migration script that populates missing template encounters on existing campaigns copied from templates.
 
 ## Requirements
 

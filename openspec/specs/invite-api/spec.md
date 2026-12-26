@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the membership status model, transition history, storage operations, and `POST /api/campaigns/[id]/members` endpoint used by DMs to invite and re-invite users to a campaign.
 
 ## Requirements
 
@@ -146,12 +146,9 @@ The system SHALL require all `addMember` callers to supply a populated `history:
 - **When** a new campaign is created
 - **Then** `addMember` is called with `history: [{ action: "active", by: <userId>, at: <Date> }]` and no `invitedBy` / `invitedAt` fields
 
-### Requirement: Security
-
-Access control scenarios (unauthenticated → 401, non-DM → 403) are specified in the functional requirements:
-- See: *ADDED `POST /api/campaigns/[id]/members` — guard: non-DM rejected* (covers both unauthenticated and non-DM callers)
-
 ### Requirement: Reliability
+
+The system SHALL handle concurrent duplicate invite requests without data corruption by returning `409 Conflict` when a duplicate membership error occurs.
 
 #### Scenario: Concurrent duplicate invite race
 
@@ -160,6 +157,8 @@ Access control scenarios (unauthenticated → 401, non-DM → 403) are specified
 - **Then** one succeeds with `201`; the other receives a `DuplicateMemberError` which the route maps to `409`; no data corruption occurs
 
 ### Requirement: Operability
+
+The system SHALL return `500` on unexpected storage errors during invite handling, log the error server-side, and omit internal details from the response body.
 
 #### Scenario: Storage error surfaces as 500
 

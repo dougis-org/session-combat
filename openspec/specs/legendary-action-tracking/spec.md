@@ -105,7 +105,7 @@ The DM SHALL be able to restore `legendaryActionsRemaining` to `legendaryActionC
 - **THEN** `legendaryActionsRemaining` SHALL equal 3
 
 ### Requirement: Counter badge visible in combatant row
-A combatant with `legendaryActionCount > 0` SHALL display a counter badge showing `R/N` (remaining / total) in the combatant row during combat. The badge SHALL be an interactive native `button` that, when activated, opens that combatant's detail panel — the same panel opened by the combatant-name control — with a request to focus the Legendary Actions section, so the spend/restore/pool controls are scrolled into view and keyboard-focused in one step. The badge SHALL retain its `data-testid="legendary-action-badge"` hook and its `R/N` text content. The badge SHALL only be rendered for combatants with `legendaryActionCount > 0` (legendary combatants); combatants that only have lair actions SHALL NOT receive this control.
+A combatant with `legendaryActionCount > 0` SHALL display an interactive native `button` badge (`data-testid="legendary-action-badge"`) showing `R/N` (remaining / total) in the combatant row during combat. Activating the badge SHALL open that combatant's detail panel with a request to focus the Legendary Actions section. Combatants without `legendaryActionCount > 0` (including those with only lair actions) SHALL NOT display this badge.
 
 #### Scenario: Badge renders for legendary monster
 - **WHEN** a combatant has `legendaryActionCount: 3` and `legendaryActionsRemaining: 2`
@@ -171,3 +171,31 @@ When the detail panel is expanded for a combatant with `legendaryActionCount > 0
 #### Scenario: Pool editor renders in detail panel
 - **WHEN** the detail panel is open for a combatant with `legendaryActionCount > 0`
 - **THEN** a `[−] N [+]` pool editor SHALL be visible showing current `legendaryActionCount`
+
+### Requirement: Reliability
+
+`CombatantDetailPanel` SHALL degrade gracefully without raising an error when `scrollIntoView` is unavailable or the legendary section renders no content.
+
+#### Scenario: Graceful degradation of scroll/focus
+
+- **GIVEN** an environment where `Element.prototype.scrollIntoView` is unavailable, or a combatant whose legendary section renders no content
+- **WHEN** `CombatantDetailPanel` receives the legendary focus request
+- **THEN** the panel SHALL render without raising an error
+- **AND** the absence of scrolling SHALL NOT block interaction with the rest of the panel
+
+### Requirement: Accessibility
+
+The legendary-action counter badge SHALL be keyboard-operable with an accessible name, and opening the detail panel from the badge SHALL place keyboard focus within the Legendary Actions section.
+
+#### Scenario: Badge is operable without a pointer
+
+- **GIVEN** a combatant row with a legendary-action badge
+- **WHEN** a keyboard user tabs to the badge and presses Enter or Space
+- **THEN** the badge SHALL activate identically to a mouse click
+- **AND** the badge SHALL have a programmatically determinable accessible name
+
+#### Scenario: Focus is not lost when opening from the badge
+
+- **GIVEN** the detail panel opened via the badge
+- **WHEN** the scroll/focus request is applied
+- **THEN** keyboard focus SHALL land on a focusable element inside the Legendary Actions section (or the section container), never on a non-interactive node or `document.body`
