@@ -64,15 +64,7 @@ user to either abort the import or explicitly request a full overwrite.
 
 ### Requirement: Imported data must be normalized and validated before storage
 
-The system SHALL validate imported D&D Beyond data against the local character
-model before persistence, SHALL coerce unsupported imported values to safe local
-defaults where possible, and SHALL reject imports that cannot be normalized into
-valid local data.
-
-The system SHALL correctly incorporate all D&D Beyond modifier contributions to
-HP and AC during normalization, including subclass features and item bonuses
-expressed via `hit-points-per-level`, `hit-points`, and `unarmored-armor-class`
-modifier subtypes.
+The system SHALL validate imported D&D Beyond data against the local character model before persistence, coerce unsupported values to safe defaults where possible, and reject imports that cannot be normalized. Normalization SHALL incorporate D&D Beyond HP and AC modifier contributions, including `hit-points-per-level`, `hit-points`, and `unarmored-armor-class` subtypes.
 
 #### Scenario: Missing optional fields are defaulted safely
 

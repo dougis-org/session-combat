@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Allow Dungeon Masters in the Prompt Builder to opt in per session to including campaign DM notes in generated prompts via a non-persisted checkbox and a conditional `includeNotes` option in `buildSystemPrompt`.
 
 ## Requirements
 
@@ -84,7 +84,9 @@ The system SHALL clear any previously generated prompt when the DM changes the n
   Quest hook: the gate is sealed.
   ```
 
-### Requirement: Reliability
+### Requirement: Reliability of prompt generation when notes toggle is off
+
+The system SHALL produce unchanged prompt output when the DM notes toggle is unchecked or campaign notes are empty.
 
 #### Scenario: No regression when toggle is off
 
@@ -92,7 +94,9 @@ The system SHALL clear any previously generated prompt when the DM changes the n
 - **When** the DM generates any prompt
 - **Then** the output is identical to the pre-change behaviour; all existing unit tests pass
 
-### Requirement: Performance
+### Requirement: Performance of DM notes toggle
+
+The system SHALL read campaign notes from the already-fetched `CampaignContext` and SHALL NOT trigger additional network requests when loading or toggling the notes checkbox.
 
 #### Scenario: No additional network requests
 

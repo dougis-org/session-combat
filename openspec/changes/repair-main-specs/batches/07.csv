@@ -1,103 +1,103 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-dice-appearance,Curated colorset and material registry,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences
-dice-appearance,Every offered colorset has a vendored texture asset,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences
-dice-appearance,Invalid or missing appearance resolves to defaults,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences
-dice-appearance,Performance,2026-09-26-consume-dice-preferences,,,1,,2026-09-26-consume-dice-preferences
-dice-appearance,Security,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
-dice-appearance,Reliability,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
-dice-iconography,Vendored dice-face icon set covers all supported die sizes,main,,,2,,2026-08-20-dice-roll-enhancements
-dice-iconography,Icon lookup by die size,main,,,2,,2026-08-20-dice-roll-enhancements
-dice-iconography,Icon components are stylable like existing hand-rolled icons,main,,,2,,2026-08-20-dice-roll-enhancements
-dice-iconography,Source attribution is present for the vendored icon set,main,,,1,,2026-08-20-dice-roll-enhancements
-dice-iconography,Shared die glyph component pairs each icon with a visible label,main,,,3,,2026-08-30-dice-labels-and-percentile-die
-dice-iconography,DIE_ICONS keys are unchanged by percentile support,main,,,1,,2026-08-30-dice-labels-and-percentile-die
-dice-pool-shared-state,Shared dice-pool selection state usable by any trigger UI,main,,,6,,2026-08-30-add-dice-roll-animation
-dice-pool-shared-state,Shared roll-submission capability callable independent of any mounted component,main,,,3,,2026-08-29-decouple-dice-roll-capability
-dice-pool-shared-state,Security,2026-08-30-add-dice-roll-animation,,,0,,2026-08-30-add-dice-roll-animation
-dice-pool-shared-state,Reliability,2026-08-30-add-dice-roll-animation,,,0,,2026-08-30-add-dice-roll-animation
-dice-roll,Show visual representation of dice results in modal,main,,,4,,2026-08-30-fix-dice-animation-predetermined-faces
-dice-roll,Increase font size of roll formula,main,,,1,,2026-08-30-enhance-dice-roll-modal
-dice-roll,Reset dice pool on roll,main,,,1,,2026-08-30-enhance-dice-roll-modal
-dice-roll,Performance,main,,,1,,2026-08-30-enhance-dice-roll-modal
-dice-roll,Security,main,,,0,,2026-08-30-enhance-dice-roll-modal
-dice-roll,Reliability,main,,,0,,2026-08-30-enhance-dice-roll-modal
-dice-rolling,Backend supports centralized dice rolls,main,,,3,,2026-04-01-centralize-dice-roll-methods
-dice-rolling,Roll contract is array only,main,,,2,,2026-04-01-centralize-dice-roll-methods
-dice-rolling,Dice rolls remain unbiased and validated,main,,,3,,2026-04-01-centralize-dice-roll-methods
-dice-rolling,Legacy d20-only helper is removed from the public dice API,main,,,1,,2026-04-01-centralize-dice-roll-methods
-dice-rolling,Backend supports multi-group dice-pool rolls,main,,,3,,2026-08-19-multi-dice-pool-popout
-dice-rolling,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,main,,,3,,2026-08-19-multi-dice-pool-popout
-dice-rolling,Centralized percentile roll helper,main,,,5,,2026-08-30-dice-labels-and-percentile-die
-dice-rolling,Reliability,2026-08-19-multi-dice-pool-popout,,,1,,2026-08-19-multi-dice-pool-popout
-dice-rolling,Security,2026-08-19-multi-dice-pool-popout,,,0,,2026-08-19-multi-dice-pool-popout
-dice-session-bridge,"Typed, scoped roll-request channel from the global dice fab to CampaignChat",2026-08-29-decouple-dice-roll-capability,removed,,0,,2026-08-29-decouple-dice-roll-capability
-dice-session-bridge,CampaignChat only acts on a roll request matching its own current campaign and session,2026-08-29-decouple-dice-roll-capability,removed,,0,,2026-08-29-decouple-dice-roll-capability
-dice-session-bridge,Performance,2026-08-22-decouple-dice-panel-from-chat,,,1,,2026-08-22-decouple-dice-panel-from-chat
-dice-session-bridge,Security,2026-08-22-decouple-dice-panel-from-chat,,,0,,2026-08-22-decouple-dice-panel-from-chat
-dice-session-bridge,Reliability,2026-08-22-decouple-dice-panel-from-chat,,,1,,2026-08-22-decouple-dice-panel-from-chat
-disclosure-indicator,Shared chevron indicator component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Shared controlled disclosure wrapper component,main,,,3,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Session log entries expose a visible expand/collapse indicator,main,,,3,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Condition list toggle exposes a visible expand/collapse indicator,main,,,3,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Character card stat-block toggle uses the shared disclosure component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Campaign editor chapters section uses the shared disclosure component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Campaign library entries use the shared disclosure component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Creature stats form sections use the shared disclosure component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Performance,main,,,1,,2026-09-14-add-lucide-icons-disclosure
-disclosure-indicator,Accessibility,main,,,1,,2026-09-14-add-lucide-icons-disclosure
-dm-notes-toggle,DM notes toggle checkbox in Prompt Builder,main,,,3,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,Notes block injected into prompt when toggle is checked,main,,,2,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,Toggle is session-local with no persistence,main,,,1,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,Stale prompt cleared on toggle change,main,,,1,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,`buildSystemPrompt` assembles notes block conditionally,main,,,2,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,Reliability,main,,,1,,2026-05-26-prompt-builder-dm-notes-toggle
-dm-notes-toggle,Performance,main,,,1,,2026-05-26-prompt-builder-dm-notes-toggle
-dnd-beyond-character-import,Users can import a public D&D Beyond character by URL,main,,,3,,2026-04-01-dnd-beyond-public-character-url-import
-dnd-beyond-character-import,Duplicate-name imports require explicit abort-or-overwrite,main,,,3,,2026-03-13-import-dnd-beyond-character
-dnd-beyond-character-import,Imported data must be normalized and validated before storage,main,,,9,,2026-04-01-fix-subclass-bonus-import
-dnd-beyond-character-import,Import failures are explicit and non-destructive,main,,,3,,2026-04-01-dnd-beyond-public-character-url-import
-dnd-beyond-character-import,The import UI preserves the submitted source URL verbatim,main,,,2,,2026-04-01-dnd-beyond-public-character-url-import
-dnd-beyond-character-import,Users are alerted when imports are normalized,main,,,1,,2026-03-13-import-dnd-beyond-character
-dnd-beyond-character-import,The import flow must remain testable and operationally safe,main,,,2,,2026-03-13-import-dnd-beyond-character
-dnd-beyond-character-import,D&D Beyond modifier types are fully modeled,main,,,1,,2026-04-01-fix-subclass-bonus-import
-dnd-beyond-character-import,Support for additional official races and subraces,main,,,2,,2026-04-06-expand-race-and-class-support
-dnd-beyond-character-import,Support for Artificer and other classes,main,,,1,,2026-04-06-expand-race-and-class-support
-dnd-beyond-character-import,Resilient race matching logic,main,,,2,,2026-04-06-expand-race-and-class-support
-dnd-beyond-character-import,Users can trigger a sync from D&D Beyond from both the View and Edit screens,main,,,2,,2026-09-01-add-sync-button-to-edit-character
-dnd-validators,`lib/validation/dnd.ts` module,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-dnd-validators,`validateAbilityScores` validator,2026-05-19-refactor-validation-core-156,,,5,,2026-05-19-refactor-validation-core-156
-dnd-validators,`validateAbility` validator,2026-05-19-refactor-validation-core-156,,,4,,2026-05-19-refactor-validation-core-156
-dnd-validators,`validateAbilityArray` validator,2026-05-19-refactor-validation-core-156,,,4,,2026-05-19-refactor-validation-core-156
-dnd-validators,Reliability,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-dndBeyond-abilities-extraction,dndBeyond-abilities.ts module with normalizeAbilities export,2026-05-05-extract-dnd-beyond-abilities,,,4,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,generic sanitizeHtmlSnippet() export in lib/import/utils.ts,2026-05-05-extract-dnd-beyond-abilities,,,3,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,generic mapNarrativeEntries() export in lib/import/utils.ts,2026-05-05-extract-dnd-beyond-abilities,,,3,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,normalizeActionEntry() function in dndBeyond-abilities.ts,2026-05-05-extract-dnd-beyond-abilities,,,4,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,pushAbilityByActivation() function in dndBeyond-abilities.ts,2026-05-05-extract-dnd-beyond-abilities,,,3,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,DnD Beyond provider-specific constants,2026-05-05-extract-dnd-beyond-abilities,,,2,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,dndBeyondCharacterImport.ts to use extracted normalizeAbilities,2026-05-05-extract-dnd-beyond-abilities,,,2,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,Performance,2026-05-05-extract-dnd-beyond-abilities,,,2,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,Reliability,2026-05-05-extract-dnd-beyond-abilities,,,2,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-abilities-extraction,Maintainability,2026-05-05-extract-dnd-beyond-abilities,,,2,,2026-05-05-extract-dnd-beyond-abilities
-dndBeyond-ability-scores-extraction,Local definition of ability score and HP normalizers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation
-dndBeyond-ability-scores-extraction,Ability score and HP normalizers module,2026-05-04-extract-dnd-ability-scores-foundation,,,4,,2026-05-04-extract-dnd-ability-scores-foundation
-dndBeyond-ability-scores-extraction,Original file delegates ability score and HP logic,2026-05-04-extract-dnd-ability-scores-foundation,,,2,,2026-05-04-extract-dnd-ability-scores-foundation
-dndBeyond-ability-scores-extraction,Reliability,2026-05-04-extract-dnd-ability-scores-foundation,,,1,,2026-05-04-extract-dnd-ability-scores-foundation
-dndBeyond-classes-extraction,Local definition of class and race normalizers in dndBeyondCharacterImport.ts,2026-05-03-extract-dnd-beyond-classes,removed,,0,,2026-05-03-extract-dnd-beyond-classes
-dndBeyond-classes-extraction,Class and race normalizers module,2026-05-03-extract-dnd-beyond-classes,,,4,,2026-05-03-extract-dnd-beyond-classes
-dndBeyond-classes-extraction,Original file delegates class and race normalization,2026-05-03-extract-dnd-beyond-classes,,,2,,2026-05-03-extract-dnd-beyond-classes
-dndBeyond-classes-extraction,Reliability,2026-05-03-extract-dnd-beyond-classes,,,1,,2026-05-03-extract-dnd-beyond-classes
-dndBeyond-defenses-extraction,local definition of defenses normalizers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-beyond-defenses,removed,,0,,2026-05-04-extract-dnd-beyond-defenses
-dndBeyond-defenses-extraction,dndBeyond-defenses module,2026-05-04-extract-dnd-beyond-defenses,,,4,,2026-05-04-extract-dnd-beyond-defenses
-dndBeyond-defenses-extraction,dndBeyondCharacterImport no longer defines defenses normalizers locally,2026-05-04-extract-dnd-beyond-defenses,,,1,,2026-05-04-extract-dnd-beyond-defenses
-dndBeyond-defenses-extraction,Reliability,2026-05-04-extract-dnd-beyond-defenses,,,1,,2026-05-04-extract-dnd-beyond-defenses
-dndBeyond-defenses-extraction,Operability (no circular dependency),2026-05-04-extract-dnd-beyond-defenses,,,1,,2026-05-04-extract-dnd-beyond-defenses
-dndBeyond-identity-extraction,Inline definition of identity helpers in `dndBeyondCharacterImport.ts`,2026-05-22-extract-dndbeyond-identity,removed,,0,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`lib/import/dndBeyond-identity.ts` module exists and exports identity helpers,2026-05-22-extract-dndbeyond-identity,,,2,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`normalizeAlignmentId` maps DnD Beyond numeric alignment IDs to `DnDAlignment`,2026-05-22-extract-dndbeyond-identity,,,4,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`parseDndBeyondCharacterUrl` exported from new module,2026-05-22-extract-dndbeyond-identity,,,4,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`requireCharacterIdentity` validates character identity fields,2026-05-22-extract-dndbeyond-identity,,,3,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`buildNormalizationWarnings` produces race and alignment warnings,2026-05-22-extract-dndbeyond-identity,,,3,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`lib/dndBeyondCharacterImport.ts` no longer defines identity helpers,2026-05-22-extract-dndbeyond-identity,,,2,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,`normalizeAlignment` renamed to `normalizeAlignmentId` at all call sites,2026-05-22-extract-dndbeyond-identity,,,1,,2026-05-22-extract-dndbeyond-identity
-dndBeyond-identity-extraction,Reliability,2026-05-22-extract-dndbeyond-identity,,,2,,2026-05-22-extract-dndbeyond-identity
+dice-appearance,Curated colorset and material registry,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences; tests/unit/lib/dice/noLegacyAppearanceStorage.test.ts confirms gallery registry removed
+dice-appearance,Every offered colorset has a vendored texture asset,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences; tests/unit/lib/dice/noLegacyAppearanceStorage.test.ts confirms gallery registry removed
+dice-appearance,Invalid or missing appearance resolves to defaults,2026-09-26-consume-dice-preferences,removed,,0,,2026-09-26-consume-dice-preferences; tests/unit/lib/dice/noLegacyAppearanceStorage.test.ts confirms LocalStore keys removed
+dice-appearance,Performance,2026-09-26-consume-dice-preferences,restored,Performance of dice appearance preference mapping,1,1,2026-09-26-consume-dice-preferences; lib/dice/useDiceAnimation.ts lazy-imports dice-box-threejs only inside run()
+dice-appearance,Security,2026-09-01-add-dice-appearance-gallery,restored,Security of dice appearance values,1,1,lib/preferences/schema.ts validates closed-set dice appearance preferences before DiceBox construction
+dice-appearance,Reliability,2026-09-01-add-dice-appearance-gallery,restored,Reliability of dice appearance preference resolution,1,1,lib/preferences/schema.ts resolvePreferences degrades invalid stored dice appearance keys to null
+dice-iconography,Vendored dice-face icon set covers all supported die sizes,main,kept,Vendored dice-face icon set covers all supported die sizes,2,2,lib/components/icons/dice.tsx exports icons for d4/d6/d8/d10/d12/d20
+dice-iconography,Icon lookup by die size,main,kept,Icon lookup by die size,2,2,lib/components/icons/dice.tsx exports DIE_ICONS keyed by 4/6/8/10/12/20
+dice-iconography,Icon components are stylable like existing hand-rolled icons,main,kept,Icon components are stylable like existing hand-rolled icons,2,2,lib/components/icons/dice.tsx accepts width/height/className and uses fill=currentColor
+dice-iconography,Source attribution is present for the vendored icon set,main,kept,Source attribution is present for the vendored icon set,1,1,lib/components/icons/dice.tsx header credits game-icons.net Skoll and Delapouite under CC BY 3.0
+dice-iconography,Shared die glyph component pairs each icon with a visible label,main,reworded,Shared die glyph component pairs each icon with a visible label,3,3,lib/components/dice/DieGlyph.tsx tightened prose under 500 chars without changing meaning
+dice-iconography,DIE_ICONS keys are unchanged by percentile support,main,kept,DIE_ICONS keys are unchanged by percentile support,1,1,lib/components/icons/dice.tsx DIE_ICONS has keys 4/6/8/10/12/20 only
+dice-pool-shared-state,Shared dice-pool selection state usable by any trigger UI,main,reworded,Shared dice-pool selection state usable by any trigger UI,6,6,lib/dice/useDicePoolState.ts tightened prose under 500 chars preserving all clauses
+dice-pool-shared-state,Shared roll-submission capability callable independent of any mounted component,main,reworded,Shared roll-submission capability callable independent of any mounted component,3,3,lib/dice/useRollSubmission.ts tightened prose under 500 chars preserving all clauses
+dice-pool-shared-state,Security,2026-08-30-add-dice-roll-animation,merged,Shared dice-pool selection state usable by any trigger UI,0,6,2026-08-30-add-dice-roll-animation; archive delegates to functional scenario on Shared dice-pool selection state usable by any trigger UI
+dice-pool-shared-state,Reliability,2026-08-30-add-dice-roll-animation,not-current,,0,,2026-08-30-add-dice-roll-animation; cross-reference to global-dice-fab Reliability with no distinct requirement here
+dice-roll,Show visual representation of dice results in modal,main,replaced,,4,,2026-08-31-enhance-dice-modal-numeric-readout; lib/components/dice/DiceRollOverlay.tsx replaced die-face SVGs with DieReadoutChip numeric readout (covered by global-dice-fab)
+dice-roll,Increase font size of roll formula,main,kept,Increase font size of roll formula,1,1,lib/components/dice/DiceRollOverlay.tsx:253 renders formula with text-2xl
+dice-roll,Reset dice pool on roll,main,kept,Reset dice pool on roll,1,1,lib/components/GlobalDiceFab.tsx:86 calls dp.reset() on roll
+dice-roll,Performance,main,reworded,Performance of dice roll modal readout,1,1,lib/components/dice/DiceRollOverlay.tsx:52-66 caps readout at DICE_ANIM_CAP and wraps chips cleanly
+dice-roll,Security,main,not-current,,0,,2026-08-30-enhance-dice-roll-modal; placeholder "See functional scenarios: none" states no requirement
+dice-roll,Reliability,main,not-current,,0,,2026-08-30-enhance-dice-roll-modal; placeholder "See functional scenarios: none" states no requirement
+dice-rolling,Backend supports centralized dice rolls,main,kept,Backend supports centralized dice rolls,3,3,lib/utils/dice.ts rollDie(sides count=1)
+dice-rolling,Roll contract is array only,main,kept,Roll contract is array only,2,2,lib/utils/dice.ts rollDie always returns number[]
+dice-rolling,Dice rolls remain unbiased and validated,main,kept,Dice rolls remain unbiased and validated,3,3,lib/utils/dice.ts rollOneDie uses rejection sampling with crypto.getRandomValues and validates sides/count
+dice-rolling,Legacy d20-only helper is removed from the public dice API,main,kept,Legacy d20-only helper is removed from the public dice API,1,1,lib/utils/dice.ts exports no rollD20 helper
+dice-rolling,Backend supports multi-group dice-pool rolls,main,kept,Backend supports multi-group dice-pool rolls,3,3,lib/utils/dice.ts rollDicePool(groups)
+dice-rolling,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,main,kept,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,3,3,lib/utils/dice.ts rollDicePool validates all groups upfront and reuses rollOneDie
+dice-rolling,Centralized percentile roll helper,main,reworded,Centralized percentile roll helper,5,5,lib/utils/dice.ts rollPercentile() tightened prose under 500 chars without changing meaning
+dice-rolling,Reliability,2026-08-19-multi-dice-pool-popout,merged,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,1,3,lib/utils/dice.ts:97-106 validates all groups before rolling; already stated in target requirement and first scenario
+dice-rolling,Security,2026-08-19-multi-dice-pool-popout,merged,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,0,3,2026-08-19-multi-dice-pool-popout; archive delegates to functional validation scenarios on target requirement
+dice-session-bridge,"Typed, scoped roll-request channel from the global dice fab to CampaignChat",2026-08-29-decouple-dice-roll-capability,removed,,0,,2026-08-29-decouple-dice-roll-capability; lib/dice/diceSessionBridge.ts has no requestRoll or onRollRequested
+dice-session-bridge,CampaignChat only acts on a roll request matching its own current campaign and session,2026-08-29-decouple-dice-roll-capability,removed,,0,,2026-08-29-decouple-dice-roll-capability; lib/dice/diceSessionBridge.ts has no roll-request channel
+dice-session-bridge,Performance,2026-08-22-decouple-dice-panel-from-chat,restored,Performance of dice session bridge notifications,1,1,lib/dice/diceSessionBridge.ts:29-34 invokes presenceListeners synchronously via forEach
+dice-session-bridge,Security,2026-08-22-decouple-dice-panel-from-chat,restored,Security of dice session bridge,0,1,lib/dice/diceSessionBridge.ts:20-27 validates presence payloads; tests/unit/lib/dice/diceSessionBridge.test.ts:55-61
+dice-session-bridge,Reliability,2026-08-22-decouple-dice-panel-from-chat,restored,Reliability of dice session bridge teardown,1,1,lib/dice/diceSessionBridge.ts:43-46 resetDiceSessionBridge; tests/unit/lib/dice/diceSessionBridge.test.ts:64-76
+disclosure-indicator,Shared chevron indicator component,main,kept,Shared chevron indicator component,2,2,lib/components/ui.tsx:106-118 Chevron
+disclosure-indicator,Shared controlled disclosure wrapper component,main,kept,Shared controlled disclosure wrapper component,3,3,lib/components/ui.tsx:120-139 Disclosure
+disclosure-indicator,Session log entries expose a visible expand/collapse indicator,main,kept,Session log entries expose a visible expand/collapse indicator,3,3,app/campaigns/[id]/sessions/page.tsx uses Chevron with aria-expanded
+disclosure-indicator,Condition list toggle exposes a visible expand/collapse indicator,main,kept,Condition list toggle exposes a visible expand/collapse indicator,3,3,lib/components/combatant-card/ConditionControls.tsx uses Chevron with aria-expanded
+disclosure-indicator,Character card stat-block toggle uses the shared disclosure component,main,kept,Character card stat-block toggle uses the shared disclosure component,2,2,lib/components/CharacterCard.tsx uses Disclosure
+disclosure-indicator,Campaign editor chapters section uses the shared disclosure component,main,kept,Campaign editor chapters section uses the shared disclosure component,2,2,app/campaigns/CampaignEditor.tsx uses Chevron/Disclosure
+disclosure-indicator,Campaign library entries use the shared disclosure component,main,kept,Campaign library entries use the shared disclosure component,2,2,app/campaigns/[id]/library/page.tsx uses Chevron
+disclosure-indicator,Creature stats form sections use the shared disclosure component,main,kept,Creature stats form sections use the shared disclosure component,2,2,lib/components/CreatureStatsForm.tsx uses Chevron/Disclosure
+disclosure-indicator,Performance,main,reworded,Performance of lucide chevron import,1,1,lib/components/ui.tsx:4 imports only ChevronRight from lucide-react; added SHALL and unique name
+disclosure-indicator,Accessibility,main,reworded,Accessibility of disclosure controls,1,1,lib/components/ui.tsx:134 exposes aria-expanded on disclosure buttons; added SHALL and unique name
+dm-notes-toggle,DM notes toggle checkbox in Prompt Builder,main,kept,DM notes toggle checkbox in Prompt Builder,3,3,app/campaigns/[id]/prompts/page.tsx:277-291 renders checkbox when hasNotes
+dm-notes-toggle,Notes block injected into prompt when toggle is checked,main,kept,Notes block injected into prompt when toggle is checked,2,2,lib/prompts/templates.ts:44-45 injects Current campaign context (DM notes) block
+dm-notes-toggle,Toggle is session-local with no persistence,main,kept,Toggle is session-local with no persistence,1,1,app/campaigns/[id]/prompts/page.tsx:199 useState(false) with no persistence
+dm-notes-toggle,Stale prompt cleared on toggle change,main,kept,Stale prompt cleared on toggle change,1,1,app/campaigns/[id]/prompts/page.tsx:284 setBuiltPrompt(null) on toggle change
+dm-notes-toggle,`buildSystemPrompt` assembles notes block conditionally,main,kept,`buildSystemPrompt` assembles notes block conditionally,2,2,lib/prompts/templates.ts:34-45 buildSystemPrompt(context opts?)
+dm-notes-toggle,Reliability,main,reworded,Reliability of prompt generation when notes toggle is off,1,1,lib/prompts/templates.ts:44-45 omits notes block when opts?.includeNotes is falsy; added SHALL and unique name
+dm-notes-toggle,Performance,main,reworded,Performance of DM notes toggle,1,1,app/campaigns/[id]/prompts/page.tsx:277-291 uses already-fetched context with no extra API calls; added SHALL and unique name
+dnd-beyond-character-import,Users can import a public D&D Beyond character by URL,main,kept,Users can import a public D&D Beyond character by URL,3,3,app/api/characters/import/route.ts POST withAuth imports character by URL
+dnd-beyond-character-import,Duplicate-name imports require explicit abort-or-overwrite,main,kept,Duplicate-name imports require explicit abort-or-overwrite,3,3,app/api/characters/import/route.ts:29-45 returns 409 conflict unless overwrite=true
+dnd-beyond-character-import,Imported data must be normalized and validated before storage,main,reworded,Imported data must be normalized and validated before storage,9,9,lib/import/dndBeyond-ability-scores.ts; lib/import/dndBeyond-armor-class.ts tightened prose under 500 chars preserving all clauses
+dnd-beyond-character-import,Import failures are explicit and non-destructive,main,kept,Import failures are explicit and non-destructive,3,3,app/api/characters/import/route.ts:70-81 returns explicit error status without saving
+dnd-beyond-character-import,The import UI preserves the submitted source URL verbatim,main,kept,The import UI preserves the submitted source URL verbatim,2,2,app/api/characters/import/route.ts:68 returns sourceUrl verbatim; app/characters/page.tsx
+dnd-beyond-character-import,Users are alerted when imports are normalized,main,kept,Users are alerted when imports are normalized,1,1,app/api/characters/import/route.ts:66 returns warnings array to UI
+dnd-beyond-character-import,The import flow must remain testable and operationally safe,main,kept,The import flow must remain testable and operationally safe,2,2,lib/server/dndBeyondCharacterImport.ts:16-30 AbortController with FETCH_TIMEOUT_MS=15000
+dnd-beyond-character-import,D&D Beyond modifier types are fully modeled,main,kept,D&D Beyond modifier types are fully modeled,1,1,lib/dndBeyondCharacterImport.ts:42-48 DndBeyondModifier includes "set" alongside "bonus" and "set-base"
+dnd-beyond-character-import,Support for additional official races and subraces,main,kept,Support for additional official races and subraces,2,2,lib/types.ts:105-128 VALID_RACES includes Mountain Dwarf and Aasimar
+dnd-beyond-character-import,Support for Artificer and other classes,main,kept,Support for Artificer and other classes,1,1,lib/types.ts:49-65 VALID_CLASSES includes Artificer
+dnd-beyond-character-import,Resilient race matching logic,main,kept,Resilient race matching logic,2,2,lib/import/dndBeyond-classes.ts:62-104 exact/case-insensitive/substring race matching with warning
+dnd-beyond-character-import,Users can trigger a sync from D&D Beyond from both the View and Edit screens,main,kept,Users can trigger a sync from D&D Beyond from both the View and Edit screens,2,2,app/characters/[id]/page.tsx:161-168 renders Sync from D&D Beyond button in both View and Edit modes
+dnd-validators,`lib/validation/dnd.ts` module,2026-05-19-refactor-validation-core-156,restored,`lib/validation/dnd.ts` module,1,1,lib/validation/dnd.ts exports validateAbilityScores/validateAbility/validateAbilityArray independently of monsterUpload
+dnd-validators,`validateAbilityScores` validator,2026-05-19-refactor-validation-core-156,restored,`validateAbilityScores` validator,5,5,lib/validation/dnd.ts:5-46 validates all six ability scores in range 1-30
+dnd-validators,`validateAbility` validator,2026-05-19-refactor-validation-core-156,restored,`validateAbility` validator,4,4,lib/validation/dnd.ts:48-86 validates ability name/description and optional fields
+dnd-validators,`validateAbilityArray` validator,2026-05-19-refactor-validation-core-156,restored,`validateAbilityArray` validator,4,4,lib/validation/dnd.ts:88-116 validates ability array with null/undefined defaulting to []
+dnd-validators,Reliability,2026-05-19-refactor-validation-core-156,restored,Reliability of D&D validator imports,1,1,lib/validation/dnd.ts:1-3 imports only @/lib/types and ./core with no monsterUpload coupling
+dndBeyond-abilities-extraction,dndBeyond-abilities.ts module with normalizeAbilities export,2026-05-05-extract-dnd-beyond-abilities,mismatch,,4,,2026-05-05-extract-dnd-beyond-abilities; lib/import/dndBeyond-abilities.ts:36-76 returns no warnings array and does not throw DndBeyondImportError on 2+ invalid entries
+dndBeyond-abilities-extraction,generic sanitizeHtmlSnippet() export in lib/import/utils.ts,2026-05-05-extract-dnd-beyond-abilities,not-current,,3,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor extracting internal helper to lib/import/utils.ts
+dndBeyond-abilities-extraction,generic mapNarrativeEntries() export in lib/import/utils.ts,2026-05-05-extract-dnd-beyond-abilities,not-current,,3,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor extracting internal helper to lib/import/utils.ts
+dndBeyond-abilities-extraction,normalizeActionEntry() function in dndBeyond-abilities.ts,2026-05-05-extract-dnd-beyond-abilities,not-current,,4,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor internal helper in lib/import/dndBeyond-abilities.ts
+dndBeyond-abilities-extraction,pushAbilityByActivation() function in dndBeyond-abilities.ts,2026-05-05-extract-dnd-beyond-abilities,not-current,,3,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor internal helper in lib/import/dndBeyond-abilities.ts
+dndBeyond-abilities-extraction,DnD Beyond provider-specific constants,2026-05-05-extract-dnd-beyond-abilities,not-current,,2,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor internal constants in lib/import/dndBeyond-abilities.ts
+dndBeyond-abilities-extraction,dndBeyondCharacterImport.ts to use extracted normalizeAbilities,2026-05-05-extract-dnd-beyond-abilities,not-current,,2,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor updating import in lib/dndBeyondCharacterImport.ts:32
+dndBeyond-abilities-extraction,Performance,2026-05-05-extract-dnd-beyond-abilities,not-current,,2,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor non-regression check
+dndBeyond-abilities-extraction,Reliability,2026-05-05-extract-dnd-beyond-abilities,not-current,,2,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor error/null handling check
+dndBeyond-abilities-extraction,Maintainability,2026-05-05-extract-dnd-beyond-abilities,not-current,,2,,2026-05-05-extract-dnd-beyond-abilities; one-time refactor code structure check
+dndBeyond-ability-scores-extraction,Local definition of ability score and HP normalizers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation; lib/dndBeyondCharacterImport.ts:24-28 imports from ./import/dndBeyond-ability-scores
+dndBeyond-ability-scores-extraction,Ability score and HP normalizers module,2026-05-04-extract-dnd-ability-scores-foundation,not-current,,4,,2026-05-04-extract-dnd-ability-scores-foundation; one-time refactor extracting helpers to lib/import/dndBeyond-ability-scores.ts
+dndBeyond-ability-scores-extraction,Original file delegates ability score and HP logic,2026-05-04-extract-dnd-ability-scores-foundation,not-current,,2,,2026-05-04-extract-dnd-ability-scores-foundation; one-time refactor updating imports in lib/dndBeyondCharacterImport.ts:24-28
+dndBeyond-ability-scores-extraction,Reliability,2026-05-04-extract-dnd-ability-scores-foundation,not-current,,1,,2026-05-04-extract-dnd-ability-scores-foundation; one-time refactor tsc/test-suite verification
+dndBeyond-classes-extraction,Local definition of class and race normalizers in dndBeyondCharacterImport.ts,2026-05-03-extract-dnd-beyond-classes,removed,,0,,2026-05-03-extract-dnd-beyond-classes; lib/dndBeyondCharacterImport.ts:29 imports from ./import/dndBeyond-classes
+dndBeyond-classes-extraction,Class and race normalizers module,2026-05-03-extract-dnd-beyond-classes,not-current,,4,,2026-05-03-extract-dnd-beyond-classes; one-time refactor extracting helpers to lib/import/dndBeyond-classes.ts
+dndBeyond-classes-extraction,Original file delegates class and race normalization,2026-05-03-extract-dnd-beyond-classes,not-current,,2,,2026-05-03-extract-dnd-beyond-classes; one-time refactor updating imports in lib/dndBeyondCharacterImport.ts:29
+dndBeyond-classes-extraction,Reliability,2026-05-03-extract-dnd-beyond-classes,not-current,,1,,2026-05-03-extract-dnd-beyond-classes; one-time refactor tsc/test-suite verification
+dndBeyond-defenses-extraction,local definition of defenses normalizers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-beyond-defenses,removed,,0,,2026-05-04-extract-dnd-beyond-defenses; lib/dndBeyondCharacterImport.ts:30 imports from ./import/dndBeyond-defenses
+dndBeyond-defenses-extraction,dndBeyond-defenses module,2026-05-04-extract-dnd-beyond-defenses,not-current,,4,,2026-05-04-extract-dnd-beyond-defenses; one-time refactor extracting helpers to lib/import/dndBeyond-defenses.ts
+dndBeyond-defenses-extraction,dndBeyondCharacterImport no longer defines defenses normalizers locally,2026-05-04-extract-dnd-beyond-defenses,not-current,,1,,2026-05-04-extract-dnd-beyond-defenses; one-time refactor updating imports in lib/dndBeyondCharacterImport.ts:30
+dndBeyond-defenses-extraction,Reliability,2026-05-04-extract-dnd-beyond-defenses,not-current,,1,,2026-05-04-extract-dnd-beyond-defenses; one-time refactor test-suite verification
+dndBeyond-defenses-extraction,Operability (no circular dependency),2026-05-04-extract-dnd-beyond-defenses,not-current,,1,,2026-05-04-extract-dnd-beyond-defenses; one-time refactor tsc verification
+dndBeyond-identity-extraction,Inline definition of identity helpers in `dndBeyondCharacterImport.ts`,2026-05-22-extract-dndbeyond-identity,removed,,0,,2026-05-22-extract-dndbeyond-identity; lib/dndBeyondCharacterImport.ts:17-23 imports from ./import/dndBeyond-identity
+dndBeyond-identity-extraction,`lib/import/dndBeyond-identity.ts` module exists and exports identity helpers,2026-05-22-extract-dndbeyond-identity,not-current,,2,,2026-05-22-extract-dndbeyond-identity; one-time refactor extracting helpers to lib/import/dndBeyond-identity.ts
+dndBeyond-identity-extraction,`normalizeAlignmentId` maps DnD Beyond numeric alignment IDs to `DnDAlignment`,2026-05-22-extract-dndbeyond-identity,not-current,,4,,2026-05-22-extract-dndbeyond-identity; one-time refactor extracting helper in lib/import/dndBeyond-identity.ts:123-131
+dndBeyond-identity-extraction,`parseDndBeyondCharacterUrl` exported from new module,2026-05-22-extract-dndbeyond-identity,not-current,,4,,2026-05-22-extract-dndbeyond-identity; one-time refactor moving export to lib/import/dndBeyond-identity.ts:55-81
+dndBeyond-identity-extraction,`requireCharacterIdentity` validates character identity fields,2026-05-22-extract-dndbeyond-identity,not-current,,3,,2026-05-22-extract-dndbeyond-identity; one-time refactor extracting helper in lib/import/dndBeyond-identity.ts:83-102
+dndBeyond-identity-extraction,`buildNormalizationWarnings` produces race and alignment warnings,2026-05-22-extract-dndbeyond-identity,not-current,,3,,2026-05-22-extract-dndbeyond-identity; one-time refactor extracting helper in lib/import/dndBeyond-identity.ts:104-121
+dndBeyond-identity-extraction,`lib/dndBeyondCharacterImport.ts` no longer defines identity helpers,2026-05-22-extract-dndbeyond-identity,not-current,,2,,2026-05-22-extract-dndbeyond-identity; one-time refactor updating imports in lib/dndBeyondCharacterImport.ts:17-23
+dndBeyond-identity-extraction,`normalizeAlignment` renamed to `normalizeAlignmentId` at all call sites,2026-05-22-extract-dndbeyond-identity,not-current,,1,,2026-05-22-extract-dndbeyond-identity; one-time refactor renaming helper in lib/import/dndBeyond-identity.ts:123
+dndBeyond-identity-extraction,Reliability,2026-05-22-extract-dndbeyond-identity,not-current,,2,,2026-05-22-extract-dndbeyond-identity; one-time refactor tsc/test-suite verification

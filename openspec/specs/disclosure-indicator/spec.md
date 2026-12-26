@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide shared `Chevron` and controlled `Disclosure` UI components in `lib/components/ui.tsx` built on `lucide-react`'s `ChevronRight`, and use them across session logs, condition lists, character cards, campaign chapters, campaign library entries, and creature stats form sections with consistent `aria-expanded` accessibility.
 
 ## Requirements
 
@@ -208,7 +208,9 @@ relative to the section label.
   `Chevron` rotates open; the other four sections remain collapsed with
   closed-orientation chevrons
 
-### Requirement: Performance
+### Requirement: Performance of lucide chevron import
+
+The `Chevron` component SHALL import only `ChevronRight` from `lucide-react` (no other icons and no wildcard or default package import).
 
 #### Scenario: Lucide import stays limited to the chevron icon
 
@@ -217,7 +219,9 @@ relative to the section label.
 - **Then** it imports only `ChevronRight` from `lucide-react` (no other icons,
   no default/wildcard import of the package)
 
-### Requirement: Accessibility
+### Requirement: Accessibility of disclosure controls
+
+Every migrated disclosure control SHALL expose an `aria-expanded` attribute whose value (`"true"` or `"false"`) matches its current open or closed state.
 
 #### Scenario: Every migrated disclosure control exposes `aria-expanded`
 

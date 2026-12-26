@@ -8,11 +8,7 @@ Provide shared, component-agnostic hooks for dice-pool selection state (`useDice
 
 ### Requirement: Shared dice-pool selection state usable by any trigger UI
 
-The system SHALL provide a single `lib/dice/useDicePoolState.ts` module exposing pool selection state (staged count per die size, shared modifier, `poolTotal`, open/close state for a panel keyed to a trigger/panel ref pair, a `buildRoll()` function producing `{formula, rolls, total}` from the current pool via the existing `rollDicePool`, `buildPoolFormula`, and `getActiveDiceGroups` utilities, and a `buildPercentileRoll()` function producing `{formula, rolls, total}` for a standalone percentile roll), used identically by both the chat-docked dice panel and `GlobalDiceFab`, replacing the two independent copies of this state machine that exist today.
-
-_(Modified 2026-08-30, `add-dice-roll-animation`.)_ `buildRoll()` SHALL **additionally** return `breakdown: { sides: number; value: number }[]` (one entry per individual die, preserving the per-die size from `rollDicePool`) and `modifier: number` (the clamped applied modifier); the `formula`, `rolls`, and `total` fields SHALL be byte-for-byte identical to their pre-change values. `buildPercentileRoll()` SHALL **additionally** return `percentileFaces: [tensFace, onesFace]` (the two physical d10 faces from `rollPercentile()`). These additional fields SHALL be additive only: consumers that read `formula` / `rolls` / `total`, and the roll-submission payload (`{formula, rolls, total, visibility}`), SHALL be unaffected.
-
-`buildPercentileRoll()` SHALL delegate to the centralized `rollPercentile()` helper (see `dice-rolling` capability) and return `{ formula: "d%", rolls: [value], total: value }` where `value` is the decoded percentile result (1..100). It SHALL NOT read the staged pool or the shared modifier.
+The system SHALL provide `lib/dice/useDicePoolState.ts` exposing per-instance pool state, modifier, `poolTotal`, open/close state, `buildRoll()`, and `buildPercentileRoll()` for all trigger UIs. `buildRoll()` SHALL return `{formula, rolls, total, breakdown, modifier}`; `buildPercentileRoll()` SHALL delegate to `rollPercentile()` without reading pool or modifier, returning `{formula: "d%", rolls: [value], total: value, percentileFaces}`. Extra fields SHALL NOT alter the submission payload.
 
 #### Scenario: Built rolls carry a per-die breakdown without changing the submission payload
 
@@ -69,7 +65,7 @@ _(Modified 2026-08-30, `add-dice-roll-animation`.)_ `buildRoll()` SHALL **additi
 
 ### Requirement: Shared roll-submission capability callable independent of any mounted component
 
-The system SHALL provide a single `lib/dice/useRollSubmission.ts` module exposing a `useRollSubmission(campaignId)` hook that returns a `submitRoll(formula, rolls, total, visibility)` function. `submitRoll` POSTs to `/api/campaigns/[id]/rolls` (with `campaignId` URL-encoded) and resolves to `'success'` (HTTP 201, response body never parsed since it is unused by any caller), `'conflict'` (HTTP 409), or `'error'` (any other status or a thrown/network error), callable directly by any component without requiring any other specific component to be mounted.
+The system SHALL provide `lib/dice/useRollSubmission.ts` exposing `useRollSubmission(campaignId)`, which returns `submitRoll(formula, rolls, total, visibility)`. `submitRoll` SHALL POST to `/api/campaigns/[id]/rolls` (with `campaignId` URL-encoded) and resolve to `'success'` (HTTP 201), `'conflict'` (HTTP 409), or `'error'` (any other status or thrown error), callable directly without requiring any other component to be mounted.
 
 #### Scenario: Submission succeeds identically regardless of caller
 

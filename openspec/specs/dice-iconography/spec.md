@@ -59,11 +59,7 @@ The system SHALL include a visible attribution to game-icons.net and its contrib
 
 ### Requirement: Shared die glyph component pairs each icon with a visible label
 
-The system SHALL provide a shared presentational `DieGlyph` component that renders a die's vendored icon(s) together with a visible text label, used by every die control in both the chat-dock dice panel and the global dice fab so the icon/label pairing is defined in exactly one place.
-
-- For `sides` in `{4, 6, 8, 10, 12, 20}`, `DieGlyph` SHALL render `DIE_ICONS[sides]` and the visible text label `d{sides}`.
-- For the percentile variant (`sides = '%'`), `DieGlyph` SHALL render exactly two `DiceD10Icon`s and the visible text label `d%`.
-- `DieGlyph` SHALL contain no roll or state logic.
+The system SHALL provide a shared presentational `DieGlyph` component with no roll or state logic, used by every die control in the chat-dock dice panel and global dice fab. For `sides` in `{4, 6, 8, 10, 12, 20}`, `DieGlyph` SHALL render `DIE_ICONS[sides]` with visible text `d{sides}`; for `sides = '%'`, it SHALL render two `DiceD10Icon`s with visible text `d%`.
 
 #### Scenario: Standard die glyph renders matching icon and label
 

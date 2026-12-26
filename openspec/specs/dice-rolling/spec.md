@@ -90,13 +90,7 @@ The system SHALL validate every group's `sides` against the same supported die s
 
 ### Requirement: Centralized percentile roll helper
 
-The system SHALL expose a `rollPercentile()` operation in the centralized dice utility that rolls two d10 dice using the same rejection-sampled secure random generation as `rollDie`, and returns `{ tensFace, onesFace, value }` where:
-
-- `tensFace` and `onesFace` are each integers in 1..10 (two independent `rollDie(10)`-equivalent draws)
-- `value = (tensFace % 10) * 10 + (onesFace % 10)`, and when that expression is `0`, `value` is `100`
-- `value` is therefore always an integer in 1..100
-
-The helper SHALL make two independent single-die draws rather than one `rollDie(100)` draw, so callers (including future roll-animation code) can present two physical d10 results.
+The system SHALL expose `rollPercentile()` in the centralized dice utility, making two independent d10 draws via the same rejection-sampled secure random generator as `rollDie` rather than one `rollDie(100)` draw. It SHALL return `{ tensFace, onesFace, value }` with `tensFace` and `onesFace` in 1..10 and `value = (tensFace % 10) * 10 + (onesFace % 10) || 100` (always 1..100).
 
 #### Scenario: Return shape and ranges
 
