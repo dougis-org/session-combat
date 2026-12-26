@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Render an accessible, save-aware drag handle on each chapter row in the campaign editor for initiating chapter reordering.
 
 ## Requirements
 
@@ -22,7 +22,9 @@ The system SHALL render a visible drag handle (⠿ grip icon) as the leftmost el
 - **When** the save operation is in progress
 - **Then** all drag handles are non-interactive (pointer-events-none, non-focusable via `tabindex="-1"`, or `aria-disabled`) so dragging cannot be initiated by pointer or keyboard input
 
-### Requirement: Accessibility
+### Requirement: Drag handle accessibility
+
+The system SHALL provide accessible role, roledescription, and label attributes on each chapter drag handle so assistive technologies announce it as a draggable control.
 
 #### Scenario: Handle has accessible role and label
 

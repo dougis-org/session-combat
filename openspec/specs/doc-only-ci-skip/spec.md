@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Detect Markdown-only changes in `.github/workflows/build-test.yml` so lint and build always run while test suites and Codacy coverage upload are skipped on docs-only PRs and pushes.
 
 ## Requirements
 
@@ -78,7 +78,7 @@ The system SHALL skip the `upload-and-finalize-coverage` job when `docs_only=tru
 
 ### Requirement: Build job is standalone
 
-The system SHALL run `npm run build` as a dedicated `build` job (currently embedded in `integration-tests` and `regression-tests`).
+The system SHALL run `npm run build` as a dedicated `build` job and share the `.next/` output with downstream test jobs via a `next-build` artifact.
 
 #### Scenario: Build runs once per workflow trigger
 
@@ -86,7 +86,9 @@ The system SHALL run `npm run build` as a dedicated `build` job (currently embed
 - **When** the workflow executes
 - **Then** `npm run build` is executed exactly once in the standalone `build` job, not duplicated inside test jobs; the `build` job uploads the `.next/` output as a `next-build` artifact (via `actions/upload-artifact`), and `integration-tests` and `regression-tests` download it (via `actions/download-artifact`) before running
 
-### Requirement: Performance
+### Requirement: Performance of docs-only CI runs
+
+The system SHALL complete docs-only CI workflow runs (`lint`, `build`, and `ci-gate`) in under 5 minutes.
 
 #### Scenario: Docs-only PR CI wall-clock time
 
@@ -94,14 +96,12 @@ The system SHALL run `npm run build` as a dedicated `build` job (currently embed
 - **When** the workflow completes (lint + build + ci-gate)
 - **Then** the total wall-clock time from trigger to `ci-gate` success is under 5 minutes
 
-### Requirement: Reliability
+### Requirement: Reliability of docs-only path classification
+
+The system SHALL classify any change containing at least one non-markdown file as `docs_only=false` so test jobs are never skipped on code changes.
 
 #### Scenario: False-positive classification never skips tests on code change
 
 - **Given** any pull request containing at least one non-markdown file
 - **When** the `check-changes` job runs using `dorny/paths-filter`
 - **Then** `docs_only=false` and all test jobs execute — no code change is ever treated as docs-only
-
-### Requirement: Security
-
-See functional scenario: "Mixed PR (markdown + code files)" — access control over test skipping is enforced by the path-filter logic itself; no additional security scenario applies.

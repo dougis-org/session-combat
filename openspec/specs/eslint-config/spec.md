@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Configure ESLint in `eslint.config.mjs` using direct plugin imports so linting loads cleanly in sandboxed environments without `eslint-config-next`, while preserving Next.js/React/TypeScript rules, ignored paths, and test import restrictions.
 
 ## Requirements
 
@@ -22,44 +22,24 @@ The system SHALL load `eslint.config.mjs` successfully in environments where onl
 - **When** `npx eslint .` is run
 - **Then** the output contains no `Cannot find package` or `MODULE_NOT_FOUND` errors
 
-### Requirement: ESLint config produces identical resolved rules
+### Requirement: ESLint config resolves Next.js, React, TypeScript, ignore, and test rules
 
-The system SHALL resolve the same set of rules, severity levels, plugins, globals, parser, and file patterns as before the change.
+The system SHALL configure `eslint.config.mjs` with direct imports for the Next.js, React, React Hooks, TypeScript, import, and jsx-a11y rules, merged ignore patterns, and the `@jest/globals` restriction for test files.
 
-#### Scenario: Resolved config matches pre-change baseline for a TS file
+#### Scenario: Resolved config includes Next.js, React, and TypeScript plugins for TS files
 
-- **Given** `eslint.config.mjs` has been rewritten with direct imports
-- **When** `npx eslint --print-config app/page.tsx` is run before and after the change
-- **Then** the printed config diff shows no changes to `rules`, `plugins`, `languageOptions`, or `settings`
+- **Given** `eslint.config.mjs` uses direct plugin imports
+- **When** `npx eslint --print-config app/page.tsx` is run
+- **Then** the resolved config includes the `@next/next`, `react`, `react-hooks`, `import`, `jsx-a11y`, and `@typescript-eslint` plugins and rules
 
-#### Scenario: Previously ignored paths remain ignored
+#### Scenario: Ignored paths are excluded from linting
 
-- **Given** `eslint.config.mjs` has been rewritten with merged ignores
+- **Given** `eslint.config.mjs` defines the merged ignores block
 - **When** `npx eslint coverage/` or `npx eslint .next/` or `npx eslint docs/` is run
-- **Then** ESLint reports no files matched / exits with no findings for those paths
+- **Then** ESLint reports no files matched and exits with no findings for those paths
 
-#### Scenario: `no-restricted-imports` rule preserved for test files
+#### Scenario: `no-restricted-imports` rule is enforced for test files
 
-- **Given** `eslint.config.mjs` has been rewritten
+- **Given** `eslint.config.mjs` restricts `@jest/globals` in `tests/**/*.{ts,tsx,js,jsx}`
 - **When** a file in `tests/` imports from `@jest/globals`
-- **Then** ESLint reports an error for that import (rule is still active)
-
-### Requirement: Operability
-
-#### Scenario: `npm install` succeeds after dependency changes
-
-- **Given** `package.json` has been updated to add seven direct deps and remove `eslint-config-next`
-- **When** `npm install` is run in a clean checkout
-- **Then** `npm install` exits with code 0 and no peer-dependency warnings related to the changed packages
-
-### Requirement: Reliability
-
-#### Scenario: ESLint run produces no new findings
-
-- **Given** the rewritten `eslint.config.mjs` and updated `package.json`
-- **When** `npx eslint .` is run on the full project
-- **Then** the number and identity of lint findings is identical to a baseline run before the change (no new errors or warnings introduced by the config rewrite itself)
-
-### Requirement: Security
-
-See functional scenarios above — no access-control or token-leakage concerns apply to an ESLint config change.
+- **Then** ESLint reports an error for that import

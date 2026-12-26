@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide authenticated users with a NavBar help trigger, account-menu feedback modal, feedback form, and Mailtrap-backed `POST /api/feedback` endpoint with IP rate limiting, auto-context formatting, security sanitization, and resilient error handling.
 
 ## Requirements
 
@@ -80,15 +80,7 @@ The system SHALL provide a form with a type toggle (Bug Report / Feature Request
 
 ### Requirement: POST /api/feedback — sends feedback email
 
-The system SHALL send exactly one email via the Mailtrap live sending API when a valid authenticated `POST /api/feedback` request passes validation and the IP rate limit, and SHALL return HTTP 201 with body `{ "ok": true }`.
-
-The email SHALL:
-
-- be sent to the address configured in the `FEEDBACK_TO_EMAIL` environment variable;
-- use the same sender as other transactional email — `MAILTRAP_FROM_EMAIL`, or `noreply@session-combat.app` when that variable is unset;
-- set `reply_to` to the authenticated submitter's email address;
-- use a subject of `[Bug] <title>` when `type` is `"bug"` and `[Feature] <title>` when `type` is `"feature"`, with the subject sanitized (control characters and newlines removed) and truncated to 200 characters;
-- carry the submitter context and the description in the message body (see "Auto-context in feedback email").
+The system SHALL send one email via Mailtrap to `FEEDBACK_TO_EMAIL` (from `MAILTRAP_FROM_EMAIL` or `noreply@session-combat.app`, with `reply_to` set to the submitter's email, a sanitized 200-char `[Bug] ` or `[Feature] ` subject, and submitter auto-context plus description in the body) for each valid authenticated `POST /api/feedback` request within the rate limit, returning HTTP 201 with `{ "ok": true }`.
 
 #### Scenario: Successful bug report submission
 
@@ -164,7 +156,7 @@ The system SHALL include submitter context in the body of every feedback email.
 
 #### Scenario: Email body includes submitter, page URL, user-agent, description
 
-- **Given** an authenticated user with GitHub username `username` and email `email@example.com` submits feedback from page `/combat/abc123` with a description
+- **Given** an authenticated user with username `username` and email `email@example.com` submits feedback from page `/combat/abc123` with a description
 - **When** the feedback email is sent
 - **Then** the email text body contains, before the description:
   - `**Submitted by:** @username (email@example.com)`
@@ -194,9 +186,9 @@ The NavBar SHALL include a `?` button (help trigger) as an authenticated-only el
 - **When** the NavBar renders
 - **Then** the right side contains `[?] [account menu]` in that order
 
-### Requirement: Security
+### Requirement: Feedback endpoint security
 
-See functional scenarios: "Help button absent when unauthenticated", "Submission rejected at rate limit", "Feedback unavailable when email is not configured", "Subject line is sanitized and truncated", "Non-https, non-same-origin page URL is excluded".
+The system SHALL keep `MAILTRAP_TOKEN` and `FEEDBACK_TO_EMAIL` out of client bundles, SHALL reject unauthenticated `POST /api/feedback` requests with HTTP 401 before rate-limit or send logic, and SHALL prevent untrusted submission text from injecting email headers.
 
 #### Scenario: Mailtrap token not present in client bundle
 
@@ -216,7 +208,9 @@ See functional scenarios: "Help button absent when unauthenticated", "Submission
 - **When** the feedback email is constructed
 - **Then** the only header derived from user input is the subject, which is sanitized and length-clamped; all other user text appears only in the message body and `reply_to` is a validated email address
 
-### Requirement: Performance
+### Requirement: Feedback outbound email count
+
+The system SHALL make exactly one Mailtrap send call per accepted `POST /api/feedback` submission and SHALL perform no other outbound network request.
 
 #### Scenario: One outbound email per accepted submission
 
@@ -224,7 +218,7 @@ See functional scenarios: "Help button absent when unauthenticated", "Submission
 - **When** `POST /api/feedback` completes
 - **Then** exactly one Mailtrap send call is made and the handler performs no other outbound network request
 
-### Requirement: Reliability
+### Requirement: Feedback route error handling reliability
 
 The feedback route SHALL map every failure mode to a defined HTTP status and SHALL never raise an unhandled exception or promise rejection.
 
@@ -246,7 +240,9 @@ The feedback route SHALL map every failure mode to a defined HTTP status and SHA
 - **When** the user retries from the modal and the send succeeds
 - **Then** the retry returns HTTP 201 and one email is delivered
 
-### Requirement: Operability
+### Requirement: Feedback rate-limit TTL and configuration diagnostics
+
+The system SHALL maintain a MongoDB TTL index on `feedbackRateLimits.windowResetAt` with `expireAfterSeconds: 0`, log missing `FEEDBACK_TO_EMAIL` or `MAILTRAP_TOKEN` variables on submission attempts, and document `FEEDBACK_TO_EMAIL` in `.env.example`.
 
 #### Scenario: MongoDB rate limit collection has TTL index
 

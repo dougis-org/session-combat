@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide raw DnD Beyond API modifier factories in `tests/helpers/dndBeyondTestHelpers.ts` and Open5E test helpers in `tests/helpers/open5eTestHelpers.ts`, each with explicit scope-defining header comments.
 
 ## Requirements
 
@@ -44,15 +44,15 @@ The system SHALL provide a `createModifierList(...modifiers)` factory in `tests/
 - **When** `createModifierList()` is called
 - **Then** returns `[]`
 
-### Requirement: `open5eTestHelpers.ts` (renamed from `importTestHelpers.ts`)
+### Requirement: `open5eTestHelpers.ts` exports and scope header
 
-The system SHALL rename `tests/helpers/importTestHelpers.ts` to `tests/helpers/open5eTestHelpers.ts` with content unchanged, and add a scope-defining header comment.
+The system SHALL provide Open5E test helpers in `tests/helpers/open5eTestHelpers.ts` exporting `createTestCreature`, `createTestSpell`, `createMockFetch`, `createMockClient`, `SAMPLE_CREATURE`, and `SAMPLE_SPELL`, preceded by a scope-defining header comment.
 
-#### Scenario: All existing Open5E exports remain available
+#### Scenario: All Open5E exports are available
 
-- **Given** the file is renamed
-- **When** any test imports `createTestCreature`, `createTestSpell`, `createMockFetch`, `createMockClient`, `SAMPLE_CREATURE`, or `SAMPLE_SPELL`
-- **Then** the import resolves correctly (via updated import path or re-export)
+- **Given** `tests/helpers/open5eTestHelpers.ts` exists
+- **When** any test imports `createTestCreature`, `createTestSpell`, `createMockFetch`, `createMockClient`, `SAMPLE_CREATURE`, or `SAMPLE_SPELL` from `tests/helpers/open5eTestHelpers.ts`
+- **Then** the import resolves correctly
 
 #### Scenario: Header comment present
 
@@ -72,27 +72,3 @@ The system SHALL include a header comment at the top of `tests/helpers/dndBeyond
 - **Given** `tests/helpers/dndBeyondTestHelpers.ts` is opened
 - **When** the first lines are read
 - **Then** a comment block defining the file's scope is present before any imports or exports
-
-### Requirement: inline modifier arrays in `dndBeyond-armor-class.test.ts`
-
-The system SHALL replace all inline `MockDndBeyondModifier[]` array declarations in `tests/unit/import/dndBeyond-armor-class.test.ts` with calls to `createModifier` and `createModifierList` from `dndBeyondTestHelpers.ts`.
-
-#### Scenario: No inline modifier arrays remain
-
-- **Given** `dndBeyond-armor-class.test.ts` after the change
-- **When** `grep "MockDndBeyondModifier\[\]"` is run on the file
-- **Then** zero matches are found
-
-### Requirement: Reliability
-
-#### Scenario: Existing Open5E tests unaffected by rename
-
-- **Given** all test files importing from `importTestHelpers.ts` have their paths updated
-- **When** the full unit test suite runs
-- **Then** zero test failures introduced by the rename
-
-#### Scenario: No stale references to old path
-
-- **Given** the rename is complete
-- **When** `grep -r "importTestHelpers"` is run across the repo
-- **Then** zero matches are found

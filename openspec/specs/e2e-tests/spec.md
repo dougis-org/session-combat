@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Maintain Playwright regression test coverage for monster import validation and encounter creation workflows in `tests/e2e/monsters.spec.ts` and `tests/e2e/encounters.spec.ts`.
 
 ## Requirements
 
@@ -38,7 +38,9 @@ The system SHALL verify the encounter creation functionality through automated P
 - **When** the user creates a new encounter and adds the imported monster
 - **Then** the encounter is successfully created and persisted with the correct data
 
-### Requirement: Performance
+### Requirement: Performance of oversized file rejection test
+
+The system SHALL generate oversized upload payloads in memory via `Buffer.alloc` in `tests/e2e/monsters.spec.ts` rather than committing large fixture files to disk.
 
 #### Scenario: Test Execution Latency
 
@@ -46,14 +48,12 @@ The system SHALL verify the encounter creation functionality through automated P
 - **When** it encounters the 5MB file size limit test
 - **Then** it completes the test execution near-instantaneously by using an in-memory `Buffer.alloc` rather than committing or reading a large file from disk
 
-### Requirement: Security
+### Requirement: Reliability of monster and encounter E2E suites
 
-See functional scenarios: Invalid JSON Import Rejection.
-
-### Requirement: Reliability
+The system SHALL maintain deterministic, flake-free execution for `tests/e2e/monsters.spec.ts` and `tests/e2e/encounters.spec.ts` under `npm run test:regression`.
 
 #### Scenario: Test Suite Stability
 
 - **Given** the CI environment running `npm run test:regression`
 - **When** the tests execute on the main branch
-- **Then** the new `monsters.spec.ts` and `encounters.spec.ts` tests pass consistently without flakiness (achieving >95% pass rate as per issue #52 criteria)
+- **Then** the `monsters.spec.ts` and `encounters.spec.ts` tests pass consistently without flakiness

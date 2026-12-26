@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Ensure `DELETE /api/encounters/[id]` removes the owning user's encounter from MongoDB, rejects unauthenticated requests, returns 404 for missing or unowned records, and leaves other encounters intact.
 
 ## Requirements
 
@@ -10,14 +10,12 @@ To be written (TOOLS-16 task 7).
 
 The system SHALL delete the encounter document from MongoDB when a confirmed delete request is received, such that the encounter does not reappear after the UI refreshes.
 
-Previously the deletion silently failed because `loadEncounters` returned entities with `id` set to the MongoDB ObjectId string instead of the stored UUID. The corrected loader returns the UUID, making `deleteOne({ id, userId })` match correctly.
-
 #### Scenario: Confirmed deletion removes encounter
 
 - **Given** an authenticated user has at least one encounter
-- **When** a DELETE request is sent to /api/encounters/[id] with a valid auth token
+- **When** a DELETE request is sent to `/api/encounters/[id]` with a valid auth token
 - **Then** the API returns HTTP 200
-- **And** a subsequent GET /api/encounters does not include the deleted encounter
+- **And** a subsequent `GET /api/encounters` does not include the deleted encounter
 
 #### Scenario: Deletion of one encounter does not affect other encounters
 
@@ -28,12 +26,14 @@ Previously the deletion silently failed because `loadEncounters` returned entiti
 
 #### Scenario: Unauthenticated delete request is rejected
 
-- **Given** a DELETE request to /api/encounters/[id] is made without a valid auth token
+- **Given** a DELETE request to `/api/encounters/[id]` is made without a valid auth token
 - **When** the request is processed
 - **Then** the API returns HTTP 401
 - **And** no document is deleted
 
-### Requirement: Reliability
+### Requirement: Encounter deletion idempotency
+
+The system SHALL return HTTP 404 without affecting other records when a DELETE request targets an encounter ID that has already been deleted.
 
 #### Scenario: Delete operation is idempotent for the owning user
 
@@ -42,7 +42,9 @@ Previously the deletion silently failed because `loadEncounters` returned entiti
 - **Then** the API returns HTTP 404 (not found)
 - **And** no other data is affected
 
-### Requirement: Security
+### Requirement: Encounter deletion ownership enforcement
+
+The system SHALL prevent an authenticated user from deleting another user's encounter and SHALL return HTTP 404 without modifying the target record.
 
 #### Scenario: User cannot delete another user's encounter
 

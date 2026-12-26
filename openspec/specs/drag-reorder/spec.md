@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Support pointer and touch drag-and-drop reordering of campaign chapters with GPU-composited animations and clean cancellation behavior.
 
 ## Requirements
 
@@ -44,16 +44,12 @@ The system SHALL reorder chapters when a user drag-and-drops a chapter row's han
 - **When** the user touch-drags a chapter handle to a new row position
 - **Then** the chapter list reflects the new order after the touch gesture completes
 
-### Requirement: Performance
+### Requirement: Drag animation performance
+
+The system SHALL animate sibling chapter rows during drag operations using only CSS `transform` so repaints remain GPU-composited.
 
 #### Scenario: Animation does not cause layout thrash
 
 - **Given** a chapter list with up to 20 chapters
 - **When** the user drags a chapter row
 - **Then** sibling rows animate their position using only CSS `transform` (no top/left/margin changes), keeping repaints GPU-composited
-
-### Requirement: Reliability
-
-#### Scenario: Cancel restores order
-
-See functional scenario: "Drag cancelled with Escape"

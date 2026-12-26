@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Standardize collision-safe integration test email generation via `createTestEmail` in `tests/integration/auth.test.helpers.ts` and prevent timestamp-only email patterns.
 
 ## Requirements
 
@@ -22,10 +22,12 @@ The system SHOULD generate all test email addresses via `createTestEmail` from `
 - **When** the test constructs emails for `.co.uk`, hyphen, and underscore variants
 - **Then** each email includes a timestamp and random component, not `Date.now()` alone
 
-### Requirement: Reliability
+### Requirement: Reliability of integration test email uniqueness
+
+The system SHALL prevent collision-unsafe `Date.now()`-only email address patterns across `tests/integration/`.
 
 #### Scenario: grep confirms no collision-unsafe email patterns remain
 
-- **Given** the integration test suite after migration
-- **When** `grep -r "Date\.now()[^)]*@" tests/integration --include="*.ts"` is run (matches `Date.now()` directly followed by `@` with no random component)
-- **Then** zero matches
+- **Given** the integration test suite in `tests/integration/`
+- **When** `grep -r "Date\.now()[^)]*@" tests/integration --include="*.ts"` is run
+- **Then** zero matches are found

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Render encounter editing inline in place of the edited card while reserving the top-level editor for creating new encounters, with stable list keys, DM-only edit controls, and non-destructive save error recovery.
 
 ## Requirements
 
@@ -38,7 +38,9 @@ The system SHALL only render the top-level `EncounterEditor` when creating a new
 - **When** the user clicks "Add New Encounter" or "Create New Encounter"
 - **Then** the `EncounterEditor` appears at the top of the list, above the existing items
 
-### Requirement: Performance
+### Requirement: Encounter list key stability during inline edit
+
+The system SHALL key each encounter row by `encounter.id` so toggling inline editing replaces only the targeted card without unmounting sibling rows.
 
 #### Scenario: Layout stability
 
@@ -46,17 +48,19 @@ The system SHALL only render the top-level `EncounterEditor` when creating a new
 - **When** they click "Edit" on the 25th encounter
 - **Then** only the 25th encounter card is re-rendered into an editor, without causing the entire list of 50 items to unmount/remount (React `key` stability)
 
-### Requirement: Security
+### Requirement: Encounter edit access control
 
-> If access-control rejections are already fully specified by functional scenarios above, replace the scenario below with a cross-reference: "See functional scenarios: [scenario name(s)]". Only add a distinct scenario here if there is a security property not expressed by the functional requirements (e.g., audit log written, token not leaked in error body).
+The system SHALL hide the encounter Edit control from non-DM users viewing campaign encounters.
 
 #### Scenario: Access control
 
 - **Given** a non-DM user viewing a campaign encounter
-- **When** they attempt to edit an encounter
-- **Then** the UI does not show the "Edit" button (existing functionality, unmodified)
+- **When** they view the encounter card
+- **Then** the UI does not show the "Edit" button
 
-### Requirement: Reliability
+### Requirement: Inline encounter save error recovery
+
+The system SHALL keep the inline `EncounterEditor` visible and display an error message when saving an encounter fails.
 
 #### Scenario: Recovery behavior
 
