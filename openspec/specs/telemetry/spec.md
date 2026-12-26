@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the OpenTelemetry metrics and traces, and the development-only console output, that `logStorageEvent` produces for each storage operation.
 
 ## Requirements
 
@@ -48,22 +48,23 @@ The system SHALL only output console logs for storage events when running in dev
 - **When** `logStorageEvent` processes an event
 - **Then** no console logging occurs
 
-### Requirement: Performance
+### Requirement: Storage telemetry does not block
+
+`logStorageEvent` SHALL record metrics, spans and logs synchronously and SHALL NOT
+wait on any I/O.
 
 #### Scenario: No blocking I/O for telemetry
 
 - **Given** `logStorageEvent` is invoked
 - **When** the metrics and trace APIs are called
-- **Then** no async I/O occurs that blocks the completion of the main execution thread.
+- **Then** no async I/O occurs that blocks the completion of the main execution thread
 
-### Requirement: Security
+### Requirement: Storage telemetry works without an OpenTelemetry SDK
 
-See functional scenarios: Console logging suppressed in production.
-
-### Requirement: Reliability
+`logStorageEvent` SHALL NOT throw when no OpenTelemetry SDK is configured.
 
 #### Scenario: Missing OTel SDK
 
 - **Given** the application does not configure an OpenTelemetry SDK
 - **When** `logStorageEvent` invokes `@opentelemetry/api` globals
-- **Then** it operates normally without throwing errors, relying on the built-in Noop implementations.
+- **Then** it operates normally without throwing errors, relying on the built-in no-op implementations

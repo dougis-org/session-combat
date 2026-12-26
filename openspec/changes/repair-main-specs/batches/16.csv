@@ -1,103 +1,103 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-storage-content-reference-domains,Content and reference domain methods live in per-domain repos,main,,,3,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Content/reference storage failures surface as StorageError,main,,,4,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Not-found and input-guard paths remain non-throwing,main,,,4,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,updateSessionLog writes only allowlisted fields,main,,,1,,
-storage-content-reference-domains,addShare preserves the DuplicateShareError contract,main,,,2,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Spell-by-id route distinguishes outage from not-found,main,,,2,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Spell dedupe tolerates a thrown existence check,main,,,1,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Content/reference storage facade shape is preserved,main,,,2,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,loadSpellById error contract,main,,,1,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,storage.load aggregate session loader is removed,main,,,1,,
-storage-content-reference-domains,Characterization coverage remains green,main,,,1,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Performance,main,,,1,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Security,main,,,2,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,Reliability,main,,,2,,2026-09-02-migrate-content-reference-storage-domains
-storage-content-reference-domains,storage.load aggregate session loader,2026-09-02-migrate-content-reference-storage-domains,removed,,1,,2026-09-02-migrate-content-reference-storage-domains
-storage-domain-decomposition,Campaign and template domain methods live in per-domain repos,main,,,3,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Public storage facade shape is preserved,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Storage failures in the migrated cluster surface as StorageError,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Empty and not-found results do not throw,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Campaign access checks do not mask storage failures as not-found,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Characterization coverage remains green,main,,,1,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Storage God Object Callers for Campaign methods,main,,,2,,
-storage-domain-decomposition,Performance,main,,,1,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Security,main,,,1,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Reliability,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-domain-decomposition,Operability (Code Coupling),main,,,1,,
-storage-error-behavior-inventory,Complete storage method behavior inventory,main,,,2,,2026-08-17-storage-blast-radius-inventory
-storage-error-behavior-inventory,Fixed four-value error-handling taxonomy,main,,,2,,2026-08-17-storage-blast-radius-inventory
-storage-error-behavior-inventory,Characterization tests pin current error-handling behavior,main,,,4,,2026-08-17-storage-blast-radius-inventory
-storage-error-behavior-inventory,No production behavior changes,main,,,1,,2026-08-17-storage-blast-radius-inventory
-storage-op-telemetry-foundation,Not-found results never throw,main,,,2,,2026-08-23-storage-runop-telemetry-foundation
-storage-op-telemetry-foundation,Real failures always log and always rethrow as StorageError,main,,,2,,2026-08-23-storage-runop-telemetry-foundation
-storage-op-telemetry-foundation,logStorageEvent emits a fixed structured shape,main,,,2,,2026-08-23-storage-runop-telemetry-foundation
-storage-op-telemetry-foundation,"StorageError carries cause, op, and collection",main,,,2,,2026-08-23-storage-runop-telemetry-foundation
-storage-op-telemetry-foundation,Domain errors bypass StorageError wrapping,main,,,3,,2026-09-02-refactor-storage-issue-503
-storage-op-telemetry-foundation,addMember preserves its duplicate-member contract,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-op-telemetry-foundation,runStorageOp error handling,main,,,1,,2026-09-02-refactor-storage-issue-503
-storage-op-telemetry-foundation,Performance,main,,,1,,2026-08-23-storage-runop-telemetry-foundation
-storage-op-telemetry-foundation,Security,main,,,0,,2026-09-02-refactor-storage-issue-503
-storage-op-telemetry-foundation,Reliability,main,,,2,,2026-09-02-refactor-storage-issue-503
-storage-telemetry-seam-completion,Saved-content methods live in a dedicated repo built on runStorageOp,main,,,3,,2026-09-05-storage-refactor-close-gaps
-storage-telemetry-seam-completion,"Encounter-campaign linking methods live in encounterRepo, built on runStorageOp",main,,,3,,2026-09-05-storage-refactor-close-gaps
-storage-telemetry-seam-completion,lib/storage.ts has zero remaining console.error/console.warn call sites,main,,,1,,2026-09-05-storage-refactor-close-gaps
-storage-telemetry-seam-completion,Reliability,main,,,1,,2026-09-05-storage-refactor-close-gaps
-storage-telemetry-seam-completion,Security,main,,,0,,2026-09-05-storage-refactor-close-gaps
-storage-test-mocks-narrow-repos,Route handlers use narrow storage repos,main,,,2,,2026-10-05-issue-690-migrate-test-mocks
-storage-test-mocks-narrow-repos,Unit tests mock narrow repos,main,,,1,,2026-10-05-issue-690-migrate-test-mocks
-storage-test-mocks-narrow-repos,Operability,2026-10-05-issue-690-migrate-test-mocks,,,1,,2026-10-05-issue-690-migrate-test-mocks
-sync-queue,SyncQueue enqueues outbound operations,main,,,2,,2026-03-11-restore-offline-persistence
-sync-queue,SyncQueue applies exponential backoff on retry,main,,,2,,2026-03-11-restore-offline-persistence
-sync-queue,SyncQueue.clear() removes the queue,main,,,2,,2026-03-11-restore-offline-persistence
-sync-queue,SyncQueue is a no-op in non-browser environments,main,,,1,,2026-03-11-restore-offline-persistence
-target-action-modal,Targeting panel extracted to `TargetingPanel`,main,,,2,,2026-09-04-decompose-combatant-card
-target-action-modal,TargetActionModal.test.tsx uses RTL APIs exclusively,main,,,8,,2026-05-29-rtl-migrate-modal-form-ui-tests
-target-action-modal,Applying damage to a target routes through the shared HP orchestrator,main,,,5,,2026-09-04-decompose-combatant-card
-target-action-modal,custom `findButton()` helper,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
-target-action-modal,custom `changeInputValue()` native-setter hack,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
-target-action-modal,Direct `applyTypedDamage` call in the cross-combatant damage path,main,removed,,0,,2026-09-04-decompose-combatant-card
-target-action-modal,Operability,main,,,2,,2026-05-29-rtl-migrate-modal-form-ui-tests
-target-action-modal,Reliability,main,,,1,,2026-09-04-decompose-combatant-card
-target-action-modal,Security,main,,,0,,2026-09-04-decompose-combatant-card
-telemetry,Emit OpenTelemetry counter for storage operations,main,,,1,,2026-09-01-add-otel-telemetry
-telemetry,Emit OpenTelemetry trace span for storage operations,main,,,2,,2026-09-01-add-otel-telemetry
-telemetry,Console logging fallback,main,,,2,,2026-09-01-add-otel-telemetry
-telemetry,Performance,main,,,1,,2026-09-01-add-otel-telemetry
-telemetry,Security,main,,,0,,2026-09-01-add-otel-telemetry
-telemetry,Reliability,main,,,1,,2026-09-01-add-otel-telemetry
-temp-hp,Damage drains temp HP before real HP,main,,,3,,2026-05-27-combatant-card-hp-coverage
-temp-hp-tracking,Damage drains temp HP before regular HP,main,,,4,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP grant captured in HP history,main,,,2,,2026-04-01-hp-undo-damage-history
-temp-hp-tracking,Combatants may have temporary hit points during combat,2026-03-25-temp-hp-tracking,,,1,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP does not stack — higher value wins,2026-03-25-temp-hp-tracking,,,3,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP is visually distinct from regular HP in the health bar,2026-03-25-temp-hp-tracking,,,2,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP numeric display when non-zero,2026-03-25-temp-hp-tracking,,,2,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP is settable via the HP adjustment widget,2026-03-25-temp-hp-tracking,,,2,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,Temp HP is cleared when combat ends,2026-03-25-temp-hp-tracking,,,1,,2026-03-25-temp-hp-tracking
-temp-hp-tracking,No regression on existing HP flows,2026-03-25-temp-hp-tracking,,,1,,2026-03-25-temp-hp-tracking
-test-classification,`tests/integration/monsterUpload.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/monsterUploadRoute.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/unit/validation/monsterUpload.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/party-routes.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/storage.party.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/duplicate-monster.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/clientStorage.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/integration/validation/password.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,Unit tests for party route PUT handler,2026-04-16-cleanup-misclassified-integration-tests,,,2,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,Unit test for storage.saveParty,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/unit/monster-upload/` folder with sub-files by concern,2026-04-16-cleanup-misclassified-integration-tests,,,4,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,documentation header to logout-clears-storage.test.ts,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/unit/api/parties/route.test.ts` extended with PUT coverage,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,`tests/unit/storage/storage.test.ts` extended with saveParty,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
-test-classification,Reliability,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
-test-environment-setup,Integration tests use a shared globalSetup server,main,,,2,,
-test-environment-setup,Port isolation via directory hash,main,,,2,,
-test-environment-setup,Parallel-safe user factory,main,,,1,,
-test-environment-setup,Playwright E2E tests inherit the derived port,main,,,2,,
-test-environment-setup,No redundant @jest-environment docblocks in unit test files,main,,,1,,
-test-environment-setup,No per-file IS_REACT_ACT_ENVIRONMENT assignments in test files,main,,,1,,
-test-environment-setup,DnD Beyond mock server started in globalSetup,main,,,0,,
-test-environment-setup,jest-dom matchers and typings available to unit tests,main,,,2,,2026-12-09-deps-test-lint-tooling-majors
-test-environment-setup,Playwright E2E tests use the environment-provided MongoDB,2026-03-07-robust-test-suite,,,3,,2026-03-07-robust-test-suite
-test-environment-setup,Integration tests share a server bootstrap utility,2026-03-07-robust-test-suite,,,2,,2026-03-07-robust-test-suite
+storage-content-reference-domains,Content and reference domain methods live in per-domain repos,main,split,Content and reference domain methods live in per-domain repos | Empty content/reference lists are recorded as not found,3,4,"2026-09-02-migrate-content-reference-storage-domains lib/storage/spellRepo.ts lib/storage/sessionLogRepo.ts lib/storage/shareRepo.ts lib/storage/rollRepo.ts lib/storage/storageMisc.ts; migration wording removed, isEmpty rule moved to its own requirement with a scenario from tests/unit/lib/storage/shareRepo.test.ts"
+storage-content-reference-domains,Content/reference storage failures surface as StorageError,main,reworded,Content/reference storage failures surface as StorageError,4,4,2026-09-02-migrate-content-reference-storage-domains tests/unit/lib/storage/spellRepo.test.ts tests/unit/lib/storage/rollRepo.test.ts tests/unit/lib/storage/storageMisc.test.ts; dropped before/after wording
+storage-content-reference-domains,Not-found and input-guard paths remain non-throwing,main,kept,Not-found and input-guard paths remain non-throwing,4,4,2026-09-02-migrate-content-reference-storage-domains lib/storage/spellRepo.ts tests/unit/lib/storage/spellRepo.test.ts tests/unit/lib/storage/sessionLogRepo.test.ts tests/unit/lib/storage/shareRepo.test.ts
+storage-content-reference-domains,updateSessionLog writes only allowlisted fields,main,kept,updateSessionLog writes only allowlisted fields,1,1,lib/storage/sessionLogRepo.ts tests/unit/lib/storage/sessionLogRepo.test.ts; allowlist test
+storage-content-reference-domains,addShare preserves the DuplicateShareError contract,main,kept,addShare preserves the DuplicateShareError contract,2,2,2026-09-02-migrate-content-reference-storage-domains lib/storage/shareRepo.ts tests/unit/lib/storage/shareRepo.test.ts
+storage-content-reference-domains,Spell-by-id route distinguishes outage from not-found,main,reworded,Spell-by-id route distinguishes outage from not-found,2,2,2026-09-30-migrate-monster-spell-repo-callers app/api/spells/[id]/route.ts tests/unit/api/spells/[id].route.test.ts; route now calls spellRepo directly
+storage-content-reference-domains,Spell dedupe tolerates a thrown existence check,main,reworded,Spell dedupe tolerates a thrown existence check,1,1,2026-09-30-migrate-monster-spell-repo-callers lib/import/dedupeEngine.ts; engine now calls the repos directly
+storage-content-reference-domains,Content/reference storage facade shape is preserved,main,reworded,Content/reference storage facade shape is preserved,2,2,"2026-09-30-migrate-monster-spell-repo-callers 2026-10-02-issue-689-migrate-storage-callers-minor-domains tests/unit/lib/storage/facadeShape.test.ts; callers moved to repo imports and the facade key count is now 75, so the import and one-time count wording was replaced"
+storage-content-reference-domains,loadSpellById error contract,main,merged,Content/reference storage failures surface as StorageError | Not-found and input-guard paths remain non-throwing,1,8,2026-09-02-migrate-content-reference-storage-domains lib/storage/spellRepo.ts tests/unit/lib/storage/spellRepo.test.ts; both requirements already state the full contract
+storage-content-reference-domains,storage.load aggregate session loader is removed,main,reworded,storage.load aggregate session loader is removed,1,1,2026-09-02-migrate-content-reference-storage-domains tests/unit/lib/storage/facadeShape.test.ts lib/storage.ts; says calls instead of references because a comment in lib/storage/storageMisc.ts still names it
+storage-content-reference-domains,Characterization coverage remains green,main,merged,storage-error-behavior-inventory#Characterization tests pin current error-handling behavior,1,4,2026-09-02-migrate-content-reference-storage-domains tests/unit/lib/storage.characterization.test.ts; the PR description step was one-time
+storage-content-reference-domains,Performance,main,not-current,,1,0,"2026-09-02-migrate-content-reference-storage-domains lib/storage/rollRepo.ts; compared the migration with the code before it, no lasting budget"
+storage-content-reference-domains,Security,main,split,Security of content/reference storage errors | Campaign roll reads are scoped by visibility,2,2,2026-09-02-migrate-content-reference-storage-domains lib/storage/errors.ts lib/storage/rollRepo.ts tests/unit/lib/storage/rollRepo.test.ts
+storage-content-reference-domains,Reliability,main,reworded,Content/reference operations emit one telemetry event,2,2,2026-09-02-migrate-content-reference-storage-domains lib/storage/runOp.ts tests/unit/lib/storage/runOp.test.ts tests/unit/lib/storage/spellRepo.test.ts; renamed to be unique
+storage-content-reference-domains,storage.load aggregate session loader,2026-09-02-migrate-content-reference-storage-domains,removed,,1,0,2026-09-02-migrate-content-reference-storage-domains tests/unit/lib/storage/facadeShape.test.ts; storage.load is undefined
+storage-domain-decomposition,Campaign and template domain methods live in per-domain repos,main,reworded,Campaign and template domain methods live in per-domain repos,3,3,2026-09-13-member-visible-campaign-list lib/storage/campaignRepo.ts tests/unit/lib/storage/facadeShape.test.ts; listCampaignsForMember was removed and loadCampaigns now returns membership-annotated campaigns
+storage-domain-decomposition,Public storage facade shape is preserved,main,reworded,Public storage facade shape is preserved,2,2,"2026-09-13-migrate-campaign-callers tests/unit/lib/storage/facadeShape.test.ts lib/storage.ts; callers moved to repo imports, so the unchanged-imports and before/after count wording was replaced"
+storage-domain-decomposition,Storage failures in the migrated cluster surface as StorageError,main,reworded,Campaign and template storage failures surface as StorageError,2,2,"2026-09-02-refactor-storage-issue-503 2026-09-13-member-visible-campaign-list lib/storage/membershipRepo.ts tests/unit/lib/storage/campaignRepo.test.ts tests/unit/lib/storage/membershipRepo.test.ts; listCampaignsForMember no longer exists, duplicate-member exception named"
+storage-domain-decomposition,Empty and not-found results do not throw,main,kept,Empty and not-found results do not throw,2,2,2026-09-02-refactor-storage-issue-503 tests/unit/lib/storage/membershipRepo.test.ts tests/unit/lib/storage/monsterTemplateRepo.test.ts
+storage-domain-decomposition,Campaign access checks do not mask storage failures as not-found,main,reworded,Campaign access checks do not mask storage failures as not-found,2,2,2026-09-28-migrate-membership-storage-callers lib/utils/campaign.ts tests/unit/utils/assertCampaignAccess.test.ts tests/unit/api/campaigns/[id]/members/route.unit.test.ts; now calls membershipRepo.getMember
+storage-domain-decomposition,Characterization coverage remains green,main,merged,storage-error-behavior-inventory#Characterization tests pin current error-handling behavior,1,4,2026-09-02-refactor-storage-issue-503 tests/unit/lib/storage.characterization.test.ts; the PR description step was one-time
+storage-domain-decomposition,Storage God Object Callers for Campaign methods,main,reworded,Storage God Object Callers for Campaign methods,2,3,2026-09-13-migrate-campaign-callers app/api/campaigns/route.ts lib/utils/campaign.ts; refactor-verification wording replaced with the lasting import rule
+storage-domain-decomposition,Performance,main,not-current,,1,0,"2026-09-02-refactor-storage-issue-503 lib/storage/runOp.ts; compared suite runtime before and after the migration, no lasting budget"
+storage-domain-decomposition,Security,main,reworded,Security of campaign and template storage errors,1,1,2026-09-02-refactor-storage-issue-503 lib/storage/errors.ts tests/unit/lib/storage/membershipRepo.test.ts; renamed to be unique
+storage-domain-decomposition,Reliability,main,reworded,Campaign and template operations emit one telemetry event,2,2,"2026-09-02-refactor-storage-issue-503 lib/storage/monsterTemplateRepo.ts tests/unit/lib/storage/runOp.test.ts; renamed, states that loadAllMonsterTemplates emits one event per read"
+storage-domain-decomposition,Operability (Code Coupling),main,merged,Storage God Object Callers for Campaign methods,1,3,"2026-09-13-migrate-campaign-callers 2026-09-13-member-visible-campaign-list lib/storage.ts; no such calls in app, lib or scripts, but storage tests still call the facade, so scope is application source"
+storage-error-behavior-inventory,Complete storage method behavior inventory,main,not-current,,2,0,2026-08-17-storage-blast-radius-inventory docs/storage-refactor/plan.md docs/storage-refactor/inventory.json; plan.md calls it a point-in-time snapshot of 68 methods that later changes do not update
+storage-error-behavior-inventory,Fixed four-value error-handling taxonomy,main,not-current,,2,0,"2026-08-17-storage-blast-radius-inventory docs/storage-refactor/plan.md lib/storage/runOp.ts; classified the old per-method handling, which runStorageOp replaced"
+storage-error-behavior-inventory,Characterization tests pin current error-handling behavior,main,reworded,Characterization tests pin current error-handling behavior,4,4,2026-08-29-refactor-storage-issue-502 2026-09-02-refactor-storage-issue-503 2026-09-02-migrate-content-reference-storage-domains tests/unit/lib/storage.characterization.test.ts; all three methods now reject with StorageError on failure
+storage-error-behavior-inventory,No production behavior changes,main,not-current,,1,0,2026-08-17-storage-blast-radius-inventory lib/storage.ts; limited that change only
+storage-op-telemetry-foundation,Not-found results never throw,main,kept,Not-found results never throw,2,2,2026-08-23-storage-runop-telemetry-foundation tests/unit/lib/storage/runOp.test.ts
+storage-op-telemetry-foundation,Real failures always log and always rethrow as StorageError,main,reworded,Real failures always log and always rethrow as StorageError,2,3,2026-09-02-refactor-storage-issue-503 lib/storage/runOp.ts tests/unit/lib/storage/runOp.test.ts; adds the rethrowAsIs exception from the later change
+storage-op-telemetry-foundation,logStorageEvent emits a fixed structured shape,main,reworded,logStorageEvent emits a fixed structured shape,2,2,"2026-09-01-add-otel-telemetry lib/telemetry/logger.ts tests/unit/lib/telemetry/logger.test.ts; events are now a counter and a span, with console output only in development"
+storage-op-telemetry-foundation,"StorageError carries cause, op, and collection",main,kept,"StorageError carries cause, op, and collection",2,2,2026-08-23-storage-runop-telemetry-foundation lib/storage/errors.ts tests/unit/lib/storage/errors.test.ts
+storage-op-telemetry-foundation,Domain errors bypass StorageError wrapping,main,reworded,Domain errors bypass StorageError wrapping,3,3,2026-09-02-refactor-storage-issue-503 tests/unit/lib/storage/runOp.test.ts; dropped before/after wording
+storage-op-telemetry-foundation,addMember preserves its duplicate-member contract,main,kept,addMember preserves its duplicate-member contract,2,2,2026-09-02-refactor-storage-issue-503 lib/storage/membershipRepo.ts tests/unit/lib/storage/membershipRepo.test.ts app/api/campaigns/[id]/members/route.ts
+storage-op-telemetry-foundation,runStorageOp error handling,main,merged,Real failures always log and always rethrow as StorageError,1,3,2026-09-02-refactor-storage-issue-503 lib/storage/runOp.ts tests/unit/lib/storage/runOp.test.ts; same rule
+storage-op-telemetry-foundation,Performance,main,reworded,runStorageOp measures operation duration,1,1,2026-08-23-storage-runop-telemetry-foundation tests/unit/lib/storage/runOp.test.ts; renamed and requirement sentence added
+storage-op-telemetry-foundation,Security,main,merged,Real failures always log and always rethrow as StorageError,0,3,2026-08-23-storage-runop-telemetry-foundation lib/storage/errors.ts; only pointed to that requirement
+storage-op-telemetry-foundation,Reliability,main,not-current,,2,0,"2026-08-23-storage-runop-telemetry-foundation 2026-09-02-refactor-storage-issue-503 lib/storage/spellRepo.ts; checked that introducing the wrapper broke no existing tests, and repos now import it"
+storage-telemetry-seam-completion,Saved-content methods live in a dedicated repo built on runStorageOp,main,reworded,Saved-content methods live in a dedicated repo built on runStorageOp,3,3,2026-09-05-storage-refactor-close-gaps lib/storage/savedContentRepo.ts tests/unit/lib/storage/savedContentRepo.test.ts; dropped before/after wording
+storage-telemetry-seam-completion,"Encounter-campaign linking methods live in encounterRepo, built on runStorageOp",main,reworded,"Encounter-campaign linking methods live in encounterRepo, built on runStorageOp",3,3,2026-09-05-storage-refactor-close-gaps lib/storage/encounterRepo.ts tests/unit/lib/storage.campaignEncounters.test.ts; dropped before/after wording
+storage-telemetry-seam-completion,lib/storage.ts has zero remaining console.error/console.warn call sites,main,reworded,lib/storage.ts has zero console.error/console.warn call sites,1,1,2026-09-05-storage-refactor-close-gaps lib/storage.ts lib/storage/partyRepo.ts; the file has none. Dropped exclusively because some repo modules also print fallback warnings
+storage-telemetry-seam-completion,Reliability,main,reworded,Saved-content and encounter-linking failures are never masked,1,1,2026-09-05-storage-refactor-close-gaps tests/unit/lib/storage/savedContentRepo.test.ts tests/unit/lib/storage.campaignEncounters.test.ts; renamed to be unique
+storage-telemetry-seam-completion,Security,main,not-current,,0,0,2026-09-05-storage-refactor-close-gaps lib/storage/savedContentRepo.ts; said only that the change altered no access control
+storage-test-mocks-narrow-repos,Route handlers use narrow storage repos,main,reworded,Route handlers use narrow storage repos,2,2,2026-10-05-issue-690-migrate-test-mocks app/api/conditions/catalog/route.ts; no file under app/ imports the facade
+storage-test-mocks-narrow-repos,Unit tests mock narrow repos,main,reworded,Unit tests mock narrow repos,1,2,2026-10-05-issue-690-migrate-test-mocks tests/unit/api; no test mocks the facade
+storage-test-mocks-narrow-repos,Operability,2026-10-05-issue-690-migrate-test-mocks,merged,Unit tests mock narrow repos,1,2,2026-10-05-issue-690-migrate-test-mocks tests/unit/api; ran these suites with no MongoDB and all passed
+sync-queue,SyncQueue enqueues outbound operations,main,kept,SyncQueue enqueues outbound operations,2,2,2026-03-11-restore-offline-persistence lib/offline/SyncQueue.ts tests/unit/offline/SyncQueue.test.ts
+sync-queue,SyncQueue applies exponential backoff on retry,main,mismatch,SyncQueue applies exponential backoff on retry,2,2,"2026-03-11-restore-offline-persistence lib/offline/SyncQueue.ts tests/unit/offline/SyncQueue.test.ts; spec says the first failure of an operation with attempts 0 waits about 1000 ms; the code increments attempts first and waits 2000 ms, and the test expects 2000 ms"
+sync-queue,SyncQueue.clear() removes the queue,main,kept,SyncQueue.clear() removes the queue,2,2,2026-03-11-restore-offline-persistence lib/offline/SyncQueue.ts tests/unit/offline/SyncQueue.test.ts
+sync-queue,SyncQueue is a no-op in non-browser environments,main,kept,SyncQueue is a no-op in non-browser environments,1,1,2026-03-11-restore-offline-persistence lib/offline/SyncQueue.ts tests/unit/offline/SyncQueue.test.ts
+target-action-modal,Targeting panel extracted to `TargetingPanel`,main,mismatch,Targeting panel extracted to `TargetingPanel`,2,2,2026-09-04-decompose-combatant-card lib/components/CombatantCard.tsx lib/components/combatant-card/TargetingPanel.tsx; spec says TargetingPanel renders the Add Target(s) button and owns showTargeting; CombatantCard does both and passes showTargeting and onCloseTargeting as props
+target-action-modal,TargetActionModal.test.tsx uses RTL APIs exclusively,main,split,Target action modal shows the target and its actions | Target action modal submits validated damage,8,7,"2026-10-02-add-banished-condition lib/components/TargetActionModal.tsx tests/unit/components/TargetActionModal.test.tsx; now states the behavior, since the RTL rewrite was one-time. scenarios: the three modal condition-input scenarios were replaced by delegation to the shared condition modal; malformed damage added from the test"
+target-action-modal,Applying damage to a target routes through the shared HP orchestrator,main,reworded,Applying damage to a target routes through the shared HP orchestrator,5,5,2026-09-04-decompose-combatant-card lib/combat/applyHpChange.ts tests/unit/components/combatant-card/TargetingPanel.targetDamage.test.tsx; shortened
+target-action-modal,custom `findButton()` helper,main,removed,,0,0,2026-05-29-rtl-migrate-modal-form-ui-tests tests/unit/components/TargetActionModal.test.tsx
+target-action-modal,custom `changeInputValue()` native-setter hack,main,removed,,0,0,2026-05-29-rtl-migrate-modal-form-ui-tests tests/unit/components/TargetActionModal.test.tsx
+target-action-modal,Direct `applyTypedDamage` call in the cross-combatant damage path,main,removed,,0,0,2026-09-04-decompose-combatant-card lib/components/combatant-card/TargetingPanel.tsx; uses applyHpChange
+target-action-modal,Operability,main,not-current,,2,0,2026-05-29-rtl-migrate-modal-form-ui-tests tests/unit/components/TargetActionModal.test.tsx; checked the finished test rewrite
+target-action-modal,Reliability,main,not-current,,1,0,2026-09-04-decompose-combatant-card tests/unit/components/combatant-card/TargetingPanel.targetDamage.test.tsx; rule for updating tests during that refactor
+target-action-modal,Security,main,merged,Target action modal submits validated damage,0,4,"2026-09-04-decompose-combatant-card lib/components/TargetActionModal.tsx tests/unit/components/TargetActionModal.test.tsx; its content was the damage validation, now a scenario"
+telemetry,Emit OpenTelemetry counter for storage operations,main,kept,Emit OpenTelemetry counter for storage operations,1,1,2026-09-01-add-otel-telemetry lib/telemetry/logger.ts tests/unit/lib/telemetry/logger.test.ts
+telemetry,Emit OpenTelemetry trace span for storage operations,main,mismatch,Emit OpenTelemetry trace span for storage operations,2,2,"2026-09-01-add-otel-telemetry lib/telemetry/logger.ts tests/unit/lib/telemetry/logger.test.ts; spec says the span has the attribute outcome success; the code sets no span attributes, and no test checks for one. Name, times, exception and error status match"
+telemetry,Console logging fallback,main,kept,Console logging fallback,2,2,2026-09-01-add-otel-telemetry lib/telemetry/logger.ts tests/unit/lib/telemetry/logger.test.ts
+telemetry,Performance,main,reworded,Storage telemetry does not block,1,1,2026-09-01-add-otel-telemetry lib/telemetry/logger.ts; the function is synchronous. Renamed and requirement sentence added
+telemetry,Security,main,merged,Console logging fallback,0,2,2026-09-01-add-otel-telemetry lib/telemetry/logger.ts; only pointed to its production scenario
+telemetry,Reliability,main,reworded,Storage telemetry works without an OpenTelemetry SDK,1,1,2026-09-01-add-otel-telemetry lib/telemetry/logger.ts tests/unit/lib/storage.characterization.test.ts; that suite runs the real logger with no SDK. Renamed and requirement sentence added
+temp-hp,Damage drains temp HP before real HP,main,kept,Damage drains temp HP before real HP,3,3,2026-05-27-combatant-card-hp-coverage tests/unit/components/CombatantCard.hp.test.tsx lib/utils/combat.ts
+temp-hp-tracking,Damage drains temp HP before regular HP,main,reworded,Damage drains temp HP before regular HP,4,6,"2026-03-25-temp-hp-tracking tests/unit/combat/combat.test.ts lib/utils/combat.ts; text kept, plus the two scenarios lost when the resistance change overwrote this spec"
+temp-hp-tracking,Temp HP grant captured in HP history,main,reworded,Temp HP grant captured in HP history,2,2,"2026-09-04-decompose-combatant-card lib/hooks/useCombatantHp.ts lib/combat/applyHpChange.ts; the entry still holds pre-change values but is pushed after the update call, and a grant that changes nothing records none"
+temp-hp-tracking,Combatants may have temporary hit points during combat,2026-03-25-temp-hp-tracking,restored,Combatants may have temporary hit points during combat,1,1,2026-03-25-temp-hp-tracking lib/types.ts tests/unit/combat/combat.test.ts; regression wording replaced with an example
+temp-hp-tracking,Temp HP does not stack — higher value wins,2026-03-25-temp-hp-tracking,restored,Temp HP does not stack — higher value wins,3,3,2026-03-25-temp-hp-tracking lib/utils/combat.ts tests/unit/combat/combat.test.ts
+temp-hp-tracking,Temp HP is visually distinct from regular HP in the health bar,2026-03-25-temp-hp-tracking,restored,Temp HP is visually distinct from regular HP in the health bar,2,2,2026-03-25-temp-hp-tracking lib/components/combatant-card/HpControls.tsx tests/unit/components/CombatantCard.hp.test.tsx
+temp-hp-tracking,Temp HP numeric display when non-zero,2026-03-25-temp-hp-tracking,restored,Temp HP numeric display when non-zero,2,2,2026-03-25-temp-hp-tracking lib/components/combatant-card/CombatantCardHeader.tsx tests/unit/components/combatant-card/CombatantCardHeader.test.tsx
+temp-hp-tracking,Temp HP is settable via the HP adjustment widget,2026-03-25-temp-hp-tracking,restored,Temp HP is settable via the HP adjustment widget,2,2,2026-03-25-temp-hp-tracking lib/components/combatant-card/HpControls.tsx tests/unit/components/CombatantCard.hp.test.tsx tests/e2e/combat-core.spec.ts
+temp-hp-tracking,Temp HP is cleared when combat ends,2026-03-25-temp-hp-tracking,restored,Temp HP is cleared when combat ends,1,1,2026-03-25-temp-hp-tracking lib/hooks/useCombat.ts tests/e2e/combat-core.spec.ts
+temp-hp-tracking,No regression on existing HP flows,2026-03-25-temp-hp-tracking,not-current,,1,0,2026-03-25-temp-hp-tracking tests/unit/combat/combat.test.ts; checked that change against the behavior before it
+test-classification,`tests/integration/monsterUpload.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/monsterUploadRoute.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/unit/validation/monsterUpload.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/party-routes.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/storage.party.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/duplicate-monster.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/clientStorage.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,`tests/integration/validation/password.test.ts`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit; file is gone from the old path
+test-classification,Unit tests for party route PUT handler,2026-04-16-cleanup-misclassified-integration-tests,not-current,,2,0,"2026-04-16-cleanup-misclassified-integration-tests tests/unit/api/parties/id-route.test.ts tests/unit/api/parties/id-route-put-authz.test.ts; one-time test move, done"
+test-classification,Unit test for storage.saveParty,2026-04-16-cleanup-misclassified-integration-tests,not-current,,1,0,"2026-04-16-cleanup-misclassified-integration-tests tests/unit/storage/storage.test.ts; one-time test move, done"
+test-classification,`tests/unit/monster-upload/` folder with sub-files by concern,2026-04-16-cleanup-misclassified-integration-tests,not-current,,4,0,"2026-04-16-cleanup-misclassified-integration-tests tests/unit/monster-upload; one-time test split, done"
+test-classification,documentation header to logout-clears-storage.test.ts,2026-04-16-cleanup-misclassified-integration-tests,not-current,,1,0,"2026-04-16-cleanup-misclassified-integration-tests tests/integration/offline/logout-clears-storage.test.ts; one-time comment, present"
+test-classification,`tests/unit/api/parties/route.test.ts` extended with PUT coverage,2026-04-16-cleanup-misclassified-integration-tests,not-current,,1,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit/api/parties/id-route.test.ts tests/unit/api/parties/id-route-put-authz.test.ts; one-time test addition, PUT tests now live in these files
+test-classification,`tests/unit/storage/storage.test.ts` extended with saveParty,2026-04-16-cleanup-misclassified-integration-tests,not-current,,1,0,"2026-04-16-cleanup-misclassified-integration-tests tests/unit/storage/storage.test.ts; one-time test addition, done"
+test-classification,Reliability,2026-04-16-cleanup-misclassified-integration-tests,not-current,,1,0,2026-04-16-cleanup-misclassified-integration-tests tests/unit/monster-upload; governed the order of that migration
+test-environment-setup,Integration tests use a shared globalSetup server,main,reworded,Integration tests use a shared globalSetup server,2,3,2026-05-26-parallel-test-isolation 2026-09-21-upgrade-mongodb-driver-v7 tests/integration/global.setup.ts tests/integration/import/dedupeEngine.integration.test.ts; names the tests those changes let run their own container
+test-environment-setup,Port isolation via directory hash,main,kept,Port isolation via directory hash,2,2,2026-05-26-parallel-test-isolation tests/shared/port.ts
+test-environment-setup,Parallel-safe user factory,main,reworded,Parallel-safe user factory,1,1,2026-05-26-consolidate-test-user-factory tests/integration/helpers/users.ts tests/integration/auth.test.helpers.ts; renamed to registerTestUser and emails now use a timestamp and random suffix
+test-environment-setup,Playwright E2E tests inherit the derived port,main,reworded,Playwright E2E tests inherit the derived port,2,2,"2026-05-26-parallel-test-isolation playwright.config.ts .github/workflows/build-test.yml; CI no longer sets PORT, so the scenario covers any explicit PORT"
+test-environment-setup,No redundant @jest-environment docblocks in unit test files,main,kept,No redundant @jest-environment docblocks in unit test files,1,1,2026-06-05-jest-env-boilerplate-cleanup jest.config.js tests/unit; search finds none
+test-environment-setup,No per-file IS_REACT_ACT_ENVIRONMENT assignments in test files,main,kept,No per-file IS_REACT_ACT_ENVIRONMENT assignments in test files,1,1,2026-06-05-jest-env-boilerplate-cleanup jest.setup.ts; search under tests/ finds none
+test-environment-setup,DnD Beyond mock server started in globalSetup,main,reworded,DnD Beyond mock server started in globalSetup,0,1,2026-05-26-parallel-test-isolation tests/integration/global.setup.ts tests/integration/import/characterImport.integration.test.ts; scenario added from these files
+test-environment-setup,jest-dom matchers and typings available to unit tests,main,kept,jest-dom matchers and typings available to unit tests,2,2,2026-12-09-deps-test-lint-tooling-majors jest.setup.ts
+test-environment-setup,Playwright E2E tests use the environment-provided MongoDB,2026-03-07-robust-test-suite,mismatch,,3,0,2026-03-07-robust-test-suite tests/e2e/global.setup.ts tests/e2e/global.teardown.ts; spec says the suite never starts a container and fails when MONGODB_URI is unset; the code starts a mongo:8 testcontainer in that case. Not added back
+test-environment-setup,Integration tests share a server bootstrap utility,2026-03-07-robust-test-suite,replaced,,2,0,2026-05-26-parallel-test-isolation tests/integration/global.setup.ts tests/integration/helpers/server.ts; replaced by Integration tests use a shared globalSetup server

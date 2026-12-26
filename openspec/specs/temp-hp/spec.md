@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how the Damage button on a combatant card spends temporary hit points before real hit points.
 
 ## Requirements
 

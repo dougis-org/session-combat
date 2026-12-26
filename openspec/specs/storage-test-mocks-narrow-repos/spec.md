@@ -2,34 +2,39 @@
 
 ## Purpose
 
-TBD - created by archiving change issue-690-migrate-test-mocks. Update Purpose after archive.
+Requires API routes to call the storage repo modules directly, and their unit tests to mock those same modules, so that a wrong repo call or a missing mock shows up in tests.
 
 ## Requirements
 
 ### Requirement: Route handlers use narrow storage repos
 
-The system SHALL import narrow repo modules directly in the route handlers listed in `proposal.md` instead of the `storage` facade from `@/lib/storage`.
+Route handlers under `app/` SHALL import repo modules from `@/lib/storage/<repo>`
+directly instead of the `storage` facade from `@/lib/storage`.
 
 #### Scenario: Route calls its repo directly
 
-- **Given** an API request to any migrated route (e.g. `GET /api/conditions/catalog`)
+- **Given** an API request to a route that reads stored data (e.g. `GET /api/conditions/catalog`)
 - **When** the handler runs
 - **Then** the data access is performed through the corresponding repo (e.g. `conditionCatalogRepo.loadConditionCatalog`)
-- **And** the response is identical to the previous implementation
 
 #### Scenario: No facade imports remain in app code
 
-- **Given** all four batches are merged
-- **When** `app/` is searched for imports of `@/lib/storage`
+- **Given** the source under `app/`
+- **When** it is searched for imports of `@/lib/storage`
 - **Then** no file imports the `storage` facade
 
 ### Requirement: Unit tests mock narrow repos
 
-Unit tests for the migrated routes SHALL mock the specific repo modules they depend on rather than the `storage` facade.
+Unit tests for route handlers SHALL mock the specific repo modules they depend on rather than the `storage` facade.
 
 #### Scenario: Test mocks target repo modules
 
-- **Given** a migrated route's unit test
+- **Given** the unit test of a route that uses storage
 - **When** it is inspected
 - **Then** it uses `jest.mock('@/lib/storage/<repo>')` and does not `jest.mock('@/lib/storage')`
-- **And** all of its pre-existing assertions pass without weakening
+
+#### Scenario: Route unit tests do not need a database
+
+- **Given** no MongoDB server is running
+- **When** the route unit tests under `tests/unit/api` run
+- **Then** they pass, because none reaches the real database through an incorrect mock path

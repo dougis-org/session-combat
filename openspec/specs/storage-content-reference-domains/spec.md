@@ -2,13 +2,7 @@
 
 ## Purpose
 
-Define the per-domain decomposition of the session-log, campaign-character-share,
-spell-template, and campaign-roll storage methods (plus the cross-cutting
-`clear` helper) out of the `lib/storage.ts` facade into dedicated repo modules,
-and the error-handling contract (real failures reject with `StorageError`;
-empty/not-found stay non-throwing) that the migrated methods follow. Established
-by
-[#504](../../changes/archive/2026-09-02-migrate-content-reference-storage-domains/design.md).
+Defines how the session-log, character-share, spell-template and campaign-roll storage methods, plus `clear`, are split into repo modules under `lib/storage/`. It also fixes their error contract: a database failure rejects with a typed error, while an empty or missing result does not throw.
 
 ## Requirements
 
@@ -19,10 +13,7 @@ spell-template, and campaign-roll storage methods in dedicated modules
 `lib/storage/sessionLogRepo.ts`, `lib/storage/shareRepo.ts`,
 `lib/storage/spellRepo.ts`, and `lib/storage/rollRepo.ts`, and SHALL implement
 `clear` in `lib/storage/storageMisc.ts`, with each database operation wrapped in
-a single `runStorageOp` call. The four list reads (`loadSessionLogs`,
-`loadSpells`, `listSharesForCampaign`, `listAllSharesForCampaign`) SHALL pass
-`isEmpty: (result) => result.length === 0` so an empty result records a
-`not_found` telemetry outcome.
+a single `runStorageOp` call.
 
 #### Scenario: Method resolves through its domain repo
 
@@ -30,36 +21,36 @@ a single `runStorageOp` call. The four list reads (`loadSessionLogs`,
 - **When** the call executes
 - **Then** it delegates to `spellRepo.loadSpellById`, which performs the
   `spellTemplates` `findOne` inside one `runStorageOp` call and resolves to the
-  same `SpellTemplate | null` shape the pre-migration method returned
+  `SpellTemplate | null`
 
-#### Scenario: All cluster methods are migrated
+#### Scenario: Every method is defined in its repo
 
-- **Given** the change is implemented
+- **Given** the storage modules
 - **When** the module boundaries are inspected
 - **Then** `loadSessionLogs`, `getNextSessionNumber`, `saveSessionLog`,
   `updateSessionLog`, `deleteSessionLog`, `addShare`, `removeShare`,
   `listSharesForCampaign`, `listAllSharesForCampaign`, `loadSpells`,
   `loadSpellById`, `saveSpellTemplate`, `deleteSpellTemplate`,
   `spellExistsByNameAndSource`, `saveCampaignRoll`, and `listCampaignRolls` are
-  each defined in one of the four repo modules and no longer have an inline
-  implementation in `lib/storage.ts`
+  each defined in one of the four repo modules, and `lib/storage.ts` holds only
+  a delegation to each
 
-#### Scenario: Cross-domain calls go through the facade, not new imports
+#### Scenario: Repo functions do not create an import cycle
 
-- **Given** a migrated repo function needs another domain's method
+- **Given** a content or reference repo function needs another domain's method
 - **When** it runs
 - **Then** it calls that method via the `storage` facade or a direct
   sibling-function reference within the same module, so no new
-  `repo -> lib/storage -> repo` import cycle is introduced
+  `repo -> lib/storage -> repo` import cycle exists
 
 ### Requirement: Content/reference storage failures surface as StorageError
 
-The system SHALL, for every migrated method, reject with a `StorageError`
+The system SHALL, for every method in these repos, reject with a `StorageError`
 (logged via `logStorageEvent` with `outcome: "error"`) when the underlying
 MongoDB operation throws, instead of catching the error and returning a sentinel
 value.
 
-#### Scenario: Database failure during a previously-swallowing read
+#### Scenario: Database failure during a spell read
 
 - **Given** `spellRepo.loadSpellById` and a `spellTemplates` `findOne` that
   rejects with a driver error
@@ -69,7 +60,7 @@ value.
   `error.cause`, and exactly one `logStorageEvent` call with `outcome: "error"`
   was made
 
-#### Scenario: The six converting methods no longer swallow
+#### Scenario: Reads do not return an empty value on failure
 
 - **Given** `loadSessionLogs`, `listSharesForCampaign`,
   `listAllSharesForCampaign`, `loadSpells`, `loadSpellById`, and
@@ -78,7 +69,7 @@ value.
 - **Then** each rejects with `StorageError` and none returns `[]`, `null`, or
   `false`
 
-#### Scenario: The two no-try roll methods gain a wrapped failure path
+#### Scenario: Roll methods report a failed operation
 
 - **Given** `saveCampaignRoll` and `listCampaignRolls`
 - **When** each is invoked while its `campaignRolls` collection operation rejects
@@ -132,6 +123,18 @@ sentinel without invoking `runStorageOp`.
 - **Then** it resolves to `[]` without throwing, and `logStorageEvent` records
   `outcome: "not_found"`
 
+### Requirement: Empty content/reference lists are recorded as not found
+
+The list reads `loadSessionLogs`, `loadSpells`, `listSharesForCampaign` and
+`listAllSharesForCampaign` SHALL pass `isEmpty: (result) => result.length === 0`
+so an empty result records a `not_found` telemetry outcome.
+
+#### Scenario: Empty list is classified as not found
+
+- **Given** any of these four reads matching no documents
+- **When** the read completes
+- **Then** it resolves to `[]` and `logStorageEvent` records `outcome: "not_found"`
+
 ### Requirement: updateSessionLog writes only allowlisted fields
 
 The system SHALL build the `updateSessionLog` `$set` document from an explicit
@@ -173,12 +176,12 @@ predicate.
 ### Requirement: Spell-by-id route distinguishes outage from not-found
 
 The system SHALL cause `app/api/spells/[id]/route.ts` to respond HTTP 500 (with
-the failure logged) when `storage.loadSpellById` rejects with a `StorageError`,
+the failure logged) when `spellRepo.loadSpellById` rejects with a `StorageError`,
 and HTTP 404 only when it resolves to `null`.
 
 #### Scenario: Database outage on GET spell
 
-- **Given** `storage.loadSpellById` rejecting with a `StorageError`
+- **Given** `spellRepo.loadSpellById` rejecting with a `StorageError`
 - **When** `GET /api/spells/{id}` is handled
 - **Then** the response status is 500, the body is the generic
   `"Failed to load spell"` error, and the `StorageError` is written to the
@@ -186,7 +189,7 @@ and HTTP 404 only when it resolves to `null`.
 
 #### Scenario: Genuinely missing spell on GET
 
-- **Given** `storage.loadSpellById` resolving to `null`
+- **Given** `spellRepo.loadSpellById` resolving to `null`
 - **When** `GET /api/spells/{id}` is handled
 - **Then** the response status is 404 with body `"Spell not found"`
 
@@ -194,137 +197,92 @@ and HTTP 404 only when it resolves to `null`.
 
 The system SHALL make `lib/import/dedupeEngine.ts` fail the affected import item
 cleanly (counted as an error, batch continues, nothing saved) when
-`storage.spellExistsByNameAndSource` or `storage.findMonsterByNameAndSource`
+`spellRepo.spellExistsByNameAndSource` or
+`monsterTemplateRepo.findMonsterByNameAndSource`
 rejects, rather than proceeding as though the item is not a duplicate.
 
 #### Scenario: Database failure during spell dedupe
 
-- **Given** an import run and `storage.spellExistsByNameAndSource` rejecting with
+- **Given** an import run and `spellRepo.spellExistsByNameAndSource` rejecting with
   a `StorageError`
 - **When** the dedupe step for a spell executes
-- **Then** the item is counted as an error, `storage.saveSpellTemplate` is not
+- **Then** the item is counted as an error, `spellRepo.saveSpellTemplate` is not
   called for it, the failure is logged, and subsequent items still process
 
 ### Requirement: Content/reference storage facade shape is preserved
 
-The system SHALL keep every migrated method accessible as `storage.<name>` with
-an identical TypeScript signature, and no consuming file's import statements
-SHALL change.
+The system SHALL keep every session-log, share, spell, roll and `clear` method
+accessible as `storage.<name>`, delegating to its repo with the same TypeScript
+signature. Callers MAY import the repo modules directly instead.
 
-#### Scenario: Existing storage mocks pass unmodified
+#### Scenario: Facade exposes the repo methods
 
-- **Given** the existing suites that mock `storage`
-  (`tests/unit/lib/storage.test.ts`, `tests/unit/lib/storage-shares.test.ts`,
-  `tests/unit/storage/sessionLog.test.ts`, and the spell/session route tests),
-  updated only where they pinned the old swallow behavior now intentionally
-  changed
-- **When** the migration is complete and those suites run
-- **Then** every suite passes
+- **Given** the `storage` object exported by `lib/storage.ts`
+- **When** the session-log, share, spell, roll and `clear` methods are read from it
+- **Then** each one is a function that calls the repo function of the same name
 
-#### Scenario: Facade method count drops by exactly one (load removed)
+#### Scenario: Unplanned facade change fails a test
 
-- **Given** the count of own-enumerable keys on `storage` before the change (73)
-- **When** the same count is taken after the change
-- **Then** it is 72 — accounting for the removal of `storage.load()` and nothing
-  else — and `tsc --noEmit` reports no errors
-
-### Requirement: loadSpellById error contract
-
-The system SHALL change `storage.loadSpellById` from returning `null` on any
-failure to returning `null` only for a genuine not-found or a failed pre-DB
-id-shape guard, and rejecting with `StorageError` on a database failure.
-
-#### Scenario: Changed behavior on database error
-
-- **Given** `storage.loadSpellById` previously returned `null` when the `findOne`
-  threw
-- **When** the same failure occurs after this change
-- **Then** the call rejects with a `StorageError` instead of resolving to `null`
+- **Given** `tests/unit/lib/storage/facadeShape.test.ts`, which pins the number
+  of own-enumerable keys on `storage`
+- **When** a method is added to or removed from the facade without updating it
+- **Then** the test fails
 
 ### Requirement: storage.load aggregate session loader is removed
 
 The system SHALL NOT expose `storage.load`. Consumers that need aggregate
-session data compose the per-domain loaders (`loadEncounters`,
+session data SHALL compose the per-domain loaders (`loadEncounters`,
 `loadCharacters`, `loadParties`, `loadCampaigns`, `loadCombatState`) directly.
 
 #### Scenario: load is no longer part of the facade
 
-- **Given** the migrated `storage` object
+- **Given** the `storage` object
 - **When** `storage.load` is accessed
 - **Then** it is `undefined`, and no source file under `app/`, `lib/`, or
-  `scripts/` references `storage.load`
+  `scripts/` calls `storage.load`
 
-### Requirement: Characterization coverage remains green
+### Requirement: Security of content/reference storage errors
 
-The system SHALL keep the `#500` characterization tests for this domain cluster
-passing, with the single intentional `loadSpellById` behavior change
-(swallow → throw) rewritten in
-`tests/unit/lib/storage.characterization.test.ts` and documented in the pull
-request description.
-
-#### Scenario: Characterization suite after migration
-
-- **Given** `tests/unit/lib/storage.characterization.test.ts` updated so the
-  `loadSpellById` DB-error case asserts `rejects.toThrow(StorageError)` while the
-  genuine-not-found and bad-id cases still assert `resolves` to `null`
-- **When** the suite runs against the migrated code
-- **Then** it passes, and the changed assertion is listed in the PR body with
-  its rationale
-
-### Requirement: Performance
-
-The migration SHALL NOT add any `await` beyond `runStorageOp`'s existing
-`Date.now()` bracketing, and SHALL NOT alter any query filter, sort, projection,
-limit, or the `listCampaignRolls` cursor computation.
-
-#### Scenario: Latency budget
-
-- **Given** the migrated methods under the existing unit and integration suites
-- **When** the suites run before and after the change
-- **Then** no method adds an await beyond `runStorageOp`'s existing `Date.now()`
-  bracketing, `listCampaignRolls` returns the identical
-  `{ rolls, nextCursor? }` for the same inputs, and total suite runtime does not
-  regress beyond normal run-to-run variance
-
-### Requirement: Security
-
-A `StorageError` raised by any migrated method SHALL expose only the operation
-name and collection name in its `message`; raw driver text, connection strings,
-and credentials MUST remain confined to `error.cause` and server-side logs.
-Access scoping (`userId`, `GLOBAL_USER_ID`, and the campaign-role visibility
-filter in `listCampaignRolls`) MUST be unchanged.
+A `StorageError` raised by any session-log, share, spell, roll or `clear` method
+SHALL expose only the operation name and collection name in its `message`. Raw
+driver text, connection strings and credentials MUST remain confined to
+`error.cause` and server-side logs.
 
 #### Scenario: Error message does not leak infrastructure detail
 
-- **Given** any migrated method rejecting with `StorageError`
+- **Given** any of these methods rejecting with `StorageError`
 - **When** `StorageError.message` is inspected
 - **Then** it contains only the operation name and collection name — no
   connection string, credentials, or raw driver text
 
-#### Scenario: Roll visibility scoping unchanged
+### Requirement: Campaign roll reads are scoped by visibility
+
+`listCampaignRolls` MUST return only rolls the caller may see: `group`-scoped
+rolls, the caller's own rolls and, for a DM, `dm-only` rolls.
+
+#### Scenario: Roll visibility for a non-DM member
 
 - **Given** `listCampaignRolls` invoked by a non-DM member
-- **When** it runs after the migration
-- **Then** the `$or` visibility filter still returns only `group`-scoped rolls,
-  the caller's own rolls, and (for a DM) `dm-only` rolls — identical to the
-  pre-migration filter
+- **When** the query runs
+- **Then** the `$or` visibility filter matches only `group`-scoped rolls and the
+  caller's own rolls, and the `dm-only` clause is added only for a DM
 
-### Requirement: Reliability
+### Requirement: Content/reference operations emit one telemetry event
 
-Every migrated method whose collection operation throws SHALL emit exactly one
-`logStorageEvent` with `outcome: "error"`, and every migrated read SHALL emit
-exactly one event per terminal path with the matching `outcome`.
+Every one of these methods whose collection operation throws SHALL emit exactly
+one `logStorageEvent` with `outcome: "error"`, and every read that reaches the
+database SHALL emit exactly one event with the matching `outcome`.
 
 #### Scenario: Failure is observable
 
-- **Given** any migrated method whose collection operation throws
+- **Given** any of these methods whose collection operation throws
 - **When** the method rejects
 - **Then** exactly one `logStorageEvent` call was made with `outcome: "error"`,
   the operation `name`, and the `collection`
 
 #### Scenario: Telemetry on every path
 
-- **Given** a migrated read method
+- **Given** a read that passes `isEmpty`
 - **When** it completes on the success, not-found, and error paths respectively
 - **Then** each path emits exactly one `logStorageEvent` with the matching
   `outcome` (`success` / `not_found` / `error`) and stable `name` + `collection`

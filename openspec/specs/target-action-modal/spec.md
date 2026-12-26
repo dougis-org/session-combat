@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the targeting panel on a combatant card and the modal it opens for a target, where the DM applies damage or asks to add a condition. Damage to a target follows the same HP, death-save and concentration rules as damage to the current combatant.
 
 ## Requirements
 
@@ -27,85 +27,74 @@ with their hover tooltip, and the `TargetActionModal` wiring from a
 - **When** the user clicks that target's chip
 - **Then** `TargetActionModal` is rendered for that target
 
-### Requirement: TargetActionModal.test.tsx uses RTL APIs exclusively
+### Requirement: Target action modal shows the target and its actions
 
-The system SHALL test `TargetActionModal` using `@testing-library/react` and `@testing-library/user-event`, with no `createRoot`, `Root`, `act`, `findButton()`, `changeInputValue()`, or `IS_REACT_ACT_ENVIRONMENT`.
+`TargetActionModal` SHALL open on a screen that shows the target's name, HP and AC
+with "Apply Damage", "Add Condition" and "Cancel" buttons. "Add Condition" SHALL
+ask its host to open the shared condition modal through `onRequestCondition`; the
+modal SHALL NOT offer its own condition name or duration inputs.
 
 #### Scenario: Initial screen renders target info and action buttons
 
 - **Given** `TargetActionModal` is rendered with a target (name="Goblin Target", hp=7, maxHp=7, ac=13)
 - **When** the component mounts
-- **Then** `screen.getByText('Goblin Target')` is in the document
-- **Then** text containing "HP: 7/7" is visible
-- **Then** text containing "AC: 13" is visible
-- **Then** `screen.getByRole('button', { name: /apply damage/i })` is present
-- **Then** `screen.getByRole('button', { name: /add condition/i })` is present
-- **Then** `screen.getByRole('button', { name: /cancel/i })` is present
+- **Then** it shows "Goblin Target", "HP: 7/7" and "AC: 13"
+- **And** the "Apply Damage", "Add Condition" and "Cancel" buttons are present
 
 #### Scenario: Cancel button calls onClose
 
-- **Given** `TargetActionModal` is rendered with a `onClose` mock and `userEvent.setup()`
-- **When** the user clicks the Cancel button
-- **Then** `onClose` has been called once
+- **Given** the modal is on the initial screen
+- **When** the user clicks "Cancel"
+- **Then** `onClose` is called
+
+#### Scenario: Add Condition delegates to the host
+
+- **Given** the modal is on the initial screen
+- **When** the user clicks "Add Condition"
+- **Then** `onRequestCondition` is called once
+- **And** no condition name or duration input appears in the modal
+
+### Requirement: Target action modal submits validated damage
+
+The damage screen of `TargetActionModal` SHALL collect a damage amount and an
+optional damage type and pass both to `onApplyDamage`. It SHALL reject an amount
+that is not a positive whole number with an alert.
 
 #### Scenario: Apply Damage button transitions to damage screen
 
-- **Given** `TargetActionModal` is on the initial screen
+- **Given** the modal is on the initial screen
 - **When** the user clicks "Apply Damage"
 - **Then** the initial action buttons are no longer in the document
-- **Then** `screen.getByPlaceholderText('Damage amount')` is present (number input)
-- **Then** `screen.getByRole('combobox', { name: /damage type/i })` is present
+- **And** a number input with placeholder "Damage amount" and a "Damage type" combobox are present
 
 #### Scenario: Damage flow submits correct values to onApplyDamage
 
-- **Given** the modal is in damage mode with `userEvent.setup()`
-- **When** the user types "5" into the damage amount input
-- **And** the user selects "fire" from the damage type combobox
-- **Then** the Apply button label updates to include "(fire)"
+- **Given** the modal is on the damage screen
+- **When** the user types "5" and selects "fire" as the damage type
+- **Then** the Apply button label includes "(fire)"
 - **When** the user clicks the Apply button
-- **Then** `onApplyDamage` has been called with `(5, 'fire')`
+- **Then** `onApplyDamage` is called with `(5, 'fire')`
 
 #### Scenario: Damage flow with no type selected submits empty string type
 
-- **Given** the modal is in damage mode with `userEvent.setup()`
-- **When** the user types "3" into the damage amount input and does not change the damage type
-- **And** clicks the Apply button (label is just "Apply")
-- **Then** `onApplyDamage` has been called with `(3, '')`
+- **Given** the modal is on the damage screen
+- **When** the user types "3", leaves the damage type unchanged, and clicks "Apply"
+- **Then** `onApplyDamage` is called with `(3, '')`
 
-#### Scenario: Add Condition button transitions to condition screen
+#### Scenario: Malformed damage is rejected
 
-- **Given** `TargetActionModal` is on the initial screen
-- **When** the user clicks "Add Condition"
-- **Then** the initial action buttons are no longer in the document
-- **Then** `screen.getByPlaceholderText('Condition name')` is present
-- **Then** `screen.getByPlaceholderText('Duration in rounds (optional)')` is present
-
-#### Scenario: Condition flow submits correct values to onAddCondition
-
-- **Given** the modal is in condition mode with `userEvent.setup()`
-- **When** the user types "Stunned" into the condition name input
-- **And** the user types "3" into the duration input
-- **And** clicks the Add button
-- **Then** `onAddCondition` has been called with `('Stunned', 3)`
-
-#### Scenario: Condition flow with no duration calls onAddCondition with undefined duration
-
-- **Given** the modal is in condition mode with `userEvent.setup()`
-- **When** the user types "Blinded" into the condition name input and leaves duration empty
-- **And** clicks the Add button
-- **Then** `onAddCondition` has been called with `('Blinded', undefined)`
+- **Given** the modal is on the damage screen
+- **When** the user enters `1.5`, `0` or `-2` and clicks "Apply"
+- **Then** an alert is shown and `onApplyDamage` is not called
 
 ### Requirement: Applying damage to a target routes through the shared HP orchestrator
 
-The system SHALL apply cross-combatant damage (from `TargetActionModal`'s damage
-action) to the target through the same `applyHpChange` orchestrator used for the
-current combatant, so that a target's life-state and concentration transitions
-are handled consistently with the self path. The resulting
-`Partial<CombatantState>` SHALL be passed to `onUpdateCombatant(targetId, ...)`
-and, when the orchestrator returns a history descriptor, an HP-history entry
-SHALL be pushed for the target. Surfacing a CON-save prompt for a *target*
-remains out of scope (no per-target callback exists); only the state keys are
-applied.
+The system SHALL apply damage from `TargetActionModal` through the same
+`applyHpChange` orchestrator used for the current combatant, so the target's
+life-state and concentration transitions match the self path. The resulting
+updates SHALL be passed to `onUpdateCombatant(targetId, ...)`, and any returned
+history entry SHALL be pushed for the target. No CON-save prompt is shown for a
+target; only its state is updated.
 
 #### Scenario: Applying damage to a downed target adds a death-save failure
 
@@ -138,29 +127,3 @@ applied.
 - **Given** a target combatant immune to `fire`
 - **When** the user applies 9 `fire` damage to it via the target action modal
 - **Then** `onUpdateCombatant` is called with `hp` unchanged and no HP-history entry is pushed
-
-### Requirement: Operability
-
-#### Scenario: No banned legacy imports remain
-
-- **Given** `TargetActionModal.test.tsx` has been migrated
-- **When** `grep -E "createRoot|IS_REACT_ACT_ENVIRONMENT|findButton|changeInputValue" tests/unit/components/TargetActionModal.test.tsx` is run
-- **Then** the output is empty
-
-#### Scenario: File serves as RTL pattern reference
-
-- **Given** the file uses `userEvent.setup()` per test, `screen.*` queries, and `await user.*` interactions
-- **When** a contributor reads the file to understand how to write RTL component tests
-- **Then** all patterns are self-consistent and represent current project conventions
-
-### Requirement: Reliability
-
-#### Scenario: Existing targeting and target-action-modal suites still pass or are updated only for the intended behaviour change
-
-- **Given** the pre-existing tests that exercise `applyDamageToTarget` / `TargetActionModal`
-- **When** the refactor is complete
-- **Then** any test that fails does so only because it asserted the previous (buggy) "no life-state/concentration change on target damage" behaviour, and each such failure is fixed by updating that assertion to the new intended behaviour, with the change noted in the PR description
-
-### Requirement: Security
-
-See functional scenarios in `combatant-card-decomposition` ("Invalid condition input is rejected") and `combat-hp-orchestration` ("Non-integer input is rejected"). The cross-combatant path reuses `TargetActionModal`'s existing damage validation; no new input surface is added.

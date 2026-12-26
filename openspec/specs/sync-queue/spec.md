@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+Defines `SyncQueue`, the localStorage-backed queue of pending sync operations, including its retry delay, how it is cleared, and its behavior outside a browser.
 
 ## Requirements
 

@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Define reliable test environment setup expectations for integration and E2E test infrastructure.
+Defines how the integration, E2E and unit test environments are set up: the shared integration server and mock services, per-directory ports, unique test users, and the Jest globals that unit tests rely on.
 
 ## Requirements
 
 ### Requirement: Integration tests use a shared globalSetup server
 
-Integration tests SHALL use a single shared MongoDB container + Next.js process for the entire Jest run, started in `tests/integration/global.setup.ts` and torn down in `tests/integration/global.teardown.ts`. Individual test files SHALL NOT start their own MongoDB containers or Next.js processes.
+Integration tests SHALL use a single shared MongoDB container + Next.js process for the entire Jest run, started in `tests/integration/global.setup.ts` and torn down in `tests/integration/global.teardown.ts`. Test files that call the application over HTTP SHALL NOT start their own MongoDB containers or Next.js processes. Tests that import library code directly MAY start their own MongoDB container.
 
 #### Scenario: Single server for all integration tests
 
 - **WHEN** `npm run test:integration` runs
-- **THEN** exactly one MongoDB container and one Next.js process are started (in `globalSetup`)
-- **AND** all test files share that server via `process.env.TEST_BASE_URL`
+- **THEN** `globalSetup` starts one MongoDB container and one Next.js process
+- **AND** all HTTP test files share that server via `process.env.TEST_BASE_URL`
 - **AND** both are stopped in `globalTeardown`
 
 #### Scenario: Shared database is clean at run start and end
@@ -22,6 +22,12 @@ Integration tests SHALL use a single shared MongoDB container + Next.js process 
 - **WHEN** `globalSetup` starts
 - **THEN** the test database is dropped before any test file runs
 - **AND** `globalTeardown` drops the database again after all tests complete
+
+#### Scenario: Direct library test uses its own database
+
+- **GIVEN** a test such as `dedupeEngine.integration.test.ts` that imports library code and clears whole collections
+- **WHEN** it runs
+- **THEN** it uses its own MongoDB container, so it does not delete data in the shared database
 
 ### Requirement: Port isolation via directory hash
 
@@ -41,13 +47,13 @@ The integration test server SHALL derive its port from a djb2 hash of `process.c
 
 ### Requirement: Parallel-safe user factory
 
-`tests/integration/helpers/users.ts` SHALL provide `createTestUser(baseUrl, prefix?)` that generates a unique email guaranteed collision-free across test files within the same run. The email format SHALL include worker ID and process PID to survive module-registry resets between files.
+`tests/integration/helpers/users.ts` SHALL provide `registerTestUser(baseUrl, prefix?)`, which registers a user with a unique email and returns its credentials, cookie and id. Emails SHALL come from `createTestEmail` in `tests/integration/auth.test.helpers.ts`, which combines the prefix, a millisecond timestamp and a random suffix.
 
 #### Scenario: Emails are unique across test files
 
-- **GIVEN** two test files both call `createTestUser(baseUrl, 'user')`
-- **WHEN** Jest resets the module registry between files (counter resets to 0)
-- **THEN** the PID component ensures the two `user-w0-p<pid>-1@example.com` addresses differ across runs and use distinct DB records
+- **GIVEN** two test files both call `registerTestUser(baseUrl, 'user')`, in the same or different Jest workers
+- **WHEN** both registrations are sent to the shared server
+- **THEN** the timestamp and random suffix give the two users different `user-<timestamp>-<random>@example.com` addresses, so each uses its own DB record
 
 ### Requirement: Playwright E2E tests inherit the derived port
 
@@ -59,9 +65,9 @@ The integration test server SHALL derive its port from a djb2 hash of `process.c
 - **THEN** `process.env.PORT` is set to `getDirectoryBasePort()` before the webServer spawns
 - **AND** `npm run dev` starts on that port and Playwright connects to it
 
-#### Scenario: CI e2e run respects explicit PORT
+#### Scenario: Explicit PORT is respected
 
-- **WHEN** CI sets `PORT=3000` explicitly
+- **WHEN** `PORT=3000` is set explicitly
 - **THEN** `playwright.config.ts` leaves `process.env.PORT` unchanged and uses 3000
 
 ### Requirement: No redundant @jest-environment docblocks in unit test files
@@ -87,6 +93,12 @@ No file under `tests/` SHALL contain a per-file `IS_REACT_ACT_ENVIRONMENT = true
 ### Requirement: DnD Beyond mock server started in globalSetup
 
 The DnD Beyond character service mock SHALL be started in `globalSetup` so the Next.js process inherits `DND_BEYOND_CHARACTER_SERVICE_BASE_URL` at spawn time. Individual test files SHALL NOT start their own mock server instance for the character import tests.
+
+#### Scenario: Character import tests use the shared mock
+
+- **WHEN** `globalSetup` spawns the Next.js process
+- **THEN** the mock server is already running and its URL is passed as `DND_BEYOND_CHARACTER_SERVICE_BASE_URL`
+- **AND** `characterImport.integration.test.ts` imports a character through `TEST_BASE_URL` without starting a mock server
 
 ### Requirement: jest-dom matchers and typings available to unit tests
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines `runStorageOp`, `logStorageEvent` and `StorageError`, the shared wrapper that every storage repo uses to classify results, record telemetry and report database failures.
 
 ## Requirements
 
@@ -27,9 +27,10 @@ finds nothing (a `null`/absent single-record result classified by an
 ### Requirement: Real failures always log and always rethrow as StorageError
 
 The system SHALL, whenever the wrapped operation throws or rejects, log the
-failure via `logStorageEvent` with `outcome: "error"` and then always rethrow
-a `StorageError` wrapping the original error — never swallow it and never
-return a sentinel value.
+failure via `logStorageEvent` with `outcome: "error"` and then always rethrow —
+never swallow it and never return a sentinel value. It SHALL rethrow a
+`StorageError` with the original error as `cause`, unless `meta.rethrowAsIs`
+returns `true` for that error.
 
 #### Scenario: Wrapped operation throws
 
@@ -43,23 +44,35 @@ return a sentinel value.
 - **When** `runStorageOp` is awaited
 - **Then** it rejects with a `StorageError` (the `isEmpty` classifier is never invoked, since `fn()` never resolved)
 
+#### Scenario: Error logging is unconditional
+
+- **Given** any rejection from the wrapped function, with or without
+  `rethrowAsIs`
+- **When** `runStorageOp` handles it
+- **Then** exactly one `logStorageEvent` call is made with `outcome: "error"`,
+  the operation `name`, `collection`, and elapsed `durationMs`, before any error
+  is propagated
+
 ### Requirement: logStorageEvent emits a fixed structured shape
 
 The system SHALL provide `logStorageEvent({ name, collection, outcome,
-durationMs, error? })` as the single logging seam for all storage operation
-events, emitting a consistent field set for every call regardless of outcome.
+durationMs, error? })` as the single seam for storage operation events. For every
+call it SHALL emit a counter and a trace span that identify the operation, with
+the same field set regardless of outcome.
 
 #### Scenario: Success event
 
 - **Given** a call to `logStorageEvent({ name: "loadCampaignById", collection: "campaigns", outcome: "success", durationMs: 12 })`
 - **When** the call completes
-- **Then** a structured log entry is emitted containing `name`, `collection`, `outcome`, and `durationMs`, with no `error` field required
+- **Then** the counter is incremented with `name`, `collection`, and `outcome`,
+  and a span lasting `durationMs` is recorded, with no `error` field required
 
 #### Scenario: Error event carries the original error
 
-- **Given** a call to `logStorageEvent({ name: "getMember", collection: "campaignMembers", outcome: "error", durationMs: 8, error: someError })`
+- **Given** a call to `logStorageEvent({ name: "getMember", collection: "campaignMembers", outcome: "error", durationMs: 8, error: someError })` where `someError` is an `Error`
 - **When** the call completes
-- **Then** a structured log entry is emitted containing all of `name`, `collection`, `outcome: "error"`, `durationMs`, and a reference to `someError`
+- **Then** the counter is incremented with `outcome: "error"`, and the span has
+  status `ERROR` and records `someError` as an exception
 
 ### Requirement: StorageError carries cause, op, and collection
 
@@ -103,11 +116,9 @@ rather than replaced with a `StorageError`.
 
 #### Scenario: No predicate supplied
 
-- **Given** a `runStorageOp` call whose `meta` omits `rethrowAsIs` (every
-  pre-existing call site)
+- **Given** a `runStorageOp` call whose `meta` omits `rethrowAsIs`
 - **When** `fn()` rejects
-- **Then** behavior is byte-identical to before this change: a `StorageError` is
-  always thrown
+- **Then** a `StorageError` is always thrown
 
 ### Requirement: addMember preserves its duplicate-member contract
 
@@ -134,70 +145,15 @@ duplicate-key error (code `11000`), so the route handler that branches on
 - **Then** it rejects with a `StorageError` (`op: "addMember"`,
   `collection: "campaignMembers"`)
 
-### Requirement: runStorageOp error handling
+### Requirement: runStorageOp measures operation duration
 
-The system SHALL, on a rejection from the wrapped function, always emit one
-`logStorageEvent` with `outcome: "error"` and then decide how to propagate:
-re-throw the original error unchanged when `meta.rethrowAsIs` is present and
-returns `true` for that error; otherwise throw a `StorageError` wrapping it as
-`cause`.
-
-#### Scenario: Error logging is unconditional
-
-- **Given** any rejection from the wrapped function, with or without
-  `rethrowAsIs`
-- **When** `runStorageOp` handles it
-- **Then** exactly one `logStorageEvent` call is made with `outcome: "error"`,
-  the operation `name`, `collection`, and elapsed `durationMs`, before any error
-  is propagated
-
-### Requirement: Performance
+`runStorageOp` SHALL report the elapsed wall-clock time of the wrapped function
+as `durationMs` for every outcome.
 
 #### Scenario: Duration is captured for every operation
 
 - **Given** a call to `runStorageOp` wrapping an `fn()` that takes some
-  measurable time to resolve
+  measurable time to settle
 - **When** the operation completes (success, not-found, or error)
 - **Then** the `durationMs` field logged via `logStorageEvent` reflects the
   elapsed wall-clock time of the `fn()` call, for all three outcomes
-
-### Requirement: Security
-
-See functional scenarios: "Real failures always log and always rethrow as
-StorageError" — the original error is preserved via `cause` for diagnostic
-purposes but this change introduces no new external-facing surface (no HTTP
-handler, no client-visible serialization) where a leak could occur; no
-distinct security scenario applies at this stage of the epic.
-
-### Requirement: Reliability
-
-#### Scenario: Zero blast radius on existing code
-
-- **Given** the three new files (`lib/storage/runOp.ts`,
-  `lib/storage/errors.ts`, `lib/telemetry/logger.ts`) added by this change
-- **When** the existing test suite (all tests exercising `lib/storage.ts`'s
-  36 caller files and 11 mock files) is run
-- **Then** every existing test passes unmodified, since none of the new files
-  are imported by any existing file
-
-#### Scenario: rethrowAsIs does not regress migrated cluster-1 repos
-
-- **Given** the cluster-1 repos (`encounterRepo`, `characterRepo`,
-  `combatStateRepo`, `partyRepo`) that call `runStorageOp` without `rethrowAsIs`
-- **When** their existing unit/integration suites run after the `rethrowAsIs`
-  addition
-- **Then** all pass unchanged, confirming the default error-wrapping path is
-  untouched
-
-<!-- storage-op-telemetry-foundation delta from
-     changes/archive/2026-09-02-refactor-storage-issue-503 merged 2026-09-02:
-     added "Domain errors bypass StorageError wrapping",
-     "addMember preserves its duplicate-member contract", and
-     modified "runStorageOp error handling". -->
-- Design decision (#503): `rethrowAsIs` predicate on `RunStorageOpMeta` ->
-  Requirement: ADDED Domain errors bypass StorageError wrapping; Requirement:
-  MODIFIED runStorageOp error handling; implemented in `lib/storage/runOp.ts`,
-  tests in `tests/unit/lib/storage/runOp.test.ts`.
-- Requirement: ADDED addMember preserves its duplicate-member contract ->
-  `lib/storage/membershipRepo.ts`, tests in
-  `tests/unit/lib/storage/membershipRepo.test.ts`.

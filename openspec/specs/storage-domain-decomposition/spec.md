@@ -2,12 +2,7 @@
 
 ## Purpose
 
-Define the per-domain decomposition of the monster-template, campaign-template,
-campaign, and campaign-membership storage methods out of the `lib/storage.ts`
-facade into dedicated repo modules, and the error-handling contract (real
-failures reject with `StorageError`; empty/not-found stay non-throwing) that the
-migrated methods follow. Established by
-[#503](../../changes/archive/2026-09-02-refactor-storage-issue-503/design.md).
+Defines how the monster-template, campaign-template, campaign and campaign-membership storage methods are split into repo modules that callers import. It also fixes their error contract: a database failure rejects with a typed error, and access checks do not report an outage as not-found.
 
 ## Requirements
 
@@ -23,13 +18,13 @@ database operation wrapped in `runStorageOp`.
 
 - **Given** a caller invokes `storage.loadCampaigns(userId)`
 - **When** the call executes
-- **Then** it delegates to `campaignRepo.loadCampaigns`, which performs the
-  `campaigns` collection query inside a single `runStorageOp` call and resolves
-  to the same `Campaign[]` shape the pre-migration method returned
+- **Then** it delegates to `campaignRepo.loadCampaigns`, which reads the
+  user's memberships and the matching `campaigns` inside a single `runStorageOp`
+  call and resolves to campaigns annotated with `memberRole` and `memberStatus`
 
-#### Scenario: All 27 named methods are migrated
+#### Scenario: Every method is defined in its repo
 
-- **Given** the change is implemented
+- **Given** the storage modules
 - **When** the module boundaries are inspected
 - **Then** `loadMonsterTemplates`, `loadGlobalMonsterTemplates`,
   `loadAllMonsterTemplates`, `saveMonsterTemplate`, `deleteMonsterTemplate`,
@@ -38,11 +33,11 @@ database operation wrapped in `runStorageOp`.
   `saveCampaignTemplate`, `deleteCampaignTemplate`, `loadCampaigns`,
   `loadCampaignById`, `saveCampaign`, `deleteCampaign`,
   `setActiveCampaignSession`, `claimActiveCampaignSession`,
-  `loadCampaignByIdAny`, `listCampaignsForMember`, `getCampaignsByIds`,
+  `loadCampaignByIdAny`, `getCampaignsByIds`,
   `addMember`, `updateMemberStatus`, `listMembersForCampaign`, `getMember`,
   `listInvitationsForUser`, `getUserById`, and `getUsersByIds` are each defined
-  in one of the four repo modules and no longer have an inline implementation
-  in `lib/storage.ts`
+  in one of the four repo modules, and `lib/storage.ts` holds only a delegation
+  to each
 
 #### Scenario: Cross-repo helper calls stay within the repo layer
 
@@ -55,35 +50,33 @@ database operation wrapped in `runStorageOp`.
 
 ### Requirement: Public storage facade shape is preserved
 
-The system SHALL keep the `storage` object exported from `lib/storage.ts`
-byte-compatible in surface: every migrated method remains accessible as
-`storage.<name>` with an identical TypeScript signature, and no consuming file's
-import statements change.
+The system SHALL keep every monster-template, campaign-template, campaign and
+campaign-membership repo method accessible as `storage.<name>` on the `storage`
+object exported from `lib/storage.ts`, with an identical TypeScript signature.
 
-#### Scenario: Callers and mocks are untouched
+#### Scenario: Facade methods delegate to the repos
 
-- **Given** the existing test suites that mock `storage`
-  (`tests/unit/lib/storage.test.ts`, `tests/unit/lib/storage-shares.test.ts`,
-  `tests/unit/lib/storage.characters.test.ts`,
-  `tests/unit/lib/storage.campaignEncounters.test.ts`,
-  `tests/unit/lib/storage.characterization.test.ts`)
-- **When** the migration is complete and the suites run unmodified
-- **Then** every suite passes
+- **Given** the `storage` object exported by `lib/storage.ts`
+- **When** one of these methods is called through it
+- **Then** the call returns the result of the repo function of the same name
 
-#### Scenario: Facade method count is unchanged
+#### Scenario: Facade method list is pinned by a test
 
-- **Given** the count of own-enumerable methods on `storage` before the change
-- **When** the same count is taken after the change
-- **Then** the two counts are equal and `tsc --noEmit` reports no errors
+- **Given** `tests/unit/lib/storage/facadeShape.test.ts`
+- **When** one of the 26 named methods is missing from `storage`, or the total
+  number of facade keys changes without updating the test
+- **Then** the test fails
 
-### Requirement: Storage failures in the migrated cluster surface as StorageError
+### Requirement: Campaign and template storage failures surface as StorageError
 
-The system SHALL, for every migrated method, reject with a `StorageError`
+The system SHALL, for every monster-template,
+campaign-template, campaign, and campaign-membership method, reject with a `StorageError`
 (logged via `logStorageEvent` with `outcome: "error"`) when the underlying
 MongoDB operation throws, instead of catching the error and returning a
-sentinel value.
+sentinel value. Duplicate-key failures in `addMember` are the exception: they
+reject with `DuplicateMemberError`.
 
-#### Scenario: Database failure during a previously-swallowing read
+#### Scenario: Database failure during a campaign read
 
 - **Given** `campaignRepo.loadCampaigns` and a `campaigns` collection query that
   rejects with a driver error
@@ -92,13 +85,12 @@ sentinel value.
   `collection` is `"campaigns"`, the original error is available as
   `error.cause`, and one `logStorageEvent` call with `outcome: "error"` was made
 
-#### Scenario: The ten converting methods no longer swallow
+#### Scenario: Reads do not return an empty value on failure
 
 - **Given** `loadMonsterTemplates`, `loadAllMonsterTemplates`,
   `monsterExistsByNameAndSource`, `findMonsterByNameAndSource`,
   `loadGlobalCampaignTemplates`, `loadGlobalCampaignTemplateById`,
-  `loadCampaigns`, `loadCampaignById`, `listCampaignsForMember`, and
-  `listMembersForCampaign`
+  `loadCampaigns`, `loadCampaignById`, and `listMembersForCampaign`
 - **When** each is invoked while its collection query rejects
 - **Then** each rejects with `StorageError` and none returns `[]`, `null`, or
   `false`
@@ -124,14 +116,14 @@ single-record lookups, and the natural boolean for existence checks.
 
 ### Requirement: Campaign access checks do not mask storage failures as not-found
 
-The system SHALL propagate a `StorageError` raised by `storage.getMember` out of
+The system SHALL propagate a `StorageError` raised by `membershipRepo.getMember` out of
 `assertCampaignAccess` rather than converting it to a "Campaign not found"
 (HTTP 404) response.
 
 #### Scenario: Database outage during an access check
 
 - **Given** `lib/utils/campaign.ts` `assertCampaignAccess(campaignId, userId)`
-  and `storage.getMember` rejecting with a `StorageError`
+  and `membershipRepo.getMember` rejecting with a `StorageError`
 - **When** a campaign-scoped route handler calls `assertCampaignAccess`
 - **Then** the `StorageError` propagates unhandled through `assertCampaignAccess`
   (it does not return the 404 `notFound()` response), the route responds
@@ -139,108 +131,70 @@ The system SHALL propagate a `StorageError` raised by `storage.getMember` out of
 
 #### Scenario: Member genuinely absent
 
-- **Given** `storage.getMember` resolves to `null` (no membership row)
+- **Given** `membershipRepo.getMember` resolves to `null` (no membership row)
 - **When** `assertCampaignAccess` runs
-- **Then** it returns the HTTP 404 `notFound()` response as before
-
-### Requirement: Characterization coverage remains green
-
-The system SHALL keep the `#500` characterization tests for this domain cluster
-passing; any intentional behavior change is documented in the pull request
-description.
-
-#### Scenario: Characterization suite after migration
-
-- **Given** `tests/unit/lib/storage.characterization.test.ts`
-- **When** it runs against the migrated code
-- **Then** it passes, and every assertion that changed meaning is listed in the
-  PR body with its rationale
+- **Then** it returns the HTTP 404 `notFound()` response
 
 ### Requirement: Storage God Object Callers for Campaign methods
 
-The system SHALL decouple callers from the god-object storage facade by
-enforcing direct imports of the `campaignRepo` module for campaign data
-access.
+The system SHALL decouple callers from the `storage` facade: application code and
+scripts that need campaign data SHALL import the `campaignRepo` module directly.
 
-#### Scenario: Verify application paths function correctly with narrow imports
+#### Scenario: Application paths use the campaign repo
 
 - **Given** an API route or script that requires campaign data (e.g.
   `/api/campaigns`)
-- **When** the application attempts to load, save, or delete campaign data
-- **Then** the application succeeds in processing data via the
-  `campaignRepo` methods without error, proving the code paths remain fully
-  functional post-refactoring.
+- **When** it loads, saves, or deletes campaign data
+- **Then** it calls the `campaignRepo` methods, not the facade
 
-#### Scenario: Verify test suites run with updated isolated campaign mocks
+#### Scenario: Tests mock the campaign repo
 
-- **Given** the application's test suites
-- **When** test suites testing files that utilize Campaign methods are
-  executed
-- **Then** the tests pass and no "method not found" or "undefined" errors
-  are thrown, confirming `jest.mock("@/lib/storage/campaignRepo")` correctly
-  stubs out interactions.
+- **Given** a test suite for a file that uses campaign methods
+- **When** it replaces campaign storage with a mock
+- **Then** it uses `jest.mock("@/lib/storage/campaignRepo")`
 
-### Requirement: Performance
+#### Scenario: No facade campaign calls remain in application source
 
-The migration SHALL NOT add any `await` beyond `runStorageOp`'s existing
-`Date.now()` bracketing, and total unit/integration suite runtime SHALL NOT
-regress beyond normal run-to-run variance.
+- **Given** the source under `app/`, `lib/` and `scripts/`
+- **When** it is searched for calls to `storage.loadCampaigns`,
+  `storage.loadCampaignById`, `storage.saveCampaign`, `storage.deleteCampaign`,
+  `storage.setActiveCampaignSession`, `storage.claimActiveCampaignSession`,
+  `storage.loadCampaignByIdAny`, and `storage.getCampaignsByIds`
+- **Then** no call is found
 
-#### Scenario: Latency budget
+### Requirement: Security of campaign and template storage errors
 
-- **Given** the migrated methods under the existing unit and integration suites
-- **When** the suites run before and after the change
-- **Then** no method adds an await beyond `runStorageOp`'s existing
-  `Date.now()` bracketing, and total suite runtime does not regress by more than
-  normal run-to-run variance (no dedicated perf budget is defined for this
-  change)
-
-### Requirement: Security
-
-A `StorageError` raised by any migrated method SHALL expose only the operation
-name and collection name in its `message`; raw driver text, connection strings,
-and credentials MUST remain confined to `error.cause` and server-side logs.
-See also functional scenarios "Database failure during a previously-swallowing
-read" and "Database outage during an access check".
+A `StorageError` raised by any monster-template, campaign-template, campaign or
+campaign-membership method SHALL expose only the operation name and collection
+name in its `message`; raw driver text, connection strings, and credentials MUST
+remain confined to `error.cause` and server-side logs.
 
 #### Scenario: Error message does not leak infrastructure detail
 
-- **Given** any migrated method rejecting with `StorageError`
+- **Given** any of these methods rejecting with `StorageError`
 - **When** the `StorageError.message` is inspected
 - **Then** it contains only the operation name and collection name — no
   connection string, credentials, or raw driver text (raw detail remains only in
   `error.cause` and server-side logs)
 
-### Requirement: Reliability
+### Requirement: Campaign and template operations emit one telemetry event
 
-Every migrated method whose collection operation throws SHALL emit exactly one
-`logStorageEvent` with `outcome: "error"`, and every migrated read SHALL emit
-exactly one event per terminal path with the matching `outcome`
-(`success` / `not_found` / `error`).
+Each database operation in these repos SHALL emit exactly one `logStorageEvent`:
+`outcome: "error"` when it throws, otherwise `success` or `not_found`.
+`loadAllMonsterTemplates` runs two reads, so it SHALL emit one event for each
+read and none of its own.
 
 #### Scenario: Failure is observable
 
-- **Given** any migrated method whose collection operation throws
+- **Given** any of these database operations throws
 - **When** the method rejects
-- **Then** exactly one `logStorageEvent` call was made with `outcome: "error"`,
-  the operation `name`, and the `collection`, so an outage is visible in logs
-  rather than silently absorbed
+- **Then** exactly one `logStorageEvent` call was made for that operation with
+  `outcome: "error"`, the operation `name`, and the `collection`, so an outage is
+  visible in telemetry rather than silently absorbed
 
 #### Scenario: Telemetry on every path
 
-- **Given** a migrated read method
+- **Given** a read that passes `isEmpty`
 - **When** it completes on the success, not-found, and error paths respectively
 - **Then** each path emits exactly one `logStorageEvent` with the matching
   `outcome` (`success` / `not_found` / `error`) and stable `name` + `collection`
-
-### Requirement: Operability (Code Coupling)
-
-#### Scenario: Decrease code coupling
-
-- **Given** the application source code
-- **When** analyzed using search utilities (e.g., `grep`)
-- **Then** `storage.loadCampaigns`, `storage.loadCampaignById`,
-  `storage.saveCampaign`, `storage.deleteCampaign`,
-  `storage.setActiveCampaignSession`, `storage.claimActiveCampaignSession`,
-  `storage.loadCampaignByIdAny`, `storage.listCampaignsForMember`, and
-  `storage.getCampaignsByIds` are no longer present in the codebase.
