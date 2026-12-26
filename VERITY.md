@@ -4,22 +4,17 @@
 
 **URL:** https://server.verity.md/functions/v1
 **Project:** b3d688e1-0b2e-4ac4-b33f-7a9bccfe9988
-**Standard:** v1 (adopted from the service, created by claude-code)
+**Standard:** v2 (adopted from the service, created by claude-code\+verity-catalogue)
 
 ## Quality Dimensions
-- comprehensibility
-- modularity
 - type\_safety
-- test\_adequacy
 
-## Security Patterns
-- no-hardcoded-secrets
-- input-sanitization
-- parameterized-queries
-- dependency-verification
-- no-unsafe-deserialization
-- access-control-checks
-- config-file-integrity
+## Review Packs
+- verity/core
+- verity/agent-behavior
+- verity/web
+
+The Verity service expands each pack into its patterns. What each pack holds: `verity standard catalogue <pack>`, or https://verity.md/review-packs. What this project's review reads: `verity standard get --resolved`
 
 ## Project Patterns
 - api-auth-required
