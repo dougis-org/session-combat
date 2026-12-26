@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `backfillDefaultParties` maintenance script that identifies campaigns without an associated party, creates and links a default "Main Party" idempotently, and logs per-campaign results and summaries.
 
 ## Requirements
 
@@ -79,6 +79,8 @@ The only change the system SHALL make to a `Campaign` document is adding the new
 
 ### Requirement: Operability
 
+The backfill script SHALL log one status line per processed campaign and a final summary reporting total backfilled, skipped, and failed counts.
+
 #### Scenario: Script logs per-campaign results and a final summary
 
 - **Given** the backfill script processes a mix of campaigns (some backfilled, some skipped)
@@ -86,6 +88,8 @@ The only change the system SHALL make to a `Campaign` document is adding the new
 - **Then** the console output includes one line per backfilled campaign identifying it (name and/or id) and a final summary line reporting total backfilled and total skipped counts
 
 ### Requirement: Reliability
+
+The backfill script SHALL isolate per-campaign insert or link failures, continuing to process remaining campaigns and reporting failures in the final summary.
 
 #### Scenario: A single failed insert does not abort the entire run
 

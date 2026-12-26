@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines DM-only scene message creation via `POST /api/campaigns/[id]/messages`, the `SceneComposer` upload and submission flow, distinct scene rendering in `ChatFeed`, and the fullscreen image overlay.
 
 ## Requirements
 
@@ -164,6 +164,8 @@ The system SHALL accept an empty or absent `text` when `kind === 'scene'`, while
 
 ### Requirement: Performance
 
+The system SHALL clamp scene message thumbnail images in the chat feed to a CSS maximum height (`max-h-48`) so large images do not disrupt feed scrolling.
+
 #### Scenario: Scene image does not block feed scroll
 
 - **Given** a feed containing scene messages with large images
@@ -172,11 +174,17 @@ The system SHALL accept an empty or absent `text` when `kind === 'scene'`, while
 
 ### Requirement: Security
 
-See functional scenarios: "Non-DM member attempts to post a scene message" (403 on server), "DM sees Push Scene button / Non-DM member does not see Push Scene button" (client-side conditional render).
+The system SHALL restrict scene message creation to campaign DMs on both the server (returning HTTP 403 for non-DMs) and the client UI (hiding the Push Scene button from non-DMs).
 
-No additional security properties beyond those functional scenarios.
+#### Scenario: Non-DM scene creation is blocked end to end
+
+- **Given** an authenticated active player member (not DM) of campaign `C`
+- **When** the player views `CampaignChat` or POSTs `{ kind: 'scene', text: 'Sneaky scene' }` to `/api/campaigns/C/messages`
+- **Then** the Push Scene button is not rendered and the API returns HTTP 403
 
 ### Requirement: Reliability
+
+The system SHALL display a fallback indicator when a scene image fails to load while keeping any caption text and the rest of the chat feed functional.
 
 #### Scenario: Image load failure in feed
 

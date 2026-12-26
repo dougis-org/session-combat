@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines unit test coverage requirements for selecting monsters and characters in `QuickCombatantModal`, including callback payloads, ownership badges, and toast notifications.
 
 ## Requirements
 
@@ -18,13 +18,13 @@ The system SHALL have automated tests verifying that clicking Add on a monster r
 
 #### Scenario: Adding a monster shows success toast
 
-- **Given** `showToast=true` (default)
+- **Given** `enableToast=true` (default)
 - **When** the user clicks Add for Goblin
 - **Then** a toast with the text "Goblin added successfully" is visible
 
-#### Scenario: Adding a monster with showToast=false shows no toast
+#### Scenario: Adding a monster with enableToast=false shows no toast
 
-- **Given** `showToast=false`
+- **Given** `enableToast=false`
 - **When** the user clicks Add for Goblin
 - **Then** no toast element is rendered
 
@@ -64,11 +64,13 @@ The system SHALL have automated tests verifying that clicking Add on a character
 
 #### Scenario: Adding a character shows success toast
 
-- **Given** `showToast=true` and the characters tab is active
+- **Given** `enableToast=true` and the characters tab is active
 - **When** the user clicks Add for Aria
 - **Then** a toast with the text "Aria added successfully" is visible
 
 ### Requirement: Reliability
+
+`QuickCombatantModal` SHALL invoke selection callbacks (`onAddMonster` / `onAddCharacter`) exactly once per Add button click.
 
 #### Scenario: Selection callbacks are called exactly once per click
 

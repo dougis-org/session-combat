@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the React Testing Library (RTL) and Jest jsdom test infrastructure, global `jest-dom` matcher setup, and the `CombatStatsRow` RTL smoke test.
 
 ## Requirements
 
@@ -15,12 +15,6 @@ The system SHALL have `@testing-library/react`, `@testing-library/jest-dom`, and
 - **Given** a clean checkout with `npm install` run
 - **When** a test file imports `@testing-library/react`
 - **Then** the import resolves without error and `render`, `screen` are available
-
-#### Scenario: Packages absent before this change
-
-- **Given** the codebase before this change
-- **When** a test imports `@testing-library/react`
-- **Then** Jest throws `Cannot find module '@testing-library/react'`
 
 ### Requirement: jest-dom matchers globally available
 
@@ -70,15 +64,9 @@ The system SHALL use `jsdom` as the default `testEnvironment` in `jest.config.js
 - **When** `npm run test:integration` is run
 - **Then** all integration tests pass as before
 
-### Requirement: Reliability
-
-#### Scenario: No regressions after env change
-
-- **Given** the full unit test suite was passing before this change
-- **When** `npm run test:unit` is run after all changes are applied
-- **Then** the same number of tests pass; zero new failures
-
 ### Requirement: Operability
+
+The system SHALL allow new component `.test.tsx` files to use `@testing-library/react` and `jest-dom` matchers without per-file jsdom docblocks or local matcher imports.
 
 #### Scenario: New RTL test requires no extra boilerplate
 

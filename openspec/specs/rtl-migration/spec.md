@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines accessibility attributes for `TextInputField` and `CampaignEditor` chapter controls, as well as unit test coverage requirements for `LoginPage`, `EncountersPage`, and `EncounterEditor`.
 
 ## Requirements
 
@@ -59,100 +59,6 @@ The system SHALL render each chapter's remove button with `aria-label="Remove <t
 - **Given** `CampaignEditor` rendered with an untitled (just-added) chapter and the accordion open
 - **When** `screen.getByRole('button', { name: /remove chapter 1/i })` is called
 - **Then** it returns the remove button without throwing
-
-### Requirement: CampaignEditor unit tests use React Testing Library exclusively
-
-The test file `tests/unit/components/CampaignEditor.test.tsx` SHALL use `@testing-library/react` and `@testing-library/user-event` for all rendering, querying, and interaction — with no remaining usage of `createReactRoot`, `unmountReactRoot`, `act`, `IS_REACT_ACT_ENVIRONMENT`, or manual DOM mutation.
-
-#### Scenario: Legacy boilerplate is absent
-
-- **Given** the migrated `CampaignEditor.test.tsx`
-- **When** the file is grepped for `createReactRoot|unmountReactRoot|IS_REACT_ACT_ENVIRONMENT|@jest-environment jsdom`
-- **Then** zero matches are found
-
-#### Scenario: No manual DOM mutations remain
-
-- **Given** the migrated `CampaignEditor.test.tsx`
-- **When** the file is grepped for `\.value\s*=|dispatchEvent|\.click()`
-- **Then** zero matches are found
-
-#### Scenario: All 26 existing tests pass
-
-- **Given** the migrated test file and updated component files
-- **When** `jest --testPathPattern CampaignEditor` is run
-- **Then** all 26 test cases report `pass` and the suite exits 0
-
-#### Scenario: Tests are isolated (no shared mutable state)
-
-- **Given** the migrated test file
-- **When** tests are run in any order (including `--randomize`)
-- **Then** pass/fail results are identical regardless of order
-
-### Requirement: Reliability
-
-#### Scenario: Test isolation
-
-- **Given** the migrated test suite
-- **When** tests run in random order
-- **Then** all 26 pass regardless of order (RTL automatic cleanup between tests)
-
-### Requirement: Operability — TypeScript
-
-#### Scenario: Clean compilation
-
-- **Given** the updated source files (`ui.tsx`, `CampaignEditor.tsx`, `CampaignEditor.test.tsx`)
-- **When** `tsc --noEmit` is run
-- **Then** zero TypeScript errors are reported
-
-### Requirement: Component test infrastructure — 4 files use RTL
-
-The system SHALL render all 4 migrated test components using RTL `render` from `@testing-library/react` with no manual container setup.
-
-#### Scenario: CombatStatsRow, CharacterMiniSummary, LairForm, LairActionsSlot render with RTL
-
-- **Given** any of `CombatStatsRow.test.tsx`, `CharacterMiniSummary.test.tsx`, `LairForm.test.tsx`, `LairActionsSlot.test.tsx`
-- **When** the test suite runs
-- **Then** RTL `render(...)` is called with no `createReactRoot`, no `act` wrapper, and no manual `container`/`root` lifecycle
-
-### Requirement: Component test assertions use semantic RTL queries
-
-The system SHALL query rendered output using `screen.getByRole`, `screen.getByText`, `screen.getByTestId`, `toHaveTextContent`, or equivalent RTL screen queries — not raw `container.textContent`, `container.querySelector`, or `container.querySelectorAll`.
-
-#### Scenario: Button found by role
-
-- **Given** `LairForm.test.tsx` migrated
-- **When** the test queries for the "Add Lair" button
-- **Then** it uses `screen.getByRole('button', { name: /Add Lair/i })`
-
-#### Scenario: data-testid elements found via `getByTestId`
-
-- **Given** `LairActionsSlot.test.tsx` migrated
-- **When** a test queries an element by `data-testid`
-- **Then** it uses `screen.getByTestId('...')`
-
-### Requirement: Click interactions use `userEvent.setup()` per test
-
-The system SHALL simulate user interactions using `userEvent.setup()` instantiated per test (before render), consistent with project convention.
-
-#### Scenario: Click interaction in LairForm and LairActionsSlot
-
-- **Given** any migrated test that simulates a click
-- **When** the test runs
-- **Then** `const user = userEvent.setup()` is called before `render`, and `await user.click(el)` performs the interaction
-
-### Requirement: No `createReactRoot` imports in the 4 migrated files
-
-The system SHALL have zero imports from `@/tests/unit/helpers/reactRoot` in the 4 migrated test files.
-
-#### Scenario: Import removed post-migration
-
-- **Given** any of the 4 migrated test files
-- **When** `grep "reactRoot" tests/unit/LairForm.test.tsx tests/unit/CharacterMiniSummary.test.tsx tests/unit/LairActionsSlot.test.tsx tests/unit/CombatStatsRow.test.tsx` is run
-- **Then** the command returns no matches
-
-### Requirement: Manual DOM container lifecycle (4 files)
-
-Reason for removal: `createReactRoot` setup (`let container`, `let root`, `beforeEach`, `afterEach` with `unmountReactRoot`) is replaced by RTL's automatic render and cleanup in the 4 migrated files.
 
 ### Requirement: LoginPage unit test coverage
 
@@ -236,16 +142,16 @@ The system SHALL have unit tests for `EncountersContent` covering fetch-on-mount
 - **When** `EncountersContent` mounts
 - **Then** an error message is displayed and the page does not crash
 
-#### Scenario: Delete calls confirm, sends DELETE request, and refreshes list
+#### Scenario: Delete opens confirm dialog, sends DELETE request, and refreshes list
 
-- **Given** `window.confirm` returns `true` and a delete button is visible
-- **When** the user clicks the delete button
+- **Given** a delete button is visible for an encounter
+- **When** the user clicks the delete button and confirms the delete dialog
 - **Then** a DELETE request is sent and the list is re-fetched
 
 #### Scenario: Delete is cancelled when user dismisses confirm dialog
 
-- **Given** `window.confirm` returns `false`
-- **When** the user clicks the delete button
+- **Given** a delete button is visible for an encounter
+- **When** the user clicks the delete button and cancels the delete dialog
 - **Then** no DELETE request is made
 
 ### Requirement: EncounterEditor extraction and unit test coverage

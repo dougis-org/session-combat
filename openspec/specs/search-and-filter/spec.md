@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines unit test coverage requirements for monster and character search, creator filtering, loading states, and empty states in `QuickCombatantModal`.
 
 ## Requirements
 
@@ -99,6 +99,8 @@ The system SHALL have automated tests verifying that search and filter correctly
 - **Then** "No party members available." is visible with a "Create one" link
 
 ### Requirement: Reliability
+
+The Fuse.js monster search in `QuickCombatantModal` SHALL produce deterministic match results for distinct fixture names without spurious cross-matches.
 
 #### Scenario: Fuse.js search is deterministic
 

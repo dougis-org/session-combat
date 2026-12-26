@@ -1,101 +1,101 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-rolls-api,`CampaignRoll` type and `RollVisibility` union,main,,,1,,2026-06-19-campaign-rolls-api
-rolls-api,`canSeeRoll()` pure function,main,,,4,,2026-06-19-campaign-rolls-api
-rolls-api,`POST /api/campaigns/[id]/rolls` — record a roll,main,,,9,,2026-06-19-campaign-rolls-api
-rolls-api,`GET /api/campaigns/[id]/rolls?sessionId=<id>` — list rolls for a session,main,,,7,,2026-06-19-campaign-rolls-api
-rolls-api,`campaignRolls` MongoDB collection with compound index,main,,,1,,2026-06-19-campaign-rolls-api
-rolls-api,`CampaignStreamEvent` union,main,,,1,,2026-06-19-campaign-rolls-api
-rolls-api,Performance,main,,,1,,2026-06-19-campaign-rolls-api
-rolls-api,Security,main,,,1,,2026-06-19-campaign-rolls-api
-rolls-api,Reliability,main,,,1,,2026-06-19-campaign-rolls-api
-roster,CharacterRosterCard component,2026-05-24-active-campaign-dashboard,,,4,,2026-05-24-active-campaign-dashboard
-roster,CampaignChapterInfo component,2026-05-24-active-campaign-dashboard,,,3,,2026-05-24-active-campaign-dashboard
-roster,Reliability,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
-route-test-files,`itReturns401` / `itReturns401WithParams` call sites,2026-06-06-migrate-test-auth-to-withauth-factory,removed,,0,,2026-06-06-migrate-test-auth-to-withauth-factory
-route-test-files,middleware mock in all 23 affected route test files,2026-06-06-migrate-test-auth-to-withauth-factory,,,2,,2026-06-06-migrate-test-auth-to-withauth-factory
-route-test-files,`itReturns500` / `itReturns404WithParams` call sites,2026-06-06-migrate-test-auth-to-withauth-factory,,,1,,2026-06-06-migrate-test-auth-to-withauth-factory
-route-test-files,Reliability,2026-06-06-migrate-test-auth-to-withauth-factory,,,2,,2026-06-06-migrate-test-auth-to-withauth-factory
-routes,Locally-defined `isUserAdmin` in route files,2026-04-17-extract-isuseradmin-permissions-helper,removed,,0,,2026-04-17-extract-isuseradmin-permissions-helper
-routes,Routes handle null from `isUserAdmin` as 500,2026-04-17-extract-isuseradmin-permissions-helper,,,3,,2026-04-17-extract-isuseradmin-permissions-helper
-routes,Routes import `isUserAdmin` from shared module,2026-04-17-extract-isuseradmin-permissions-helper,,,1,,2026-04-17-extract-isuseradmin-permissions-helper
-routes,Reliability,2026-04-17-extract-isuseradmin-permissions-helper,,,1,,2026-04-17-extract-isuseradmin-permissions-helper
-rtl-migration,TextInputField generates accessible id from label,main,,,3,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,Chapter title inputs have accessible names,main,,,2,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,Chapter remove button has accessible name,main,,,2,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,CampaignEditor unit tests use React Testing Library exclusively,main,,,4,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,Direct DOM container access in CampaignEditor tests,main,removed,,0,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,Reliability,main,,,1,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,Operability — TypeScript,main,,,1,,2026-06-04-migrate-campaigneditor-test-to-rtl
-rtl-migration,Component test infrastructure — 4 files use RTL,main,,,1,,
-rtl-migration,Component test assertions use semantic RTL queries,main,,,2,,
-rtl-migration,Click interactions use `userEvent.setup()` per test,main,,,1,,
-rtl-migration,No `createReactRoot` imports in the 4 migrated files,main,,,1,,
-rtl-migration,Manual DOM container lifecycle (4 files),main,,,0,,
-rtl-migration,LoginPage unit test coverage,main,,,8,,
-rtl-migration,EncountersPage unit test coverage,main,,,6,,
-rtl-migration,EncounterEditor extraction and unit test coverage,main,,,3,,
-rtl-migration,Manual lifecycle boilerplate in three test files,2026-05-29-rtl-migration-issue-260,removed,,0,,2026-05-29-rtl-migration-issue-260
-rtl-migration,AlignmentSelect test suite uses RTL,2026-05-29-rtl-migration-issue-260,,,4,,2026-05-29-rtl-migration-issue-260
-rtl-migration,NavBar test suite uses RTL,2026-05-29-rtl-migration-issue-260,,,4,,2026-05-29-rtl-migration-issue-260
-rtl-migration,CreatureStatBlock test suite uses RTL,2026-05-29-rtl-migration-issue-260,,,3,,2026-05-29-rtl-migration-issue-260
-rtl-migration,Manual DOM container lifecycle,2026-06-05-migrate-createreactroot-to-rtl,removed,,0,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,Component test infrastructure — 4 files use RTL (AC1),2026-06-05-migrate-createreactroot-to-rtl,,,4,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,"Component test assertions use semantic RTL queries (AC1, AC4)",2026-06-05-migrate-createreactroot-to-rtl,,,3,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,Click interactions use `userEvent.setup()` (AC4),2026-06-05-migrate-createreactroot-to-rtl,,,2,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,No `createReactRoot` imports in the 4 migrated files (AC2),2026-06-05-migrate-createreactroot-to-rtl,,,1,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,Maintainability,2026-06-05-migrate-createreactroot-to-rtl,,,1,,2026-06-05-migrate-createreactroot-to-rtl
-rtl-migration,createReactRoot / unmountReactRoot usage,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,container / root module-level variables,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,findButton / getInput local helpers,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,raw act() / dispatchEvent interactions,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,RTL render pattern,2026-06-06-rtl-migration-campaign-editor,,,2,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,Accessible button queries,2026-06-06-rtl-migration-campaign-editor,,,3,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,Label-based input queries,2026-06-06-rtl-migration-campaign-editor,,,2,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,testId-based queries for unlabelled controls,2026-06-06-rtl-migration-campaign-editor,,,3,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,userEvent.setup() interaction pattern,2026-06-06-rtl-migration-campaign-editor,,,3,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,openChapters helper,2026-06-06-rtl-migration-campaign-editor,,,2,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,Chapter display assertion uses input values,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,CampaignEditor test setup/teardown,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
-rtl-migration,No legacy imports,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
-rtl-setup,RTL packages installed,main,,,2,,2026-05-28-install-rtl-infrastructure
-rtl-setup,jest-dom matchers globally available,main,,,2,,2026-05-28-install-rtl-infrastructure
-rtl-setup,smoke test for CombatStatsRow using RTL,main,,,2,,2026-05-28-install-rtl-infrastructure
-rtl-setup,Jest global test environment,main,,,2,,2026-05-28-install-rtl-infrastructure
-rtl-setup,Reliability,main,,,1,,2026-05-28-install-rtl-infrastructure
-rtl-setup,Operability,main,,,1,,2026-05-28-install-rtl-infrastructure
-save-persistence,Chapter order persists after save,main,,,3,,2026-07-01-chapter-drag-reorder
-save-persistence,Reliability,main,,,1,,2026-07-01-chapter-drag-reorder
-scene-push-render,Scene message creation via POST /messages,main,,,6,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Push Scene button in CampaignChat (DM only),main,,,2,,2026-06-28-issue-319-scene-push-render
-scene-push-render,SceneComposer — compose and submit a scene,main,,,6,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Scene message rendering in ChatFeed,main,,,4,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Enlargeable image overlay,main,,,3,,2026-06-28-issue-319-scene-push-render
-scene-push-render,POST /messages — text field,main,,,1,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Performance,main,,,1,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Security,main,,,0,,2026-06-28-issue-319-scene-push-render
-scene-push-render,Reliability,main,,,1,,2026-06-28-issue-319-scene-push-render
-scripts,backfillDefaultParties finds campaigns with no associated party,main,,,4,,2026-07-11-backfill-default-party
-scripts,backfillDefaultParties creates a default Main Party matching the #474 auto-create shape,main,,,2,,2026-07-11-backfill-default-party
-scripts,backfillDefaultParties is idempotent across repeated runs,main,,,1,,2026-07-11-backfill-default-party
-scripts,backfillDefaultParties modifies only the campaign's party link,main,,,2,,
-scripts,Operability,main,,,1,,2026-07-11-backfill-default-party
-scripts,Reliability,main,,,1,,2026-07-11-backfill-default-party
-scripts,backfillDefaultParties does not modify Campaign documents,2026-07-11-backfill-default-party,,,1,,2026-07-11-backfill-default-party
-search,User search endpoint,2026-06-01-user-search-endpoint,,,4,,2026-06-01-user-search-endpoint
-search,Self-exclusion from search results,2026-06-01-user-search-endpoint,,,1,,2026-06-01-user-search-endpoint
-search,Input validation,2026-06-01-user-search-endpoint,,,4,,2026-06-01-user-search-endpoint
-search,PII safety,2026-06-01-user-search-endpoint,,,1,,2026-06-01-user-search-endpoint
-search,Rate limiting on search endpoint,2026-06-01-user-search-endpoint,,,2,,2026-06-01-user-search-endpoint
-search,Unauthenticated access denied,2026-06-01-user-search-endpoint,,,1,,2026-06-01-user-search-endpoint
-search,Security — Regex injection prevention,2026-06-01-user-search-endpoint,,,1,,2026-06-01-user-search-endpoint
-search,Security — Access control,2026-06-01-user-search-endpoint,,,0,,2026-06-01-user-search-endpoint
-search,Reliability — Graceful empty state,2026-06-01-user-search-endpoint,,,0,,2026-06-01-user-search-endpoint
-search-and-filter,Unit tests for monster search and filter,main,,,10,,2026-05-28-quick-combatant-modal-unit-tests
-search-and-filter,Unit tests for character search and filter,main,,,4,,2026-05-28-quick-combatant-modal-unit-tests
-search-and-filter,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Unit tests for monster selection,main,,,7,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Unit tests for character selection,main,,,2,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-session-card,"Last Session card (conditional, non-blocking)",2026-05-24-active-campaign-dashboard,,,5,,2026-05-24-active-campaign-dashboard
-session-card,Performance,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
-session-card,Reliability,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
+rolls-api,`CampaignRoll` type and `RollVisibility` union,main,kept,`CampaignRoll` type and `RollVisibility` union,1,1,lib/types.ts
+rolls-api,`canSeeRoll()` pure function,main,kept,`canSeeRoll()` pure function,4,4,lib/utils/campaignRolls.ts
+rolls-api,`POST /api/campaigns/[id]/rolls` — record a roll,main,kept,`POST /api/campaigns/[id]/rolls` — record a roll,9,9,app/api/campaigns/[id]/rolls/route.ts
+rolls-api,`GET /api/campaigns/[id]/rolls?sessionId=<id>` — list rolls for a session,main,kept,`GET /api/campaigns/[id]/rolls?sessionId=<id>` — list rolls for a session,7,7,app/api/campaigns/[id]/rolls/route.ts lib/storage/rollRepo.ts
+rolls-api,`campaignRolls` MongoDB collection with compound index,main,kept,`campaignRolls` MongoDB collection with compound index,1,1,lib/db.ts
+rolls-api,`CampaignStreamEvent` union,main,kept,`CampaignStreamEvent` union,1,1,lib/types.ts lib/server/transport.ts
+rolls-api,Performance,main,reworded,Performance,1,1,lib/db.ts lib/storage/rollRepo.ts added SHALL statement for compound index query usage
+rolls-api,Security,main,reworded,Security,1,1,app/api/campaigns/[id]/rolls/route.ts lib/utils/campaignRolls.ts added SHALL statement for auth and visibility enforcement
+rolls-api,Reliability,main,reworded,Reliability,1,1,app/api/campaigns/[id]/rolls/route.ts added SHALL statement for 500 error without SSE emission
+roster,CharacterRosterCard component,2026-05-24-active-campaign-dashboard,restored,CharacterRosterCard component,4,4,lib/components/CharacterRosterCard.tsx 2026-05-24-active-campaign-dashboard
+roster,CampaignChapterInfo component,2026-05-24-active-campaign-dashboard,restored,CampaignChapterInfo component,3,3,lib/components/CampaignChapterInfo.tsx 2026-05-24-active-campaign-dashboard
+roster,Reliability,2026-05-24-active-campaign-dashboard,restored,Reliability,1,1,lib/components/CharacterRosterCard.tsx 2026-05-24-active-campaign-dashboard added SHALL statement
+route-test-files,`itReturns401` / `itReturns401WithParams` call sites,2026-06-06-migrate-test-auth-to-withauth-factory,removed,,0,,2026-06-06-migrate-test-auth-to-withauth-factory removed in change
+route-test-files,middleware mock in all 23 affected route test files,2026-06-06-migrate-test-auth-to-withauth-factory,not-current,,2,,2026-06-06-migrate-test-auth-to-withauth-factory openspec/specs/mock-withauth-in-unit-tests/spec.md one-time migration of 23 test files
+route-test-files,`itReturns500` / `itReturns404WithParams` call sites,2026-06-06-migrate-test-auth-to-withauth-factory,not-current,,1,,2026-06-06-migrate-test-auth-to-withauth-factory one-time test migration updating helper call sites
+route-test-files,Reliability,2026-06-06-migrate-test-auth-to-withauth-factory,not-current,,2,,2026-06-06-migrate-test-auth-to-withauth-factory one-time post-migration test verification
+routes,Locally-defined `isUserAdmin` in route files,2026-04-17-extract-isuseradmin-permissions-helper,removed,,0,,2026-04-17-extract-isuseradmin-permissions-helper local definitions removed
+routes,Routes handle null from `isUserAdmin` as 500,2026-04-17-extract-isuseradmin-permissions-helper,restored,Routes handle null from `isUserAdmin` as 500,3,2,app/api/monsters/global/[id]/route.ts lib/api-helpers.ts scenarios: POST /api/monsters/global migrated to requireAdmin (still returns 500 on DB error)
+routes,Routes import `isUserAdmin` from shared module,2026-04-17-extract-isuseradmin-permissions-helper,not-current,,1,,2026-04-17-extract-isuseradmin-permissions-helper app/api/monsters/global/route.ts one-time refactor extracting helper; POST later moved to requireAdmin
+routes,Reliability,2026-04-17-extract-isuseradmin-permissions-helper,restored,Reliability,1,1,app/api/monsters/global/[id]/route.ts lib/api-helpers.ts added SHALL statement for 500 instead of silent 403 on DB failure
+rtl-migration,TextInputField generates accessible id from label,main,mismatch,TextInputField generates accessible id from label,3,3,lib/components/ui.tsx uses React useId() instead of slugifying label as specified
+rtl-migration,Chapter title inputs have accessible names,main,kept,Chapter title inputs have accessible names,2,2,app/campaigns/CampaignEditor.tsx
+rtl-migration,Chapter remove button has accessible name,main,kept,Chapter remove button has accessible name,2,2,app/campaigns/CampaignEditor.tsx
+rtl-migration,CampaignEditor unit tests use React Testing Library exclusively,main,not-current,,4,,2026-06-04-migrate-campaigneditor-test-to-rtl tests/unit/components/CampaignEditor.test.tsx one-time test migration to RTL
+rtl-migration,Direct DOM container access in CampaignEditor tests,main,removed,,0,,2026-06-04-migrate-campaigneditor-test-to-rtl removed in change
+rtl-migration,Reliability,main,not-current,,1,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time post-migration test verification
+rtl-migration,Operability — TypeScript,main,not-current,,1,,2026-06-04-migrate-campaigneditor-test-to-rtl one-time post-migration compilation check
+rtl-migration,Component test infrastructure — 4 files use RTL,main,not-current,,1,,2026-06-05-migrate-createreactroot-to-rtl tests/unit/LairForm.test.tsx one-time test migration of 4 files
+rtl-migration,Component test assertions use semantic RTL queries,main,not-current,,2,,2026-06-05-migrate-createreactroot-to-rtl tests/unit/LairForm.test.tsx one-time test migration
+rtl-migration,Click interactions use `userEvent.setup()` per test,main,not-current,,1,,2026-06-05-migrate-createreactroot-to-rtl tests/unit/LairForm.test.tsx one-time test migration
+rtl-migration,No `createReactRoot` imports in the 4 migrated files,main,not-current,,1,,2026-06-05-migrate-createreactroot-to-rtl tests/unit/LairForm.test.tsx one-time test migration
+rtl-migration,Manual DOM container lifecycle (4 files),main,removed,,0,,2026-06-05-migrate-createreactroot-to-rtl removed in change
+rtl-migration,LoginPage unit test coverage,main,kept,LoginPage unit test coverage,8,8,tests/unit/components/LoginPage.test.tsx
+rtl-migration,EncountersPage unit test coverage,main,reworded,EncountersPage unit test coverage,6,6,2026-10-05-confirm-dialog-hook-and-focus-order tests/unit/components/EncountersPage.test.tsx updated delete confirm scenarios from window.confirm to ConfirmDialog
+rtl-migration,EncounterEditor extraction and unit test coverage,main,kept,EncounterEditor extraction and unit test coverage,3,3,app/encounters/EncounterEditor.tsx app/encounters/MonsterEditor.tsx tests/unit/components/EncounterEditor.test.tsx
+rtl-migration,Manual lifecycle boilerplate in three test files,2026-05-29-rtl-migration-issue-260,removed,,0,,2026-05-29-rtl-migration-issue-260 removed in change
+rtl-migration,AlignmentSelect test suite uses RTL,2026-05-29-rtl-migration-issue-260,not-current,,4,,2026-05-29-rtl-migration-issue-260 one-time test rewrite to RTL
+rtl-migration,NavBar test suite uses RTL,2026-05-29-rtl-migration-issue-260,not-current,,4,,2026-05-29-rtl-migration-issue-260 one-time test rewrite to RTL
+rtl-migration,CreatureStatBlock test suite uses RTL,2026-05-29-rtl-migration-issue-260,not-current,,3,,2026-05-29-rtl-migration-issue-260 one-time test rewrite to RTL
+rtl-migration,Manual DOM container lifecycle,2026-06-05-migrate-createreactroot-to-rtl,removed,,0,,2026-06-05-migrate-createreactroot-to-rtl removed in change
+rtl-migration,Component test infrastructure — 4 files use RTL (AC1),2026-06-05-migrate-createreactroot-to-rtl,not-current,,4,,2026-06-05-migrate-createreactroot-to-rtl one-time test rewrite to RTL
+rtl-migration,"Component test assertions use semantic RTL queries (AC1, AC4)",2026-06-05-migrate-createreactroot-to-rtl,not-current,,3,,2026-06-05-migrate-createreactroot-to-rtl one-time test rewrite to RTL
+rtl-migration,Click interactions use `userEvent.setup()` (AC4),2026-06-05-migrate-createreactroot-to-rtl,not-current,,2,,2026-06-05-migrate-createreactroot-to-rtl one-time test rewrite to RTL
+rtl-migration,No `createReactRoot` imports in the 4 migrated files (AC2),2026-06-05-migrate-createreactroot-to-rtl,not-current,,1,,2026-06-05-migrate-createreactroot-to-rtl one-time test rewrite to RTL
+rtl-migration,Maintainability,2026-06-05-migrate-createreactroot-to-rtl,not-current,,1,,2026-06-05-migrate-createreactroot-to-rtl one-time test rewrite
+rtl-migration,createReactRoot / unmountReactRoot usage,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor removed in change
+rtl-migration,container / root module-level variables,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor removed in change
+rtl-migration,findButton / getInput local helpers,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor removed in change
+rtl-migration,raw act() / dispatchEvent interactions,2026-06-06-rtl-migration-campaign-editor,removed,,0,,2026-06-06-rtl-migration-campaign-editor removed in change
+rtl-migration,RTL render pattern,2026-06-06-rtl-migration-campaign-editor,not-current,,2,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,Accessible button queries,2026-06-06-rtl-migration-campaign-editor,not-current,,3,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,Label-based input queries,2026-06-06-rtl-migration-campaign-editor,not-current,,2,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,testId-based queries for unlabelled controls,2026-06-06-rtl-migration-campaign-editor,not-current,,3,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,userEvent.setup() interaction pattern,2026-06-06-rtl-migration-campaign-editor,not-current,,3,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,openChapters helper,2026-06-06-rtl-migration-campaign-editor,not-current,,2,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,Chapter display assertion uses input values,2026-06-06-rtl-migration-campaign-editor,not-current,,1,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,CampaignEditor test setup/teardown,2026-06-06-rtl-migration-campaign-editor,not-current,,1,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-migration,No legacy imports,2026-06-06-rtl-migration-campaign-editor,not-current,,1,,2026-06-06-rtl-migration-campaign-editor tests/unit/components/CampaignEditor.test.tsx one-time test rewrite to RTL
+rtl-setup,RTL packages installed,main,reworded,RTL packages installed,2,1,package.json scenarios: dropped pre-change historical scenario
+rtl-setup,jest-dom matchers globally available,main,kept,jest-dom matchers globally available,2,2,jest.setup.ts
+rtl-setup,smoke test for CombatStatsRow using RTL,main,kept,smoke test for CombatStatsRow using RTL,2,2,tests/unit/CombatStatsRow.rtl.test.tsx
+rtl-setup,Jest global test environment,main,kept,Jest global test environment,2,2,jest.config.js jest.integration.config.js
+rtl-setup,Reliability,main,not-current,,1,,2026-05-28-install-rtl-infrastructure one-time post-change regression check
+rtl-setup,Operability,main,reworded,Operability,1,1,jest.config.js jest.setup.ts added SHALL statement for zero-boilerplate RTL tests
+save-persistence,Chapter order persists after save,main,reworded,Chapter order persists after save,3,3,2026-12-16-campaign-editor-status-autosave app/campaigns/CampaignEditor.tsx updated save trigger to reflect edit-mode auto-save
+save-persistence,Reliability,main,reworded,Reliability,1,1,app/campaigns/CampaignEditor.tsx added SHALL statement for non-duplicating chapter order save
+scene-push-render,Scene message creation via POST /messages,main,kept,Scene message creation via POST /messages,6,6,app/api/campaigns/[id]/messages/route.ts
+scene-push-render,Push Scene button in CampaignChat (DM only),main,kept,Push Scene button in CampaignChat (DM only),2,2,lib/components/CampaignChat/index.tsx
+scene-push-render,SceneComposer — compose and submit a scene,main,kept,SceneComposer — compose and submit a scene,6,6,lib/components/SceneComposer.tsx
+scene-push-render,Scene message rendering in ChatFeed,main,kept,Scene message rendering in ChatFeed,4,4,lib/components/CampaignChat/ChatFeed.tsx lib/components/SceneFeedItem.tsx
+scene-push-render,Enlargeable image overlay,main,kept,Enlargeable image overlay,3,3,lib/components/SceneFeedItem.tsx
+scene-push-render,POST /messages — text field,main,kept,POST /messages — text field,1,1,app/api/campaigns/[id]/messages/route.ts
+scene-push-render,Performance,main,reworded,Performance,1,1,lib/components/SceneFeedItem.tsx added SHALL statement for max-h-48 thumbnail clamping
+scene-push-render,Security,main,reworded,Security,0,1,app/api/campaigns/[id]/messages/route.ts lib/components/CampaignChat/index.tsx added SHALL statement and scenario for DM-only enforcement
+scene-push-render,Reliability,main,reworded,Reliability,1,1,lib/components/SceneFeedItem.tsx added SHALL statement for graceful image load fallback
+scripts,backfillDefaultParties finds campaigns with no associated party,main,kept,backfillDefaultParties finds campaigns with no associated party,4,4,lib/scripts/backfillDefaultParties.ts
+scripts,backfillDefaultParties creates a default Main Party matching the #474 auto-create shape,main,kept,scripts#backfillDefaultParties creates a default Main Party matching the #474 auto-create shape,2,2,lib/scripts/backfillDefaultParties.ts
+scripts,backfillDefaultParties is idempotent across repeated runs,main,kept,backfillDefaultParties is idempotent across repeated runs,1,1,lib/scripts/backfillDefaultParties.ts
+scripts,backfillDefaultParties modifies only the campaign's party link,main,kept,backfillDefaultParties modifies only the campaign's party link,2,2,lib/scripts/backfillDefaultParties.ts
+scripts,Operability,main,reworded,Operability,1,1,lib/scripts/backfillDefaultParties.ts added SHALL statement for per-campaign and summary logging
+scripts,Reliability,main,reworded,Reliability,1,1,lib/scripts/backfillDefaultParties.ts added SHALL statement for isolating per-campaign failures
+scripts,backfillDefaultParties does not modify Campaign documents,2026-07-11-backfill-default-party,replaced,,1,,2026-12-24-fix-party-campaign-link-display openspec/specs/scripts/spec.md replaced by backfillDefaultParties modifies only the campaign's party link
+search,User search endpoint,2026-06-01-user-search-endpoint,replaced,,4,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Self-exclusion from search results,2026-06-01-user-search-endpoint,replaced,,1,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Input validation,2026-06-01-user-search-endpoint,replaced,,4,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,PII safety,2026-06-01-user-search-endpoint,replaced,,1,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Rate limiting on search endpoint,2026-06-01-user-search-endpoint,replaced,,2,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Unauthenticated access denied,2026-06-01-user-search-endpoint,replaced,,1,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Security — Regex injection prevention,2026-06-01-user-search-endpoint,replaced,,1,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Security — Access control,2026-06-01-user-search-endpoint,replaced,,0,,openspec/specs/user-search/spec.md already covered under user-search capability
+search,Reliability — Graceful empty state,2026-06-01-user-search-endpoint,replaced,,0,,openspec/specs/user-search/spec.md already covered under user-search capability
+search-and-filter,Unit tests for monster search and filter,main,kept,Unit tests for monster search and filter,10,10,tests/unit/components/QuickCombatantModal.test.tsx
+search-and-filter,Unit tests for character search and filter,main,kept,Unit tests for character search and filter,4,4,tests/unit/components/QuickCombatantModal.test.tsx
+search-and-filter,Reliability,main,reworded,Reliability,1,1,tests/unit/components/QuickCombatantModal.test.tsx added SHALL statement for deterministic Fuse.js search
+selection,Unit tests for monster selection,main,reworded,Unit tests for monster selection,7,7,2026-06-09-migrate-toast-to-shared-component tests/unit/components/QuickCombatantModal.test.tsx updated showToast prop name to enableToast
+selection,Unit tests for character selection,main,reworded,Unit tests for character selection,2,2,2026-06-09-migrate-toast-to-shared-component tests/unit/components/QuickCombatantModal.test.tsx updated showToast prop name to enableToast
+selection,Reliability,main,reworded,Reliability,1,1,tests/unit/components/QuickCombatantModal.test.tsx added SHALL statement for single callback invocation per click
+session-card,"Last Session card (conditional, non-blocking)",2026-05-24-active-campaign-dashboard,replaced,,5,,2026-06-27-campaign-session-access openspec/specs/campaign-dashboard-sessions/spec.md replaced conditional Last Session card with always-rendered session section
+session-card,Performance,2026-05-24-active-campaign-dashboard,replaced,,1,,2026-06-27-campaign-session-access openspec/specs/campaign-dashboard-sessions/spec.md replaced by campaign-dashboard-sessions Performance
+session-card,Reliability,2026-05-24-active-campaign-dashboard,replaced,,1,,2026-06-27-campaign-session-access openspec/specs/campaign-dashboard-sessions/spec.md replaced by campaign-dashboard-sessions Reliability

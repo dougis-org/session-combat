@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the campaign dice roll data types, visibility rules, MongoDB indexing, and HTTP/SSE endpoints for recording and listing campaign rolls per session.
 
 ## Requirements
 
@@ -170,6 +170,8 @@ The system SHALL extend `CampaignStreamEvent` with a `roll` variant without brea
 
 ### Requirement: Performance
 
+The system SHALL use the compound index `{ campaignId: 1, sessionId: 1, createdAt: -1 }` on `campaignRolls` to serve session roll queries.
+
 #### Scenario: GET query uses index
 
 - **Given** the compound index `{ campaignId, sessionId, createdAt }` exists
@@ -178,7 +180,7 @@ The system SHALL extend `CampaignStreamEvent` with a `roll` variant without brea
 
 ### Requirement: Security
 
-See functional scenarios: "POST by inactive member returns 403", "Player cannot see another player's `dm-only` roll", "Player retrieves only visible rolls for a session".
+The system SHALL reject unauthenticated requests to `/api/campaigns/[id]/rolls` with HTTP 401 and enforce active campaign membership and roll visibility rules.
 
 #### Scenario: Unauthenticated request is rejected
 
@@ -187,6 +189,8 @@ See functional scenarios: "POST by inactive member returns 403", "Player cannot 
 - **Then** the response is `401`
 
 ### Requirement: Reliability
+
+The system SHALL return HTTP 500 with a structured error and emit no SSE event if persisting a roll to `campaignRolls` fails.
 
 #### Scenario: DB insert failure returns 500
 

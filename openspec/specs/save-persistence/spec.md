@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines persistence guarantees for drag-and-drop chapter reordering in the campaign editor, ensuring contiguous 0-based `order` values and preserved active chapter identity across saves.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ The system SHALL save chapters in the order produced by drag-and-drop reordering
 #### Scenario: Drag reorder then save persists new order
 
 - **Given** a campaign with chapters ["Arrival" (order:0), "The Inn" (order:1), "The Dungeon" (order:2)] that has been saved
-- **When** the user drags "The Inn" to position 0, then clicks "Save Campaign"
+- **When** the user drags "The Inn" to position 0 (triggering edit-mode auto-save, or saving on create)
 - **Then** the database stores chapters as [{ title: "The Inn", order: 0 }, { title: "Arrival", order: 1 }, { title: "The Dungeon", order: 2 }]
 
 #### Scenario: Reloading the editor shows persisted order
@@ -29,6 +29,8 @@ The system SHALL save chapters in the order produced by drag-and-drop reordering
 - **Then** "The Inn" still shows the ACTIVE badge (identity tracked by id, not index)
 
 ### Requirement: Reliability
+
+The system SHALL preserve all N chapters with unique `order` values in `[0, N-1]` and SHALL NOT duplicate or drop chapters when saving after a reorder.
 
 #### Scenario: Save after reorder does not duplicate or drop chapters
 
