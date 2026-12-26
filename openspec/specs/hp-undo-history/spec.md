@@ -2,22 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Record a per-combatant stack of up to 10 pre-change HP snapshots in `localStorage` keyed by combat session, allow the DM to undo the most recent HP change without recording a new entry, and clear history when combat ends.
 
 ## Requirements
 
 ### Requirement: HP history entry recorded before every HP change
 
-Before applying any HP-affecting operation (damage, healing, or temp HP grant) to a combatant, the system SHALL record a history entry capturing the combatant's `hp` and `tempHp` values at that moment (a pre-change snapshot).
-
-The history SHALL be stored in localStorage under the key `hp-history:<combatId>` as a map of `combatantId → HpHistoryEntry[]`.
-
-Each `HpHistoryEntry` SHALL contain:
-- `hp`: the combatant's `hp` before the change
-- `tempHp`: the combatant's `tempHp` before the change (default `0` if undefined)
-- `type`: one of `'damage' | 'healing' | 'tempHp'`
-- `amount`: the raw input amount (for display purposes only)
-- `timestamp`: `Date.now()` at the time of the operation
+Before applying damage, healing, or a temp HP grant to a combatant, the system SHALL push a pre-change `HpHistoryEntry` (`{ hp, tempHp, type, amount, timestamp }`, defaulting `tempHp` to `0`) to the combatant's stack in `localStorage` under `hp-history:<combatId>`.
 
 #### Scenario: Damage records snapshot before hp/tempHp are updated
 

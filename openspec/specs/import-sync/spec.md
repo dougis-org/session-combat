@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Store external provider sync metadata (`externalSync`) on imported D&D Beyond characters, support overwriting an existing character in place via `overwrite: true` with a UI confirmation warning, and enforce user ownership and safe error recovery.
 
 ## Requirements
 
@@ -52,7 +52,9 @@ The system SHALL accept the `overwrite` flag during import to process a full rep
 - **When** the endpoint processes the request
 - **Then** the existing character record is updated, retaining its original `id` and `_id`
 
-### Requirement: Performance
+### Requirement: Sync endpoint latency budget
+
+The sync API route SHALL complete within 2 seconds total when the upstream D&D Beyond API responds within 1 second.
 
 #### Scenario: Latency budget for sync
 
@@ -60,9 +62,9 @@ The system SHALL accept the `overwrite` flag during import to process a full rep
 - **When** the sync operation is invoked
 - **Then** the sync API route completes in under 2s total
 
-### Requirement: Security
+### Requirement: Sync access control
 
-> If access-control rejections are already fully specified by functional scenarios above, replace the scenario below with a cross-reference: "See functional scenarios: [scenario name(s)]". Only add a distinct scenario here if there is a security property not expressed by the functional requirements (e.g., audit log written, token not leaked in error body).
+The system SHALL restrict character sync operations to characters owned by the authenticated user.
 
 #### Scenario: Access control on sync
 
@@ -70,7 +72,9 @@ The system SHALL accept the `overwrite` flag during import to process a full rep
 - **When** the character belongs to a different user ID
 - **Then** the system rejects the operation with a 403 or 404 (handled implicitly by existing import authorization layer)
 
-### Requirement: Reliability
+### Requirement: Sync failure recovery
+
+When the upstream D&D Beyond fetch fails, the system SHALL return an error response, leave the local character document unmodified, and display an error toast in the UI.
 
 #### Scenario: Recovery behavior on failed fetch
 

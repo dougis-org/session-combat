@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Render combatant health and temporary hit-point progress bars in `CombatantCard` reflecting `hp / (maxHp + tempHp)`, display a dead state indicator when `hp <= 0`, and show the temp HP bar only when `tempHp > 0`.
 
 ## Requirements
 
@@ -20,13 +20,13 @@ The system SHALL render `data-testid="health-bar"` with an inline `width` style 
 
 - **Given** a combatant with `hp: 15`, `maxHp: 30`, no temp HP
 - **When** `CombatantCard` renders
-- **Then** `data-testid="health-bar"` has `style.width` of approximately `"50%"`
+- **Then** the element with `data-testid="health-bar"` has `style.width` of approximately `"50%"`
 
 #### Scenario: Near-zero HP (less than 25% threshold)
 
 - **Given** a combatant with `hp: 5`, `maxHp: 30`, no temp HP
 - **When** `CombatantCard` renders
-- **Then** `data-testid="health-bar"` has `style.width` less than `"25%"`
+- **Then** the element with `data-testid="health-bar"` has `style.width` less than `"25%"`
 
 ### Requirement: Dead state indicator visible when hp ≤ 0
 
@@ -59,11 +59,3 @@ The system SHALL render `data-testid="temp-hp-bar"` only when `tempHp > 0`.
 - **Given** a combatant with no `tempHp` (or `tempHp: 0`)
 - **When** `CombatantCard` renders
 - **Then** no element with `data-testid="temp-hp-bar"` is present
-
-### Requirement: Reliability
-
-#### Scenario: Tests pass in jsdom CI environment
-
-- **Given** the jsdom test environment (Tailwind classes not applied)
-- **When** `npm test` runs
-- **Then** all HP display tests pass without relying on computed CSS color values

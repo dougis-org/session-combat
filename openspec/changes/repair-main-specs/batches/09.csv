@@ -1,104 +1,104 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-global-dice-fab,Persistent dice fab visible on every page for authenticated users,main,,,3,,2026-08-22-decouple-dice-panel-from-chat
-global-dice-fab,Standalone dice pool modal with no session dependency,main,,,7,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,"Modal closes only on Escape or outside click, never on a timeout",main,,,3,,2026-08-22-decouple-dice-panel-from-chat
-global-dice-fab,"""Send to session chat"" option appears only while a matching campaign session is present",main,,,6,,2026-08-30-add-dice-roll-animation
-global-dice-fab,Rolling plays a dice animation then a total modal,main,,,18,,2026-08-31-enhance-dice-modal-numeric-readout
-global-dice-fab,Animated dice faces are reconciled against the decided roll,main,,,5,,2026-08-30-fix-dice-animation-predetermined-faces
-global-dice-fab,The 3D dice engine's d4 forced-face support is restored via a vendored patch,main,,,5,,2026-08-31-restore-d4-forced-face-support
-global-dice-fab,Dismissing the roll overlay leaves the dice panel open,main,,,3,,2026-08-30-add-dice-roll-animation
-global-dice-fab,Animation preference follows reduced-motion until explicitly set,main,,,4,,2026-08-30-add-dice-roll-animation
-global-dice-fab,Sending to session chat succeeds whether or not CampaignChat is mounted,main,,,2,,2026-08-29-decouple-dice-roll-capability
-global-dice-fab,Dice appearance configuration modal,main,,,3,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,Persisted dice appearance preference,main,,,2,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,Performance,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,Security,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,Reliability,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
-global-dice-fab,Instant Tooltips,2026-08-22-pin-dice-panel-lower-left,,,1,,2026-08-22-pin-dice-panel-lower-left
-global-dice-fab,Global Dice Panel Positioning,2026-08-22-pin-dice-panel-lower-left,,,1,,2026-08-22-pin-dice-panel-lower-left
-global-dice-fab,Operability,2026-08-31-enhance-dice-modal-numeric-readout,,,1,,2026-08-31-enhance-dice-modal-numeric-readout
-global-dice-fab,Instant tooltips for dice buttons,2026-08-30-dice-labels-and-percentile-die,removed,,0,,2026-08-30-dice-labels-and-percentile-die
-gridfs-orphan,Lazy orphan sweep — delete abandoned pending uploads before each new upload,main,,,4,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-orphan,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-serve,GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS,main,,,7,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-serve,Security,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-upload,POST /api/campaigns/[id]/attachments — upload image to GridFS,main,,,11,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-upload,Security,main,,,0,,2026-06-20-gridfs-attachment-upload-serve
-gridfs-upload,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-grouping,groupCombatantsForDisplay utility function,main,,,7,,2026-06-05-extract-combatant-grouping-util
-grouping,CombatInfoIcon data transformation,main,,,2,,2026-06-05-extract-combatant-grouping-util
-grouping,Reliability,main,,,1,,2026-06-05-extract-combatant-grouping-util
-grouping,Operability,main,,,1,,2026-06-05-extract-combatant-grouping-util
-help-entry-points,NavBar question mark opens HelpDrawer,main,,,2,,2026-12-11-help-navbar-usermenu
-help-entry-points,UserMenu exposes Help Center and Send Feedback,main,,,4,,2026-12-11-help-navbar-usermenu
-help-entry-points,Feedback remains reachable and accessible,main,,,3,,2026-12-11-help-navbar-usermenu
-help-entry-points,Help controls restore focus,main,,,1,,2026-12-11-help-navbar-usermenu
-hp-display,HP bar width reflects hp/maxHp ratio,main,,,3,,2026-05-27-combatant-card-hp-coverage
-hp-display,Dead state indicator visible when hp ≤ 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
-hp-display,Temp HP bar renders when tempHp > 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
-hp-display,Reliability,main,,,1,,2026-05-27-combatant-card-hp-coverage
-hp-undo-history,HP history entry recorded before every HP change,main,,,3,,
-hp-undo-history,History stack capped at 10 entries per combatant,main,,,1,,
-hp-undo-history,Undo restores the most recent pre-change snapshot,main,,,2,,
-hp-undo-history,Undo accessible via combatant context menu,main,,,2,,
-hp-undo-history,History cleared when combat ends,main,,,1,,
-hp-undo-history,History isolated per combat session,main,,,1,,
-http-utils,calculateBackoffMs computes exponential backoff,main,,,2,,2026-05-21-extract-http-backoff-utils
-http-utils,calculateBackoffMs respects Retry-After header,main,,,3,,2026-05-21-extract-http-backoff-utils
-http-utils,handleRateLimitResponse sleeps and signals retry when retries remain,main,,,2,,2026-05-21-extract-http-backoff-utils
-http-utils,handleRateLimitResponse returns false on last attempt without sleeping,main,,,1,,2026-05-21-extract-http-backoff-utils
-http-utils,fetchWithBackoff delegates backoff and rate-limit logic,main,,,2,,2026-05-21-extract-http-backoff-utils
-http-utils,Inline backoff calculation in fetchWithBackoff,main,removed,,0,,2026-05-21-extract-http-backoff-utils
-http-utils,Reliability — Backoff values are deterministic,main,,,1,,2026-05-21-extract-http-backoff-utils
-http-utils,Operability — TypeScript compilation succeeds,main,,,1,,2026-05-21-extract-http-backoff-utils
-import-sync,Character sync block,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-sync,Character update via sync,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-sync,Sync UI and warning,main,,,2,,2026-08-23-add-character-source-url-and-update
-import-sync,Import Endpoint Payload Handling,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-sync,Performance,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-sync,Security,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-sync,Reliability,main,,,1,,2026-08-23-add-character-source-url-and-update
-import-utils,Local definition of math helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation
-import-utils,Generic D&D math helpers module,2026-05-04-extract-dnd-ability-scores-foundation,,,3,,2026-05-04-extract-dnd-ability-scores-foundation
-import-utils,Original file no longer defines generic math helpers,2026-05-04-extract-dnd-ability-scores-foundation,,,1,,2026-05-04-extract-dnd-ability-scores-foundation
-import-utils,Reliability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
-import-utils,Local definition of helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-generic-import-helpers,removed,,0,,2026-05-04-extract-generic-import-helpers
-import-utils,Generic import helpers module,2026-05-04-extract-generic-import-helpers,,,5,,2026-05-04-extract-generic-import-helpers
-import-utils,DAMAGE_TYPE_NAMES as central canonical reference,2026-05-04-extract-generic-import-helpers,,,1,,2026-05-04-extract-generic-import-helpers
-import-utils,Original file no longer defines generic helpers,2026-05-04-extract-generic-import-helpers,,,2,,2026-05-04-extract-generic-import-helpers
-import-utils,Operability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
-import-utils,"`isPresent`, `escapeRegExp`, `ABILITY_KEYS` from `dndBeyond-utils.ts`",2026-05-04-fix-import-utility-placement,removed,,0,,2026-05-04-fix-import-utility-placement
-import-utils,`ModifierLike` interface exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
-import-utils,`isPresent<T>()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
-import-utils,`escapeRegExp()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
-import-utils,`ABILITY_KEYS` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
-import-utils,`isDamageTypeModifier` parameter type,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
-initiative-entry,Roll mode generates initiative and calls onSet,main,,,2,,2026-05-28-standalone-components-coverage
-initiative-entry,Dice mode validates input range 1–20,main,,,3,,2026-05-28-standalone-components-coverage
-initiative-entry,Total mode sets initiative by direct value,main,,,1,,2026-05-28-standalone-components-coverage
-initiative-entry,Escape key closes when initiative already set,main,,,2,,2026-05-28-standalone-components-coverage
-initiative-entry,Dex modifier is reflected in the UI,main,,,2,,2026-05-28-standalone-components-coverage
-initiative-entry,"Entry controls sit below mode buttons, left-aligned",main,,,3,,2026-10-01-fix-initiative-set-button-layout
-initiative-entry,Existing initiative entry behavior is preserved,main,,,1,,2026-10-01-fix-initiative-set-button-layout
-initiative-entry,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
-initiative-entry,None,2026-10-01-fix-initiative-set-button-layout,removed,,0,,2026-10-01-fix-initiative-set-button-layout
-initiative-entry,Operability,2026-10-01-fix-initiative-set-button-layout,,,1,,2026-10-01-fix-initiative-set-button-layout
-initiative-entry,Security,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
-initiative-entry,Performance,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
-initiative-modifiers,Combatant stores initiative modifier settings,main,,,3,,
-initiative-modifiers,Advantage rolls two d20s and takes the higher,main,,,4,,
-initiative-modifiers,Bulk roll respects per-combatant advantage setting,main,,,2,,
-initiative-modifiers,Flat bonus is applied on top of the DEX modifier,main,,,5,,
-initiative-modifiers,Initiative modifier settings are clearable individually,main,,,2,,
-initiative-modifiers,Initiative roll display shows full breakdown,main,,,3,,
-initiative-modifiers,DEX modifier correctly applied in per-combatant roll,main,,,3,,
-integration-test-patterns,Reliability,2026-06-05-centralize-admin-helper,,,1,,2026-06-05-centralize-admin-helper
-invitations-inbox,`Toast` component — success/error feedback,main,,,3,,2026-06-07-player-invitations-inbox
-invitations-inbox,NavBar invitation count badge,main,,,4,,2026-06-07-player-invitations-inbox
-invitations-inbox,`/invitations` inbox page,main,,,3,,2026-06-07-player-invitations-inbox
-invitations-inbox,Accept invitation flow,main,,,2,,2026-06-07-player-invitations-inbox
-invitations-inbox,Decline invitation flow,main,,,2,,2026-06-07-player-invitations-inbox
-invitations-inbox,NavBar — authenticated nav link set,main,,,1,,2026-06-07-player-invitations-inbox
-invitations-inbox,Performance,main,,,1,,2026-06-07-player-invitations-inbox
-invitations-inbox,Security,main,,,0,,2026-06-07-player-invitations-inbox
-invitations-inbox,Reliability,main,,,1,,2026-06-07-player-invitations-inbox
+global-dice-fab,Persistent dice fab visible on every page for authenticated users,main,kept,Persistent dice fab visible on every page for authenticated users,3,3,lib/components/GlobalDiceFab.tsx app/layout.tsx; mounted in root layout and returns null when unauthenticated
+global-dice-fab,Standalone dice pool modal with no session dependency,main,reworded,Standalone dice pool modal with no session dependency,7,6,lib/components/GlobalDiceFab.tsx 2026-09-26-consume-dice-preferences; removed appearance button prose; scenarios: removed Dice panel exposes a dice appearance control scenario superseded by 2026-09-26-consume-dice-preferences
+global-dice-fab,"Modal closes only on Escape or outside click, never on a timeout",main,kept,"Modal closes only on Escape or outside click, never on a timeout",3,3,lib/components/GlobalDiceFab.tsx; Escape and outside-click handlers with no auto-close timer
+global-dice-fab,"""Send to session chat"" option appears only while a matching campaign session is present",main,kept,"""Send to session chat"" option appears only while a matching campaign session is present",6,6,lib/components/GlobalDiceFab.tsx lib/dice/useDiceFabPreferences.ts; checkbox gated on active session presence and persisted
+global-dice-fab,Rolling plays a dice animation then a total modal,main,split,Rolling plays a dice animation then a total modal | Result modal displays a numeric per-die readout,18,17,lib/components/dice/DiceRollOverlay.tsx lib/dice/useDiceAnimation.ts 2026-08-31-enhance-dice-modal-numeric-readout; split long requirement into animation and numeric readout; scenarios: removed duplicate Roll outcome is decided before the animation starts scenario
+global-dice-fab,Animated dice faces are reconciled against the decided roll,main,reworded,Animated dice faces are reconciled against the decided roll,5,5,lib/dice/reconcileDiceFaces.ts lib/dice/useDiceAnimation.ts; condensed delta history prose without changing behavior
+global-dice-fab,The 3D dice engine's d4 forced-face support is restored via a vendored patch,main,reworded,The 3D dice engine's d4 forced-face support is restored via a vendored patch,5,5,patches/@drdreo+dice-box-threejs+1.1.0.patch 2026-08-31-restore-d4-forced-face-support; condensed delta history prose without changing behavior
+global-dice-fab,Dismissing the roll overlay leaves the dice panel open,main,kept,Dismissing the roll overlay leaves the dice panel open,3,3,lib/components/dice/DiceRollOverlay.tsx lib/components/GlobalDiceFab.tsx; overlay dismiss stops propagation and preserves panel state
+global-dice-fab,Animation preference follows reduced-motion until explicitly set,main,kept,Animation preference follows reduced-motion until explicitly set,4,4,lib/dice/useDiceFabPreferences.ts; prefers-reduced-motion default overridden by stored preference
+global-dice-fab,Sending to session chat succeeds whether or not CampaignChat is mounted,main,kept,Sending to session chat succeeds whether or not CampaignChat is mounted,2,2,lib/components/GlobalDiceFab.tsx; submits directly via useRollSubmission without requiring CampaignChat
+global-dice-fab,Dice appearance configuration modal,main,removed,,3,,2026-09-26-consume-dice-preferences lib/components/GlobalDiceFab.tsx; appearance gallery modal removed in favor of profile-backed dice preferences
+global-dice-fab,Persisted dice appearance preference,main,replaced,,2,,2026-09-26-consume-dice-preferences; localStorage appearance preference replaced by user profile dice-preferences capability
+global-dice-fab,Performance,2026-09-01-add-dice-appearance-gallery,removed,,1,,2026-09-26-consume-dice-preferences; DiceAppearanceGallery removed
+global-dice-fab,Security,2026-09-01-add-dice-appearance-gallery,removed,,1,,2026-09-26-consume-dice-preferences; localStorage dice appearance storage removed
+global-dice-fab,Reliability,2026-09-01-add-dice-appearance-gallery,removed,,1,,2026-09-26-consume-dice-preferences; localStorage dice appearance fallback removed
+global-dice-fab,Instant Tooltips,2026-08-22-pin-dice-panel-lower-left,replaced,,1,,2026-08-30-dice-labels-and-percentile-die; replaced by persistent visible die labels in Standalone dice pool modal with no session dependency
+global-dice-fab,Global Dice Panel Positioning,2026-08-22-pin-dice-panel-lower-left,replaced,,1,,2026-08-22-decouple-dice-panel-from-chat lib/components/GlobalDiceFab.tsx; covered by bottom-left anchoring scenario in Standalone dice pool modal with no session dependency
+global-dice-fab,Operability,2026-08-31-enhance-dice-modal-numeric-readout,restored,Roll overlay screen-reader announcement,1,1,lib/components/dice/DiceRollOverlay.tsx 2026-08-31-enhance-dice-modal-numeric-readout; role=status aria-live=polite announcement still implemented
+global-dice-fab,Instant tooltips for dice buttons,2026-08-30-dice-labels-and-percentile-die,removed,,0,,2026-08-30-dice-labels-and-percentile-die; explicitly removed in favor of persistent visible die labels
+gridfs-orphan,Lazy orphan sweep — delete abandoned pending uploads before each new upload,main,kept,Lazy orphan sweep — delete abandoned pending uploads before each new upload,4,4,lib/gridfs.ts app/api/campaigns/[id]/attachments/route.ts; deleteOrphanedAttachments runs before upload
+gridfs-orphan,Reliability,main,reworded,Reliability of lazy orphan sweep,1,1,lib/gridfs.ts; added SHALL wording and subject-specific requirement name
+gridfs-serve,GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS,main,kept,GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS,7,7,app/api/campaigns/[id]/attachments/[attachmentId]/route.ts lib/gridfs.ts; route checks membership and streams attachment
+gridfs-serve,Security,main,reworded,Cross-campaign attachment isolation,1,1,app/api/campaigns/[id]/attachments/[attachmentId]/route.ts; added SHALL wording and subject-specific requirement name
+gridfs-upload,POST /api/campaigns/[id]/attachments — upload image to GridFS,main,kept,POST /api/campaigns/[id]/attachments — upload image to GridFS,11,11,app/api/campaigns/[id]/attachments/route.ts lib/gridfs.ts; route enforces MIME, 5MB limit, DM auth, and uploads to GridFS
+gridfs-upload,Security,main,replaced,,0,,2026-06-20-gridfs-attachment-upload-serve app/api/campaigns/[id]/attachments/route.ts; cross-reference only, covered by POST /api/campaigns/[id]/attachments — upload image to GridFS
+gridfs-upload,Reliability,main,reworded,Durable GridFS persistence of uploaded attachments,1,1,app/api/campaigns/[id]/attachments/route.ts lib/gridfs.ts; added SHALL wording and subject-specific requirement name
+grouping,groupCombatantsForDisplay utility function,main,kept,groupCombatantsForDisplay utility function,7,7,lib/utils/combat.ts; pure exported helper groups combatants by type, name, and alive state
+grouping,CombatInfoIcon data transformation,main,kept,CombatInfoIcon data transformation,2,2,lib/components/CombatInfoIcon.tsx; delegates grouping to groupCombatantsForDisplay
+grouping,Reliability,main,not-current,,1,,2026-06-05-extract-combatant-grouping-util; one-time refactor requirement to preserve existing CombatInfoIcon tests
+grouping,Operability,main,not-current,,1,,2026-06-05-extract-combatant-grouping-util; one-time refactor check for zero TypeScript errors and regressions
+help-entry-points,NavBar question mark opens HelpDrawer,main,kept,NavBar question mark opens HelpDrawer,2,2,lib/components/NavBar.tsx; renders ? button opening HelpDrawer
+help-entry-points,UserMenu exposes Help Center and Send Feedback,main,kept,UserMenu exposes Help Center and Send Feedback,4,4,lib/components/UserMenu.tsx; exposes Help Center and Send Feedback menu items
+help-entry-points,Feedback remains reachable and accessible,main,kept,Feedback remains reachable and accessible,3,3,lib/components/UserMenu.tsx; Feedback trigger opens FeedbackModal for authenticated users
+help-entry-points,Help controls restore focus,main,kept,Help controls restore focus,1,1,lib/components/NavBar.tsx lib/components/UserMenu.tsx; focus returns to trigger on drawer/modal close
+hp-display,HP bar width reflects hp/maxHp ratio,main,kept,HP bar width reflects hp/maxHp ratio,3,3,lib/components/combatant-card/HpControls.tsx tests/unit/components/CombatantCard.hp.test.tsx; health-bar width uses hp/(maxHp+tempHp)
+hp-display,Dead state indicator visible when hp ≤ 0,main,kept,Dead state indicator visible when hp ≤ 0,2,2,lib/components/CombatantCard.tsx tests/unit/components/CombatantCard.hp.test.tsx; skull emoji shown in h3 heading when hp <= 0
+hp-display,Temp HP bar renders when tempHp > 0,main,kept,Temp HP bar renders when tempHp > 0,2,2,lib/components/combatant-card/HpControls.tsx tests/unit/components/CombatantCard.hp.test.tsx; temp-hp-bar rendered only when tempHp > 0
+hp-display,Reliability,main,not-current,,1,,2026-05-27-combatant-card-hp-coverage; one-time jsdom CI unit test requirement
+hp-undo-history,HP history entry recorded before every HP change,main,kept,HP history entry recorded before every HP change,3,3,lib/utils/hpHistory.ts lib/hooks/useCombatantHp.ts; pushHpHistory called before damage, heal, and temp HP edits
+hp-undo-history,History stack capped at 10 entries per combatant,main,kept,History stack capped at 10 entries per combatant,1,1,lib/utils/hpHistory.ts; HISTORY_CAP = 10 drops oldest entry on overflow
+hp-undo-history,Undo restores the most recent pre-change snapshot,main,kept,Undo restores the most recent pre-change snapshot,2,2,lib/utils/hpHistory.ts lib/hooks/useCombatantHp.ts; popHpHistory restores previous hp and tempHp
+hp-undo-history,Undo accessible via combatant context menu,main,mismatch,Undo accessible via combatant context menu,2,2,lib/components/combatant-card/HpControls.tsx; spec requires Undo HP Change in combatant context menu, but code renders inline Undo HP button directly on HpControls
+hp-undo-history,History cleared when combat ends,main,kept,History cleared when combat ends,1,1,lib/utils/hpHistory.ts lib/hooks/useCombat.ts; clearCombatHistory removes localStorage key on end combat
+hp-undo-history,History isolated per combat session,main,kept,History isolated per combat session,1,1,lib/utils/hpHistory.ts; storageKey prefixes hp-history:${combatId}
+http-utils,calculateBackoffMs computes exponential backoff,main,kept,calculateBackoffMs computes exponential backoff,2,2,lib/import/http-utils.ts; 1000 * 2^attempt capped at 10000ms
+http-utils,calculateBackoffMs respects Retry-After header,main,kept,calculateBackoffMs respects Retry-After header,3,3,lib/import/http-utils.ts; parses integer Retry-After seconds clamped to [0, 10000]
+http-utils,handleRateLimitResponse sleeps and signals retry when retries remain,main,kept,handleRateLimitResponse sleeps and signals retry when retries remain,2,2,lib/import/http-utils.ts; sleeps backoff and returns true when attempt < maxRetries
+http-utils,handleRateLimitResponse returns false on last attempt without sleeping,main,kept,handleRateLimitResponse returns false on last attempt without sleeping,1,1,lib/import/http-utils.ts; returns false without sleeping on final attempt
+http-utils,fetchWithBackoff delegates backoff and rate-limit logic,main,kept,fetchWithBackoff delegates backoff and rate-limit logic,2,2,lib/import/open5eAdapter.ts; delegates 429 handling to handleRateLimitResponse
+http-utils,Inline backoff calculation in fetchWithBackoff,main,removed,,0,,2026-05-21-extract-http-backoff-utils lib/import/open5eAdapter.ts; removed inline backoff in favor of http-utils
+http-utils,Reliability — Backoff values are deterministic,main,reworded,Reliability — Backoff values are deterministic,1,1,lib/import/http-utils.ts; added SHALL wording to deterministic backoff requirement
+http-utils,Operability — TypeScript compilation succeeds,main,not-current,,1,,2026-05-21-extract-http-backoff-utils; one-time refactor build/typecheck verification
+import-sync,Character sync block,main,kept,Character sync block,1,1,app/api/characters/import/route.ts lib/types.ts; stores externalSync provider, url, lastSyncedAt
+import-sync,Character update via sync,main,kept,Character update via sync,1,1,app/api/characters/import/route.ts; overwrite=true replaces stats while preserving _id and id
+import-sync,Sync UI and warning,main,kept,Sync UI and warning,2,2,app/characters/[id]/page.tsx app/characters/page.tsx; renders Sync with D&D Beyond button and confirmation warning
+import-sync,Import Endpoint Payload Handling,main,kept,Import Endpoint Payload Handling,1,1,app/api/characters/import/route.ts; accepts optional overwrite boolean defaulting to false
+import-sync,Performance,main,reworded,Sync endpoint latency budget,1,1,app/api/characters/import/route.ts; added SHALL wording and subject-specific requirement name
+import-sync,Security,main,reworded,Sync access control,1,1,app/api/characters/import/route.ts; added SHALL wording and subject-specific requirement name
+import-sync,Reliability,main,reworded,Sync failure recovery,1,1,app/api/characters/import/route.ts; added SHALL wording and subject-specific requirement name
+import-utils,Local definition of math helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation; removed local definitions in favor of lib/import/utils.ts
+import-utils,Generic D&D math helpers module,2026-05-04-extract-dnd-ability-scores-foundation,restored,Generic D&D math helpers module,3,3,lib/import/utils.ts 2026-05-04-extract-dnd-ability-scores-foundation; exports getAbilityModifier, getProficiencyBonus, normalizeAbilityScores
+import-utils,Original file no longer defines generic math helpers,2026-05-04-extract-dnd-ability-scores-foundation,not-current,,1,,2026-05-04-extract-dnd-ability-scores-foundation; one-time extraction refactor check
+import-utils,Reliability,2026-05-04-fix-import-utility-placement,not-current,,1,,2026-05-04-fix-import-utility-placement; one-time refactor test-regression check
+import-utils,Local definition of helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-generic-import-helpers,removed,,0,,2026-05-04-extract-generic-import-helpers; removed local definitions in favor of lib/import/utils.ts
+import-utils,Generic import helpers module,2026-05-04-extract-generic-import-helpers,restored,Generic import helpers module,5,5,lib/import/utils.ts 2026-05-04-extract-generic-import-helpers; exports toSafeString, isDamageTypeModifier, formatDamageType, deduplicateStrings, parseSkillProficiencies
+import-utils,DAMAGE_TYPE_NAMES as central canonical reference,2026-05-04-extract-generic-import-helpers,restored,DAMAGE_TYPE_NAMES as central canonical reference,1,1,lib/import/utils.ts 2026-05-04-extract-generic-import-helpers; canonical 13-element DAMAGE_TYPE_NAMES exported
+import-utils,Original file no longer defines generic helpers,2026-05-04-extract-generic-import-helpers,not-current,,2,,2026-05-04-extract-generic-import-helpers; one-time extraction refactor check
+import-utils,Operability,2026-05-04-fix-import-utility-placement,not-current,,1,,2026-05-04-fix-import-utility-placement; one-time refactor TypeScript compilation check
+import-utils,"`isPresent`, `escapeRegExp`, `ABILITY_KEYS` from `dndBeyond-utils.ts`",2026-05-04-fix-import-utility-placement,removed,,0,,2026-05-04-fix-import-utility-placement; removed from dndBeyond-utils.ts and moved to lib/import/utils.ts
+import-utils,`ModifierLike` interface exported from `utils.ts`,2026-05-04-fix-import-utility-placement,restored,`ModifierLike` interface exported from `utils.ts`,2,2,lib/import/utils.ts 2026-05-04-fix-import-utility-placement; ModifierLike exported from lib/import/utils.ts
+import-utils,`isPresent<T>()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,restored,`isPresent<T>()` exported from `utils.ts`,2,2,lib/import/utils.ts 2026-05-04-fix-import-utility-placement; isPresent type guard exported from lib/import/utils.ts
+import-utils,`escapeRegExp()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,restored,`escapeRegExp()` exported from `utils.ts`,1,1,lib/import/utils.ts 2026-05-04-fix-import-utility-placement; escapeRegExp exported from lib/import/utils.ts
+import-utils,`ABILITY_KEYS` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,restored,`ABILITY_KEYS` exported from `utils.ts`,1,1,lib/import/utils.ts 2026-05-04-fix-import-utility-placement; ABILITY_KEYS exported from lib/import/utils.ts
+import-utils,`isDamageTypeModifier` parameter type,2026-05-04-fix-import-utility-placement,restored,`isDamageTypeModifier` parameter type,1,1,lib/import/utils.ts 2026-05-04-fix-import-utility-placement; accepts ModifierLike parameter
+initiative-entry,Roll mode generates initiative and calls onSet,main,kept,Roll mode generates initiative and calls onSet,2,2,lib/components/InitiativeEntry.tsx tests/unit/components/InitiativeEntry.test.tsx; Roll d20 calls onSet with rolled initiative
+initiative-entry,Dice mode validates input range 1–20,main,kept,Dice mode validates input range 1–20,3,3,lib/components/InitiativeEntry.tsx tests/unit/components/InitiativeEntry.test.tsx; validates 1-20 integer input and alerts otherwise
+initiative-entry,Total mode sets initiative by direct value,main,kept,Total mode sets initiative by direct value,1,1,lib/components/InitiativeEntry.tsx tests/unit/components/InitiativeEntry.test.tsx; direct total submission calls onSet with method manual
+initiative-entry,Escape key closes when initiative already set,main,replaced,,2,,2026-09-16-fix-initiative-modal-overlay lib/components/InitiativeEntry.tsx; relaxed so Escape closes whenever onClose is provided even when initiativeRoll is unset
+initiative-entry,Dex modifier is reflected in the UI,main,mismatch,Dex modifier is reflected in the UI,2,2,lib/components/InitiativeEntry.tsx tests/unit/components/InitiativeEntry.test.tsx; spec requires DEX modifier visible on initial render, but code only applies it on roll and shows bonus after initiativeRoll is set
+initiative-entry,"Entry controls sit below mode buttons, left-aligned",main,reworded,"Entry controls sit below mode buttons, left-aligned",3,3,lib/components/InitiativeEntry.tsx tests/unit/components/InitiativeEntry.test.tsx; removed change-relative design/tasks links
+initiative-entry,Existing initiative entry behavior is preserved,main,not-current,,1,,2026-10-01-fix-initiative-set-button-layout; one-time layout-refactor regression check
+initiative-entry,Reliability,main,not-current,,1,,2026-05-28-standalone-components-coverage; one-time jsdom unit test check
+initiative-entry,None,2026-10-01-fix-initiative-set-button-layout,removed,,0,,2026-10-01-fix-initiative-set-button-layout; placeholder REMOVED None entry
+initiative-entry,Operability,2026-10-01-fix-initiative-set-button-layout,not-current,,1,,2026-10-01-fix-initiative-set-button-layout; one-time build and dependency check
+initiative-entry,Security,2026-10-01-fix-initiative-set-button-layout,not-current,,0,,2026-10-01-fix-initiative-set-button-layout; N/A NFAC placeholder
+initiative-entry,Performance,2026-10-01-fix-initiative-set-button-layout,not-current,,0,,2026-10-01-fix-initiative-set-button-layout; N/A NFAC placeholder
+initiative-modifiers,Combatant stores initiative modifier settings,main,kept,Combatant stores initiative modifier settings,3,3,lib/types.ts lib/components/InitiativeEntry.tsx; stores initiativeAdvantage and initiativeFlatBonus
+initiative-modifiers,Advantage rolls two d20s and takes the higher,main,kept,Advantage rolls two d20s and takes the higher,4,4,lib/utils/combat.ts; buildInitiativeRoll rolls 2d20 and keeps max when advantage is true
+initiative-modifiers,Bulk roll respects per-combatant advantage setting,main,kept,Bulk roll respects per-combatant advantage setting,2,2,lib/utils/combat.ts lib/hooks/useCombat.ts; bulk roll uses buildInitiativeRoll per combatant
+initiative-modifiers,Flat bonus is applied on top of the DEX modifier,main,kept,Flat bonus is applied on top of the DEX modifier,5,5,lib/utils/combat.ts lib/components/InitiativeEntry.tsx; adds flatBonus on top of DEX bonus
+initiative-modifiers,Initiative modifier settings are clearable individually,main,kept,Initiative modifier settings are clearable individually,2,2,lib/components/InitiativeEntry.tsx; advantage toggle and flat bonus clear button operate independently
+initiative-modifiers,Initiative roll display shows full breakdown,main,kept,Initiative roll display shows full breakdown,3,3,lib/components/InitiativeEntry.tsx; renders d20 roll, dropped roll, DEX bonus, flat bonus, and total
+initiative-modifiers,DEX modifier correctly applied in per-combatant roll,main,kept,DEX modifier correctly applied in per-combatant roll,3,3,lib/utils/combat.ts; getDexInitiativeBonus computes floor((dex - 10) / 2)
+integration-test-patterns,Reliability,2026-06-05-centralize-admin-helper,restored,Database connection safety in makeUserAdmin,1,1,tests/integration/helpers/users.ts 2026-06-05-centralize-admin-helper; makeUserAdmin closes MongoClient in finally block
+invitations-inbox,`Toast` component — success/error feedback,main,kept,`Toast` component — success/error feedback,3,3,lib/components/Toast.tsx; useToast and Toast render success/error variants and auto-dismiss after 3s
+invitations-inbox,NavBar invitation count badge,main,kept,NavBar invitation count badge,4,4,lib/components/NavBar.tsx; fetches /api/me/invitations when authenticated and displays Invitations (N)
+invitations-inbox,`/invitations` inbox page,main,kept,`/invitations` inbox page,3,3,app/invitations/page.tsx; ProtectedRoute page lists pending invitations with loading and empty states
+invitations-inbox,Accept invitation flow,main,kept,Accept invitation flow,2,2,app/invitations/page.tsx; PATCH members/me accept removes invite and shows toast or ErrorBanner
+invitations-inbox,Decline invitation flow,main,kept,Decline invitation flow,2,2,app/invitations/page.tsx; PATCH members/me decline removes invite and shows toast or ErrorBanner
+invitations-inbox,NavBar — authenticated nav link set,main,kept,NavBar — authenticated nav link set,1,1,lib/components/NavBar.tsx; conditionally renders Invitations (N) alongside primary nav links
+invitations-inbox,Performance,main,reworded,Non-blocking NavBar invitation count fetch,1,1,lib/components/NavBar.tsx; added SHALL wording and subject-specific requirement name
+invitations-inbox,Security,main,replaced,,0,,2026-06-07-player-invitations-inbox lib/components/NavBar.tsx; cross-reference only, covered by NavBar invitation count badge functional scenarios
+invitations-inbox,Reliability,main,reworded,Inbox fetch error recovery,1,1,app/invitations/page.tsx; added SHALL wording and subject-specific requirement name

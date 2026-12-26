@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Stream campaign image attachments from MongoDB GridFS to authenticated active campaign members while enforcing campaign isolation and returning appropriate HTTP error statuses.
 
 ## Requirements
 
@@ -55,9 +55,9 @@ The system SHALL stream the raw image bytes from GridFS to any authenticated act
 - **When** they GET `/api/campaigns/[id]/attachments/not-a-valid-objectid`
 - **Then** the response is `400 Bad Request` with `{ "error": "Invalid attachmentId" }`
 
-### Requirement: Security
+### Requirement: Cross-campaign attachment isolation
 
-See functional scenarios: "Non-member attempts fetch", "Unauthenticated fetch", "Attachment belongs to a different campaign". These cover all access-control properties.
+The system SHALL return `404 Not Found` rather than `403 Forbidden` when an authenticated campaign member requests an `attachmentId` that belongs to a different campaign, so the existence of files in other campaigns is not revealed.
 
 #### Scenario: `attachmentId` from another campaign does not leak file existence
 

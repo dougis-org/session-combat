@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide the `/invitations` inbox page, NavBar pending-invitation count badge, and reusable `Toast` notifications so authenticated players can view, accept, and decline campaign invitations with non-blocking NavBar rendering and clear error handling.
 
 ## Requirements
 
@@ -134,7 +134,9 @@ The NavBar SHALL conditionally render an "Invitations (N)" link when the authent
 - **When** the NavBar mounts
 - **Then** "Invitations (1)" is rendered as a link in the same nav row as Campaigns, Encounters, etc.
 
-### Requirement: Performance
+### Requirement: Non-blocking NavBar invitation count fetch
+
+The NavBar SHALL render all primary navigation links immediately without blocking on the `/api/me/invitations` fetch, displaying the invitation badge asynchronously once the fetch resolves.
 
 #### Scenario: NavBar invitation fetch does not delay initial render
 
@@ -143,13 +145,9 @@ The NavBar SHALL conditionally render an "Invitations (N)" link when the authent
 - **Then** all existing nav links (Campaigns, Encounters, etc.) are rendered immediately without waiting for the invitations fetch to resolve
 - **And** the badge appears asynchronously once the fetch completes
 
-### Requirement: Security
+### Requirement: Inbox fetch error recovery
 
-See functional scenarios: "Badge is hidden when unauthenticated", "NavBar fetch failure does not break navigation".
-
-The invitations API itself is protected by `withAuth` middleware (existing, tested separately). No new access-control surface is introduced by the UI.
-
-### Requirement: Reliability
+When `GET /api/me/invitations` returns a non-OK response on `/invitations`, the page SHALL display an `ErrorBanner` with an error message and render no invite rows.
 
 #### Scenario: Inbox fetch failure shows error state
 

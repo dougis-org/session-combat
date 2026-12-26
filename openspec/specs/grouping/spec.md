@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide a pure `groupCombatantsForDisplay` utility in `lib/utils/combat.ts` that partitions alive and dead players and monsters by name while excluding lair pseudo-combatants, and use it in `CombatInfoIcon`.
 
 ## Requirements
 
@@ -67,19 +67,3 @@ The system SHALL compute grouping data by calling `groupCombatantsForDisplay` ra
 - **Given** `CombatInfoIcon` receives a combatants array that includes lair pseudo-combatants
 - **When** the user hovers the info icon
 - **Then** lair combatants do not appear in any section of the tooltip
-
-### Requirement: Reliability
-
-#### Scenario: Existing test suite remains green
-
-- **Given** the refactor is applied to `lib/utils/combat.ts` and `lib/components/CombatInfoIcon.tsx`
-- **When** `npm run test:unit -- --testPathPattern CombatInfoIcon` is run
-- **Then** all tests pass with no failures or skips
-
-### Requirement: Operability
-
-#### Scenario: TypeScript compilation succeeds
-
-- **Given** `groupCombatantsForDisplay` and `GroupedCombatants` are added to `combat.ts` and imported in `CombatInfoIcon.tsx`
-- **When** `tsc --noEmit` is run
-- **Then** zero type errors are reported

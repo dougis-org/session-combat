@@ -86,5 +86,12 @@ The integration tests for the campaign global API SHALL utilize the centralized 
 - **THEN** POST, PUT, and DELETE administrative endpoints respond as expected
 - **AND** the test file runs without declaring, connecting, or closing a raw `MongoClient`
 
----
+### Requirement: Database connection safety in makeUserAdmin
+
+`makeUserAdmin` SHALL always close its `MongoClient` connection in a `finally` block even when the database operation throws an exception, leaving no open handles.
+
+#### Scenario: Database connection safety
+- **Given** the database operation inside `makeUserAdmin` fails (e.g., due to a write query error)
+- **When** the query execution throws an exception
+- **Then** the `MongoClient` instance created by the helper is guaranteed to be closed, leaving no open file descriptors or active network handles
 

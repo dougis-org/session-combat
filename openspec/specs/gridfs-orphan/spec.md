@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Sweep abandoned pending GridFS attachment uploads older than 24 hours for a campaign before inserting a new upload, logging sweep errors without blocking the upload.
 
 ## Requirements
 
@@ -37,12 +37,12 @@ The system SHALL, before inserting a new GridFS file for a given campaign, delet
 - **When** a DM uploads a new image to `/api/campaigns/[id]/attachments`
 - **Then** the upload succeeds with `201 Created` and no GridFS files are deleted
 
-### Requirement: Reliability
+### Requirement: Reliability of lazy orphan sweep
+
+The system SHALL treat orphan sweeping as best-effort and SHALL log any sweep error without failing or blocking the new attachment upload.
 
 #### Scenario: Sweep failure does not block the upload
 
 - **Given** `deleteOrphanedAttachments()` encounters an error (e.g., transient MongoDB timeout)
 - **When** a DM uploads a new image
 - **Then** the sweep error is logged but the upload proceeds and returns `201 Created`
-
-> Note: orphan sweep is best-effort. A sweep failure should not fail the user's upload request.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide the `InitiativeEntry` component supporting roll, manual dice (1–20), and direct total initiative entry modes with DEX modifier calculation, advantage toggle, flat bonus, and left-aligned controls below the mode buttons.
 
 ## Requirements
 
@@ -54,22 +54,6 @@ The system SHALL call `onSet` with the entered total when the user submits in to
 - **When** the user types `15` and confirms
 - **Then** `onSet` is called with a payload containing `total: 15` and `method: 'manual'`
 
-### Requirement: Escape key closes when initiative already set
-
-The system SHALL call `onClose` when the Escape key is pressed and the combatant already has an `initiativeRoll`.
-
-#### Scenario: Escape closes when initiative exists
-
-- **Given** `InitiativeEntry` renders with a combatant that has `initiativeRoll` set and an `onClose` handler
-- **When** the user presses the Escape key
-- **Then** `onClose` is called
-
-#### Scenario: Escape does nothing when no initiative set
-
-- **Given** `InitiativeEntry` renders with a combatant that has no `initiativeRoll` and an `onClose` handler
-- **When** the user presses the Escape key
-- **Then** `onClose` is not called
-
 ### Requirement: Dex modifier is reflected in the UI
 
 The system SHALL display the dex initiative bonus from the combatant's ability scores.
@@ -88,7 +72,7 @@ The system SHALL display the dex initiative bonus from the combatant's ability s
 
 ### Requirement: Entry controls sit below mode buttons, left-aligned
 
-The system SHALL render the initiative entry controls (value input, Set button, and result readout) in the same column as the mode buttons, below them, so their left edge aligns with the left edge of the "Roll d20" button and they never overflow to the right of the panel. Design: [design.md](../../changes/archive/2026-10-01-fix-initiative-set-button-layout/design.md); tasks: [tasks.md](../../changes/archive/2026-10-01-fix-initiative-set-button-layout/tasks.md).
+The system SHALL render the initiative entry controls (value input, Set button, and result readout) in the same column as the mode buttons, below them, so their left edge aligns with the left edge of the "Roll d20" button and they never overflow to the right of the panel.
 
 #### Scenario: Entry controls sit below mode buttons
 
@@ -107,21 +91,3 @@ The system SHALL render the initiative entry controls (value input, Set button, 
 - **Given** a viewport below the `md` breakpoint
 - **When** the component renders
 - **Then** the content container uses a single-column grid (`grid-cols-1`) and the two-column layout is applied only via the `md:` variant
-
-### Requirement: Existing initiative entry behavior is preserved
-
-The system SHALL keep all existing mode, validation, advantage, flat-bonus, close, and Escape behavior unchanged by layout changes.
-
-#### Scenario: Existing behavior preserved
-
-- **Given** the existing `InitiativeEntry` unit tests
-- **When** they run against the restructured component
-- **Then** all pass without modification
-
-### Requirement: Reliability
-
-#### Scenario: Tests pass in jsdom CI environment with mocked alert
-
-- **Given** `window.alert` is spied on and `Math.random` returns values in the valid d20 range
-- **When** `npm run test:unit` runs
-- **Then** all `InitiativeEntry` tests pass without throwing

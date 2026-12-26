@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Accept multipart image uploads from authenticated campaign DMs, validate file presence, MIME type, and size, and persist attachment bytes durably in MongoDB GridFS.
 
 ## Requirements
 
@@ -76,16 +76,12 @@ The system SHALL accept a multipart/form-data POST from an authenticated DM, val
 - **When** they POST to `/api/campaigns/nonexistent-id/attachments`
 - **Then** the response is `404 Not Found`
 
-### Requirement: Security
+### Requirement: Durable GridFS persistence of uploaded attachments
 
-See functional scenarios: "Player attempts upload", "Non-member attempts upload", "Unauthenticated request". No additional NFAC security scenarios.
-
-### Requirement: Reliability
+The system SHALL store uploaded attachment bytes in MongoDB GridFS rather than ephemeral local disk so files remain retrievable across server restarts.
 
 #### Scenario: File bytes are persisted in MongoDB (not local disk)
 
 - **Given** a successful upload
 - **When** the Fly machine is restarted (ephemeral disk cleared)
 - **Then** the file remains retrievable via `GET /api/campaigns/[id]/attachments/[attachmentId]`
-
-> Note: verified by architecture (GridFS → MongoDB Atlas); not unit-testable. Confirmed by integration test if run against a real database.

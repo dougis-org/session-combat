@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provide a persistent lower-left dice fab, visible on every page for authenticated users, that opens a standalone dice-pool modal (including a percentile control) usable with no campaign or session context, and can send a result to session chat when dice-session presence exists.
+Provide a persistent lower-left dice fab visible on every page for authenticated users that opens a standalone dice-pool modal (including a percentile control) with no campaign or session dependency, animates 3D dice rolls reconciled against predetermined faces, displays a numeric per-die result modal, and optionally sends rolls to session chat when dice-session presence exists.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ The system SHALL render a fixed-position d20 icon button in the lower-left corne
 
 ### Requirement: Standalone dice pool modal with no session dependency
 
-The system SHALL let an authenticated user open a modal anchored to the bottom-left corner over the trigger button from the fab that provides a dice pool builder (add/remove d4/d6/d8/d10/d12/d20, edit a shared modifier) and roll it using `rollDicePool()`, entirely independent of any campaign or session context, with no network request required to see a result. Each die control SHALL be rendered via the shared `DiePoolButton` component (see `dice-iconography` capability), showing the die's icon, staged count, and a persistent visible `d{sides}` label. The modal SHALL also present a standalone percentile control (shared `PercentileButton`, `d%` glyph) that produces a single percentile result via `buildPercentileRoll()` (see `dice-pool-shared-state` capability), separate from the staged pool. The modal SHALL additionally provide a control that opens the dice appearance configuration modal (see "Dice appearance configuration modal").
+The system SHALL let an authenticated user open a bottom-left anchored modal from the fab with a dice pool builder (d4/d6/d8/d10/d12/d20 via `DiePoolButton` with icon, count, and visible `d{sides}` label, plus a modifier) and a standalone `PercentileButton` (`d%`) rolled via `rollDicePool()` / `buildPercentileRoll()` with no session dependency or network request required.
 
 #### Scenario: Opening the fab shows a modal anchored to the bottom-left
 
@@ -65,16 +65,9 @@ The system SHALL let an authenticated user open a modal anchored to the bottom-l
 
 #### Scenario: A local percentile result is sendable to session chat on the same terms as a pool roll
 
-- **Given** dice-session presence exists and the user has just produced a percentile result
-- **When** the user clicks "send to session chat"
+- **Given** dice-session presence exists and the user has enabled "Send to session chat"
+- **When** the user activates the percentile control
 - **Then** the fab calls the shared `submitRoll` with `formula: "d%"`, `rolls: [value]`, `total: value`, and the current visibility, and `sendState` transitions per the shared submission result
-
-#### Scenario: Dice panel exposes a dice appearance control
-
-- **Given** an authenticated user opens the dice fab panel
-- **When** the panel renders
-- **Then** a "Dice appearance" control is present alongside the existing pool builder, modifier input, and preference toggles
-- **And** activating it opens the dice appearance configuration modal without closing the dice panel
 
 ### Requirement: Modal closes only on Escape or outside click, never on a timeout
 
@@ -100,7 +93,7 @@ The system SHALL close the standalone dice modal when the user presses Escape or
 
 ### Requirement: "Send to session chat" option appears only while a matching campaign session is present
 
-_(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL replace the post-roll "send to session chat" **button** with a persisted **checkbox** in the dice panel, shown only while the dice-session bridge (see `dice-session-bridge` capability) reports a non-null presence and omitted otherwise. When the checkbox is checked **and** a matching campaign session is present, clicking Roll (or the percentile control) SHALL submit the roll via the shared roll-submission capability (`lib/dice/useRollSubmission.ts`, see `dice-pool-shared-state` capability) with the current presence's `campaignId` and the rolled `{formula, rolls, total, visibility}` — the POST body SHALL be unchanged. The dice animation SHALL begin only after the submission resolves to `'success'` (HTTP 201). When the checkbox is unchecked, or no session presence exists, the roll SHALL be local only, SHALL issue no HTTP request, and the animation SHALL begin immediately. The checkbox state SHALL be persisted to `localStorage` and restored on mount. A failed persistence SHALL still animate the local result and show the existing retry affordance.
+The system SHALL display a persisted "Send to session chat" checkbox in the dice panel only while dice-session presence is non-null. When checked with active presence, rolling SHALL submit `{formula, rolls, total, visibility}` via `useRollSubmission` before starting the animation, and SHALL still animate the local result with a retry affordance if submission fails. When unchecked or absent presence, rolling SHALL remain local with no HTTP request and animate immediately.
 
 #### Scenario: Option hidden with no presence
 
@@ -110,14 +103,11 @@ _(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-3
 
 #### Scenario: Checked with an active session persists the roll before animating
 
-- **Given** presence is `{campaignId: "camp-1", sessionId: "sess-1"}` and the "send to
-  session chat" checkbox is checked
+- **Given** presence is `{campaignId: "camp-1", sessionId: "sess-1"}` and the "send to session chat" checkbox is checked
 - **When** the user clicks Roll
-- **Then** `submitRoll` is called exactly once with `campaignId: "camp-1"` and the rolled
-  `{formula, rolls, total, visibility}` (no extra fields)
+- **Then** `submitRoll` is called exactly once with `campaignId: "camp-1"` and the rolled `{formula, rolls, total, visibility}` (no extra fields)
 - **And** the dice animation does not begin until `submitRoll` resolves
-- **And** on a `'success'` result `sendState` transitions to `'sent'` and the animation
-  then plays
+- **And** on a `'success'` result `sendState` transitions to `'sent'` and the animation then plays
 
 #### Scenario: Unchecked makes a local roll with no network request
 
@@ -137,8 +127,7 @@ _(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-3
 - **Given** the checkbox is checked, presence exists, and the user clicks Roll
 - **When** `submitRoll` resolves to `'conflict'` or `'error'`
 - **Then** `sendState` transitions to `'failed'`, the existing retry affordance is shown
-- **And** the dice animation still plays and the total modal is still shown for the
-  already-decided local result
+- **And** the dice animation still plays and the total modal is still shown for the already-decided local result
 - **And** no exception is thrown
 
 #### Scenario: Checkbox state persists across remount
@@ -149,111 +138,27 @@ _(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-3
 
 ### Requirement: Rolling plays a dice animation then a total modal
 
-_(Added 2026-08-30, `add-dice-roll-animation`; modified 2026-08-30, `improve-dice-roll-animation` — larger centered dice, modal gated on completion, cap lowered to 15, down-scaling; modified 2026-08-30, `fix-dice-animation-predetermined-faces` — the 3D dice engine is replaced with one that natively honours predetermined per-die faces, engine + assets are self-hosted and lazy-loaded, and a reconciliation guard is added; modified 2026-08-31, `restore-d4-forced-face-support` — d4 forcing is restored via a vendored engine patch, so **all** supported die sizes animate on their decided faces and no code path special-cases `sides === 4`; modified 2026-08-31, `enhance-dice-modal-numeric-readout` — the result
-modal's per-die readout is a plain numeric echo of each rolled value with a small
-`d{sides}` size tag, with no die-face SVG graphic, no pips, and no number-over-icon
-overlay.)_
-
-The system SHALL, when the user rolls in `GlobalDiceFab` (a pool roll or a percentile
-roll), present a dice-roll overlay that animates the staged dice coming to rest on their
-already-decided face values and then displays a modal showing the roll total and a
-**numeric per-die readout** of the rolled values.
-
-The roll outcome SHALL be decided before the animation begins, by the existing
-`buildRoll()` / `buildPercentileRoll()` path (see `dice-pool-shared-state` capability); the
-animation SHALL only visually settle on faces already chosen and SHALL NOT introduce any
-new randomness or HTTP request of its own. The overlay SHALL be rendered through a
-lazily created `document.body` overlay root, layered above the dice panel.
-
-The system SHALL pass the predetermined per-die faces to the dice engine using the
-engine's supported forced-results ("`@`") notation, for **every** die size in a standard
-D&D set — d4, d6, d8, d10, d12, d20, and percentile (rendered as two d10s). `toDiceBoxNotation`
-SHALL emit forced notation for d4 groups (`forced: true`) exactly as it does for the other
-sizes, and no code path in `toDiceBoxNotation`, `reconcileDiceFaces`, or `useDiceAnimation`
-SHALL special-case `sides === 4`. The dice engine SHALL be one that honours that notation;
-d4 forcing is provided by a vendored `patch-package` patch against
-`@drdreo/dice-box-threejs@1.1.0` (see "The 3D dice engine's d4 forced-face support is
-restored via a vendored patch"). The animated physical dice SHALL settle showing those
-faces. When the engine nonetheless settles on other faces (for any die size, including d4 —
-e.g. because the vendored patch is absent), the overlay SHALL follow the reconciliation
-behaviour in "Animated dice faces are reconciled against the decided roll" rather than
-presenting the mismatched tumble as the result. The dice engine and its rendering assets
-SHALL be self-hosted and loaded lazily (dynamic `import()`), never included in the initial
-application bundle.
-
-The dice animation SHALL be rendered inside a bounded, horizontally centered region, and
-the dice SHALL be sized to be clearly readable at a 375px viewport width. The animated
-dice SHALL come to rest in the clear area directly above the result modal, such that the
-settled dice and the total modal are visible at the same time; the dice SHALL NOT obscure
-the total or the per-die readout.
-
-The result modal SHALL remain hidden until the dice animation reports completion (match),
-is skipped (disabled / unsupported / face mismatch), or a bounded fallback timeout
-elapses. The modal SHALL be shown immediately when the resolved "Disable Animation"
-preference is `true`, or when the dice engine is unsupported (no WebGL / asset load
-failure / instant path). If the animation never reports completion, the modal SHALL still
-be revealed after the bounded fallback timeout so the user is never left without a result.
-
-No more than 15 dice SHALL be animated regardless of pool size. The total modal and the
-inline `formula → [rolls] = total` result line SHALL always show the exact total for the
-entire pool. When more than 6 dice are animated, the dice SHALL be scaled down
-progressively with the animated dice count so the settled cluster continues to fit the
-clear area above the modal.
-
-**Result modal per-die readout.** The per-die readout in the result modal SHALL, for each
-rolled die it displays, present that die's **rolled numeric value** as the dominant visible
-element together with a smaller, non-dominant `d{sides}` size label (`d%` for a percentile
-face). The readout SHALL NOT render a die-face or die-shape SVG graphic, pip pattern, or
-size-silhouette icon for the rolled dice, and SHALL NOT position the value as an overlay on
-top of such a graphic. Every displayed die SHALL be rendered through a single presentation
-path regardless of die size, including a `sides` value with no dedicated icon. The element
-carrying each die's value SHALL retain the `data-testid="die-face"` hook. For a percentile
-roll the readout SHALL show two numeric face chips — the tens face string (`00`..`90`) and
-the ones face string (`0`..`9`) derived from `built.percentileFaces` — each with a `d%`
-label.
-
-The readout SHALL display at most the first 15 dice of the pool (`DICE_ANIM_CAP`), matching
-the animated subset; when the pool has more dice than that, the readout SHALL additionally
-show a `+N more` note (`data-testid="dice-readout-remainder"`) where `N` is the number of
-undisplayed dice. The total shown below the readout SHALL always be the full-pool total,
-independent of the cap.
-
-The readout's content SHALL be a pure function of the built roll and SHALL be identical on
-every path by which the modal is revealed (animation complete, animation disabled, engine
-unsupported, or fallback timeout). The `sr-only` `aria-live` result announcement
-(`"{formula} rolled {total}"`) SHALL be unchanged by this requirement, and `built.total`,
-`built.rolls`, `built.breakdown`, `built.percentileFaces`, roll generation, persistence,
-the roll-submission payload, and the pool-builder / fab die-type iconography (`DieGlyph`,
-`DiePoolButton`, `DIE_ICONS`) SHALL NOT be altered.
+When rolling in `GlobalDiceFab`, the system SHALL decide the outcome first, then open a lazily-loaded body-portal overlay animating up to 15 dice (scaled down above 6) on their predetermined `@` faces for every die size (d4–d20 and percentile) in a bounded centered region above the result modal. The modal SHALL stay hidden until completion, skip (disabled/unsupported/mismatch), or fallback timeout, while always showing the full-pool total.
 
 #### Scenario: Pool roll animates larger centered dice then reveals the modal
 
 - **Given** the dice panel is open with a staged pool of `2d20+1d6` and modifier `+3`
 - **When** the user clicks Roll
-- **Then** the overlay opens with a bounded, horizontally centered dice canvas region
-  positioned above where the result modal will appear (the canvas is not a full-viewport
-  `inset-0` element)
-- **And** the dice engine is configured with an explicit enlarged scale so the dice render
-  far larger than the library default
-- **And** the 2 d20 dice and 1 d6 die each settle on the value from the built roll's
-  per-die breakdown
+- **Then** the overlay opens with a bounded, horizontally centered dice canvas region positioned above where the result modal will appear (the canvas is not a full-viewport `inset-0` element)
+- **And** the dice engine is configured with an explicit enlarged scale so the dice render far larger than the library default
+- **And** the 2 d20 dice and 1 d6 die each settle on the value from the built roll's per-die breakdown
 - **And** the total modal is NOT present in the document while the tumble is in progress
-- **And** the inline `formula → [rolls] = total` result line IS rendered in the panel
-  immediately
+- **And** the inline `formula → [rolls] = total` result line IS rendered in the panel immediately
 - **When** the dice settle and the animation reports completion
-- **Then** the total modal appears below the settled dice, showing the roll total equal to
-  `built.total`, with both the dice and the modal visible together
+- **Then** the total modal appears below the settled dice, showing the roll total equal to `built.total`, with both the dice and the modal visible together
 
 #### Scenario: Percentile roll animates two centered d10s then reveals the decoded value
 
 - **Given** the dice panel is open
 - **When** the user clicks the percentile control
-- **Then** the overlay opens with two enlarged d10 dice in the centered canvas region,
-  settling on the built roll's `percentileFaces`, and the total modal is not yet shown
+- **Then** the overlay opens with two enlarged d10 dice in the centered canvas region, settling on the built roll's `percentileFaces`, and the total modal is not yet shown
 - **When** the dice settle
-- **Then** the total modal appears displaying the single decoded value in 1..100 equal to
-  `built.total` (the persisted/inline value is unchanged; see `dice-pool-shared-state`
-  capability)
+- **Then** the total modal appears displaying the single decoded value in 1..100 equal to `built.total` (the persisted/inline value is unchanged; see `dice-pool-shared-state` capability)
 
 #### Scenario: Modal stays hidden until the tumble settles
 
@@ -267,22 +172,19 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 
 - **Given** the resolved "Disable Animation" preference is `true`
 - **When** the user rolls
-- **Then** the overlay opens immediately with the total modal shown and no dice tumble is
-  played
+- **Then** the overlay opens immediately with the total modal shown and no dice tumble is played
 - **And** the inline result line still renders
 
 #### Scenario: Modal shows immediately when the dice engine is unsupported
 
-- **Given** the dice animation status is `unsupported` (no WebGL or the library/assets
-  failed to load)
+- **Given** the dice animation status is `unsupported` (no WebGL or the library/assets failed to load)
 - **When** the user rolls
 - **Then** the total modal is shown immediately with no dice tumble
 - **And** the inline result line still renders
 
 #### Scenario: Modal is revealed by the fallback timeout if completion never signals
 
-- **Given** animation is enabled and started, but the animation never reports completion
-  (e.g. the WebGL context is lost mid-roll)
+- **Given** animation is enabled and started, but the animation never reports completion (e.g. the WebGL context is lost mid-roll)
 - **When** the bounded fallback timeout elapses
 - **Then** the total modal is revealed showing the roll total equal to `built.total`
 
@@ -290,18 +192,15 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 
 - **Given** any staged pool
 - **When** the user rolls
-- **Then** the per-die values shown by the animation are exactly those in the built roll's
-  breakdown, and no die value is generated or altered during or after the animation
+- **Then** the per-die values shown in the result modal and inline line are exactly those in the built roll's breakdown, and no die value is generated or altered during or after the animation, regardless of what faces the engine settled on
 
 #### Scenario: d4 pool animates on its decided faces then reveals the modal
 
 - **Given** the vendored engine patch is applied and animation is enabled
 - **And** the dice panel is open with a staged pool of `3d4` and modifier `+1`
 - **When** the user clicks Roll
-- **Then** the dice engine is given the three predetermined d4 faces via its forced-results
-  notation (`3d4@a,b,c`)
-- **And** the three animated d4 dice settle showing exactly the built roll's per-die `d4`
-  breakdown values
+- **Then** the dice engine is given the three predetermined d4 faces via its forced-results notation (`3d4@a,b,c`)
+- **And** the three animated d4 dice settle showing exactly the built roll's per-die `d4` breakdown values
 - **When** the dice settle and reconciliation confirms a match
 - **Then** the total modal appears showing the total equal to `built.total`
 
@@ -310,10 +209,8 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 - **Given** the vendored engine patch is applied and animation is enabled
 - **And** the user rolls a staged pool of `2d4+3d6`
 - **When** the roll is animated
-- **Then** the d4 group is driven with `roll("2d4@…")` and the d6 group with a subsequent
-  `add("3d6@…")` (no `+`-joined multi-size notation)
-- **And** both groups settle on their predetermined faces and reconciliation confirms a
-  match
+- **Then** the d4 group is driven with `roll("2d4@…")` and the d6 group with a subsequent `add("3d6@…")` (no `+`-joined multi-size notation)
+- **And** both groups settle on their predetermined faces and reconciliation confirms a match
 
 #### Scenario: Large pools animate a capped subset of 15
 
@@ -330,44 +227,32 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 - **Given** a staged pool that animates 10 dice
 - **When** the user rolls with animation enabled
 - **Then** the dice engine is configured with a scale strictly smaller than the base scale
-- **And** a pool that animates 15 dice uses a scale no larger than the 10-dice scale and
-  not below the defined minimum scale
+- **And** a pool that animates 15 dice uses a scale no larger than the 10-dice scale and not below the defined minimum scale
 
-#### Scenario: Roll outcome is decided before the animation starts
+### Requirement: Result modal displays a numeric per-die readout
 
-- **Given** any staged pool
-- **When** the user rolls
-- **Then** the per-die values shown in the result modal and inline line are exactly those
-  in the built roll's breakdown, and no die value is generated or altered during or after
-  the animation, regardless of what faces the engine settled on
+The result modal's per-die readout SHALL render each rolled die as its dominant numeric value (`data-testid="die-face"`) with a smaller `d{sides}` (or `d%`) label through a single presentation path with no die-face SVG, pips, or icon overlay. It SHALL display up to 15 dice plus a `+N more` note (`data-testid="dice-readout-remainder"`) while always showing the full-pool total, and SHALL be identical across all reveal paths.
 
 #### Scenario: Result modal per-die readout shows numeric values with a size tag
 
-- **Given** the dice panel is open with a staged pool of `2d20 + 1d6` and the built roll's
-  `breakdown` is `d20: [14, 2]`, `d6: [5]`
+- **Given** the dice panel is open with a staged pool of `2d20 + 1d6` and the built roll's `breakdown` is `d20: [14, 2]`, `d6: [5]`
 - **When** the result modal is revealed
-- **Then** the readout contains exactly three `data-testid="die-face"` elements whose
-  visible text is `14`, `2`, and `5`
-- **And** each of those elements is accompanied by a smaller `d20`, `d20`, and `d6` label
-  respectively, rendered as visible text (not only a tooltip)
+- **Then** the readout contains exactly three `data-testid="die-face"` elements whose visible text is `14`, `2`, and `5`
+- **And** each of those elements is accompanied by a smaller `d20`, `d20`, and `d6` label respectively, rendered as visible text (not only a tooltip)
 - **And** the roll total shown below equals `built.total`
 
 #### Scenario: Result modal readout renders no die-face graphic
 
 - **Given** the result modal is revealed for any pool roll
 - **When** the result dialog subtree is inspected
-- **Then** it contains no `<svg>` element representing a rolled die's face or shape, and no
-  pip pattern
-- **And** no die's numeric value is rendered as an absolutely-positioned overlay on top of
-  an icon
+- **Then** it contains no `<svg>` element representing a rolled die's face or shape, and no pip pattern
+- **And** no die's numeric value is rendered as an absolutely-positioned overlay on top of an icon
 
 #### Scenario: Unknown die size renders through the same numeric path
 
-- **Given** a built roll whose `breakdown` contains an entry with a `sides` value that has
-  no dedicated die icon
+- **Given** a built roll whose `breakdown` contains an entry with a `sides` value that has no dedicated die icon
 - **When** the result modal is revealed
-- **Then** that die is rendered as the same numeric value + `d{sides}` chip as every other
-  die, with a `data-testid="die-face"` element carrying its value
+- **Then** that die is rendered as the same numeric value + `d{sides}` chip as every other die, with a `data-testid="die-face"` element carrying its value
 - **And** no distinct bordered "fallback" die box is used
 
 #### Scenario: Percentile result modal readout shows two numeric face chips
@@ -389,45 +274,18 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 #### Scenario: Readout is identical across modal reveal paths
 
 - **Given** a fixed built roll
-- **When** the modal is revealed via the animation-complete path, and separately via the
-  animation-disabled path, the engine-unsupported path, and the fallback-timeout path
-- **Then** the per-die readout (chips, values, size tags, and any `+N more` note) is
-  identical in every case
+- **When** the modal is revealed via the animation-complete path, and separately via the animation-disabled path, the engine-unsupported path, and the fallback-timeout path
+- **Then** the per-die readout (chips, values, size tags, and any `+N more` note) is identical in every case
 
 ### Requirement: Animated dice faces are reconciled against the decided roll
 
-_(Added 2026-08-30, `fix-dice-animation-predetermined-faces`.)_
-
-The system SHALL, after the dice engine reports that a roll has settled, compare the faces
-the engine actually settled on against the predetermined per-die values for that roll (the
-capped `breakdown`, or the two `percentileFaces` for a percentile roll).
-
-The comparison SHALL be made per die-size group as an unordered multiset over the first
-`animatedDiceCount()` dice of each group, so that a different die ordering returned by the
-engine is not treated as a mismatch. Percentile faces SHALL be normalized (`0` and `10`
-treated as equal) before comparison. The reconciliation step SHALL be a synchronous
-comparison over the results the engine already returned: no additional `fetch` / XHR, and
-no additional awaited engine round-trip.
-
-- When the settled faces match the predetermined values, the overlay SHALL reveal the
-  result modal through the normal animation-complete path.
-- When the settled faces do not match, the system SHALL treat this as a transient per-roll
-  condition: it SHALL NOT display or continue holding the mismatched tumble, it SHALL
-  reveal the result modal promptly through the instant path (not by waiting out the bounded
-  fallback timeout), it SHALL emit a single diagnostic event through the existing client
-  logging seam, and it SHALL NOT latch the dice engine into the unsupported state — a
-  subsequent roll SHALL still attempt the 3D animation.
-
-The roll total and per-die values presented to the user (`built.total`, `built.rolls`,
-`built.breakdown`, the inline result line, the persisted roll) SHALL be unchanged by the
-reconciliation outcome.
+After the dice engine settles, the system SHALL synchronously compare settled faces per die-size group as an unordered multiset (with d10 `0`/`10` normalized) against the predetermined values. On a mismatch, the system SHALL hide the mismatched tumble, reveal the result modal promptly without altering roll values, emit a diagnostic warning, and keep the engine status `idle` so subsequent rolls still attempt 3D animation.
 
 #### Scenario: Settled faces match the decided roll
 
 - **Given** animation is enabled and the dice engine is supported
 - **And** the user rolls a staged pool of `2d12`
-- **When** the dice engine settles with per-die results equal (as a multiset) to the built
-  roll's `breakdown` values
+- **When** the dice engine settles with per-die results equal (as a multiset) to the built roll's `breakdown` values
 - **Then** the result modal is revealed through the normal animation-complete path
 - **And** no mismatch diagnostic is emitted
 
@@ -435,11 +293,9 @@ reconciliation outcome.
 
 - **Given** animation is enabled and the dice engine is supported
 - **And** the user rolls a staged pool whose built breakdown is `[4, 3]`
-- **When** the dice engine settles with per-die results that are not a multiset match for
-  `[4, 3]` (e.g. `[7, 3]`)
+- **When** the dice engine settles with per-die results that are not a multiset match for `[4, 3]` (e.g. `[7, 3]`)
 - **Then** the mismatched tumble is not presented as the roll result
-- **And** the result modal is revealed before the bounded fallback timeout would elapse,
-  showing the total `7`
+- **And** the result modal is revealed before the bounded fallback timeout would elapse, showing the total `7`
 - **And** exactly one diagnostic event is emitted through the client logging seam
 - **And** the dice animation status remains `idle` (not `unsupported`)
 
@@ -453,8 +309,7 @@ reconciliation outcome.
 
 - **Given** the user rolls `2d20+1d6` with built breakdown values `d20: [14, 2]`, `d6: [5]`
 - **When** the dice engine returns settled results ordered `d6: 5`, `d20: 2`, `d20: 14`
-- **Then** the reconciliation treats the roll as a match (multiset comparison per die-size
-  group)
+- **Then** the reconciliation treats the roll as a match (multiset comparison per die-size group)
 
 #### Scenario: Percentile face normalization
 
@@ -464,29 +319,12 @@ reconciliation outcome.
 
 ### Requirement: The 3D dice engine's d4 forced-face support is restored via a vendored patch
 
-_(Added 2026-08-31, `restore-d4-forced-face-support`.)_
-
-The system SHALL restore predetermined-face ("`@`" notation) support for **d4** dice in
-`@drdreo/dice-box-threejs@1.1.0` through a patch committed to this repository and applied
-at dependency-install time, without depending on an upstream release.
-
-The patch SHALL be applied automatically by an install-time step (`patch-package` via
-`postinstall`), SHALL fail the install loudly if it cannot be applied cleanly, and SHALL be
-pinned to the exact engine version by its filename. The patch SHALL NOT alter forcing
-behaviour for any other die size, and SHALL NOT introduce randomness, network calls, or
-changes to persisted roll data. Every environment that builds or bundles the dice engine —
-CI jobs and the production Docker image alike — SHALL run the install-time patch step
-before the engine is bundled.
-
-A parallel upstream pull request against `drdreo/dice-box-threejs` SHALL be opened with an
-equivalent fix; its URL SHALL be recorded before this change is archived. Upstream merge
-SHALL NOT be a precondition for archiving.
+The system SHALL maintain a version-pinned `patch-package` patch for `@drdreo/dice-box-threejs@1.1.0` applied automatically on `postinstall` (failing loudly if it cannot apply) so d4 `@` forced-face notation works in all build and CI environments without altering other die sizes or roll data.
 
 #### Scenario: Forced d4 lands on its target face
 
 - **Given** the vendored patch is applied to the installed engine
-- **When** the engine is driven with `roll("1d4@2")` in this app's headless-Chromium WebGL
-  setup
+- **When** the engine is driven with `roll("1d4@2")` in this app's headless-Chromium WebGL setup
 - **Then** the returned d4 result has `value` equal to `2` and `reason` equal to `"forced"`
 - **And** the call returns without hanging
 
@@ -494,17 +332,14 @@ SHALL NOT be a precondition for archiving.
 
 - **Given** the vendored patch is applied to the installed engine
 - **When** the engine is driven with `roll("1d4@3")` configured with `iterationLimit: 20000`
-- **Then** the roll settles and returns within the hook's bounded roll timeout, showing
-  face `3`
+- **Then** the roll settles and returns within the hook's bounded roll timeout, showing face `3`
 
 #### Scenario: Missing patch degrades to the instant reveal, never a hang
 
-- **Given** a checkout where the install-time patch step did not run, so the engine still
-  ignores `@` notation for d4
+- **Given** a checkout where the install-time patch step did not run, so the engine still ignores `@` notation for d4
 - **When** the user rolls a staged pool of `3d4` with animation enabled
 - **Then** the reconciliation step detects a face mismatch for the d4 group
-- **And** the result modal is revealed promptly through the instant path with the correct
-  total
+- **And** the result modal is revealed promptly through the instant path with the correct total
 - **And** no roll hangs and no die value is altered
 
 #### Scenario: Install-time patch failure is visible in CI
@@ -517,17 +352,15 @@ SHALL NOT be a precondition for archiving.
 
 - **Given** the engine file is installed
 - **When** the unit test suite runs
-- **Then** a test asserts the installed engine file contains the patch's marker string and
-  fails if it is absent
+- **Then** a test asserts the installed engine file contains the patch's marker string and fails if it is absent
 
 ### Requirement: Dismissing the roll overlay leaves the dice panel open
 
-_(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL keep the dice-roll overlay and its total modal visible until the user dismisses them by pressing Escape or clicking/tapping outside the modal. Dismissal SHALL close only the overlay; the `GlobalDiceFab` dice panel SHALL remain open with the staged pool and modifier unchanged. The overlay's key/pointer dismissal handling SHALL take precedence over the dice panel's own Escape/outside-click close (see `dice-pool-shared-state` capability) so that a single Escape press does not also close the panel. A new roll while an overlay is open SHALL tear down that overlay and show a single new one (never two stacked overlays).
+The system SHALL keep the dice-roll overlay and total modal open until dismissed via Escape or outside click. Dismissal SHALL close only the overlay (taking capture-phase precedence over the panel's close handlers) while leaving the dice panel open with its pool and modifier intact, and a new roll SHALL replace any open overlay.
 
 #### Scenario: Escape closes only the overlay
 
-- **Given** the overlay with its total modal is open above the dice panel, and the panel
-  has a staged pool of `3d6`
+- **Given** the overlay with its total modal is open above the dice panel, and the panel has a staged pool of `3d6`
 - **When** the user presses Escape once
 - **Then** the overlay and total modal are removed from the document
 - **And** the dice panel is still open with the `3d6` pool and modifier intact
@@ -546,7 +379,7 @@ _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL keep the dice-
 
 ### Requirement: Animation preference follows reduced-motion until explicitly set
 
-_(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL provide a "Disable Animation" checkbox in the dice panel. Its resolved value SHALL be: the user's explicitly stored choice when one exists, otherwise the value of `prefers-reduced-motion: reduce`. The first time the user toggles the checkbox, the choice SHALL be persisted to `localStorage` and SHALL take precedence over the media query from then on, even if the media query later changes. Storage being unavailable SHALL degrade to an in-session value without throwing.
+The system SHALL provide a "Disable animation" checkbox in the dice panel whose resolved value uses the user's persisted choice when set and otherwise falls back to `prefers-reduced-motion: reduce`. Once explicitly toggled, the persisted choice SHALL take precedence over media-query changes without throwing if storage is unavailable.
 
 #### Scenario: No stored choice, reduced motion requested
 
@@ -562,8 +395,7 @@ _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL provide a "Dis
 
 #### Scenario: Explicit choice overrides the media query
 
-- **Given** the user has explicitly unchecked "Disable Animation" and
-  `prefers-reduced-motion: reduce` matches
+- **Given** the user has explicitly unchecked "Disable Animation" and `prefers-reduced-motion: reduce` matches
 - **When** the user rolls
 - **Then** the tumble is played, because the stored explicit choice wins over the media query
 
@@ -575,66 +407,27 @@ _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL provide a "Dis
 
 ### Requirement: Sending to session chat succeeds whether or not CampaignChat is mounted
 
-_(Added 2026-08-29, `decouple-dice-roll-capability`.)_ The system SHALL cause `GlobalDiceFab`'s "send to session chat" action to succeed based solely on whether dice-session presence exists (see `dice-session-bridge` capability), independent of whether any `CampaignChat` instance is currently mounted anywhere on the page.
+The system SHALL cause `GlobalDiceFab`'s "send to session chat" action to succeed based solely on whether dice-session presence exists (see `dice-session-bridge` capability), independent of whether any `CampaignChat` instance is currently mounted anywhere on the page.
 
 #### Scenario: Send succeeds with presence but no mounted CampaignChat
 
-- **Given** dice-session presence is `{campaignId: "c1", sessionId: "s1"}` (announced by a
-  `CampaignChat` instance that has since unmounted, or by any future presence-announcing
-  surface), and no `CampaignChat` instance is currently mounted
-- **When** the user rolls in `GlobalDiceFab`'s modal and clicks "Send to session chat"
-- **Then** the roll is submitted to `/api/campaigns/c1/rolls` and the send succeeds
-  (`sendState` transitions to `'sent'` on a 201 response), exactly as it would if
-  `CampaignChat` were mounted
+- **Given** dice-session presence is `{campaignId: "c1", sessionId: "s1"}` (announced by a `CampaignChat` instance that has since unmounted, or by any future presence-announcing surface), and no `CampaignChat` instance is currently mounted
+- **When** the user rolls in `GlobalDiceFab`'s modal with "Send to session chat" enabled
+- **Then** the roll is submitted to `/api/campaigns/c1/rolls` and the send succeeds (`sendState` transitions to `'sent'` on a 201 response), exactly as it would if `CampaignChat` were mounted
 
 #### Scenario: Send fails only for genuine submission errors, not for absent chat
 
-- **Given** presence exists and the user clicks "Send to session chat"
+- **Given** presence exists and the user rolls with "Send to session chat" enabled
 - **When** the server responds with a non-201, non-409 status or the request throws
-- **Then** `sendState` transitions to `'failed'`, and the failure reason is a real
-  submission error — never "no CampaignChat instance available to receive the request"
+- **Then** `sendState` transitions to `'failed'`, and the failure reason is a real submission error — never "no CampaignChat instance available to receive the request"
 
-### Requirement: Dice appearance configuration modal
+### Requirement: Roll overlay screen-reader announcement
 
-The system SHALL provide, from within the dice fab panel, a control that opens a dedicated dice-appearance configuration modal. The modal SHALL present the curated colorsets (see the `dice-appearance` capability) as selectable options grouped by category, and the curated materials as selectable options, and SHALL state that the appearance affects the 3D roll animation only. The modal SHALL follow the existing dice-overlay interaction conventions: it is a body-level portal, it is dismissed by Escape or an outside click, dismissal closes only the modal (the dice fab panel remains open), and focus moves into the modal on open and returns to the opening control on close.
+The roll overlay SHALL populate a visually hidden `role="status"` `aria-live="polite"` region shortly after mount announcing `"{formula} rolled {total}"` so assistive technologies convey the roll outcome without waiting for the animated tumble.
 
-#### Scenario: Opening the appearance modal from the dice panel
+#### Scenario: Screen-reader announcement conveys roll formula and total
 
-- **Given** an authenticated user has the dice fab panel open
-- **When** the user activates the "Dice appearance" control
-- **Then** a modal dialog (`role="dialog"`, `aria-modal="true"`) opens with an accessible name identifying it as dice appearance settings
-- **And** it lists every curated colorset as a selectable control, grouped under its category heading, and lists the materials `Glass`, `Plastic`, `Metal`, `Wood` as selectable controls
-- **And** it displays text indicating the choice applies to the 3D roll animation only
-- **And** keyboard focus is within the modal
-
-#### Scenario: Dismissing the appearance modal leaves the dice panel open
-
-- **Given** the dice appearance modal is open over the dice fab panel
-- **When** the user presses Escape or clicks outside the modal content
-- **Then** the modal closes
-- **And** the dice fab panel is still open
-- **And** focus returns to the "Dice appearance" control
-
-#### Scenario: Selecting an option persists it immediately
-
-- **Given** the dice appearance modal is open
-- **When** the user selects colorset `bloodmoon` and material `Metal`
-- **Then** the selection is written to persistent storage without a separate save action
-- **And** the selected controls are marked as chosen (`aria-checked="true"` / equivalent)
-
-### Requirement: Persisted dice appearance preference
-
-The system SHALL persist the user's chosen dice colorset and material to `localStorage`, resolve them on load through the `dice-appearance` registry (defaulting invalid or absent values), and apply the resolved values to every subsequent 3D roll animation via the dice engine's `theme_colorset` and `theme_material` options. The preference SHALL be stored as two scalar string keys so a future server-backed preferences provider can adopt them without a data migration.
-
-#### Scenario: Appearance survives a reload and reaches the engine
-
-- **Given** the user selected colorset `fire` and material `wood`, then reloaded the app
-- **When** the user performs a roll that plays the 3D animation
-- **Then** the dice engine is initialized with `theme_colorset: "fire"` and `theme_material: "wood"`
-- **And** the rolled total is unaffected by the appearance
-
-#### Scenario: First-time user gets the default appearance
-
-- **Given** a user who has never opened the dice appearance modal
-- **When** the user performs a roll that plays the 3D animation
-- **Then** the dice engine is initialized with `theme_colorset: "white"` and `theme_material: "glass"`
+- **Given** the result overlay is mounted for a roll
+- **When** the `sr-only` `role="status" aria-live="polite"` region is read a tick after mount
+- **Then** its text is `"{formula} rolled {total}"`
+- **And** the numeric chips are supplementary visual detail, not the primary assistive-tech announcement

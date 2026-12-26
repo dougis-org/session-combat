@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Persist per-combatant initiative advantage and flat bonus modifiers on `CombatantState`, apply them alongside the DEX modifier in single and bulk initiative rolls, allow clearing them individually, and display the full roll breakdown.
 
 ## Requirements
 

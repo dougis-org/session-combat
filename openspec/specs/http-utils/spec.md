@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Provide deterministic exponential backoff and HTTP 429 `Retry-After` rate-limit handling utilities in `lib/import/http-utils.ts` used by `fetchWithBackoff` in the Open5e import adapter.
 
 ## Requirements
 
@@ -88,16 +88,10 @@ The system SHALL continue to retry failed requests with exponential backoff and 
 
 ### Requirement: Reliability — Backoff values are deterministic
 
+`calculateBackoffMs` SHALL be a pure, deterministic function with no side effects that returns the same duration for identical inputs.
+
 #### Scenario: Same inputs always produce same output
 
 - **Given** `calculateBackoffMs` is a pure function with no side effects
 - **When** called with the same `attempt` and `retryAfterHeader` values multiple times
 - **Then** it returns the identical value every time
-
-### Requirement: Operability — TypeScript compilation succeeds
-
-#### Scenario: No type errors introduced
-
-- **Given** the refactored files `lib/import/http-utils.ts` and `lib/import/open5eAdapter.ts`
-- **When** `tsc --noEmit` is run
-- **Then** zero type errors are reported
