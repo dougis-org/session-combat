@@ -1,4 +1,10 @@
-## ADDED Requirements
+# party-persistence Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Party saves use the application UUID as the canonical identifier
 

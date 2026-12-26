@@ -1,8 +1,12 @@
-## ADDED Requirements
+# feedback-help-menu Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-28-add-feedback-help-menu/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED NavBar help button — auth-gated
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: NavBar help button — auth-gated
 
 The system SHALL render a `?` button on the right side of the NavBar if and only if the user is authenticated.
 
@@ -24,9 +28,7 @@ The system SHALL render a `?` button on the right side of the NavBar if and only
 - **When** the NavBar mounts
 - **Then** no `?` button is rendered (same guard as Logout)
 
----
-
-### Requirement: ADDED FeedbackModal opens from the account menu
+### Requirement: FeedbackModal opens from the account menu
 
 The system SHALL open a feedback modal when the authenticated user activates Send Feedback in the account menu (or the HelpDrawer footer). The NavBar `?` button opens the HelpDrawer, not the modal (see `help-entry-points`).
 
@@ -42,9 +44,7 @@ The system SHALL open a feedback modal when the authenticated user activates Sen
 - **When** the user clicks Cancel
 - **Then** the modal closes and focus returns to the control that opened it: the account menu trigger when opened from the account menu, or the originating control when opened from the HelpDrawer footer (see `help-entry-points`)
 
----
-
-### Requirement: ADDED FeedbackForm — type toggle, title, description
+### Requirement: FeedbackForm — type toggle, title, description
 
 The system SHALL provide a form with a type toggle (Bug Report / Feature Request), a title field, and a description field.
 
@@ -77,8 +77,6 @@ The system SHALL provide a form with a type toggle (Bug Report / Feature Request
 - **Given** the FeedbackForm is displayed
 - **When** the user types more than 2000 characters in the description field
 - **Then** input beyond 2000 characters is rejected (field enforces maxLength)
-
----
 
 ### Requirement: POST /api/feedback — sends feedback email
 
@@ -137,9 +135,7 @@ The email SHALL:
 - **And** the success message does not mention GitHub or a created issue
 - **And** the form is no longer editable
 
----
-
-### Requirement: ADDED IP rate limiting — 12 submissions per hour
+### Requirement: IP rate limiting — 12 submissions per hour
 
 The system SHALL reject feedback submissions from an IP address that has exceeded 12 submissions in the current one-hour window, and SHALL NOT send a feedback email for a rejected submission.
 
@@ -161,8 +157,6 @@ The system SHALL reject feedback submissions from an IP address that has exceede
 - **Given** an IP address hit the rate limit in a previous one-hour window
 - **When** one hour has elapsed and the TTL document has expired
 - **Then** the next submission from that IP is accepted (count resets to 1)
-
----
 
 ### Requirement: Auto-context in feedback email
 
@@ -190,11 +184,7 @@ The system SHALL include submitter context in the body of every feedback email.
 - **When** the feedback email is built
 - **Then** the `**Page:**` line is empty (the untrusted URL is not included)
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED NavBar — authenticated nav element set
+### Requirement: NavBar — authenticated nav element set
 
 The NavBar SHALL include a `?` button (help trigger) as an authenticated-only element, positioned on the right side before the account menu trigger.
 
@@ -203,40 +193,6 @@ The NavBar SHALL include a `?` button (help trigger) as an authenticated-only el
 - **Given** the user is authenticated
 - **When** the NavBar renders
 - **Then** the right side contains `[?] [account menu]` in that order
-
----
-
-## REMOVED Requirements
-
-### Requirement: REMOVED ADDED POST /api/feedback — creates GitHub issue
-
-Reason for removal: The feedback backend no longer creates a GitHub issue. Replaced by "POST /api/feedback — sends feedback email". The `GITHUB_FEEDBACK_TOKEN` dependency and the call to `https://api.github.com/repos/dougis-org/session-combat/issues` are removed; the API response no longer contains `issueUrl`.
-
-### Requirement: REMOVED ADDED Auto-context in GitHub issue body
-
-Reason for removal: There is no GitHub issue body. Replaced by "Auto-context in feedback email", which carries the same submitter/page/user-agent context in the email text body.
-
----
-
-## Traceability
-
-- Proposal: auth-gated `?` button → Requirement: ADDED NavBar help button — auth-gated
-- Proposal: FeedbackModal + FeedbackForm with toggle → Requirement: ADDED FeedbackModal opens; ADDED FeedbackForm
-- Proposal: Server-side email delivery → Requirement: POST /api/feedback — sends feedback email
-- Proposal: IP rate limit 12/hr → Requirement: ADDED IP rate limiting
-- Proposal: Auto-attach context → Requirement: Auto-context in feedback email
-- Design Decision 5 (NavBar placement) → Requirement: MODIFIED NavBar; ADDED NavBar help button
-- switch-feedback-to-email Decision 1 (sendFeedbackEmail) → Requirement: POST /api/feedback — sends feedback email
-- switch-feedback-to-email Decision 3 (FEEDBACK_TO_EMAIL, missing → 503) → scenario "Feedback unavailable when email is not configured"
-- switch-feedback-to-email Decision 4 (catch → 502/503) → Requirement: MODIFIED Reliability
-- switch-feedback-to-email Decision 5 (response `{ ok: true }`, modal copy) → scenario "Modal shows success state after submission"
-- Requirements → Tasks: all requirements map to tasks in the corresponding change's `tasks.md`
-
----
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements above.
 
 ### Requirement: Security
 
@@ -268,7 +224,7 @@ See functional scenarios: "Help button absent when unauthenticated", "Submission
 - **When** `POST /api/feedback` completes
 - **Then** exactly one Mailtrap send call is made and the handler performs no other outbound network request
 
-### Requirement: MODIFIED Reliability
+### Requirement: Reliability
 
 The feedback route SHALL map every failure mode to a defined HTTP status and SHALL never raise an unhandled exception or promise rejection.
 

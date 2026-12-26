@@ -1,8 +1,12 @@
-## ADDED Requirements
+# modal Specification
 
-This document details *changes* to requirements and is additive to the base design document ([design.md](../../changes/archive/2026-05-28-standalone-components-coverage/design.md)), not a replacement.
+## Purpose
 
-### Requirement: ADDED Modal renders children when open
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Modal renders children when open
 
 The system SHALL render its children in the DOM when `isOpen` is true.
 
@@ -12,7 +16,7 @@ The system SHALL render its children in the DOM when `isOpen` is true.
 - **When** the component renders
 - **Then** "Hello Modal" is present in the DOM
 
-### Requirement: ADDED Modal renders title when provided
+### Requirement: Modal renders title when provided
 
 The system SHALL display the title string when a `title` prop is provided.
 
@@ -28,7 +32,7 @@ The system SHALL display the title string when a `title` prop is provided.
 - **When** the component renders
 - **Then** no heading matching a generic title placeholder is present
 
-### Requirement: ADDED Close button calls onClose
+### Requirement: Close button calls onClose
 
 The system SHALL call the `onClose` callback when the close button is clicked.
 
@@ -38,7 +42,7 @@ The system SHALL call the `onClose` callback when the close button is clicked.
 - **When** the user clicks the close button
 - **Then** `onClose` is called exactly once
 
-### Requirement: ADDED Modal hides content when isOpen is false
+### Requirement: Modal hides content when isOpen is false
 
 The system SHALL not render its content in the DOM when `isOpen` is false.
 
@@ -48,7 +52,7 @@ The system SHALL not render its content in the DOM when `isOpen` is false.
 - **When** the component renders
 - **Then** "Secret Content" is not present in the DOM
 
-### Requirement: ADDED Optional non-tabbable close button
+### Requirement: Optional non-tabbable close button
 
 The system SHALL accept `closeButtonTabbable?: boolean` (default `true`) on `Modal`. When `false`, the header close button SHALL have `tabindex="-1"` while remaining clickable and still calling `onClose`.
 
@@ -64,7 +68,7 @@ The system SHALL accept `closeButtonTabbable?: boolean` (default `true`) on `Mod
 - **When** it renders and the user clicks the close button
 - **Then** it has `tabindex="-1"` and `onClose` is called once
 
-### Requirement: ADDED Opt-in focus trap
+### Requirement: Opt-in focus trap
 
 The system SHALL accept `trapFocus?: boolean` (default `false`) on `Modal`. When `true`, it SHALL focus the first tabbable element on open, wrap Tab/Shift+Tab inside the dialog, and restore focus to the previously focused element on close.
 
@@ -74,7 +78,7 @@ The system SHALL accept `trapFocus?: boolean` (default `false`) on `Modal`. When
 - **When** the user tabs past the last control, then closes the modal
 - **Then** focus wraps to the first control and returns to the opener on close
 
-### Requirement: ADDED Escape closes only the topmost modal
+### Requirement: Escape closes only the topmost modal
 
 With several modals open, the Escape key SHALL call `onClose` only for the topmost.
 
@@ -83,23 +87,6 @@ With several modals open, the Escape key SHALL call `onClose` only for the topmo
 - **Given** two open `Modal`s
 - **When** the user presses Escape
 - **Then** only the later-opened modal's `onClose` is called
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (Modal thin wrapper, 4 tests) → Requirements above
-- Design decision 7 (children, title, close, isOpen:false) → all scenarios
-- Design decision 3 (`userEvent.setup()`) → close button scenario
-- Requirements → Task T5 (Modal tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

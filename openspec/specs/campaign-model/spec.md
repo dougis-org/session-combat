@@ -1,4 +1,4 @@
-# Campaign Model Specification
+# campaign-model Specification
 
 ## Purpose
 

@@ -1,10 +1,12 @@
-## ADDED Requirements
+# campaign-chat-wire Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-18-issue-315-chat-dock-wire/design.md) document, not a replacement.
+## Purpose
 
----
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED CampaignChat accepts campaignId prop and mounts in campaign layout
+## Requirements
+
+### Requirement: CampaignChat accepts campaignId prop and mounts in campaign layout
 
 The system SHALL render `CampaignChat` only on campaign routes, receiving `campaignId` from the campaign `[id]` layout.
 
@@ -20,9 +22,7 @@ The system SHALL render `CampaignChat` only on campaign routes, receiving `campa
 - **When** the page renders
 - **Then** no element with accessible name matching `/chat/i` from `CampaignChat` is present (dock is absent)
 
----
-
-### Requirement: ADDED CampaignChat connects to SSE stream for live messages
+### Requirement: CampaignChat connects to SSE stream for live messages
 
 The system SHALL connect to `useCampaignStream(campaignId, onEvent)` and append incoming `"message"` events to the feed.
 
@@ -44,9 +44,7 @@ The system SHALL connect to `useCampaignStream(campaignId, onEvent)` and append 
 - **When** a `{ type: "heartbeat" }` or `{ type: "change" }` stream event is received
 - **Then** the message feed is unchanged
 
----
-
-### Requirement: ADDED Message feed renders sender, timestamp, visibility marker, and text
+### Requirement: Message feed renders sender, timestamp, visibility marker, and text
 
 The system SHALL display each message with its `senderName`, a human-readable `createdAt` timestamp, a visibility marker, and `text`.
 
@@ -68,9 +66,7 @@ The system SHALL display each message with its `senderName`, a human-readable `c
 - **When** the feed is rendered
 - **Then** the message displays a whisper marker identifying the recipient username
 
----
-
-### Requirement: ADDED History loads on dock open with infinite scroll
+### Requirement: History loads on dock open with infinite scroll
 
 The system SHALL fetch `GET /api/campaigns/[id]/messages?page=1&perPage=30` when the dock first expands, and load older pages when the feed is scrolled to the top.
 
@@ -104,9 +100,7 @@ The system SHALL fetch `GET /api/campaigns/[id]/messages?page=1&perPage=30` when
 - **When** a history page is loaded that also contains a message with id `"msg-live"`
 - **Then** the feed contains exactly one copy of that message
 
----
-
-### Requirement: ADDED Unread badge on collapsed pill
+### Requirement: Unread badge on collapsed pill
 
 The system SHALL display an unread count badge on the collapsed pill button when messages have arrived since the dock was last opened.
 
@@ -134,9 +128,7 @@ The system SHALL display an unread count badge on the collapsed pill button when
 - **When** the component mounts and a stream message event arrives
 - **Then** no uncaught exception occurs and the component renders without crashing (badge may show 0 or omit)
 
----
-
-### Requirement: ADDED Members fetched for @mention autocomplete
+### Requirement: Members fetched for @mention autocomplete
 
 The system SHALL fetch `GET /api/campaigns/[id]/members` once on mount and cache the result for `@mention` autocomplete.
 
@@ -152,9 +144,7 @@ The system SHALL fetch `GET /api/campaigns/[id]/members` once on mount and cache
 - **When** the user types `@` in the composer
 - **Then** no uncaught exception occurs and the mention dropdown is empty (or does not appear)
 
----
-
-### Requirement: ADDED Composer with visibility selector
+### Requirement: Composer with visibility selector
 
 The system SHALL render a composer with a textarea, a visibility selector (Group / DM-only / Whisper), and a Send button.
 
@@ -176,9 +166,7 @@ The system SHALL render a composer with a textarea, a visibility selector (Group
 - **When** the composer is rendered
 - **Then** the textarea and Send button are both `disabled`
 
----
-
-### Requirement: ADDED @mention autocomplete for whisper targeting
+### Requirement: @mention autocomplete for whisper targeting
 
 The system SHALL detect `@word` in the composer textarea and display a dropdown of matching active campaign members; selecting one sets `visibility = { scope: "direct", toUserId }`.
 
@@ -212,9 +200,7 @@ The system SHALL detect `@word` in the composer textarea and display a dropdown 
 - **When** the user types `@bo` and selects `bob` from the dropdown
 - **Then** `visibility.toUserId` is updated to `bob.userId` and the textarea reflects `@bob`
 
----
-
-### Requirement: ADDED Send message via POST
+### Requirement: Send message via POST
 
 The system SHALL POST `{ text, visibility }` to `/api/campaigns/[id]/messages` when the user submits the composer, and optimistically append the message to the feed.
 
@@ -242,11 +228,7 @@ The system SHALL POST `{ text, visibility }` to `/api/campaigns/[id]/messages` w
 - **When** the composer is rendered
 - **Then** the Send button and textarea are both `disabled`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED CampaignChat dock shell renders globally
+### Requirement: CampaignChat dock shell renders globally
 
 The system SHALL render `CampaignChat` on every campaign page (`/campaigns/[id]/…`) rather than on every page of the application. The component is now mounted in `app/campaigns/[id]/layout.tsx` and removed from `app/layout.tsx`.
 
@@ -261,41 +243,6 @@ The system SHALL render `CampaignChat` on every campaign page (`/campaigns/[id]/
 - **Given** a user is on the home page, parties page, or any route outside `/campaigns/[id]/…`
 - **When** the page renders
 - **Then** no `CampaignChat` pill is present in the document
-
----
-
-## REMOVED Requirements
-
-None. All existing dock shell behaviors (expand/collapse, pin, keyboard, LocalStore pin) are preserved.
-
----
-
-## Traceability
-
-- Proposal: "Move `CampaignChat` to campaign layout" → Requirement: MODIFIED CampaignChat dock shell renders globally
-- Proposal: "Connect to `useCampaignStream`" → Requirement: ADDED CampaignChat connects to SSE stream
-- Proposal: "Render feed" → Requirement: ADDED Message feed renders sender, timestamp, visibility marker, and text
-- Proposal: "History loads on open + infinite scroll" → Requirement: ADDED History loads on dock open with infinite scroll
-- Proposal: "Unread badge" → Requirement: ADDED Unread badge on collapsed pill
-- Proposal: "Members fetch for @mention" → Requirement: ADDED Members fetched for @mention autocomplete
-- Proposal: "Composer with visibility selector" → Requirement: ADDED Composer with visibility selector
-- Proposal: "@mention autocomplete" → Requirement: ADDED @mention autocomplete for whisper targeting
-- Proposal: "Send via POST" → Requirement: ADDED Send message via POST
-- Design D1 → Requirement: MODIFIED CampaignChat dock shell renders globally
-- Design D2 → Requirement: ADDED Members fetched for @mention autocomplete
-- Design D3 → All state-driven scenarios
-- Design D4 → Requirement: ADDED @mention autocomplete for whisper targeting
-- Design D5 → Requirement: ADDED History loads on dock open with infinite scroll
-- Design D6 → Requirement: ADDED Unread badge on collapsed pill
-- Design D7 → Duplicate stream event / history deduplication scenarios
-- Design D8 → Scenario: Active member sends group message (optimistic)
-- Design D9 → Scenario: Composer is disabled when stream is not open
-- Design D10 → All sub-component scenarios (ChatFeed, ChatComposer, MentionDropdown)
-- Requirements → Tasks: see `tasks.md`
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability — no layout regression
 
@@ -323,11 +270,7 @@ See functional scenario: **Scenario: Composer is disabled when stream is not ope
 
 See functional scenario: **Scenario: History is not fetched on mount (dock collapsed)**
 
----
-
-## MODIFIED Requirements (Decomposed Tests)
-
-### Requirement: MODIFIED Test suite location for CampaignChat live-data wiring
+### Requirement: Test suite location for CampaignChat live-data wiring
 
 The unit tests verifying the `CampaignChat` live-data wiring (SSE stream, message feed rendering, roll-feed ingestion and rendering, history, unread badge, members fetching, composer, and mentions) SHALL be split into focused test files under the `tests/unit/components/CampaignChat/` folder, each kept within the repository's ~300-line comprehensibility guidance and scoped to a single concern.
 
@@ -355,18 +298,6 @@ The unit tests verifying the `CampaignChat` live-data wiring (SSE stream, messag
   - [`tests/unit/components/CampaignChat/CampaignChat.rollFeed.scroll.test.tsx`](../../../tests/unit/components/CampaignChat/CampaignChat.rollFeed.scroll.test.tsx) — feed auto-scroll geometry on ingested rolls (2 tests)
 - **And** the 2 former `activeSessionId` smoke tests are dropped as redundant with `CampaignChat.ssr.test.tsx`
 - **And** shared roll setup (`makeRoll` fixture, `/rolls` fetch route) lives in `tests/unit/components/CampaignChat/helpers.tsx`, not duplicated per file
-
-## Traceability
-
-- Proposal element: Decomposing tests into focused files -> Requirement: MODIFIED Test suite location
-- Design decision: Centralized helpers.ts File -> Requirement: MODIFIED Test suite location
-- Design decision: Deferring Imports in Hoisted Mocks using require() -> Requirement: MODIFIED Test suite location
-- Design decision: Create Dedicated CampaignChat.composer.test.tsx -> Requirement: MODIFIED Test suite location
-- Requirement -> Task(s): Decompose live-data wiring tests to focused suites
-
----
-
-## Requirements added by `fix-chat-whisper-and-dice-mod` (#910)
 
 ### Requirement: Whisper recipient persists
 

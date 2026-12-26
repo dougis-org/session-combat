@@ -1,10 +1,10 @@
+# global-dice-fab Specification
+
 ## Purpose
 
 Provide a persistent lower-left dice fab, visible on every page for authenticated users, that opens a standalone dice-pool modal (including a percentile control) usable with no campaign or session context, and can send a result to session chat when dice-session presence exists.
 
 ## Requirements
-
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-22-decouple-dice-panel-from-chat/design.md) document, not a replacement.
 
 ### Requirement: Persistent dice fab visible on every page for authenticated users
 
@@ -27,8 +27,6 @@ The system SHALL render a fixed-position d20 icon button in the lower-left corne
 - **Given** a logged-in user is on one page with the fab visible
 - **When** the user navigates client-side to a different route
 - **Then** the fab remains visible without a full page reload, and its open/closed modal state is not preserved across the navigation (the modal closes, if open, on navigation)
-
----
 
 ### Requirement: Standalone dice pool modal with no session dependency
 
@@ -78,9 +76,7 @@ The system SHALL let an authenticated user open a modal anchored to the bottom-l
 - **Then** a "Dice appearance" control is present alongside the existing pool builder, modifier input, and preference toggles
 - **And** activating it opens the dice appearance configuration modal without closing the dice panel
 
----
-
-### Requirement: ADDED Modal closes only on Escape or outside click, never on a timeout
+### Requirement: Modal closes only on Escape or outside click, never on a timeout
 
 The system SHALL close the standalone dice modal when the user presses Escape or clicks outside the modal, and SHALL NOT close it automatically after any elapsed time.
 
@@ -102,9 +98,7 @@ The system SHALL close the standalone dice modal when the user presses Escape or
 - **When** an extended period of time elapses with no Escape press or outside click
 - **Then** the modal remains open (no timer-driven auto-close exists in the component)
 
----
-
-### Requirement: MODIFIED "Send to session chat" option appears only while a matching campaign session is present
+### Requirement: "Send to session chat" option appears only while a matching campaign session is present
 
 _(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL replace the post-roll "send to session chat" **button** with a persisted **checkbox** in the dice panel, shown only while the dice-session bridge (see `dice-session-bridge` capability) reports a non-null presence and omitted otherwise. When the checkbox is checked **and** a matching campaign session is present, clicking Roll (or the percentile control) SHALL submit the roll via the shared roll-submission capability (`lib/dice/useRollSubmission.ts`, see `dice-pool-shared-state` capability) with the current presence's `campaignId` and the rolled `{formula, rolls, total, visibility}` — the POST body SHALL be unchanged. The dice animation SHALL begin only after the submission resolves to `'success'` (HTTP 201). When the checkbox is unchecked, or no session presence exists, the roll SHALL be local only, SHALL issue no HTTP request, and the animation SHALL begin immediately. The checkbox state SHALL be persisted to `localStorage` and restored on mount. A failed persistence SHALL still animate the local result and show the existing retry affordance.
 
@@ -153,9 +147,7 @@ _(Modified 2026-08-29, `decouple-dice-roll-capability`; modified again 2026-08-3
 - **When** the component unmounts and remounts while presence still exists
 - **Then** the checkbox is still checked
 
----
-
-### Requirement: ADDED Rolling plays a dice animation then a total modal
+### Requirement: Rolling plays a dice animation then a total modal
 
 _(Added 2026-08-30, `add-dice-roll-animation`; modified 2026-08-30, `improve-dice-roll-animation` — larger centered dice, modal gated on completion, cap lowered to 15, down-scaling; modified 2026-08-30, `fix-dice-animation-predetermined-faces` — the 3D dice engine is replaced with one that natively honours predetermined per-die faces, engine + assets are self-hosted and lazy-loaded, and a reconciliation guard is added; modified 2026-08-31, `restore-d4-forced-face-support` — d4 forcing is restored via a vendored engine patch, so **all** supported die sizes animate on their decided faces and no code path special-cases `sides === 4`; modified 2026-08-31, `enhance-dice-modal-numeric-readout` — the result
 modal's per-die readout is a plain numeric echo of each rolled value with a small
@@ -402,9 +394,7 @@ the roll-submission payload, and the pool-builder / fab die-type iconography (`D
 - **Then** the per-die readout (chips, values, size tags, and any `+N more` note) is
   identical in every case
 
----
-
-### Requirement: ADDED Animated dice faces are reconciled against the decided roll
+### Requirement: Animated dice faces are reconciled against the decided roll
 
 _(Added 2026-08-30, `fix-dice-animation-predetermined-faces`.)_
 
@@ -472,9 +462,7 @@ reconciliation outcome.
 - **When** the dice engine returns two d10 results reported as `0` and `0`
 - **Then** the reconciliation treats the roll as a match
 
----
-
-### Requirement: ADDED The 3D dice engine's d4 forced-face support is restored via a vendored patch
+### Requirement: The 3D dice engine's d4 forced-face support is restored via a vendored patch
 
 _(Added 2026-08-31, `restore-d4-forced-face-support`.)_
 
@@ -532,9 +520,7 @@ SHALL NOT be a precondition for archiving.
 - **Then** a test asserts the installed engine file contains the patch's marker string and
   fails if it is absent
 
----
-
-### Requirement: ADDED Dismissing the roll overlay leaves the dice panel open
+### Requirement: Dismissing the roll overlay leaves the dice panel open
 
 _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL keep the dice-roll overlay and its total modal visible until the user dismisses them by pressing Escape or clicking/tapping outside the modal. Dismissal SHALL close only the overlay; the `GlobalDiceFab` dice panel SHALL remain open with the staged pool and modifier unchanged. The overlay's key/pointer dismissal handling SHALL take precedence over the dice panel's own Escape/outside-click close (see `dice-pool-shared-state` capability) so that a single Escape press does not also close the panel. A new roll while an overlay is open SHALL tear down that overlay and show a single new one (never two stacked overlays).
 
@@ -558,9 +544,7 @@ _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL keep the dice-
 - **When** the user rolls again
 - **Then** the previous overlay is torn down and a single new overlay is shown
 
----
-
-### Requirement: ADDED Animation preference follows reduced-motion until explicitly set
+### Requirement: Animation preference follows reduced-motion until explicitly set
 
 _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL provide a "Disable Animation" checkbox in the dice panel. Its resolved value SHALL be: the user's explicitly stored choice when one exists, otherwise the value of `prefers-reduced-motion: reduce`. The first time the user toggles the checkbox, the choice SHALL be persisted to `localStorage` and SHALL take precedence over the media query from then on, even if the media query later changes. Storage being unavailable SHALL degrade to an in-session value without throwing.
 
@@ -589,9 +573,7 @@ _(Added 2026-08-30, `add-dice-roll-animation`.)_ The system SHALL provide a "Dis
 - **When** the component unmounts and remounts
 - **Then** the checkbox is still checked
 
----
-
-### Requirement: ADDED Sending to session chat succeeds whether or not CampaignChat is mounted
+### Requirement: Sending to session chat succeeds whether or not CampaignChat is mounted
 
 _(Added 2026-08-29, `decouple-dice-roll-capability`.)_ The system SHALL cause `GlobalDiceFab`'s "send to session chat" action to succeed based solely on whether dice-session presence exists (see `dice-session-bridge` capability), independent of whether any `CampaignChat` instance is currently mounted anywhere on the page.
 
@@ -612,9 +594,7 @@ _(Added 2026-08-29, `decouple-dice-roll-capability`.)_ The system SHALL cause `G
 - **Then** `sendState` transitions to `'failed'`, and the failure reason is a real
   submission error — never "no CampaignChat instance available to receive the request"
 
----
-
-### Requirement: ADDED Dice appearance configuration modal
+### Requirement: Dice appearance configuration modal
 
 The system SHALL provide, from within the dice fab panel, a control that opens a dedicated dice-appearance configuration modal. The modal SHALL present the curated colorsets (see the `dice-appearance` capability) as selectable options grouped by category, and the curated materials as selectable options, and SHALL state that the appearance affects the 3D roll animation only. The modal SHALL follow the existing dice-overlay interaction conventions: it is a body-level portal, it is dismissed by Escape or an outside click, dismissal closes only the modal (the dice fab panel remains open), and focus moves into the modal on open and returns to the opening control on close.
 
@@ -642,9 +622,7 @@ The system SHALL provide, from within the dice fab panel, a control that opens a
 - **Then** the selection is written to persistent storage without a separate save action
 - **And** the selected controls are marked as chosen (`aria-checked="true"` / equivalent)
 
----
-
-### Requirement: ADDED Persisted dice appearance preference
+### Requirement: Persisted dice appearance preference
 
 The system SHALL persist the user's chosen dice colorset and material to `localStorage`, resolve them on load through the `dice-appearance` registry (defaulting invalid or absent values), and apply the resolved values to every subsequent 3D roll animation via the dice engine's `theme_colorset` and `theme_material` options. The preference SHALL be stored as two scalar string keys so a future server-backed preferences provider can adopt them without a data migration.
 
@@ -660,163 +638,3 @@ The system SHALL persist the user's chosen dice colorset and material to `localS
 - **Given** a user who has never opened the dice appearance modal
 - **When** the user performs a roll that plays the 3D animation
 - **Then** the dice engine is initialized with `theme_colorset: "white"` and `theme_material: "glass"`
-
----
-
-## Traceability
-
-- Proposal element "Persistent d20 icon, lower-left corner, every page, requires login" → Requirements: ADDED Persistent dice fab visible on every page for authenticated users
-- Proposal element "Center-screen modal, pool builder + result" → Requirements: ADDED Standalone dice pool modal with no session dependency
-- Proposal element "Escape/outside-click close, no timeout" → Requirements: ADDED Modal closes only on Escape or outside click, never on a timeout
-- Proposal element "Additional option to send the roll to session chat when applicable" → Requirements: ADDED "Send to session chat" option appears only while a matching campaign session is present
-- Proposal element "Repositioning the GlobalDiceFab panel fixed to the bottom-left corner" → Requirements: MODIFIED Global Dice Panel Positioning
-- Proposal element "Replacing native title attributes with custom instant tooltips" → Requirements: ADDED Instant tooltips for dice buttons
-- Design decision 1 (global fab + modal, root-layout mount) → Requirements: all ADDED requirements in this capability
-- Design decision 1 (Panel Positioning strategy) → Requirements: MODIFIED Global Dice Panel Positioning
-- (2026-08-29, `decouple-dice-roll-capability`) Proposal "What Changes" (`GlobalDiceFab` updated to submit directly) → Requirements: MODIFIED "Send to session chat" option, ADDED Sending to session chat succeeds whether or not CampaignChat is mounted
-- (2026-08-30, `add-dice-roll-animation`) 3D animation of staged dice + total modal → Requirement: ADDED Rolling plays a dice animation then a total modal
-- (2026-08-30, `improve-dice-roll-animation`, issue #596) larger centered dice, result modal gated on animation completion, animated-dice cap 30 → 15, progressive down-scaling past 6 dice → Requirement: ADDED (modified) Rolling plays a dice animation then a total modal. See `openspec/changes/archive/2026-08-30-improve-dice-roll-animation/`.
-- (2026-08-31, `restore-d4-forced-face-support`, issue #627) d4 forced-face support restored via a vendored `patch-package` patch against `@drdreo/dice-box-threejs@1.1.0`; `toDiceBoxNotation` forces d4, no code path special-cases `sides === 4` → Requirements: ADDED (modified) Rolling plays a dice animation then a total modal; ADDED The 3D dice engine's d4 forced-face support is restored via a vendored patch. See `openspec/changes/archive/2026-08-31-restore-d4-forced-face-support/`.
-- (2026-08-30, `add-dice-roll-animation`) overlay persists, dismiss closes only the overlay → Requirement: ADDED Dismissing the roll overlay leaves the dice panel open
-- (2026-08-30, `add-dice-roll-animation`) "Disable Animation" checkbox, reduced-motion default, stored override → Requirement: ADDED Animation preference follows reduced-motion until explicitly set
-- (2026-08-30, `add-dice-roll-animation`) "Send to session chat" → persisted checkbox, auto-submit on Roll, animate after persist → Requirement: MODIFIED "Send to session chat" option. See `openspec/changes/archive/2026-08-30-add-dice-roll-animation/tasks.md`.
-- Design decision 2 (Instant Tooltips implementation) → Requirements: ADDED Instant tooltips for dice buttons
-- Requirement → Task(s): see `openspec/changes/archive/2026-08-22-decouple-dice-panel-from-chat/tasks.md`, "GlobalDiceFab" task group
-- (2026-09-01, `add-dice-appearance-gallery`, issue #618) dice appearance modal (curated colorset + material picker) opened from the panel; choice persisted to `dice-fab-colorset` / `dice-fab-material` and threaded into `new DiceBox(...)` as `theme_colorset` / `theme_material` → Requirements: ADDED Dice appearance configuration modal; ADDED Persisted dice appearance preference; MODIFIED Standalone dice pool modal with no session dependency. See `openspec/changes/archive/2026-09-01-add-dice-appearance-gallery/`.
-
-## Non-Functional Acceptance Criteria
-
-### Performance
-
-#### Scenario: Modal mounts only while open
-
-- **Given** the fab is rendered on a page but the modal has never been opened
-- **When** the page's DOM is inspected
-- **Then** no modal DOM subtree exists until the user first opens it (mirrors the existing content-driven, mount-on-open pattern already used for the in-chat dice pop-out)
-
-#### Scenario: Dice animation code is not in the initial bundle
-
-_(Added 2026-08-30, `add-dice-roll-animation`; modified 2026-08-30, `fix-dice-animation-predetermined-faces` — engine is now `@drdreo/dice-box-threejs`.)_
-
-- **Given** a production build of the app
-- **When** the entry/first-load JavaScript chunks are inspected
-- **Then** the 3D dice library package (`@drdreo/dice-box-threejs`, and any bundled
-  `three` / `cannon-es`) and its runtime assets are absent from them, and are requested
-  only when the first animated roll needs them
-
-#### Scenario: Reconciliation adds no round-trip or network cost
-
-_(Added 2026-08-30, `fix-dice-animation-predetermined-faces`.)_
-
-- **Given** a roll has been animated and the dice engine has reported its settled results
-- **When** the reconciliation step runs
-- **Then** it completes as a synchronous comparison with no `fetch` / XHR and no additional
-  `roll()` / `reroll()` call
-- **And** the result modal reveal for a matched roll occurs within the existing animation
-  timeout budget with no added delay
-
-#### Scenario: Forced d4 settles within the roll timeout budget
-
-_(Added 2026-08-31, `restore-d4-forced-face-support`.)_
-
-- **Given** the vendored engine patch is applied and animation is enabled
-- **When** a `3d4` pool is animated in headless-Chromium WebGL in CI
-- **Then** the engine reports the roll settled before the hook's `ROLL_TIMEOUT` /
-  `iterationLimit` bound elapses, using the same shared bound as every other die size
-- **And** the e2e case completes within the dice-animation spec's existing per-test wait
-  budget
-
-#### Scenario: Opening the appearance modal does not load the dice engine
-
-_(Added 2026-09-01, `add-dice-appearance-gallery`.)_
-
-- **Given** the dice engine module (`@drdreo/dice-box-threejs`) has not been imported this session
-- **When** the user opens the dice appearance modal from the panel
-- **Then** no `@drdreo/dice-box-threejs` import or network request is initiated by the modal — see functional scenario (`dice-appearance`): "Picker renders without loading the dice engine"
-
-### Reliability — roll animation
-
-_(Added 2026-08-30, `add-dice-roll-animation`.)_
-
-#### Scenario: Roll result survives an animation failure
-
-- **Given** WebGL is unavailable, or the 3D library assets fail to load or time out
-- **When** the user rolls
-- **Then** the overlay opens with the total modal and no visible dice canvas band
-- **And** the inline `formula → [rolls] = total` result is shown
-- **And** for the remainder of the session, rolls use the instant path without retrying the
-  failed asset load
-
-#### Scenario: Result modal is revealed even if the animation never signals completion
-
-_(Added 2026-08-30, `improve-dice-roll-animation`.)_
-
-- **Given** the dice animation is enabled and has started
-- **When** the animation fails to report completion within the bounded fallback timeout
-  (context loss, backgrounded tab, or library hang)
-- **Then** the overlay reveals the total modal with the correct total, leaving the user with
-  a usable, dismissable result rather than a stuck overlay; the dice engine is released when
-  the overlay is closed or the next roll begins (not by the timeout itself)
-
-### Operability — roll animation
-
-_(Added 2026-08-30, `add-dice-roll-animation`.)_
-
-#### Scenario: Animation failure is logged once and not shown to the user
-
-- **Given** the 3D library fails to initialize
-- **When** the fallback to the instant path occurs
-- **Then** a single diagnostic event is emitted via the existing client logging seam
-- **And** no error message or broken overlay is presented to the user
-
-#### Scenario: A face mismatch is logged once and distinguishable
-
-_(Added 2026-08-30, `fix-dice-animation-predetermined-faces`.)_
-
-- **Given** the dice engine settles on faces that do not match the decided roll
-- **When** the mismatch path runs
-- **Then** a single diagnostic event is emitted through the existing client logging seam,
-  with a message distinct from the malformed-`roll()` error and from the
-  persistent-unsupported warning
-- **And** a second mismatch within the same mounted hook does not emit a further event
-- **And** no error message or broken overlay is shown to the user
-
-#### Scenario: Recovery after a mismatched d4 tumble does not disable later animations
-
-_(Added 2026-08-31, `restore-d4-forced-face-support`.)_
-
-- **Given** a d4 pool in the current mounted session was revealed via the reconciliation
-  mismatch path (patch absent)
-- **When** the user rolls again with animation enabled
-- **Then** the 3D dice animation is attempted again for the new roll, and the dice animation
-  status is not latched to `unsupported`
-
-#### Scenario: CI applies the patch before tests
-
-_(Added 2026-08-31, `restore-d4-forced-face-support`.)_
-
-- **Given** the CI pipeline runs `npm ci`
-- **When** the install completes
-- **Then** the `postinstall` patch step has run and the marker guard test passes in the unit
-  job before the e2e job starts
-- **And** no workflow step passes `--ignore-scripts` to an npm install
-
-### Security
-
-See functional scenario: "Fab is absent for an unauthenticated user". No additional access-control surface is introduced: as of `decouple-dice-roll-capability` (2026-08-29), the fab submits directly to `/api/campaigns/[id]/rolls` via the shared `lib/dice/useRollSubmission.ts` capability (see `dice-pool-shared-state`) rather than through `CampaignChat`, but that server route (see `roll-share-ui` capability) remains the sole authorization/validation boundary and is unaffected by this change.
-
-### Reliability
-
-#### Scenario: No `document` access during server render
-
-- **Given** the fab (including its modal) is rendered in a Node.js (non-browser) environment
-- **When** the module is imported and the component tree is server-rendered
-- **Then** no `document`/portal-root access is attempted, matching the existing SSR-safety pattern already established for the in-chat dice pop-out (`CampaignChat.dicePool.ssr.test.tsx`)
-
-#### Scenario: Appearance modal and panel unwind cleanly on navigation
-
-_(Added 2026-09-01, `add-dice-appearance-gallery`.)_
-
-- **Given** the dice appearance modal is open over the dice fab panel and the user triggers a roll shortcut or navigation
-- **When** the overlay/panel close sequence runs
-- **Then** the appearance modal and panel close without leaving a stranded portal node or trapping focus — consistent with the existing `DiceRollOverlay` portal cleanup behavior

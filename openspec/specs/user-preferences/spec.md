@@ -1,4 +1,4 @@
-# User Preferences
+# user-preferences Specification
 
 ## Purpose
 

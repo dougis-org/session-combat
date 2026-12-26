@@ -1,8 +1,12 @@
-## ADDED Requirements
+# mongodb-driver-upgrade Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-21-upgrade-mongodb-driver-v7/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Application behavior unchanged across the mongodb driver v6→v7 upgrade
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Application behavior unchanged across the mongodb driver v6→v7 upgrade
 
 The system SHALL exhibit no observable functional change to any existing capability (campaign real-time event stream, GridFS attachments, permissions, auth) after the `mongodb` driver is upgraded from `^6.3.0` to `^7.x`.
 
@@ -18,7 +22,7 @@ The system SHALL exhibit no observable functional change to any existing capabil
 - **When** the `mongodb` v7 driver's minimum Node requirement (`>=20.19.0`) is compared against it
 - **Then** no change to `engines`, `.nvmrc`, or any Node-version-pinning file is required
 
-### Requirement: ADDED Standalone MongoDB detection continues to correctly select the polling transport under driver v7
+### Requirement: Standalone MongoDB detection continues to correctly select the polling transport under driver v7
 
 The system SHALL continue to detect a non-replica-set (standalone) MongoDB instance via `lib/server/transport.ts`'s `detectReplicaSet()` and fall back to the polling transport, using the same error-matching conditions, under the `mongodb` v7 driver.
 
@@ -29,7 +33,7 @@ The system SHALL continue to detect a non-replica-set (standalone) MongoDB insta
 - **Then** the thrown error still satisfies at least one of: message includes `'not running with --replSet'`, message includes `'$changeStream'`, `error.code === 76`, `error.code === 40573`
 - **And** `subscribe()` selects the polling transport (`setInterval`-based `pollFn`) rather than attempting to open a change stream
 
-### Requirement: ADDED Change-stream invalidation recovery continues to function under driver v7
+### Requirement: Change-stream invalidation recovery continues to function under driver v7
 
 The system SHALL continue to detect a `ChangeStreamInvalidatedError` and automatically reopen the shared change-stream cursor via `lib/server/transport.ts`'s `openStream()`, under the `mongodb` v7 driver.
 
@@ -40,7 +44,7 @@ The system SHALL continue to detect a `ChangeStreamInvalidatedError` and automat
 - **Then** the thrown error's `.name` still equals `'ChangeStreamInvalidatedError'`
 - **And** `openStream()`'s invalidation branch fires, closing the old cursor and successfully reopening a new one without requiring a process restart
 
-### Requirement: ADDED The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation
+### Requirement: The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation
 
 The system SHALL continue to successfully open its `Db.watch()` change stream — using the existing pipeline (`{ $match: { 'ns.coll': { $in: WATCHED_COLLECTIONS } } }`, options `{ fullDocument: 'updateLookup' }`) — under the `mongodb` v7 driver, given that stage-option validation has moved from client-side to server-side in v7.
 
@@ -51,7 +55,7 @@ The system SHALL continue to successfully open its `Db.watch()` change stream �
 - **Then** the change stream opens successfully with no server-side stage-option validation error
 - **And** documents written to the watched collections (`campaigns`, `campaignMessages`, `campaignRolls`) are observed by the stream as before
 
-### Requirement: ADDED GridFS attachment round-trip continues to work correctly under driver v7
+### Requirement: GridFS attachment round-trip continues to work correctly under driver v7
 
 The system SHALL continue to correctly upload, locate, download, and delete GridFS-backed attachments via `lib/gridfs.ts`, under the `mongodb` v7 driver, despite the official v7 changelog not itemizing any GridFSBucket-specific changes.
 
@@ -62,23 +66,6 @@ The system SHALL continue to correctly upload, locate, download, and delete Grid
 - **Then** the downloaded byte content exactly matches the uploaded content
 - **And** the file's `metadata` (`campaignId`, `status`, `uploadedAt`, `contentType`) round-trips correctly through `attachments.files`
 - **And** after deletion, `verifyAttachmentCampaign()` returns `false` for the deleted attachment id
-
-## Traceability
-
-- Proposal element: "Bump `mongodb` `^6.3.0` → `^7.x`... No functionality change" -> Requirement: ADDED Application behavior unchanged across the mongodb driver v6→v7 upgrade
-- Proposal element: Risk — `detectReplicaSet()` error-matching fragility -> Requirement: ADDED Standalone MongoDB detection continues to correctly select the polling transport under driver v7
-- Proposal element: Risk — `ChangeStreamInvalidatedError` recovery -> Requirement: ADDED Change-stream invalidation recovery continues to function under driver v7
-- Proposal element: Risk — `$changeStream` server-side validation move -> Requirement: ADDED The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation
-- Proposal element: Risk — GridFS undocumented by v7 changelog -> Requirement: ADDED GridFS attachment round-trip continues to work correctly under driver v7
-- Design decision 3 (4 targeted integration tests) -> All four "ADDED" requirements above, one test each
-- Design decision 4 (no `lib/db.ts` connection-option changes) -> Requirement: ADDED No infrastructure changes required (scenario)
-- Requirement: ADDED Application behavior unchanged -> Task(s): full-suite run task (tasks.md)
-- Requirement: ADDED Standalone MongoDB detection -> Task(s): detectReplicaSet integration test task (tasks.md)
-- Requirement: ADDED Change-stream invalidation recovery -> Task(s): invalidation integration test task (tasks.md)
-- Requirement: ADDED `$changeStream` pipeline validation -> Task(s): pipeline-open integration test task (tasks.md)
-- Requirement: ADDED GridFS round-trip -> Task(s): GridFS integration test task (tasks.md)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

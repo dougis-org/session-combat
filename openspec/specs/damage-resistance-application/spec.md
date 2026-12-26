@@ -1,4 +1,10 @@
-## ADDED Requirements
+# damage-resistance-application Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: `applyDamageWithType()` computes effective damage with resistance modifiers
 
@@ -53,8 +59,6 @@ The system SHALL provide a pure function `applyDamageWithType(hp, tempHp, rawDam
 - **THEN** `effectiveDamage` equals `rawDamage`
 - **THEN** `modifier` is `'normal'`
 
----
-
 ### Requirement: Resistance math applied before temp HP absorption
 
 The effective damage (post-modifier) SHALL be passed to temp HP absorption. Resistance SHALL reduce the damage that enters the temp HP / regular HP drain calculation.
@@ -72,8 +76,6 @@ The effective damage (post-modifier) SHALL be passed to temp HP absorption. Resi
 - **THEN** `tempHp` is `8`
 - **THEN** `hp` is `20`
 
----
-
 ### Requirement: Damage type selector on HP adjustment widget
 
 The HP adjustment widget in the combat view SHALL include a dropdown to select a damage type from `DAMAGE_TYPES`. A "No type" (blank) option SHALL be the default. The selector SHALL appear for both the direct HP adjustment and the deal-damage-to-target flow.
@@ -90,8 +92,6 @@ The HP adjustment widget in the combat view SHALL include a dropdown to select a
 - **THEN** `applyDamageWithType()` is called
 - **THEN** HP is unchanged
 - **THEN** feedback message `"Immune — 0 dmg"` is shown
-
----
 
 ### Requirement: Visual feedback when damage modifier is applied
 
@@ -117,8 +117,6 @@ After applying typed damage, the HP adjustment widget SHALL display a transient 
 - **WHEN** typed damage is applied and `modifier` is `'normal'`
 - **THEN** no modifier label is shown (feedback is silent or absent)
 
----
-
 ### Requirement: `applyDamageWithType()` operates on merged permanent + active effect arrays
 
 The caller SHALL merge `CombatantState.damageResistances/Immunities/Vulnerabilities` with the corresponding entries from `activeDamageEffects` before passing them to `applyDamageWithType()`. The function itself receives plain `DamageType[]` arrays and applies the priority rules without knowledge of the source.
@@ -134,8 +132,6 @@ The caller SHALL merge `CombatantState.damageResistances/Immunities/Vulnerabilit
 - **WHEN** merged immunities contains `'cold'` (from active effect) and merged resistances also contains `'cold'` (permanent)
 - **WHEN** `applyDamageWithType()` called with `type = 'cold'`, `rawDamage = 10`
 - **THEN** `modifier` is `'immune'` and `effectiveDamage` is `0`
-
----
 
 ### Requirement: `CreatureStatsForm` resistance fields use constrained tag picker
 

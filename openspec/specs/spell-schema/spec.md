@@ -1,8 +1,12 @@
-## ADDED Requirements
+# spell-schema Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED SpellTemplate Schema
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: SpellTemplate Schema
 
 The system SHALL store spell data in a `spellTemplates` MongoDB collection with the following schema.
 
@@ -23,16 +27,6 @@ The system SHALL store spell data in a `spellTemplates` MongoDB collection with 
 - **Given** a cantrip spell (level 0)
 - **When** stored as SpellTemplate
 - **Then** the `level` field SHALL be `0`
-
-## Traceability
-
-- Proposal element: Spell collection stored in database
-  - Requirement: SpellTemplate Schema
-- Design decision: spellTemplates collection + SpellTemplate type
-  - Requirement: SpellTemplate Schema
-- Task(s): TBD in tasks.md
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

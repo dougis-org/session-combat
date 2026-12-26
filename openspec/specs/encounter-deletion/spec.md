@@ -1,10 +1,12 @@
-## ADDED Requirements
+# encounter-deletion Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED Encounter deletion removes the record from the database
+## Requirements
+
+### Requirement: Encounter deletion removes the record from the database
 
 The system SHALL delete the encounter document from MongoDB when a confirmed delete request is received, such that the encounter does not reappear after the UI refreshes.
 
@@ -30,18 +32,6 @@ Previously the deletion silently failed because `loadEncounters` returned entiti
 - **When** the request is processed
 - **Then** the API returns HTTP 401
 - **And** no document is deleted
-
-## REMOVED Requirements
-
-None removed.
-
-## Traceability
-
-- Proposal element (fix `loadEncounters` id ordering) → Requirement: MODIFIED Encounter deletion removes the record
-- Design decision 1 (fix at the loader) → Requirement: MODIFIED Encounter deletion removes the record
-- Requirement → Tasks: `tasks.md` — Fix loadEncounters in lib/storage.ts
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

@@ -1,10 +1,12 @@
-# Capability: TargetActionModal Test Migration
+# target-action-modal Specification
 
-Covers `tests/unit/components/TargetActionModal.test.tsx` — migration to RTL. This file becomes the canonical RTL pattern reference for the project after migration.
+## Purpose
 
-## ADDED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED Targeting panel extracted to `TargetingPanel`
+## Requirements
+
+### Requirement: Targeting panel extracted to `TargetingPanel`
 
 The system SHALL render the "Add Target(s)" button, the target-selection panel
 (two `TargetCheckboxColumn`s for Party and Enemies), the rendered target chips
@@ -25,9 +27,7 @@ with their hover tooltip, and the `TargetActionModal` wiring from a
 - **When** the user clicks that target's chip
 - **Then** `TargetActionModal` is rendered for that target
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED TargetActionModal.test.tsx uses RTL APIs exclusively
+### Requirement: TargetActionModal.test.tsx uses RTL APIs exclusively
 
 The system SHALL test `TargetActionModal` using `@testing-library/react` and `@testing-library/user-event`, with no `createRoot`, `Root`, `act`, `findButton()`, `changeInputValue()`, or `IS_REACT_ACT_ENVIRONMENT`.
 
@@ -95,7 +95,7 @@ The system SHALL test `TargetActionModal` using `@testing-library/react` and `@t
 - **And** clicks the Add button
 - **Then** `onAddCondition` has been called with `('Blinded', undefined)`
 
-### Requirement: MODIFIED Applying damage to a target routes through the shared HP orchestrator
+### Requirement: Applying damage to a target routes through the shared HP orchestrator
 
 The system SHALL apply cross-combatant damage (from `TargetActionModal`'s damage
 action) to the target through the same `applyHpChange` orchestrator used for the
@@ -138,39 +138,6 @@ applied.
 - **Given** a target combatant immune to `fire`
 - **When** the user applies 9 `fire` damage to it via the target action modal
 - **Then** `onUpdateCombatant` is called with `hp` unchanged and no HP-history entry is pushed
-
-## REMOVED Requirements
-
-### Requirement: REMOVED custom `findButton()` helper
-
-Reason for removal: Replaced by `screen.getByRole('button', { name: /.../ })`.
-
-### Requirement: REMOVED custom `changeInputValue()` native-setter hack
-
-Reason for removal: Replaced by `await userEvent.type()` and `await userEvent.selectOptions()`.
-
-### Requirement: REMOVED Direct `applyTypedDamage` call in the cross-combatant damage path
-
-Reason for removal: `applyDamageToTarget` previously called `applyTypedDamage`
-directly and applied only `hp`/`tempHp` to the target, silently skipping the
-death-save and concentration handling that the self path performs. That path now
-delegates to `applyHpChange`, closing the divergence.
-
-## Traceability
-
-- Proposal: "Migrate TargetActionModal.test.tsx; becomes canonical RTL reference" → Requirement above
-- Design decision 2 (`userEvent.setup()` per test) → All interaction scenarios
-- Design decision 4 (query strategy: `getByRole`, `getByPlaceholderText`, `getByRole('combobox')`) → All scenarios
-- Requirement → Task: "Migrate TargetActionModal.test.tsx"
-- Proposal element "Route applyDamageToTarget through applyHpChange (latent-bug fix)" -> Requirement: MODIFIED Applying damage to a target routes through the shared HP orchestrator; Requirement: REMOVED Direct `applyTypedDamage` call in the cross-combatant damage path
-- Proposal element "Extract ... TargetingPanel" -> Requirement: ADDED Targeting panel extracted to `TargetingPanel`
-- Design Decision 4 -> Requirement: ADDED Targeting panel extracted to `TargetingPanel`
-- Design Decision 6 -> Requirement: MODIFIED Applying damage to a target routes through the shared HP orchestrator; Requirement: REMOVED Direct `applyTypedDamage` call in the cross-combatant damage path
-- Requirement: ADDED Targeting panel extracted to `TargetingPanel` -> Task: "Extract `TargetingPanel.tsx`"
-- Requirement: MODIFIED Applying damage to a target routes through the shared HP orchestrator -> Tasks: "Route `applyDamageToTarget` through `applyHpChange`", "Add cross-combatant damage tests (downed / concentrating / immune / history)", "Grep existing target-damage tests for assumptions before changing behaviour"
-- Requirement: REMOVED Direct `applyTypedDamage` call in the cross-combatant damage path -> Task: "Route `applyDamageToTarget` through `applyHpChange`"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

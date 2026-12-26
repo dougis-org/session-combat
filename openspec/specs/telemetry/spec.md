@@ -1,8 +1,12 @@
-## ADDED Requirements
+# telemetry Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Emit OpenTelemetry counter for storage operations
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Emit OpenTelemetry counter for storage operations
 
 The system SHALL record an OpenTelemetry counter metric named `storage.ops` each time `logStorageEvent` is invoked.
 
@@ -12,7 +16,7 @@ The system SHALL record an OpenTelemetry counter metric named `storage.ops` each
 - **When** the event is processed
 - **Then** the `storage.ops` counter increments by 1 with attributes `{ name: "findCampaign", collection: "campaigns", outcome: "success" }`
 
-### Requirement: ADDED Emit OpenTelemetry trace span for storage operations
+### Requirement: Emit OpenTelemetry trace span for storage operations
 
 The system SHALL create an OpenTelemetry span representing the operation, applying the actual start and end times retroactively.
 
@@ -28,9 +32,7 @@ The system SHALL create an OpenTelemetry span representing the operation, applyi
 - **When** the span is processed
 - **Then** `span.recordException(error)` is called, and the span status is set to `ERROR`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Console logging fallback
+### Requirement: Console logging fallback
 
 The system SHALL only output console logs for storage events when running in development mode.
 
@@ -45,21 +47,6 @@ The system SHALL only output console logs for storage events when running in dev
 - **Given** `process.env.NODE_ENV` is set to `production`
 - **When** `logStorageEvent` processes an event
 - **Then** no console logging occurs
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element -> Requirement: Emitting an OTel counter -> Emit OpenTelemetry counter for storage operations
-- Proposal element -> Requirement: Emitting an OTel span retroactively -> Emit OpenTelemetry trace span for storage operations
-- Design decision -> Requirement: Decision 2 (Console Logging Gated by NODE_ENV) -> Console logging fallback
-- Design decision -> Requirement: Decision 3 (Record Exceptions) -> Recording exceptions on error spans
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED).
 
 ### Requirement: Performance
 

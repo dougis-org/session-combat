@@ -1,3 +1,5 @@
+# combat-tracker Specification
+
 ## Purpose
 
 Defines the requirements for the combat tracker's handling of combatant sorting and batch initiative rolling.
@@ -29,8 +31,6 @@ The system SHALL prioritize sorting unrolled monsters above unrolled players whe
 - **Given** an encounter has started with unrolled monsters and unrolled players
 - **When** the combatants list is rendered
 - **Then** all unrolled monsters appear at the top of the list, followed by all unrolled players
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

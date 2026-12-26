@@ -1,10 +1,12 @@
 # password-reset Specification
 
-This document details additive requirements for secure password reset.
+## Purpose
 
-## ADDED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED forgot-password endpoint returns generic response
+## Requirements
+
+### Requirement: forgot-password endpoint returns generic response
 
 The system SHALL expose a forgot-password endpoint that returns the same
 success response for both known and unknown emails.
@@ -21,9 +23,7 @@ success response for both known and unknown emails.
 - **When** `POST /api/auth/password/forgot` is called
 - **Then** response is 200 with the same generic success message
 
----
-
-### Requirement: ADDED reset tokens are hashed, expiring, and one-time
+### Requirement: reset tokens are hashed, expiring, and one-time
 
 The system SHALL issue reset tokens that are cryptographically random, stored as
 hashes, expire after 15 minutes, and can only be consumed once.
@@ -46,9 +46,7 @@ hashes, expire after 15 minutes, and can only be consumed once.
 - **When** `POST /api/auth/password/reset` is called
 - **Then** request is rejected as invalid token
 
----
-
-### Requirement: ADDED reset endpoints are protected from abuse
+### Requirement: reset endpoints are protected from abuse
 
 The system SHALL apply rate limits to forgot/reset endpoints by IP and account
 identifier to reduce abuse risk.
@@ -65,9 +63,7 @@ identifier to reduce abuse risk.
 - **When** client continues requests
 - **Then** endpoint returns throttle response
 
----
-
-### Requirement: ADDED successful reset invalidates active sessions
+### Requirement: successful reset invalidates active sessions
 
 The system SHALL invalidate existing sessions/tokens for the account after a
 successful password reset.

@@ -1,10 +1,12 @@
-## MODIFIED Requirements
+# accept-decline-api Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
----
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED `User.username` — now required
+## Requirements
+
+### Requirement: `User.username` — now required
 
 The system SHALL define `User.username` as `string` (not `string | undefined`).
 
@@ -14,11 +16,7 @@ The system SHALL define `User.username` as `string` (not `string | undefined`).
 - **When** a `User` object is constructed without a `username` field
 - **Then** TypeScript compilation fails with a type error
 
----
-
-## ADDED Requirements
-
-### Requirement: ADDED `PublicUser` interface
+### Requirement: `PublicUser` interface
 
 The system SHALL export `PublicUser` with fields `id: string` and `username: string`.
 
@@ -28,9 +26,7 @@ The system SHALL export `PublicUser` with fields `id: string` and `username: str
 - **When** both `id` and `username` are present as strings
 - **Then** TypeScript accepts the value without error
 
----
-
-### Requirement: ADDED `storage.getUserById`
+### Requirement: `storage.getUserById`
 
 The system SHALL return a `PublicUser` (id + username only) for a valid userId, or `null` if not found.
 
@@ -52,9 +48,7 @@ The system SHALL return a `PublicUser` (id + username only) for a valid userId, 
 - **When** `storage.getUserById("not-an-id")` is called
 - **Then** an `InvalidUserIdError` (or equivalent) is thrown
 
----
-
-### Requirement: ADDED `storage.getUsersByIds`
+### Requirement: `storage.getUsersByIds`
 
 The system SHALL return a `Record<string, string>` mapping userId → username for a batch of userIds. UserIds with no matching document are omitted from the result.
 
@@ -76,9 +70,7 @@ The system SHALL return a `Record<string, string>` mapping userId → username f
 - **When** `storage.getUsersByIds([])` is called
 - **Then** the result is `{}`
 
----
-
-### Requirement: ADDED `storage.listInvitationsForUser`
+### Requirement: `storage.listInvitationsForUser`
 
 The system SHALL return all `CampaignMember` documents for a given userId where `status` is `"invited"`.
 
@@ -94,9 +86,7 @@ The system SHALL return all `CampaignMember` documents for a given userId where 
 - **When** `storage.listInvitationsForUser(userId)` is called
 - **Then** the result is `[]`
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — accept invitation
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — accept invitation
 
 The system SHALL transition a `CampaignMember` from `"invited"` to `"active"` and append a history entry when the invited user sends `{ "action": "accept" }`.
 
@@ -106,9 +96,7 @@ The system SHALL transition a `CampaignMember` from `"invited"` to `"active"` an
 - **When** they PATCH `{ "action": "accept" }`
 - **Then** the response is `200` with body `{ "status": "active" }`, and `updateMemberStatus` is called with `"active"`
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — decline invitation
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — decline invitation
 
 The system SHALL transition a `CampaignMember` from `"invited"` to `"declined"` and append a history entry when the invited user sends `{ "action": "decline" }`.
 
@@ -118,9 +106,7 @@ The system SHALL transition a `CampaignMember` from `"invited"` to `"declined"` 
 - **When** they PATCH `{ "action": "decline" }`
 - **Then** the response is `200` with body `{ "status": "declined" }`, and `updateMemberStatus` is called with `"declined"`
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — idempotent repeat
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — idempotent repeat
 
 The system SHALL return `200` with the current status and NOT call `updateMemberStatus` when the requested action matches the member's current status.
 
@@ -136,9 +122,7 @@ The system SHALL return `200` with the current status and NOT call `updateMember
 - **When** they PATCH `{ "action": "decline" }`
 - **Then** the response is `200` with body `{ "status": "declined" }` and no DB write occurs
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — conflict on mismatched action
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — conflict on mismatched action
 
 The system SHALL return `409 Conflict` with a descriptive error message when the requested action conflicts with the member's current resolved status.
 
@@ -154,9 +138,7 @@ The system SHALL return `409 Conflict` with a descriptive error message when the
 - **When** they PATCH `{ "action": "accept" }`
 - **Then** the response is `409` with body `{ "error": "You have already declined this invitation" }`
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — not found
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — not found
 
 The system SHALL return `404` when the caller has no membership or has `status: "removed"` in the campaign.
 
@@ -172,9 +154,7 @@ The system SHALL return `404` when the caller has no membership or has `status: 
 - **When** they PATCH `{ "action": "accept" }`
 - **Then** the response is `404` with body `{ "error": "No invitation found" }`
 
----
-
-### Requirement: ADDED `PATCH /api/campaigns/[id]/members/me` — input validation
+### Requirement: `PATCH /api/campaigns/[id]/members/me` — input validation
 
 The system SHALL return `400` when the request body is missing or contains an invalid `action` value.
 
@@ -190,9 +170,7 @@ The system SHALL return `400` when the request body is missing or contains an in
 - **When** they PATCH `{ "action": "maybe" }`
 - **Then** the response is `400` with body `{ "error": "action must be \"accept\" or \"decline\"" }`
 
----
-
-### Requirement: ADDED `GET /api/me/invitations` — list pending invitations
+### Requirement: `GET /api/me/invitations` — list pending invitations
 
 The system SHALL return all pending (`"invited"`) campaign invitations for the authenticated caller, each including campaign name, inviter username, and invitation date.
 
@@ -232,32 +210,6 @@ The system SHALL return all pending (`"invited"`) campaign invitations for the a
 - **Given** an invitation where the inviter's user document has been deleted
 - **When** they GET `/api/me/invitations`
 - **Then** the invitation is still returned with `invitedBy: "Unknown user"`
-
----
-
-## REMOVED Requirements
-
-None.
-
----
-
-## Traceability
-
-- Proposal element: `User.username` required → Requirement: MODIFIED `User.username`
-- Proposal element: `PublicUser` interface → Requirement: ADDED `PublicUser`
-- Proposal element: `storage.getUserById` → Requirement: ADDED `storage.getUserById`; Design Decision 4
-- Proposal element: `storage.getUsersByIds` → Requirement: ADDED `storage.getUsersByIds`; Design Decision 3
-- Proposal element: `storage.listInvitationsForUser` → Requirement: ADDED `storage.listInvitationsForUser`
-- Proposal element: PATCH respond endpoint → Requirements: ADDED PATCH (accept, decline, idempotent, conflict, not-found, input validation); Design Decisions 1, 2
-- Proposal element: GET invitations endpoint → Requirement: ADDED GET invitations; Design Decisions 3, 5
-- Design Decision 5 (last history entry) → Requirement: GET invitations — re-invite scenario
-- All PATCH requirements → Task: Add PATCH `/api/campaigns/[id]/members/me` route
-- All GET requirements → Task: Add GET `/api/me/invitations` route
-- All storage requirements → Task: Add storage methods + type changes
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

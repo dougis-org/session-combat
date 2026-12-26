@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-messages Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-issue-314-campaign-messages/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED CampaignMessage type and collection
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: CampaignMessage type and collection
 
 The system SHALL persist campaign messages in a `campaignMessages` MongoDB collection with a compound index on `{campaignId, createdAt}`.
 
@@ -18,9 +22,7 @@ The system SHALL persist campaign messages in a `campaignMessages` MongoDB colle
 - **When** `initializeDatabase()` completes
 - **Then** the `campaignMessages` collection has a compound index on `{campaignId: 1, createdAt: 1}`
 
----
-
-### Requirement: ADDED POST /api/campaigns/[id]/messages — send a message
+### Requirement: POST /api/campaigns/[id]/messages — send a message
 
 The system SHALL accept a POST request from an authenticated, active campaign member and persist the message with the specified visibility scope.
 
@@ -66,9 +68,7 @@ The system SHALL accept a POST request from an authenticated, active campaign me
 - **When** they POST `{ text: "Whisper", visibility: { scope: "direct" } }` (missing `toUserId`)
 - **Then** the response is `400 Bad Request`
 
----
-
-### Requirement: ADDED GET /api/campaigns/[id]/messages — paginated visibility-filtered history
+### Requirement: GET /api/campaigns/[id]/messages — paginated visibility-filtered history
 
 The system SHALL return a paginated list of messages the authenticated caller is permitted to see, ordered by `createdAt` descending.
 
@@ -132,9 +132,7 @@ The system SHALL return a paginated list of messages the authenticated caller is
 - **When** they GET `/api/campaigns/C/messages`
 - **Then** the response is `403 Forbidden`
 
----
-
-### Requirement: ADDED SSE stream emits message events to eligible subscribers
+### Requirement: SSE stream emits message events to eligible subscribers
 
 The system SHALL, on each successful POST, emit a `message` SSE event exclusively to campaign subscribers who are permitted to see the message per the same visibility predicate used by GET.
 
@@ -162,9 +160,7 @@ The system SHALL, on each successful POST, emit a `message` SSE event exclusivel
 - **When** player A POSTs a dm-only message
 - **Then** DM-1, DM-2, and player A each receive a `message` SSE event
 
----
-
-### Requirement: MODIFIED CampaignStreamEvent — message variant added
+### Requirement: CampaignStreamEvent — message variant added
 
 The `CampaignStreamEvent` union type SHALL include a `message` variant carrying the full `CampaignMessage` payload.
 
@@ -174,9 +170,7 @@ The `CampaignStreamEvent` union type SHALL include a `message` variant carrying 
 - **When** a subscriber receives the SSE event
 - **Then** the event has `type: "message"`, `campaignId`, and `data` containing the `CampaignMessage` fields the recipient is authorized to see
 
----
-
-### Requirement: MODIFIED transport subscribe() — userId parameter
+### Requirement: transport subscribe() — userId parameter
 
 The `subscribe()` function in `lib/server/transport.ts` SHALL accept a `userId` parameter and associate it with the event handler in the registry.
 
@@ -191,25 +185,6 @@ The `subscribe()` function in `lib/server/transport.ts` SHALL accept a `userId` 
 - **Given** a subscriber is registered
 - **When** the returned teardown function is called
 - **Then** the `userId` entry is removed from the registry; if no other subscribers remain for the campaign, the campaign entry is also removed
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal: "Server-side SSE filtering required" → Requirement: MODIFIED transport subscribe() + SSE stream emits message events
-- Proposal: "Visibility identical in SSE and GET" → Design Decision 3 (canSeeMessage) → Scenarios: "Player cannot retrieve direct messages not addressed to them" + "Direct message reaches only sender and recipient"
-- Proposal: "dm-only reaches all active DMs" → Design Decision 5 → Scenarios: "Multiple active DMs all receive dm-only" + "DM retrieves all messages including dm-only"
-- Proposal: "Cursor pagination" → Design Decision 4 → Scenarios: "Cursor-based pagination — first page/second page"
-- Design Decision 1 (userId registry) → Requirement: MODIFIED transport subscribe()
-- Design Decision 2 (explicit emit) → Requirement: SSE stream emits message events
-- Design Decision 3 (canSeeMessage) → All visibility filtering scenarios
-- Requirement: POST send → Tasks: T1 (types), T4 (index), T6 (POST handler)
-- Requirement: GET history → Tasks: T1 (types), T5 (canSeeMessage), T7 (GET handler)
-- Requirement: SSE emit → Tasks: T2 (transport upgrade), T6 (emitFiltered call)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 
@@ -243,4 +218,3 @@ _None._
 - **Given** the SSE emit call fails or no subscribers are connected at send time
 - **When** a recipient later GETs `/api/campaigns/C/messages`
 - **Then** the message appears in the history response (it was persisted before emit was attempted)
-

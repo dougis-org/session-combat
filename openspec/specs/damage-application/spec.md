@@ -1,8 +1,12 @@
-## ADDED Requirements
+# damage-application Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Normal damage reduces HP by full amount
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Normal damage reduces HP by full amount
 
 The system SHALL call `onUpdate` with `hp` reduced by the exact input value when no damage type modifier applies.
 
@@ -12,7 +16,7 @@ The system SHALL call `onUpdate` with `hp` reduced by the exact input value when
 - **When** the user types `10` in the HP input and clicks "Damage"
 - **Then** `onUpdate` is called with `{ hp: 20 }` (and `tempHp: 0`)
 
-### Requirement: ADDED Resistance halves damage (rounded down)
+### Requirement: Resistance halves damage (rounded down)
 
 The system SHALL call `onUpdate` with `hp` reduced by `floor(damage / 2)` when the combatant has resistance to the selected damage type.
 
@@ -28,7 +32,7 @@ The system SHALL call `onUpdate` with `hp` reduced by `floor(damage / 2)` when t
 - **When** the user types `1`, selects "fire", and clicks "Damage"
 - **Then** `onUpdate` is called with `{ hp: 30 }` (floor(1/2) = 0 damage)
 
-### Requirement: ADDED Immunity prevents all damage
+### Requirement: Immunity prevents all damage
 
 The system SHALL call `onUpdate` with unchanged `hp` when the combatant is immune to the selected damage type.
 
@@ -38,7 +42,7 @@ The system SHALL call `onUpdate` with unchanged `hp` when the combatant is immun
 - **When** the user types `20`, selects "fire", and clicks "Damage"
 - **Then** `onUpdate` is not called (or is called with `{ hp: 30, tempHp: 0 }` — no change)
 
-### Requirement: ADDED Vulnerability doubles damage
+### Requirement: Vulnerability doubles damage
 
 The system SHALL call `onUpdate` with `hp` reduced by `damage * 2` when the combatant is vulnerable to the selected damage type.
 
@@ -53,22 +57,6 @@ The system SHALL call `onUpdate` with `hp` reduced by `damage * 2` when the comb
 - **Given** a combatant with `hp: 5`, `damageVulnerabilities: ['fire']`
 - **When** the user types `10`, selects "fire", and clicks "Damage"
 - **Then** `onUpdate` is called with `{ hp: 0 }` (would be -15, clamped to 0)
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (damage application: normal/resistance/immunity/vulnerability) → all requirements above
-- Design decision 2 (userEvent interactions) → all requirements above
-- Requirements → Task T2 (damage application tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

@@ -1,4 +1,10 @@
-## ADDED Requirements
+# monster-library-grid-layout Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Monster cards display in a responsive multi-column grid
 The monster library page SHALL display monster cards in a CSS grid layout that adapts to viewport width: 1 column on mobile, 2 columns on tablet, and 3 columns on desktop.

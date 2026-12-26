@@ -1,10 +1,12 @@
-## ADDED Requirements
+# test-infrastructure Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-fix-audit-cves/design.md) and [`design.md`](../../changes/archive/2026-09-19-jest-30-upgrade/design.md) documents, not a replacement.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED Test Dependency Baseline
+## Requirements
+
+### Requirement: Test Dependency Baseline
 
 The system SHALL use `@testcontainers/mongodb` ^12.0.1, `@testcontainers/postgresql` ^12.0.1, `jest` ^30.x, `jest-environment-jsdom` ^30.x, `@types/jest` ^30.x, `@testing-library/jest-dom` ^7.x, and `ts-jest` ^29.4.12, transformed exclusively through `ts-jest`, with the unused `@swc/jest` dependency removed, to resolve known HIGH/CRITICAL CVEs and keep the test toolchain current on the Jest 30 line.
 
@@ -32,7 +34,7 @@ The system SHALL use `@testcontainers/mongodb` ^12.0.1, `@testcontainers/postgre
 - **When** `npm run test:unit` is executed against the upgraded dependencies
 - **Then** all tests that passed before the upgrade continue to pass, with no changes required to application code under `app/` or `lib/`.
 
-### Requirement: MODIFIED Unit Test Script Path Filtering
+### Requirement: Unit Test Script Path Filtering
 
 The `test:unit` npm script SHALL select the `tests/unit` path scope using the CLI flag name valid for the installed Jest major version.
 
@@ -41,24 +43,6 @@ The `test:unit` npm script SHALL select the `tests/unit` path scope using the CL
 - **Given** Jest 30 renames the `--testPathPattern` CLI flag to `--testPathPatterns`
 - **When** the `test:unit` script in `package.json` is invoked
 - **Then** it uses `--testPathPatterns='tests/unit'` and runs only the `tests/unit` subset, exiting 0 with coverage collected as before.
-
-## REMOVED Requirements
-
-None
-
-## Traceability
-
-- Proposal element -> Requirement: Upgrade testcontainers and ts-jest -> MODIFIED Test Dependency Baseline
-- Design decision -> Requirement: Upgrade to testcontainers v12 and ts-jest v29.4.11 -> MODIFIED Test Dependency Baseline
-- Requirement -> Task(s): Update package.json, regenerate package-lock.json, verify test suite, verify audit.
-- Proposal element -> Requirement: Bump jest/jest-environment-jsdom/@types/jest/@testing-library/jest-dom to Jest 30 -> MODIFIED Test Dependency Baseline
-- Proposal element -> Requirement: Remove unused `@swc/jest` -> MODIFIED Test Dependency Baseline (Scenario: Unused transform dependency removed)
-- Proposal element -> Requirement: Rename `--testPathPattern` to `--testPathPatterns` -> MODIFIED Unit Test Script Path Filtering
-- Requirement -> Task(s): Update package.json dependency versions, remove @swc/jest, rename test:unit flag, regenerate package-lock.json, run and fix test/lint/typecheck suites.
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Security
 

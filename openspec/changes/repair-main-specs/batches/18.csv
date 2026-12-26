@@ -1,0 +1,42 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+user-preferences,Preferences persist across sessions and devices,main,,,4,,2026-09-17-auto-scroll-next-combatant
+user-preferences,Preferences load on authentication,main,,,3,,2026-09-01-add-user-preference-persistence
+user-preferences,Changing a preference persists it,main,,,3,,2026-09-01-add-user-preference-persistence
+user-preferences,Invalid preference updates are rejected,main,,,4,,2026-09-01-add-user-preference-persistence
+user-preferences,Existing local preferences are adopted on first login,main,,,2,,2026-09-01-add-user-preference-persistence
+user-preferences,Existing preference hooks keep their contract,main,,,2,,2026-09-01-add-user-preference-persistence
+user-preferences,Preferences sync across tabs,main,,,1,,2026-09-01-add-user-preference-persistence
+user-preferences,Anonymous users use local-only preferences,main,,,1,,2026-09-01-add-user-preference-persistence
+user-preferences,Preference persistence degrades gracefully,main,,,2,,2026-09-01-add-user-preference-persistence
+user-preferences,User model carries optional preferences,main,,,1,,2026-09-01-add-user-preference-persistence
+user-preferences,Performance,main,,,2,,2026-09-17-auto-scroll-next-combatant
+user-preferences,Security,main,,,2,,2026-09-17-auto-scroll-next-combatant
+user-preferences,Reliability,main,,,3,,2026-09-17-auto-scroll-next-combatant
+user-preferences,Operability,main,,,1,,2026-09-01-add-user-preference-persistence
+user-preferences,Help preference domain defaults,main,,,2,,2026-12-11-help-inline-tips-prefs
+user-preferences,Help preferences are strictly validated,main,,,2,,2026-12-11-help-inline-tips-prefs
+user-preferences,Help preferences persist as sparse deltas,main,,,3,,2026-12-11-help-inline-tips-prefs
+user-search,User search endpoint,main,,,4,,
+user-search,Self-exclusion from search results,main,,,1,,
+user-search,Input validation,main,,,4,,
+user-search,PII safety,main,,,1,,
+user-search,Rate limiting on search endpoint,main,,,2,,
+user-search,Unauthenticated access denied,main,,,1,,
+user-search,Security — Regex injection prevention,main,,,1,,
+user-search,Security — Access control,main,,,0,,
+user-search,Reliability — Graceful empty state,main,,,0,,
+userevent-setup,Use `userEvent.setup()` instance for all interactions,main,,,0,,
+userevent-setup,All tests continue to pass after migration,main,,,0,,
+username-model,Username field on User type,main,,,2,,2026-05-30-add-username-to-user-model
+username-model,Sparse unique index on users.username,main,,,4,,2026-05-30-add-username-to-user-model
+username-model,Idempotent username backfill script,main,,,4,,2026-05-30-add-username-to-user-model
+username-model,Reliability,main,,,2,,2026-05-30-add-username-to-user-model
+username-registration,Username required at registration,main,,,7,,2026-05-31-username-validation-and-registration
+username-registration,Security,main,,,1,,2026-05-31-username-validation-and-registration
+username-registration,Reliability,main,,,1,,2026-05-31-username-validation-and-registration
+username-validation,Username validation module,main,,,13,,2026-05-31-username-validation-and-registration
+username-validation,Reliability,main,,,1,,2026-05-31-username-validation-and-registration
+uuid-generation,UUID generation uses Node built-in instead of the `uuid` package,main,,,5,,2026-05-29-remove-uuid-dependency
+uuid-generation,Dependency on `uuid` npm package,main,removed,,0,,2026-05-29-remove-uuid-dependency
+uuid-generation,Reliability,main,,,1,,2026-05-29-remove-uuid-dependency
+uuid-generation,Operability,main,,,2,,2026-05-29-remove-uuid-dependency

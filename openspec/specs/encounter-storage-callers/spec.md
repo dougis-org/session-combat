@@ -1,8 +1,12 @@
-## ADDED Requirements
+# encounter-storage-callers Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Encounter callers import encounterRepo directly
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Encounter callers import encounterRepo directly
 
 The system SHALL have every listed Encounter storage caller invoke `lib/storage/encounterRepo.ts` functions via a direct import, instead of via the `storage` facade from `@/lib/storage`.
 
@@ -18,9 +22,7 @@ The system SHALL have every listed Encounter storage caller invoke `lib/storage/
 - **When** the file's imports and call sites are inspected after the change
 - **Then** it retains `import { storage } from "@/lib/storage"` for the two campaign-domain calls, additionally imports `saveEncounter` from `@/lib/storage/encounterRepo`, and its Encounter call site uses `saveEncounter(...)` unqualified rather than `storage.saveEncounter(...)`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED encounterRepo.saveEncounters calls the local saveEncounter directly
+### Requirement: encounterRepo.saveEncounters calls the local saveEncounter directly
 
 The system SHALL have `lib/storage/encounterRepo.ts`'s `saveEncounters` function call its own module-local `saveEncounter` function directly, and SHALL NOT import `@/lib/storage` from `lib/storage/encounterRepo.ts`.
 
@@ -35,17 +37,6 @@ The system SHALL have `lib/storage/encounterRepo.ts`'s `saveEncounters` function
 - **Given** `tests/unit/lib/storage/encounterRepo.test.ts`'s existing coverage of `saveEncounters`
 - **When** the test suite is run unmodified after the change
 - **Then** it passes with the same assertions on per-item `saveEncounter` invocation and `runStorageOp` telemetry ("saveEncounter", collection "encounters") as before the change
-
-## Traceability
-
-- Proposal element: Swap `storage.*` imports for `encounterRepo.*` in the 5 listed caller files → Requirement: ADDED Encounter callers import encounterRepo directly
-- Proposal element: Fix `encounterRepo.ts`'s internal self-call → Requirement: MODIFIED encounterRepo.saveEncounters calls the local saveEncounter directly
-- Design decision: Decision 1 (direct named imports), Decision 2 (mixed-domain file) → Requirement: ADDED Encounter callers import encounterRepo directly
-- Design decision: Decision 3 (self-call fix) → Requirement: MODIFIED encounterRepo.saveEncounters calls the local saveEncounter directly
-- Requirement: ADDED Encounter callers import encounterRepo directly → Task(s): per-file caller migration tasks (tasks.md)
-- Requirement: MODIFIED encounterRepo.saveEncounters calls the local saveEncounter directly → Task(s): encounterRepo self-call fix task (tasks.md)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

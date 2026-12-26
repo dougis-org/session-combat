@@ -1,10 +1,10 @@
+# dependency-security-baseline Specification
+
 ## Purpose
 
 Keep the production dependency tree free of known critical and high severity vulnerabilities so the deployed app is not exposed through its packages.
 
-## ADDED Requirements
-
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-12-09-deps-security-audit-fixes/design.md) document, not a replacement.
+## Requirements
 
 ### Requirement: Direct dependencies at patched versions
 
@@ -51,15 +51,6 @@ The application SHALL pass typecheck, unit, integration and e2e suites after the
 - **Given** the branch rebased on `origin/main`
 - **When** `npm ci` runs
 - **Then** it succeeds with no lockfile drift
-
-## Traceability
-
-- Proposal (next/zod bumps) -> Direct dependencies at patched versions -> Task 1
-- Proposal (transitives) / Decision 2 -> No critical or high production findings -> Task 2
-- Proposal (no regressions) -> Application behavior unchanged -> Tasks 3, 5
-- Decision 3 -> Lockfile consistent -> Task 4
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

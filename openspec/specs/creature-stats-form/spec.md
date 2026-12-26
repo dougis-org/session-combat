@@ -1,10 +1,12 @@
-# Capability: CreatureStatsForm Test Migration
+# creature-stats-form Specification
 
-Covers `tests/unit/components/CreatureStatsForm.test.tsx` — migration to RTL. Existing tests cover only the resistances/immunities/vulnerabilities subsection. Structure may change; coverage must be maintained or improved.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping
+## Requirements
+
+### Requirement: CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping
 
 The system SHALL test `CreatureStatsForm`'s resistances section using `@testing-library/react`, `@testing-library/user-event`, and `within()` for disambiguation of repeated checkbox names across the three damage groups (Vulnerabilities, Resistances, Immunities).
 
@@ -60,26 +62,6 @@ The system SHALL test `CreatureStatsForm`'s resistances section using `@testing-
 - **When** the user unchecks "cold" in the "Damage Vulnerabilities" section
 - **Then** `onChange` is called once
 - **Then** the argument's `damageVulnerabilities` is `undefined`
-
-## REMOVED Requirements
-
-### Requirement: REMOVED legacy `createRoot`/`Root`/`act` pattern in CreatureStatsForm.test.tsx
-
-Reason for removal: RTL handles rendering and cleanup automatically.
-
-### Requirement: REMOVED DOM-walking label traversal for checkbox discovery
-
-Reason for removal: `within()` scoping on the section container is the RTL-idiomatic replacement. The old approach walked the DOM via `parentElement`, `querySelectorAll('label')`, and text matching — fragile and verbose.
-
-## Traceability
-
-- Proposal: "Migrate `CreatureStatsForm.test.tsx`; structure may change; `within()` for scoping" → Requirement above
-- Design decision 3 (`within()` scoping) → All checkbox interaction scenarios
-- Design decision 2 (`userEvent.setup()` per test) → All interaction scenarios
-- Design decision 4 (query strategy: `getByRole('button')` for toggle, `within().getByRole('checkbox')` for checkboxes) → All scenarios
-- Requirement → Task: "Migrate CreatureStatsForm.test.tsx"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

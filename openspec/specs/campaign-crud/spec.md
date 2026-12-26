@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-crud Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Campaign CRUD API
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign CRUD API
 
 The system SHALL provide authenticated REST API endpoints to create, read, update, and delete campaigns scoped to the authenticated user.
 
@@ -74,7 +78,7 @@ The system SHALL provide authenticated REST API endpoints to create, read, updat
 - **When** any campaign endpoint is called
 - **Then** the response is 401
 
-### Requirement: ADDED Campaign creation auto-creates a default party
+### Requirement: Campaign creation auto-creates a default party
 
 The system SHALL create a default `Party` named "Main Party", linked to the new campaign via `campaignId` and owned by the creating user, whenever a campaign is created via `POST /api/campaigns`.
 
@@ -90,7 +94,7 @@ The system SHALL create a default `Party` named "Main Party", linked to the new 
 - **When** the campaign is created
 - **Then** the `Party` is saved after the `Campaign` is saved and before the `CampaignMember` (DM) record is saved
 
-### Requirement: ADDED Campaign creation rolls back the default party on later failure
+### Requirement: Campaign creation rolls back the default party on later failure
 
 The system SHALL attempt to delete the newly created `Party` (and the newly created `Campaign`) if a later step in campaign creation fails. Each rollback delete is attempted independently; if a rollback delete itself fails, the failure is logged and the original error is still raised, so cleanup is best-effort rather than guaranteed.
 
@@ -106,7 +110,7 @@ The system SHALL attempt to delete the newly created `Party` (and the newly crea
 - **When** they POST `/api/campaigns` and `storage.saveParty` throws after the campaign was saved
 - **Then** the response is 500; deletion of the newly created `Campaign` is attempted; no `CampaignMember` record was created for it
 
-### Requirement: ADDED Campaign list entries are labeled with the caller's membership role and status
+### Requirement: Campaign list entries are labeled with the caller's membership role and status
 
 The system SHALL annotate each campaign returned by `GET /api/campaigns` with the calling user's `memberRole` (`"dm"` or `"player"`) and `memberStatus` (`"active"` or `"invited"`), sourced from that user's own `CampaignMember` record for the campaign.
 
@@ -140,7 +144,7 @@ The system SHALL annotate each campaign returned by `GET /api/campaigns` with th
 - **When** user B calls `GET /api/campaigns`
 - **Then** campaign X does not appear in user B's response
 
-### Requirement: ADDED Invited campaign list entries support inline accept/decline
+### Requirement: Invited campaign list entries support inline accept/decline
 
 The system SHALL allow a user to accept or decline an `invited` campaign membership directly from the campaign list, using the existing `PATCH /api/campaigns/[id]/members/me` endpoint, without requiring navigation to the campaign detail page.
 
@@ -162,15 +166,13 @@ The system SHALL allow a user to accept or decline an `invited` campaign members
 - **When** the list renders campaign X's card
 - **Then** the card does not render a link to `/campaigns/[id-of-X]` or any of its sub-pages (Members, Session Log, etc.), since `assertCampaignAccess` requires `memberStatus: "active"` and would 404 an invited-only member
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Creating a campaign with all fields
+### Requirement: Creating a campaign with all fields
 
 The system SHALL provide authenticated REST API endpoints to create, read, update, and delete campaigns scoped to the authenticated user, and creating a campaign SHALL additionally result in a default `Party` linked to it.
 
 See the "Creating a campaign with all fields" scenario above in the scenarios section for the updated behavior.
 
-### Requirement: MODIFIED Listing campaigns returns only the user's own campaigns
+### Requirement: Listing campaigns returns only the user's own campaigns
 
 The system SHALL return, from `GET /api/campaigns`, every campaign for which the authenticated user holds an `active` or `invited` `CampaignMember` record — not only campaigns the user owns — annotated per the "Campaign list entries are labeled with the caller's membership role and status" requirement above.
 
@@ -179,23 +181,6 @@ The system SHALL return, from `GET /api/campaigns`, every campaign for which the
 - **Given** user A owns campaign X; user B holds an `active` `player` membership on campaign Y (owned by user C); user B holds no membership on campaign X
 - **When** user B calls `GET /api/campaigns`
 - **Then** the response contains campaign Y (with `memberRole: "player"`) and does not contain campaign X
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "Campaign data model" → Requirement: Campaign CRUD API
-- Design decision 1 (TypeScript interface) → all campaign storage scenarios
-- Design decision 2 (no active uniqueness) → Scenario: Multiple campaigns can be active simultaneously
-- Design decision 6 (API route pattern) → all API scenarios
-- Requirement → Tasks: data model task, storage task, API routes tasks
-- Proposal element (member-visible-campaign-list): "Replace the owner-only campaign query behind `GET /api/campaigns` with a membership-based query" → Requirement: "MODIFIED Listing campaigns returns only the user's own campaigns"
-- Proposal element (member-visible-campaign-list): "annotated with `role` and `status`" → Requirement: "ADDED Campaign list entries are labeled with the caller's membership role and status"
-- Proposal element (member-visible-campaign-list): "Invited rows offer inline Accept/Decline wired to the existing `PATCH /api/campaigns/[id]/members/me` endpoint" → Requirement: "ADDED Invited campaign list entries support inline accept/decline"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

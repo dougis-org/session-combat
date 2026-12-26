@@ -1,4 +1,7 @@
+# combat-encounter-picker-search Specification
+
 ## Purpose
+
 Define the sorted, searchable encounter picker on combat setup (`/combat` and `/campaigns/[id]/combat`). See [design](../../changes/archive/2026-10-01-encounter-picker-sort-search/design.md) and [tasks](../../changes/archive/2026-10-01-encounter-picker-sort-search/tasks.md).
 
 ## Requirements

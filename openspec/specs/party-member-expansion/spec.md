@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-member-expansion Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Party card groups members by characterType
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Party card groups members by characterType
 
 The system SHALL render party members in the party list card grouped into sections by `characterType` (Player Characters, Travelling NPCs, Companions), each member displayed as a `CharacterMiniSummary`. Groups with no members SHALL be hidden.
 
@@ -42,9 +46,7 @@ The system SHALL render party members in the party list card grouped into sectio
 - **When** the party card is rendered
 - **Then** that member appears in the "Player Characters" section
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Party card member display replaces comma list
+### Requirement: Party card member display replaces comma list
 
 The system SHALL no longer render party members as a comma-separated name string. Member display is replaced by the grouped `CharacterMiniSummary` sections described above.
 
@@ -53,26 +55,3 @@ The system SHALL no longer render party members as a comma-separated name string
 - **Given** a party with three members
 - **When** the party card is rendered
 - **Then** no comma-joined name string appears; members appear only in grouped `CharacterMiniSummary` cards
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "Party list grouped member display" → Requirement: ADDED Party card groups members by characterType
-- Proposal element "Party card replaces getCharacterNames()" → Requirement: MODIFIED Party card member display replaces comma list
-- Design decision 5 → Requirement: ADDED Party card groups members by characterType
-- Design decision 5 → Requirement: MODIFIED Party card member display replaces comma list
-- Requirement: ADDED Party card groups members → Task: Update party list card rendering
-- Requirement: MODIFIED Party card member display → Task: Update party list card rendering
-
-## Non-Functional Acceptance Criteria
-
-**Requirement: Performance**
-
-#### Scenario: No additional network requests when rendering grouped party members
-
-- **Given** the parties page has loaded all character and party data
-- **When** party cards render grouped member sections
-- **Then** no additional `fetch` or HTTP requests are made

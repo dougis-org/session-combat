@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-catalog-copy Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-fix-campaign-catalog-copy/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Campaign copy creates accessible campaign with member record
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign copy creates accessible campaign with member record
 
 The system SHALL, when a user copies a global campaign template, persist both a campaign document and an active `campaignMembers` record for the requesting user (role: dm), such that the copied campaign is immediately accessible via the campaign detail API.
 
@@ -31,22 +35,6 @@ The system SHALL, when a user copies a global campaign template, persist both a 
 - **Then** the response status is `500`
 - **And** `storage.deleteCampaign` is called to roll back the campaign
 - **And** no campaign document remains in the database for the attempted copy
-
-## MODIFIED Requirements
-
-_(none)_
-
-## REMOVED Requirements
-
-_(none)_
-
-## Traceability
-
-- Proposal element "Fix copy route to create member record with rollback" → Requirement: ADDED Campaign copy creates accessible campaign with member record
-- Design decision 1 (match POST /api/campaigns pattern) → Requirement: ADDED Campaign copy creates accessible campaign with member record
-- Requirement: ADDED Campaign copy creates accessible campaign with member record → Task: Fix copy route + integration test task
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

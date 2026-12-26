@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# campaign-context-shared-chars Specification
 
-This document details *changes* to requirements and is additive to the `../../changes/archive/2026-06-08-party-builder-shared-characters/design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED `fetchCampaignContext` — includes shared player characters
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `fetchCampaignContext` — includes shared player characters
 
 The system SHALL include shared player characters in `CampaignContext.characters` when those characters are active party members in the campaign. Shared characters SHALL be fetched from `GET /api/campaigns/[id]/characters` (DM-enriched response) and merged with DM-owned characters. The function SHALL also apply a reactive guard: any non-DM-owned character whose `characterId` is not present in the current active shares list is excluded from `characters`, regardless of party membership.
 
@@ -41,14 +45,6 @@ The system SHALL include shared player characters in `CampaignContext.characters
 - **Given** `fetchCampaignContext` is called
 - **When** the function executes
 - **Then** `GET /api/campaigns/[id]/characters` is fetched in the same `Promise.all` as `GET /api/parties` and `GET /api/characters`; no sequential blocking between the three fetches
-
-## Traceability
-
-- Proposal element "fetchCampaignContext merges shared characters + reactive guard" → Requirement: MODIFIED fetchCampaignContext
-- Design decision 6 (reactive guard) → Requirement: reactive guard excludes revoked-share characters
-- Requirement → Task: "Update fetchCampaignContext to include shared characters and apply reactive guard"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

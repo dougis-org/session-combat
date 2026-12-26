@@ -1,0 +1,106 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+test-helpers,`itReturns401`,2026-06-06-migrate-test-auth-to-withauth-factory,removed,,0,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,`itReturns401WithParams`,2026-06-06-migrate-test-auth-to-withauth-factory,removed,,0,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,`mockUnauthorized`,2026-06-06-migrate-test-auth-to-withauth-factory,removed,,0,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,`itReturns500` signature,2026-06-06-migrate-test-auth-to-withauth-factory,,,1,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,`itReturns500WithParams` signature,2026-06-06-migrate-test-auth-to-withauth-factory,,,1,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,`itReturns404WithParams` signature,2026-06-06-migrate-test-auth-to-withauth-factory,,,1,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-helpers,Reliability,2026-06-06-migrate-test-auth-to-withauth-factory,,,1,,2026-06-06-migrate-test-auth-to-withauth-factory
+test-infrastructure,Test Dependency Baseline,main,,,4,,2026-09-19-jest-30-upgrade
+test-infrastructure,Unit Test Script Path Filtering,main,,,1,,2026-09-19-jest-30-upgrade
+test-infrastructure,Security,main,,,1,,2026-06-14-fix-audit-cves
+test-infrastructure,Reliability,main,,,1,,2026-09-19-jest-30-upgrade
+test-infrastructure,Operability,main,,,1,,2026-09-19-jest-30-upgrade
+test-migration,Shared test helpers module,main,,,2,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Focused badge/effects test file,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Focused effects-panel test file,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Focused callbacks/damage test file,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,CombatantCard.hp.test.tsx includes Undo HP tests,main,,,2,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,CombatantCard.test.tsx (legacy monolith),main,removed,,0,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,IS_REACT_ACT_ENVIRONMENT global flag,main,removed,,0,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Coverage does not decrease,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Reliability — tests pass in isolation,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Operability — legacy imports absent,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
+test-migration,Single-domain tests exercised through the orchestrator in the monolith,2026-05-22-extract-dndbeyond-unit-tests,removed,,0,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,Per-module unit test files for all extracted dndBeyond modules,2026-05-22-extract-dndbeyond-unit-tests,,,3,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,Defenses module has unit test coverage,2026-05-22-extract-dndbeyond-unit-tests,,,3,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,File naming matches source module names,2026-05-22-extract-dndbeyond-unit-tests,,,2,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,`dndBeyondCharacterImport.test.ts` contains only multi-domain orchestration tests,2026-05-22-extract-dndbeyond-unit-tests,,,2,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,`dndBeyond-armor-class.test.ts` extended with 5 additional tests,2026-05-22-extract-dndbeyond-unit-tests,,,1,,2026-05-22-extract-dndbeyond-unit-tests
+test-migration,Reliability,2026-05-22-extract-dndbeyond-unit-tests,,,2,,2026-05-22-extract-dndbeyond-unit-tests
+toast-migration,`ActiveCombatView` renders shared Toast component,main,,,2,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,`QuickCombatantModal` renders shared Toast component,main,,,3,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,`UseCombatReturn` exposes `showToast` instead of `setToast`,main,,,1,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,`QuickCombatantModal` prop renamed from `showToast` to `enableToast`,main,,,2,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,Inline toast state and timer in `useCombat`,main,removed,,0,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,Inline toast state and timer in `QuickCombatantModal`,main,removed,,0,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,Reliability,main,,,1,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,Performance,main,,,0,,2026-06-09-migrate-toast-to-shared-component
+toast-migration,Security,main,,,0,,2026-06-09-migrate-toast-to-shared-component
+transport,Transport abstraction — subscribe/unsubscribe,main,,,6,,2026-06-09-issue-311-sse-stream-transport
+transport,Transport abstraction — change stream path (Atlas),main,,,3,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Transport abstraction — polling path (standalone Mongo),main,,,7,,2026-07-10-fix-cross-instance-transport-delivery
+transport,"Cross-instance delivery for message, roll, and session events",main,,,4,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Same-instance fast path preserved alongside cross-instance delivery,main,,,3,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Session event derivation from activeSessionId field changes,main,,,4,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Visibility enforcement in the change-stream/poll-derived delivery path,main,,,3,,2026-07-10-fix-cross-instance-transport-delivery
+transport,CampaignStreamEvent type,main,,,2,,2026-06-09-issue-311-sse-stream-transport
+transport,lib/middleware.ts — export checkAuth,main,,,1,,2026-06-09-issue-311-sse-stream-transport
+transport,Performance,main,,,1,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Security,main,,,0,,2026-07-10-fix-cross-instance-transport-delivery
+transport,Reliability,main,,,3,,2026-07-10-fix-cross-instance-transport-delivery
+turn-order-advancement,Skip downed monsters when advancing the turn,main,,,2,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Dying players are never skipped,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Lair combatants are never skipped,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Round-end processing fires once per wrap crossed while skipping,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,No combatant can act is a no-op with a DM-facing alert,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Legendary-action pool reset targets only the final landing combatant,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Turn advancement selects the next combatant able to act,main,,,1,,2026-09-15-skip-downed-monster-turn
+turn-order-advancement,Reliability,main,,,1,,2026-09-15-skip-downed-monster-turn
+typecheck-validation,D&D Beyond fixture-contract cleanup can complete as a,main,,,2,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,test fixtures and helpers must match current exported,main,,,2,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,tolerance for stale D&D Beyond fixture typing drift,main,removed,,1,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,Performance,main,,,1,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,Security,main,,,1,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,Reliability,main,,,1,,2026-04-12-align-dnd-beyond-fixture-contracts
+typecheck-validation,tolerance for stale non-D&D test typing drift,2026-04-11-cleanup-typescript-test-noise-phase-1,removed,,1,,2026-04-11-cleanup-typescript-test-noise-phase-1
+typecheck-validation,phase-bounded typecheck cleanup,2026-04-11-cleanup-typescript-test-noise-phase-1,,,2,,2026-04-11-cleanup-typescript-test-noise-phase-1
+typecheck-validation,test fixtures and helpers must match current exported contracts,2026-04-11-cleanup-typescript-test-noise-phase-1,,,2,,2026-04-11-cleanup-typescript-test-noise-phase-1
+ui-primitives,ui.test.tsx uses RTL APIs exclusively,main,,,16,,2026-05-29-rtl-migrate-modal-form-ui-tests
+ui-primitives,legacy `createReactRoot` / `unmountReactRoot` usage in ui.test.tsx,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
+ui-primitives,Operability,main,,,1,,2026-05-29-rtl-migrate-modal-form-ui-tests
+upload-route-coverage,Upload route unit test coverage,2026-06-05-upload-route-test-coverage,,,11,,2026-06-05-upload-route-test-coverage
+upload-route-coverage,Upload route integration test coverage,2026-06-05-upload-route-test-coverage,,,3,,2026-06-05-upload-route-test-coverage
+upload-route-coverage,207 partial-success page message,2026-06-05-upload-route-test-coverage,,,1,,2026-06-05-upload-route-test-coverage
+upload-route-coverage,Reliability,2026-06-05-upload-route-test-coverage,,,1,,2026-06-05-upload-route-test-coverage
+upload-route-coverage,Operability,2026-06-05-upload-route-test-coverage,,,1,,2026-06-05-upload-route-test-coverage
+use-campaign-stream,Connection lifecycle,main,,,4,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Event dispatch,main,,,4,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Reconnect behaviour,main,,,5,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Teardown,main,,,3,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Reliability,main,,,1,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Security,main,,,0,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream,Operability,main,,,1,,2026-06-10-issue-312-use-campaign-stream
+use-campaign-stream-hook,useCampaignStream hook,main,,,4,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,typed event dispatch,main,,,4,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,auto-reconnect with exponential backoff,main,,,5,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,clean teardown,main,,,3,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,Reliability,main,,,0,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,Testability,main,,,0,,2026-06-14-client-use-campaign-stream-hook
+use-campaign-stream-hook,Security,main,,,0,,2026-06-14-client-use-campaign-stream-hook
+user-account-menu,Account trigger displays user identity,main,,,3,,2026-08-30-add-user-account-menu
+user-account-menu,Account trigger handles missing username,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Account menu exposes logout,main,,,2,,2026-08-30-add-user-account-menu
+user-account-menu,Account trigger visibility is gated on auth state,main,,,2,,2026-08-30-add-user-account-menu
+user-account-menu,Account menu is accessible,main,,,3,,2026-08-30-add-user-account-menu
+user-account-menu,Username is rendered as inert text,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Account menu primitive supports future submenus,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Navigation bar authenticated controls,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Performance,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Security,main,,,1,,2026-08-30-add-user-account-menu
+user-account-menu,Reliability,main,,,1,,2026-08-30-add-user-account-menu
+user-factory,`registerAndGetCookie` as the canonical user creation path,2026-05-26-parallel-test-isolation,removed,,0,,2026-05-26-parallel-test-isolation
+user-factory,Parallel-safe user factory,2026-05-26-parallel-test-isolation,,,4,,2026-05-26-parallel-test-isolation
+user-factory,Factory supports multiple users per test file,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
+user-factory,All integration test files use the shared factory,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
+user-factory,Reliability,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-copy Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED POST /api/campaigns/global/[id]/copy — user copies template
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: POST /api/campaigns/global/[id]/copy — user copies template
 
 The system SHALL expose an authenticated `POST /api/campaigns/global/[id]/copy` endpoint that creates a new user-owned `Campaign` document by copying the specified global template.
 
@@ -51,9 +55,7 @@ The system SHALL expose an authenticated `POST /api/campaigns/global/[id]/copy` 
 - **When** `POST /api/campaigns/global/[id]/copy` is called by an authenticated user
 - **Then** the response is `201` with `chapters: []` and `currentChapterId: undefined`
 
----
-
-### Requirement: ADDED Template copy validates template id with bounded validator
+### Requirement: Template copy validates template id with bounded validator
 
 The system SHALL reject `POST /api/campaigns/global/[id]/copy` requests whose template id is empty or longer than 200 characters before loading any template.
 
@@ -68,23 +70,6 @@ The system SHALL reject `POST /api/campaigns/global/[id]/copy` requests whose te
 - **Given** a valid template id
 - **When** the copy route is called
 - **Then** behavior matches the existing copy flow (201 or 404)
-
-## MODIFIED Requirements
-
-None. This capability is entirely new.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "Copy action creates a user-owned Campaign" -> Requirement: POST copy endpoint
-- Design decision 3 (copy route at /api/campaigns/global/[id]/copy) -> Requirement: POST copy endpoint
-- Requirement POST copy -> Task: Create app/api/campaigns/global/[id]/copy/route.ts
-- Requirement POST copy -> Task: Ensure chapters deep-copied with new ids
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

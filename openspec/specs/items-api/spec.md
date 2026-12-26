@@ -1,8 +1,12 @@
-## ADDED Requirements
+# items-api Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Item interface includes full loot vocabulary
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Item interface includes full loot vocabulary
 
 The system SHALL define `ItemType` and `ItemRarity` as TypeScript string union types and the `Item` interface SHALL include: `id`, `userId`, `name`, `type`, `rarity`, `createdAt`, `updatedAt` (required); and `description?`, `quantity`, `value?`, `weight?`, `attunement`, `equipped`, `properties?`, `notes?` (optional with safe defaults where applicable).
 
@@ -12,9 +16,7 @@ The system SHALL define `ItemType` and `ItemRarity` as TypeScript string union t
 - **When** `campaignId` or `characterId` are added in a future change
 - **Then** those fields can be added as optional properties without breaking existing documents or handlers
 
----
-
-### Requirement: ADDED POST validates `type` as a required enum field
+### Requirement: POST validates `type` as a required enum field
 
 The system SHALL reject POST requests where `type` is missing or not one of: `weapon`, `armor`, `potion`, `scroll`, `wondrous`, `ammunition`, `gear`, `tool`, `other`.
 
@@ -36,9 +38,7 @@ The system SHALL reject POST requests where `type` is missing or not one of: `we
 - **When** POST `/api/items` is called with `type: "weapon"` and all other required fields
 - **Then** the response status is `201` and the returned item includes `type: "weapon"`
 
----
-
-### Requirement: ADDED POST validates `rarity` as a required enum field
+### Requirement: POST validates `rarity` as a required enum field
 
 The system SHALL reject POST requests where `rarity` is missing or not one of: `common`, `uncommon`, `rare`, `very_rare`, `legendary`, `artifact`.
 
@@ -60,9 +60,7 @@ The system SHALL reject POST requests where `rarity` is missing or not one of: `
 - **When** POST `/api/items` is called with `rarity: "rare"` and all other required fields
 - **Then** the response status is `201` and the returned item includes `rarity: "rare"`
 
----
-
-### Requirement: ADDED POST applies safe defaults for optional fields
+### Requirement: POST applies safe defaults for optional fields
 
 The system SHALL default `quantity` to `1`, `attunement` to `false`, and `equipped` to `false` when those fields are omitted from the POST body.
 
@@ -72,9 +70,7 @@ The system SHALL default `quantity` to `1`, `attunement` to `false`, and `equipp
 - **When** POST `/api/items` is called with only `name`, `type`, and `rarity`
 - **Then** the response status is `201` and the returned item has `quantity: 1`, `attunement: false`, `equipped: false`
 
----
-
-### Requirement: ADDED POST validates numeric field constraints
+### Requirement: POST validates numeric field constraints
 
 When provided, the system SHALL reject POST requests where `quantity` is not a positive number, or where `value` or `weight` are not non-negative numbers. These fields are optional; omitting them bypasses validation.
 
@@ -96,11 +92,7 @@ When provided, the system SHALL reject POST requests where `quantity` is not a p
 - **When** POST `/api/items` is called with `weight: -1`
 - **Then** the response status is `400` and the body contains `{ "error": "Weight must be a non-negative number" }`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED POST validates `name` (existing, unchanged behavior)
+### Requirement: POST validates `name` (existing, unchanged behavior)
 
 The system SHALL reject POST requests where `name` is missing or empty/whitespace. (This requirement exists in the current route; no logic change, but it is now tested.)
 
@@ -115,30 +107,6 @@ The system SHALL reject POST requests where `name` is missing or empty/whitespac
 - **Given** an authenticated user
 - **When** POST `/api/items` is called with `name: "   "`
 - **Then** the response status is `400` and the body contains `{ "error": "Item name is required" }`
-
----
-
-## REMOVED Requirements
-
-None.
-
----
-
-## Traceability
-
-- Proposal: "Expand `Item` interface with loot fields" → Requirement: ADDED Item interface includes full loot vocabulary
-- Proposal: "Add POST validation for `type` and `rarity`" → Requirements: ADDED POST validates `type`; ADDED POST validates `rarity`
-- Proposal: "Apply safe defaults" → Requirement: ADDED POST applies safe defaults
-- Design Decision 1 (union types) → ADDED Item interface includes full loot vocabulary
-- Design Decision 2 (inline array check) → ADDED POST validates `type`; ADDED POST validates `rarity`
-- Design Decision 3 (withAuth factory mock) → All unit test scenarios
-- Requirement: ADDED POST validates `type` → Tasks: update route, write unit tests, write integration tests
-- Requirement: ADDED POST validates `rarity` → Tasks: update route, write unit tests, write integration tests
-- Requirement: ADDED POST validates numeric field constraints → Tasks: update route POST handler, write unit tests (POST-10/11/12)
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

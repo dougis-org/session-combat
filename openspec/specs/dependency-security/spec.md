@@ -1,4 +1,8 @@
-# Dependency Security
+# dependency-security Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
 
 ## Requirements
 

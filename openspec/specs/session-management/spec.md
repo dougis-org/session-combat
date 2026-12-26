@@ -1,12 +1,12 @@
-## ADDED Requirements
+# session-management Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-01-fix-active-session-claim/design.md) document, not a replacement.
+## Purpose
 
-*(None)*
+To be written (TOOLS-16 task 7).
 
-## MODIFIED Requirements
+## Requirements
 
-### Requirement: MODIFIED Active Session Claim Rollback
+### Requirement: Active Session Claim Rollback
 
 The system SHALL roll back the `activeSessionId` claim on a campaign if the corresponding `SessionLog` document fails to save to the database.
 
@@ -15,20 +15,6 @@ The system SHALL roll back the `activeSessionId` claim on a campaign if the corr
 - **Given** a campaign with no active session and a valid DM request
 - **When** the DM attempts to start a session, but the session log save operation fails
 - **Then** the `activeSessionId` on the campaign is reverted to `null` and a 500 Server Error is returned.
-
-## REMOVED Requirements
-
-*(None)*
-
-## Traceability
-
-- Proposal element -> Requirement: Roll back the activeSessionId claim if the save fails -> MODIFIED Active Session Claim Rollback
-- Design decision -> Requirement: Decision 1: Try/Catch Rollback -> MODIFIED Active Session Claim Rollback
-- Requirement -> Task(s): MODIFIED Active Session Claim Rollback -> TBD
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

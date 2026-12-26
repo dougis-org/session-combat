@@ -1,8 +1,12 @@
-## ADDED Requirements
+# monster-template-editor-extraction Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED MonsterTemplateEditor is a standalone exported component
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: MonsterTemplateEditor is a standalone exported component
 
 The system SHALL export `MonsterTemplateEditor` from `app/monsters/MonsterTemplateEditor.tsx` as a named export, independently importable.
 
@@ -36,7 +40,7 @@ The system SHALL export `MonsterTemplateEditor` from `app/monsters/MonsterTempla
 - **When** `MonsterTemplateEditor` is rendered
 - **Then** global-variant styling (e.g., purple border/badge) is applied to the editor shell
 
-### Requirement: ADDED MonsterTemplateCard is a standalone exported component
+### Requirement: MonsterTemplateCard is a standalone exported component
 
 The system SHALL export `MonsterTemplateCard` from `app/monsters/MonsterTemplateCard.tsx` as a named export.
 
@@ -52,7 +56,7 @@ The system SHALL export `MonsterTemplateCard` from `app/monsters/MonsterTemplate
 - **When** `MonsterTemplateCard` is rendered
 - **Then** a "Global" badge is displayed alongside the template name
 
-### Requirement: ADDED formatSpeedValue correctly formats stored speed values
+### Requirement: formatSpeedValue correctly formats stored speed values
 
 The system SHALL have a `formatSpeedValue` helper inside `MonsterTemplateEditor.tsx` that:
 - Returns a string as-is if the speed value is already a string
@@ -77,9 +81,7 @@ The system SHALL have a `formatSpeedValue` helper inside `MonsterTemplateEditor.
 - **When** `formatSpeedValue` is called with that value
 - **Then** it returns `"30 ft."`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED app/monsters/page.tsx imports extracted components
+### Requirement: app/monsters/page.tsx imports extracted components
 
 The system SHALL import `MonsterTemplateEditor` and `MonsterTemplateCard` from their respective files rather than defining them inline.
 
@@ -94,26 +96,6 @@ The system SHALL import `MonsterTemplateEditor` and `MonsterTemplateCard` from t
 - **Given** the extraction is complete and the test file has been moved to `tests/unit/components/MonstersPage.test.tsx`
 - **When** the existing monsters page test suite is run
 - **Then** all previously-passing scenarios continue to pass with the same count
-
-## REMOVED Requirements
-
-None. This is a structural refactor with no behaviour removed.
-
-## Traceability
-
-- Proposal element "Extract MonsterTemplateEditor" → Requirement: ADDED MonsterTemplateEditor is a standalone exported component
-- Proposal element "Extract MonsterTemplateCard" → Requirement: ADDED MonsterTemplateCard is a standalone exported component
-- Proposal element "Rename normalizeSpeed → formatSpeedValue" → Requirement: ADDED formatSpeedValue correctly formats stored speed values
-- Proposal element "Move monstersPage.test.tsx" → Requirement: MODIFIED app/monsters/page.tsx imports extracted components (scenario: MonstersPage renders without regressions)
-- Design Decision 1 → ADDED MonsterTemplateEditor / MonsterTemplateCard requirements
-- Design Decision 2 → ADDED formatSpeedValue requirement
-- Design Decision 3 → MODIFIED page.tsx imports (scenario: MonstersPage renders without regressions)
-- ADDED MonsterTemplateEditor requirement → Task: Extract MonsterTemplateEditor, Task: Add MonsterTemplateEditor.test.tsx
-- ADDED MonsterTemplateCard requirement → Task: Extract MonsterTemplateCard
-- ADDED formatSpeedValue requirement → Task: Extract MonsterTemplateEditor (rename is part of extraction)
-- MODIFIED page.tsx requirement → Task: Update page.tsx imports, Task: Move monstersPage.test.tsx
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

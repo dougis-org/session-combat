@@ -1,8 +1,12 @@
-## ADDED Requirements
+# rolls-api Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-19-campaign-rolls-api/design.md) document, not a replacement. See also [`tasks.md`](../../changes/archive/2026-06-19-campaign-rolls-api/tasks.md).
+## Purpose
 
-### Requirement: ADDED `CampaignRoll` type and `RollVisibility` union
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `CampaignRoll` type and `RollVisibility` union
 
 The system SHALL define `RollVisibility` as `{ scope: 'group' } | { scope: 'dm-only' }` and `CampaignRoll` as a typed interface in `lib/types.ts`. The `CampaignStreamEvent` union SHALL include a `roll` variant `{ type: 'roll'; campaignId: string; data: CampaignRoll }`.
 
@@ -12,7 +16,7 @@ The system SHALL define `RollVisibility` as `{ scope: 'group' } | { scope: 'dm-o
 - **When** `npm run build` is executed
 - **Then** TypeScript compilation succeeds with no errors
 
-### Requirement: ADDED `canSeeRoll()` pure function
+### Requirement: `canSeeRoll()` pure function
 
 The system SHALL expose `canSeeRoll(roll: CampaignRoll, userId: string, members: CampaignMember[]): boolean` in `lib/utils/campaignRolls.ts`.
 
@@ -40,7 +44,7 @@ The system SHALL expose `canSeeRoll(roll: CampaignRoll, userId: string, members:
 - **When** `canSeeRoll()` is called with any active member's userId
 - **Then** it returns `true`
 
-### Requirement: ADDED `POST /api/campaigns/[id]/rolls` — record a roll
+### Requirement: `POST /api/campaigns/[id]/rolls` — record a roll
 
 The system SHALL accept a roll payload, validate it, stamp the active session, persist to `campaignRolls`, and emit a filtered SSE event.
 
@@ -98,7 +102,7 @@ The system SHALL accept a roll payload, validate it, stamp the active session, p
 - **When** `emitFiltered()` is called
 - **Then** it is called with a `{ type: 'roll' }` event and a predicate equivalent to `canSeeRoll()` for each subscriber
 
-### Requirement: ADDED `GET /api/campaigns/[id]/rolls?sessionId=<id>` — list rolls for a session
+### Requirement: `GET /api/campaigns/[id]/rolls?sessionId=<id>` — list rolls for a session
 
 The system SHALL return rolls for a given session, filtered by the caller's visibility, with cursor pagination.
 
@@ -144,7 +148,7 @@ The system SHALL return rolls for a given session, filtered by the caller's visi
 - **When** `GET /api/campaigns/[id]/rolls?sessionId=<session1Id>`
 - **Then** the response contains only rolls from session 1
 
-### Requirement: ADDED `campaignRolls` MongoDB collection with compound index
+### Requirement: `campaignRolls` MongoDB collection with compound index
 
 The system SHALL create a compound index `{ campaignId: 1, sessionId: 1, createdAt: -1 }` on the `campaignRolls` collection during database initialisation.
 
@@ -154,9 +158,7 @@ The system SHALL create a compound index `{ campaignId: 1, sessionId: 1, created
 - **When** `db.campaignRolls.getIndexes()` is called
 - **Then** the compound index on `{ campaignId, sessionId, createdAt }` is present
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `CampaignStreamEvent` union
+### Requirement: `CampaignStreamEvent` union
 
 The system SHALL extend `CampaignStreamEvent` with a `roll` variant without breaking existing `message` and `heartbeat` consumers.
 
@@ -165,25 +167,6 @@ The system SHALL extend `CampaignStreamEvent` with a `roll` variant without brea
 - **Given** the `roll` variant is added to `CampaignStreamEvent`
 - **When** `npm run build` is executed and all existing stream tests run
 - **Then** no compilation errors and no test regressions occur
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal: `CampaignRoll` type and `RollVisibility` → Requirement: ADDED `CampaignRoll` type
-- Proposal: POST validates and rejects when no active session → Scenario: POST with no active session returns 409
-- Proposal: Visibility filtering identical for GET and SSE → Requirement: ADDED `canSeeRoll()` + GET scenarios
-- Proposal: GET requires `sessionId` → Scenario: GET without `sessionId` returns 400
-- Design Decision 1 (separate `RollVisibility`) → Requirement: ADDED types; Scenario: POST with `direct` scope returns 400
-- Design Decision 2 (explicit sessionId) → Scenario: GET without param returns 400
-- Design Decision 3 (409 for no session) → Scenario: POST with no active session returns 409
-- Design Decision 4 (`canSeeRoll()`) → Requirement: ADDED `canSeeRoll()` + SSE scenario
-- Design Decision 6 (cursor pagination) → Scenario: GET cursor pagination
-- Requirements → Tasks: All functional requirements map to tasks in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

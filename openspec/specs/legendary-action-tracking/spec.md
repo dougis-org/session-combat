@@ -26,8 +26,6 @@ Actions section.
 - **WHEN** a user uploads a custom monster JSON with `legendaryActionCount: 2`
 - **THEN** the resulting `MonsterTemplate` SHALL have `legendaryActionCount: 2`
 
----
-
 ### Requirement: Legendary action runtime state on combatant
 `CombatantState` SHALL include `legendaryActionCount?: number` (DM-adjustable pool size) and `legendaryActionsRemaining?: number` (remaining actions this round). Both fields are optional for backward compatibility with existing persisted states.
 
@@ -44,8 +42,6 @@ Actions section.
 - **WHEN** a `CombatantState` document stored before this change is loaded (fields absent)
 - **THEN** the application SHALL treat `legendaryActionsRemaining ?? legendaryActionCount ?? 0` as 0
 - **THEN** no crash or validation error SHALL occur
-
----
 
 ### Requirement: Legendary action counter auto-resets at start of creature's turn
 When the combat turn advances to a combatant with `legendaryActionCount > 0`, `legendaryActionsRemaining` SHALL be reset to `legendaryActionCount`.
@@ -66,8 +62,6 @@ When the combat turn advances to a combatant with `legendaryActionCount > 0`, `l
 - **WHEN** `nextTurn` advances to a combatant with no `legendaryActionCount`
 - **THEN** no changes to `legendaryActionsRemaining` SHALL be written for that combatant
 
----
-
 ### Requirement: Legendary action can be used (manually decremented)
 The DM SHALL be able to use a legendary action from the detail panel, decrementing `legendaryActionsRemaining` by the action's cost.
 
@@ -84,8 +78,6 @@ The DM SHALL be able to use a legendary action from the detail panel, decrementi
 #### Scenario: Remaining cannot go below 0
 - **WHEN** `useLegendaryAction` is called with `remaining: 0` and `cost: 1`
 - **THEN** the returned `legendaryActionsRemaining` SHALL be 0
-
----
 
 ### Requirement: DM can adjust the legendary action pool during combat
 The DM SHALL be able to increase or decrease `legendaryActionCount` for a combatant inline from the detail panel. Increasing the pool SHALL preserve `legendaryActionsRemaining`; decreasing the pool SHALL clamp `legendaryActionsRemaining` to the new `legendaryActionCount` if it would otherwise exceed it.
@@ -104,8 +96,6 @@ The DM SHALL be able to increase or decrease `legendaryActionCount` for a combat
 - **WHEN** the DM clicks `[−]` on a combatant with `legendaryActionCount: 0`
 - **THEN** `legendaryActionCount` SHALL remain 0
 
----
-
 ### Requirement: Restore All returns remaining to full pool
 The DM SHALL be able to restore `legendaryActionsRemaining` to `legendaryActionCount` at any time via a `[Restore All]` button in the detail panel.
 
@@ -113,8 +103,6 @@ The DM SHALL be able to restore `legendaryActionsRemaining` to `legendaryActionC
 - **WHEN** a combatant has `legendaryActionsRemaining: 1` and `legendaryActionCount: 3`
 - **AND** the DM clicks `[Restore All]`
 - **THEN** `legendaryActionsRemaining` SHALL equal 3
-
----
 
 ### Requirement: Counter badge visible in combatant row
 A combatant with `legendaryActionCount > 0` SHALL display a counter badge showing `R/N` (remaining / total) in the combatant row during combat. The badge SHALL be an interactive native `button` that, when activated, opens that combatant's detail panel — the same panel opened by the combatant-name control — with a request to focus the Legendary Actions section, so the spend/restore/pool controls are scrolled into view and keyboard-focused in one step. The badge SHALL retain its `data-testid="legendary-action-badge"` hook and its `R/N` text content. The badge SHALL only be rendered for combatants with `legendaryActionCount > 0` (legendary combatants); combatants that only have lair actions SHALL NOT receive this control.
@@ -151,8 +139,6 @@ A combatant with `legendaryActionCount > 0` SHALL display a counter badge showin
 - **WHEN** the DM activates the badge
 - **THEN** nothing SHALL happen and no error SHALL be raised
 
----
-
 ### Requirement: Detail panel focuses the legendary section on request
 
 `CombatantDetailPanel` SHALL accept an optional request to open focused on the Legendary Actions section. When that request is present, the panel SHALL scroll the Legendary Actions section into view and move keyboard focus into it (to the first interactive control in the section, or to the section container if it has none). When the request is absent, the panel SHALL open with its default scroll position and SHALL NOT move focus into any section.
@@ -174,8 +160,6 @@ A combatant with `legendaryActionCount > 0` SHALL display a counter badge showin
 - **WHEN** `CombatantDetailPanel` is rendered with the legendary focus request set
 - **THEN** no error SHALL be raised
 - **AND** the panel SHALL render normally
-
----
 
 ### Requirement: Per-action Use buttons with cost displayed in detail panel
 When the detail panel is expanded for a combatant with `legendaryActionCount > 0`, each entry in `legendaryActions[]` SHALL show a `[Use — N ⚡]` button where N is the action's `cost` (defaulting to 1).

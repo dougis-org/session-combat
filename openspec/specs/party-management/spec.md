@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-management Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-06-update-party-members-api/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Player-driven party management
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Player-driven party management
 
 The system SHALL allow players to add and remove their own characters from a campaign party.
 
@@ -30,7 +34,7 @@ The system SHALL allow players to add and remove their own characters from a cam
 - **When** the player sends a PUT to `/api/campaigns/C/members/M/parties/P` with `{ "characterIds": ["Y"] }`
 - **Then** character Y is ignored, and the response indicates a successful update for valid characters, or returns 400 Bad Request if validation is strict.
 
-### Requirement: ADDED Campaign-scoped party listing for active members
+### Requirement: Campaign-scoped party listing for active members
 
 The system SHALL allow any active member of a campaign (any role) to retrieve all parties belonging to that campaign via `GET /api/campaigns/{id}/parties`, regardless of whether the caller owns those parties.
 
@@ -57,17 +61,6 @@ The system SHALL allow any active member of a campaign (any role) to retrieve al
 - **Given** an active member of campaign C, which has zero parties
 - **When** the user sends `GET /api/campaigns/C/parties`
 - **Then** a 200 OK is returned with an empty array
-
-## Traceability
-
-- Proposal element -> Requirement: Create a new endpoint -> ADDED Player-driven party management
-- Design decision -> Requirement: Decision 1 & 2 -> ADDED Player-driven party management
-- Requirement -> Task(s): See [`tasks.md`](../../changes/archive/2026-07-06-update-party-members-api/tasks.md) in the archived `update-party-members-api` change.
-- Proposal element -> Requirement: New `GET /api/campaigns/{id}/parties` endpoint -> ADDED Campaign-scoped party listing for active members
-- Design decision -> Requirement: Decision 1 -> ADDED Campaign-scoped party listing for active members
-- Requirement -> Task(s): See [`tasks.md`](../../changes/archive/2026-07-07-party-membership-panel/tasks.md) in the archived `party-membership-panel` change.
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

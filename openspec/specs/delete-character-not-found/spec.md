@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# delete-character-not-found Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED deleteCharacter throws when no document is matched
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: deleteCharacter throws when no document is matched
 
 The system SHALL throw an `Error` when `deleteCharacter` is called with an `id`/`userId` pair that does not match any document in the `characters` collection, converting what was previously a silent no-op into a detectable failure.
 
@@ -23,18 +27,6 @@ The system SHALL throw an `Error` when `deleteCharacter` is called with an `id`/
 - **Given** a character has already been soft-deleted (`deletedAt` is set)
 - **When** the DELETE route handler is called again for the same character
 - **Then** the route's `loadCharacters` pre-check returns nothing (character not in `characters_active` view), the handler returns HTTP 404 **before** calling `deleteCharacter`, and `deleteCharacter` is never invoked
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: `deleteCharacter` silent failure on `matchedCount === 0` -> Requirement: MODIFIED deleteCharacter throws when no document is matched
-- Design decision: Decision 2 (`matchedCount` guard) -> Requirement: MODIFIED deleteCharacter throws when no document is matched
-- Requirement -> Task(s): Task 2 in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

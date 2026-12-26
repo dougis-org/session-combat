@@ -6,7 +6,7 @@ Defines the campaign-scoped encounters management screen (`app/campaigns/[id]/en
 
 ## Requirements
 
-### Requirement: ADDED Campaign encounters page lists only the current campaign's linked encounters
+### Requirement: Campaign encounters page lists only the current campaign's linked encounters
 
 The system SHALL provide `app/campaigns/[id]/encounters/page.tsx`, which on load calls `GET /api/campaigns/[id]/encounters` and renders exactly the returned encounters, with no client-side filtering by campaign (the API already scopes the result). Each rendered card SHALL present the encounter's name, its description when present, and its monster roster, matching the presentation of the global `/encounters` list. The page SHALL be reachable by any active campaign member; management controls are governed by the "Campaign encounters page renders read-only for non-DM members" requirement.
 
@@ -28,9 +28,7 @@ The system SHALL provide `app/campaigns/[id]/encounters/page.tsx`, which on load
 - **When** the member navigates to `/campaigns/[id]/encounters`
 - **Then** both encounters render with name, description, and monster roster, and no error is shown
 
----
-
-### Requirement: ADDED Linked-encounter cards show the encounter's monster roster
+### Requirement: Linked-encounter cards show the encounter's monster roster
 
 The system SHALL render, for each linked encounter on `app/campaigns/[id]/encounters/page.tsx`, the encounter's monster roster and monster count, using the same presentation as the global `/encounters` list (a "Monsters (N)" heading followed by one row per monster showing at least the monster name and its HP/AC).
 
@@ -46,9 +44,7 @@ The system SHALL render, for each linked encounter on `app/campaigns/[id]/encoun
 - **When** the DM navigates to `/campaigns/[id]/encounters`
 - **Then** the "Empty Room" card shows a "Monsters (0)" heading and no monster rows, and no error is shown
 
----
-
-### Requirement: ADDED DM edits a linked encounter inline from the campaign encounters page
+### Requirement: DM edits a linked encounter inline from the campaign encounters page
 
 The system SHALL provide an "Edit" action per linked-encounter card, visible only to the campaign DM, that opens `EncounterEditor` inline for that encounter (`isNew={false}`). On save the system SHALL call `PUT /api/encounters/[id]` with the edited `name`, `description`, and `monsters`; on success it SHALL close the editor and refetch the linked-encounters list via `GET /api/campaigns/[id]/encounters`; on failure it SHALL display the server error message in the page error banner and leave the editor open.
 
@@ -77,9 +73,7 @@ The system SHALL provide an "Edit" action per linked-encounter card, visible onl
 - **When** the linked-encounters list renders
 - **Then** no "Edit" control is present on any linked-encounter card
 
----
-
-### Requirement: ADDED Campaign encounters page renders read-only for non-DM members
+### Requirement: Campaign encounters page renders read-only for non-DM members
 
 The system SHALL determine the current user's campaign role on `app/campaigns/[id]/encounters/page.tsx` (via `useIsDM(campaignId)` or an equivalent that resolves the caller's active role). While the role is still resolving, the page SHALL render the linked-encounters list without any management controls. Once resolved, the "Link Existing Encounter", "Create New Encounter", "Edit", and "Unlink" controls SHALL be rendered only when the current user is an active DM of the campaign; a non-DM member SHALL see the linked-encounters list (name, description, monster roster) with no management controls and no error.
 
@@ -103,9 +97,7 @@ The system SHALL determine the current user's campaign role on `app/campaigns/[i
 - **When** `/campaigns/[id]/encounters` renders the linked-encounters list
 - **Then** no management controls are shown, so no control appears and then disappears once the role resolves
 
----
-
-### Requirement: ADDED Campaign encounters page offers no encounter-deletion action
+### Requirement: Campaign encounters page offers no encounter-deletion action
 
 The system SHALL NOT render any control on `app/campaigns/[id]/encounters/page.tsx` that calls `DELETE /api/encounters/[id]` (destroy the encounter). The only removal action for a linked encounter SHALL be "Unlink", which removes the campaign association only.
 
@@ -115,9 +107,7 @@ The system SHALL NOT render any control on `app/campaigns/[id]/encounters/page.t
 - **When** each linked-encounter card renders
 - **Then** the card exposes "Edit" and "Unlink" but no "Delete" control, and no request to `DELETE /api/encounters/[id]` can be initiated from this page
 
----
-
-### Requirement: ADDED "Link Existing Encounter" picker filters client-side and excludes already-linked encounters
+### Requirement: "Link Existing Encounter" picker filters client-side and excludes already-linked encounters
 
 The system SHALL provide a picker, opened from the encounters page, that fetches all of the DM's owned encounters via `GET /api/encounters`, excludes (client-side, by `id`) any encounter already present in the campaign's linked list, and further filters by a case-insensitive substring match against encounter name as the DM types into a search input.
 
@@ -151,9 +141,7 @@ The system SHALL provide a picker, opened from the encounters page, that fetches
 - **When** the DM attempts to link that encounter
 - **Then** an inline error is shown, the linked-encounters list is not refetched, and the picker remains open with the encounter still selectable (not silently removed)
 
----
-
-### Requirement: ADDED "Create New Encounter" reuses EncounterEditor and links the result to the campaign
+### Requirement: "Create New Encounter" reuses EncounterEditor and links the result to the campaign
 
 The system SHALL render the existing `EncounterEditor` component unmodified when "Create New Encounter" is active, and on save SHALL call `POST /api/encounters` with `campaignId` set to the current campaign's id, without adding a `campaignId` prop or any other new prop to `EncounterEditor` itself.
 
@@ -169,9 +157,7 @@ The system SHALL render the existing `EncounterEditor` component unmodified when
 - **When** the save completes
 - **Then** a non-blocking warning is shown stating the encounter was created but not linked, the create panel still closes, and the linked-encounters list is refetched (the new encounter will not yet appear in it, since the link did not complete)
 
----
-
-### Requirement: ADDED "Unlink" removes the campaign association without deleting the encounter
+### Requirement: "Unlink" removes the campaign association without deleting the encounter
 
 The system SHALL provide an "Unlink" action per linked-encounter row that, after an explicit confirmation naming the encounter and stating it will not be deleted, calls `DELETE /api/campaigns/[id]/encounters/[encounterId]` and refetches the linked-encounters list on success.
 
@@ -193,9 +179,7 @@ The system SHALL provide an "Unlink" action per linked-encounter row that, after
 - **When** the confirmation dialog renders
 - **Then** its text explicitly states the encounter will not be deleted and remains available in the global Encounters list
 
----
-
-### Requirement: ADDED In-flight mutation buttons are disabled to prevent duplicate submissions
+### Requirement: In-flight mutation buttons are disabled to prevent duplicate submissions
 
 The system SHALL disable the relevant action control (link button, unlink button, or `EncounterEditor`'s save button) for the duration of its in-flight request, and SHALL NOT issue a second identical request while one is pending.
 
@@ -205,8 +189,7 @@ The system SHALL disable the relevant action control (link button, unlink button
 - **When** the DM clicks the link button again before the first request resolves
 - **Then** only one `POST /api/campaigns/[id]/encounters` call is made
 
-
-### Requirement: MODIFIED Campaign layout nav includes Encounters and Combat tabs
+### Requirement: Campaign layout nav includes Encounters and Combat tabs
 
 The system SHALL extend the nav array in `app/campaigns/[id]/layout.tsx` to include, in addition to the existing Members/Sessions/Prompts/Library tabs, an "Encounters" tab linking to `/campaigns/[id]/encounters` and a "Combat" tab linking to `/campaigns/[id]/combat`.
 
@@ -225,7 +208,6 @@ The system SHALL extend the nav array in `app/campaigns/[id]/layout.tsx` to incl
 ### Requirement: Non-functional acceptance criteria
 
 The campaign encounters management screen SHALL satisfy the following performance, security, and reliability criteria, each expressed as one or more scenarios below.
-
 
 **Performance**
 
@@ -262,18 +244,3 @@ See functional scenario: "Encounter created but linking failed (linkWarning)" fo
 - **Given** the DM's edit save fails with a network error
 - **When** the failure is handled
 - **Then** the page shows an error, does not refetch, and the previously loaded linked-encounters list remains displayed unchanged (no partial or optimistic update is applied)
-
-## Traceability
-
-- Proposal element: linked-encounters list -> Requirement: "ADDED Campaign encounters page lists only the current campaign's linked encounters"
-- Proposal element: "Link Existing Encounter" picker (client-side filter) -> Requirement: "ADDED \"Link Existing Encounter\" picker filters client-side and excludes already-linked encounters"
-- Proposal element: "Create New Encounter" via EncounterEditor, auto-link -> Requirement: "ADDED \"Create New Encounter\" reuses EncounterEditor and links the result to the campaign"
-- Proposal element: "Unlink" with confirmation, no delete -> Requirement: "ADDED \"Unlink\" removes the campaign association without deleting the encounter"
-- Proposal element: nav tabs reachable (folded-in #540 scope) -> Requirement: "MODIFIED Campaign layout nav includes Encounters and Combat tabs"
-- Design decision: Decision 2 (refetch after mutation) -> all ADDED requirements above (refetch specified in every success scenario)
-- Design decision: Decision 3 (client-side picker filter) -> Requirement: "ADDED \"Link Existing Encounter\" picker..."
-- Design decision: Decision 4 (EncounterEditor reuse, no prop change) -> Requirement: "ADDED \"Create New Encounter\"..."
-- Design decision: Decision 5 (linkWarning handling) -> Requirement: "ADDED \"Create New Encounter\"..." scenario "Encounter created but linking failed (linkWarning)"
-- Design decision: Decision 6 (unlink confirm copy) -> Requirement: "ADDED \"Unlink\"..." scenario "Confirmation copy states the encounter is not deleted"
-- Design decision: Decision 7 (nav tabs) -> Requirement: "MODIFIED Campaign layout nav includes Encounters and Combat tabs"
-- Requirement -> Task(s): see `tasks.md`

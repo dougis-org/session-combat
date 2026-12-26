@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-party-association Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Party can be associated with a campaign
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Party can be associated with a campaign
 
 The system SHALL allow a party to carry an optional `campaignId` reference to a campaign owned by the same user.
 
@@ -30,7 +34,7 @@ The system SHALL allow a party to carry an optional `campaignId` reference to a 
 - **When** the campaign is deleted
 - **Then** the party still exists; its `campaignId` now references a deleted campaign (dangling reference)
 
-### Requirement: ADDED Parties UI shows campaign selector
+### Requirement: Parties UI shows campaign selector
 
 The system SHALL display a campaign selector (dropdown or similar) in the party create and edit forms.
 
@@ -46,9 +50,7 @@ The system SHALL display a campaign selector (dropdown or similar) in the party 
 - **When** the party is displayed in the UI
 - **Then** the campaign field shows "No Campaign" (or equivalent) rather than an error
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Party model includes optional campaignId
+### Requirement: Party model includes optional campaignId
 
 The `Party` interface SHALL include an optional `campaignId?: string` field.
 
@@ -57,19 +59,6 @@ The `Party` interface SHALL include an optional `campaignId?: string` field.
 - **Given** existing party documents in MongoDB that have no `campaignId` field
 - **When** they are loaded via `storage.loadParties`
 - **Then** they are returned without error; `campaignId` is `undefined`
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "Party → Campaign association in scope from day 1" → Requirement: Party can be associated with a campaign
-- Design decision 5 (soft reference, optional campaignId) → all association scenarios
-- Design decision 5 (dangling reference handled gracefully) → Scenario: Party with deleted campaign displays gracefully
-- Requirement → Tasks: Party type update task, parties UI campaign selector task
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

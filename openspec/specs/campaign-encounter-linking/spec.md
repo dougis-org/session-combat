@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-encounter-linking Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-24-campaign-encounter-link-api/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED GET /api/campaigns/[id]/encounters resolves linked encounters for any active member
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: GET /api/campaigns/[id]/encounters resolves linked encounters for any active member
 
 The system SHALL provide `GET /api/campaigns/[id]/encounters`, which resolves `campaign.encounterIds` to the full `Encounter[]` documents, and SHALL allow any campaign member with `status: 'active'` (role `'dm'` or `'player'`) to call it successfully.
 
@@ -30,9 +34,7 @@ The system SHALL provide `GET /api/campaigns/[id]/encounters`, which resolves `c
 - **When** an active member calls `GET /api/campaigns/[id]/encounters`
 - **Then** the response is `200` with an empty JSON array, and no query is issued against the encounters collection with an empty `$in`
 
----
-
-### Requirement: ADDED POST /api/campaigns/[id]/encounters links an existing encounter, DM only
+### Requirement: POST /api/campaigns/[id]/encounters links an existing encounter, DM only
 
 The system SHALL provide `POST /api/campaigns/[id]/encounters` accepting body `{ encounterId: string }`, which adds `encounterId` to `campaign.encounterIds` via `$addToSet` after verifying both that the requester is the campaign's active DM and that the encounter belongs to the requester.
 
@@ -60,9 +62,7 @@ The system SHALL provide `POST /api/campaigns/[id]/encounters` accepting body `{
 - **When** `bob` calls `POST /api/campaigns/[id]/encounters` with any `encounterId`
 - **Then** the response is `404`, and the campaign's `encounterIds` is unchanged
 
----
-
-### Requirement: ADDED DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only
+### Requirement: DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only
 
 The system SHALL provide `DELETE /api/campaigns/[id]/encounters/[encounterId]`, which removes `encounterId` from `campaign.encounterIds` via `$pull` when the requester is the campaign's active DM, and SHALL NOT delete the underlying `Encounter` document under any circumstance.
 
@@ -84,9 +84,7 @@ The system SHALL provide `DELETE /api/campaigns/[id]/encounters/[encounterId]`, 
 - **When** `bob` calls `DELETE /api/campaigns/[id]/encounters/e1`
 - **Then** the response is `404`, and the campaign's `encounterIds` is unchanged
 
----
-
-### Requirement: MODIFIED POST /api/encounters accepts optional campaignId to create and link in one request
+### Requirement: POST /api/encounters accepts optional campaignId to create and link in one request
 
 The system SHALL extend `POST /api/encounters` to accept an optional `campaignId` field in the request body. When present, the system SHALL verify the requester is that campaign's active DM before creating the encounter; on success it SHALL create the encounter and then link it to the campaign (`$addToSet`), and if the link step fails after the encounter was created, it SHALL return the created encounter with a non-fatal warning rather than deleting it or returning a full failure.
 
@@ -113,20 +111,6 @@ The system SHALL extend `POST /api/encounters` to accept an optional `campaignId
 - **Given** `alice` is the active DM of campaign `c1`, and the subsequent link (`$addToSet`) call throws
 - **When** `alice` calls `POST /api/encounters` with `{ name: "Owlbear Den", campaignId: "c1" }`
 - **Then** the response is `201` with the created `Encounter` and a `linkWarning` field describing the failure, the encounter is persisted and independently retrievable via `GET /api/encounters`, and campaign `c1`'s `encounterIds` does not include it
-
-## Traceability
-
-- Proposal element: `GET /api/campaigns/[id]/encounters` readable by any active member -> Requirement: "ADDED GET /api/campaigns/[id]/encounters resolves linked encounters for any active member"
-- Proposal element: `POST`/`DELETE` link routes restricted to DM -> Requirement: "ADDED POST /api/campaigns/[id]/encounters links an existing encounter, DM only", "ADDED DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only"
-- Proposal element: `POST /api/encounters` + `campaignId` convenience, orphan-on-link-failure -> Requirement: "MODIFIED POST /api/encounters accepts optional campaignId to create and link in one request"
-- Design decision: Decision 1 (authorization split) -> Requirement: all four requirements above (role gating in every scenario)
-- Design decision: Decision 3 (ownership check on link) -> Requirement: "ADDED POST /api/campaigns/[id]/encounters..." scenario "Linking an encounter you don't own is rejected"
-- Design decision: Decision 4 (no rollback) -> Requirement: "MODIFIED POST /api/encounters..." scenario "Encounter creation succeeds but linking fails"
-- Design decision: Decision 5 (404-only) -> all rejection scenarios across all four requirements
-- Design decision: Decision 6 (idempotent unlink) -> Requirement: "ADDED DELETE..." scenario "Unlinking an encounter that isn't linked is a no-op success"
-- Requirement -> Task(s): see `tasks.md` (route implementation, storage methods, tests per requirement)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

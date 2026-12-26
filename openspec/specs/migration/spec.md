@@ -1,4 +1,10 @@
-## ADDED Requirements
+# migration Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Campaign Encounters Migration Script
 The system SHALL provide a script to retroactively populate base encounters for existing campaigns that were copied from templates.

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# build-test-comments Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-11-build-test-failure-comments/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Pull Request Build Failure Comments
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Pull Request Build Failure Comments
 
 The system SHALL post/update a summary comment listing failed jobs on a Pull Request when the `build-test` workflow fails or is cancelled, and delete it when the workflow passes. A cancelled job is treated identically to a failed job for comment management purposes.
 
@@ -30,9 +34,7 @@ The system SHALL post/update a summary comment listing failed jobs on a Pull Req
 - **When** a subsequent workflow run of `build-test.yml` succeeds.
 - **Then** the existing comment is deleted.
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED central CI gate checks
+### Requirement: central CI gate checks
 
 The `ci-gate` job in the `build-test.yml` workflow SHALL perform the PR comment management and then verify that all upstream jobs passed.
 
@@ -41,20 +43,6 @@ The `ci-gate` job in the `build-test.yml` workflow SHALL perform the PR comment 
 - **Given** a pull request workflow run where some tests fail.
 - **When** the `ci-gate` job executes.
 - **Then** the comment management step runs first, managing the PR comment based on the failures, and then the check step runs to fail the workflow.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element: "On failure of any build-test job, post a comment or update the existing one" -> Requirement: ADDED Pull Request Build Failure Comments (Scenario: Post new comment on first failure / Scenario: Post new comment when a job is cancelled / Scenario: Update existing comment on subsequent failure)
-- Proposal element: "On success of all jobs, find and delete the prior failure comment" -> Requirement: ADDED Pull Request Build Failure Comments (Scenario: Delete comment on recovery/success)
-- Design decision: Centralized Evaluation (Decision 2) -> Requirement: MODIFIED central CI gate checks
-- Design decision: Try-Catch Wrapper (Decision 3) -> Requirement: Reliability (Scenario: Recovery behavior / Fork PR tolerance)
-- Requirement -> Task(s): Tasks are defined in [`tasks.md`](../../changes/archive/2026-07-11-build-test-failure-comments/tasks.md).
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

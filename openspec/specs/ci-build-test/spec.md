@@ -1,8 +1,11 @@
 # ci-build-test Specification
 
 ## Purpose
+
 TBD - created by archiving change ci-coverage-codacy. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Workflow renamed to build-test
 The CI workflow file SHALL be named `build-test.yml` and the workflow display name SHALL be "Build & Test". The old `integration-tests.yml` file SHALL be deleted.
 

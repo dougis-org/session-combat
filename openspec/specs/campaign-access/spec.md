@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-access Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `getMember` storage method
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `getMember` storage method
 
 The system SHALL provide `storage.getMember(campaignId, userId)` returning the matching `CampaignMember` or `null`.
 
@@ -18,9 +22,7 @@ The system SHALL provide `storage.getMember(campaignId, userId)` returning the m
 - **When** `getMember(campaignId, userId)` is called
 - **Then** `null` is returned
 
----
-
-### Requirement: ADDED `loadCampaignByIdAny` storage method
+### Requirement: `loadCampaignByIdAny` storage method
 
 The system SHALL provide `storage.loadCampaignByIdAny(id)` returning the campaign with that `id`, regardless of `userId`.
 
@@ -36,9 +38,7 @@ The system SHALL provide `storage.loadCampaignByIdAny(id)` returning the campaig
 - **When** `loadCampaignByIdAny(id)` is called
 - **Then** `null` is returned
 
----
-
-### Requirement: ADDED `assertCampaignAccess` utility
+### Requirement: `assertCampaignAccess` utility
 
 The system SHALL provide `assertCampaignAccess(campaignId, userId)` in `lib/utils/campaign.ts` that returns `{ campaign: Campaign; role: MemberRole }` for active members, or a `NextResponse` 404 for all denied cases.
 
@@ -73,9 +73,7 @@ The system SHALL provide `assertCampaignAccess(campaignId, userId)` in `lib/util
 - **When** `assertCampaignAccess(campaignId, userId)` is called
 - **Then** a `NextResponse` with status 404 and body `{ error: 'Campaign not found' }` is returned
 
----
-
-### Requirement: ADDED `GET /api/campaigns/[id]` accessible to active members
+### Requirement: `GET /api/campaigns/[id]` accessible to active members
 
 The system SHALL allow any active campaign member (DM or player) to GET a campaign.
 
@@ -97,9 +95,7 @@ The system SHALL allow any active campaign member (DM or player) to GET a campai
 - **When** `GET /api/campaigns/[id]` is called
 - **Then** HTTP 404 is returned with body `{ error: 'Campaign not found' }`
 
----
-
-### Requirement: ADDED `GET /api/campaigns/[id]/sessions` accessible to active members
+### Requirement: `GET /api/campaigns/[id]/sessions` accessible to active members
 
 The system SHALL allow any active campaign member to GET session logs.
 
@@ -115,9 +111,7 @@ The system SHALL allow any active campaign member to GET session logs.
 - **When** `GET /api/campaigns/[id]/sessions` is called
 - **Then** HTTP 404 is returned with body `{ error: 'Campaign not found' }`
 
----
-
-### Requirement: ADDED `GET /api/campaigns/[id]/combat-events` accessible to active members
+### Requirement: `GET /api/campaigns/[id]/combat-events` accessible to active members
 
 The system SHALL allow any active campaign member to GET combat events. The underlying query filters by `auth.userId` so each member sees only their own events.
 
@@ -133,9 +127,7 @@ The system SHALL allow any active campaign member to GET combat events. The unde
 - **When** `GET /api/campaigns/[id]/combat-events` is called
 - **Then** HTTP 404 is returned with body `{ error: 'Campaign not found' }`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Campaign write routes are DM-only
+### Requirement: Campaign write routes are DM-only
 
 The system SHALL restrict PATCH, DELETE on `/api/campaigns/[id]`, POST and sub-resource PATCH on `/api/campaigns/[id]/sessions/**` to members with `role: 'dm'`. Non-DM members (including active players) SHALL receive 404.
 
@@ -186,27 +178,6 @@ The system SHALL restrict PATCH, DELETE on `/api/campaigns/[id]`, POST and sub-r
 - **Given** a user is an active `player` member of a campaign
 - **When** `PATCH /api/campaigns/[id]/sessions/[sessionId]` is called
 - **Then** HTTP 404 is returned with body `{ error: 'Campaign not found' }`
-
-## REMOVED Requirements
-
-### Requirement: REMOVED `findCampaign` owner-only helper
-
-Reason for removal: `findCampaign(id, userId)` in `app/api/campaigns/[id]/route.ts` is superseded by `assertCampaignAccess`. It is removed and replaced — not exported, so no external consumers exist.
-
-## Traceability
-
-- Proposal element: Player blocked by `{ id, userId }` query → Requirement: ADDED `loadCampaignByIdAny`, ADDED `assertCampaignAccess`
-- Proposal element: Non-members get 404 → Requirement: ADDED `assertCampaignAccess` (denial scenarios), MODIFIED write routes (player denial scenarios)
-- Proposal element: Writes DM-only → Requirement: MODIFIED Campaign write routes are DM-only
-- Proposal element: Single access gate → Requirement: ADDED `assertCampaignAccess`
-- Design Decision 1 (membership as sole gate) → ADDED `assertCampaignAccess`, ADDED `getMember`
-- Design Decision 2 (return type) → ADDED `assertCampaignAccess` (return shape scenarios)
-- Design Decision 3 (404 on denial) → all denial scenarios
-- Design Decision 4 (new storage methods) → ADDED `getMember`, ADDED `loadCampaignByIdAny`
-- Design Decision 5 (unified write pattern) → MODIFIED Campaign write routes
-- Requirements → Tasks: all added/modified requirements map to tasks in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

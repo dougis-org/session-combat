@@ -1,8 +1,12 @@
-## ADDED Requirements
+# storage-op-telemetry-foundation Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-23-storage-runop-telemetry-foundation/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Not-found results never throw
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Not-found results never throw
 
 The system SHALL treat a storage operation that completes successfully but
 finds nothing (a `null`/absent single-record result classified by an
@@ -20,7 +24,7 @@ finds nothing (a `null`/absent single-record result classified by an
 - **When** `runStorageOp` completes
 - **Then** it resolves to `[]` without throwing, and logs exactly one `logStorageEvent` call with `outcome: "success"` (an empty list is not classified as `not_found` when no classifier is supplied)
 
-### Requirement: ADDED Real failures always log and always rethrow as StorageError
+### Requirement: Real failures always log and always rethrow as StorageError
 
 The system SHALL, whenever the wrapped operation throws or rejects, log the
 failure via `logStorageEvent` with `outcome: "error"` and then always rethrow
@@ -39,7 +43,7 @@ return a sentinel value.
 - **When** `runStorageOp` is awaited
 - **Then** it rejects with a `StorageError` (the `isEmpty` classifier is never invoked, since `fn()` never resolved)
 
-### Requirement: ADDED logStorageEvent emits a fixed structured shape
+### Requirement: logStorageEvent emits a fixed structured shape
 
 The system SHALL provide `logStorageEvent({ name, collection, outcome,
 durationMs, error? })` as the single logging seam for all storage operation
@@ -57,7 +61,7 @@ events, emitting a consistent field set for every call regardless of outcome.
 - **When** the call completes
 - **Then** a structured log entry is emitted containing all of `name`, `collection`, `outcome: "error"`, `durationMs`, and a reference to `someError`
 
-### Requirement: ADDED StorageError carries cause, op, and collection
+### Requirement: StorageError carries cause, op, and collection
 
 The system SHALL provide a `StorageError` class whose instances expose the
 original wrapped error via the standard `cause` property, plus readable `op`
@@ -75,7 +79,7 @@ and `collection` fields identifying which storage operation failed.
 - **When** a caller catches the thrown `StorageError`
 - **Then** `error.op` and `error.collection` match the `name` and `collection` fields of the corresponding `logStorageEvent` call, allowing the two to be correlated
 
-### Requirement: ADDED Domain errors bypass StorageError wrapping
+### Requirement: Domain errors bypass StorageError wrapping
 
 The system SHALL allow a `runStorageOp` caller to declare, via an optional
 `rethrowAsIs` predicate on `RunStorageOpMeta`, that certain errors thrown by the
@@ -105,7 +109,7 @@ rather than replaced with a `StorageError`.
 - **Then** behavior is byte-identical to before this change: a `StorageError` is
   always thrown
 
-### Requirement: ADDED addMember preserves its duplicate-member contract
+### Requirement: addMember preserves its duplicate-member contract
 
 The system SHALL have `storage.addMember` throw `DuplicateMemberError` (not
 `StorageError`) when the `campaignMembers` insert fails with a MongoDB
@@ -130,9 +134,7 @@ duplicate-key error (code `11000`), so the route handler that branches on
 - **Then** it rejects with a `StorageError` (`op: "addMember"`,
   `collection: "campaignMembers"`)
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED runStorageOp error handling
+### Requirement: runStorageOp error handling
 
 The system SHALL, on a rejection from the wrapped function, always emit one
 `logStorageEvent` with `outcome: "error"` and then decide how to propagate:
@@ -148,46 +150,6 @@ returns `true` for that error; otherwise throw a `StorageError` wrapping it as
 - **Then** exactly one `logStorageEvent` call is made with `outcome: "error"`,
   the operation `name`, `collection`, and elapsed `durationMs`, before any error
   is propagated
-
-## Traceability
-
-- Proposal element: "a missing document is a normal return value... decided
-  by the query result, not an error path" -> Requirement: ADDED Not-found
-  results never throw
-- Proposal element: "anything that reaches catch is a real failure... always
-  logged... always rethrown as a typed StorageError — never swallowed" ->
-  Requirement: ADDED Real failures always log and always rethrow as
-  StorageError
-- Proposal element: "logStorageEvent emits structured, consistent fields for
-  every call" -> Requirement: ADDED logStorageEvent emits a fixed structured
-  shape
-- Proposal element: "StorageError carries the original error as cause and the
-  op/collection name for later log correlation" -> Requirement: ADDED
-  StorageError carries cause, op, and collection
-- Design decision: Decision 1 (`isEmpty` classifier + catch-always-throws) ->
-  Requirement: ADDED Not-found results never throw, ADDED Real failures
-  always log and always rethrow as StorageError
-- Design decision: Decision 2 (only single-record lookups classify emptiness)
-  -> Requirement: ADDED Not-found results never throw (list-query scenario)
-- Design decision: Decision 3 (`StorageError` shape) -> Requirement: ADDED
-  StorageError carries cause, op, and collection
-- Requirement: ADDED Not-found results never throw -> Task(s): implement
-  `runStorageOp` in `lib/storage/runOp.ts`, unit tests in
-  `tests/unit/lib/storage/runOp.test.ts`
-- Requirement: ADDED Real failures always log and always rethrow as
-  StorageError -> Task(s): implement `runStorageOp` catch path, unit tests
-- Requirement: ADDED logStorageEvent emits a fixed structured shape -> Task(s):
-  implement `lib/telemetry/logger.ts`, unit tests in
-  `tests/unit/lib/telemetry/logger.test.ts`
-- Requirement: ADDED StorageError carries cause, op, and collection ->
-  Task(s): implement `lib/storage/errors.ts`, unit tests in
-  `tests/unit/lib/storage/errors.test.ts`
-
-## Non-Functional Acceptance Criteria
-
-> NFAC scenarios below do not duplicate the functional scenarios above; they
-> express distinct non-functional properties (timing capture, and the
-> "touches no existing code" isolation constraint).
 
 ### Requirement: Performance
 

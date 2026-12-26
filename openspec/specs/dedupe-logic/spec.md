@@ -1,8 +1,12 @@
-## ADDED Requirements
+# dedupe-logic Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Deduplication Engine
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Deduplication Engine
 
 The system SHALL prevent duplicate entries when syncing from open5e.
 
@@ -37,16 +41,6 @@ The system SHALL prevent duplicate entries when syncing from open5e.
 - **When** sync is triggered again
 - **Then** the first 500 spells SHALL be skipped
 - **And** remaining spells SHALL be imported
-
-## Traceability
-
-- Proposal element: Robust dedupe (only add net new)
-  - Requirement: Deduplication Engine
-- Design decision: dedupeEngine.ts - check exists by name + source before insert
-  - Requirement: Deduplication Engine
-- Task(s): TBD in tasks.md
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

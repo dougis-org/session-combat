@@ -1,8 +1,12 @@
-## ADDED Requirements
+# character-mini-summary Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED CharacterMiniSummary component
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: CharacterMiniSummary component
 
 The system SHALL provide a `CharacterMiniSummary` component in `lib/components/CharacterMiniSummary.tsx` that renders a compact read-only character card showing name, race, characterType badge, class + level, AC, and HP.
 
@@ -47,35 +51,3 @@ The system SHALL provide a `CharacterMiniSummary` component in `lib/components/C
 - **Given** `CharacterMiniSummary` is rendered with `classes={[]}`
 - **When** the component mounts
 - **Then** the component renders without throwing; no class/level line is shown
-
-## MODIFIED Requirements
-
-_None._
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "New CharacterMiniSummary component" → Requirement: ADDED CharacterMiniSummary component
-- Design decisions 2, 3, 4 → Requirement: ADDED CharacterMiniSummary component
-- Requirement: ADDED CharacterMiniSummary → Task: Create CharacterMiniSummary component
-
-## Non-Functional Acceptance Criteria
-
-**Requirement: Reliability**
-
-#### Scenario: No crash on partial character data
-
-- **Given** `CharacterMiniSummary` is rendered with `race={undefined}` and `classes={[]}`
-- **When** the component mounts
-- **Then** it renders successfully with fallback values and does not throw a runtime error
-
-**Requirement: Performance**
-
-#### Scenario: No network requests made by CharacterMiniSummary
-
-- **Given** `CharacterMiniSummary` is rendered with all required props
-- **When** the component mounts
-- **Then** no `fetch` or HTTP requests are initiated by the component

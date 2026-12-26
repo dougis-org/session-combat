@@ -1,8 +1,12 @@
-## ADDED Requirements
+# password-reset-infrastructure Specification
 
-This document details changes to requirements and is additive to `openspec/changes/add-password-reset-ability/design.md`.
+## Purpose
 
-### Requirement: ADDED Rate limiting infrastructure
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Rate limiting infrastructure
 
 The system SHALL reject callers that exceed a configured request threshold within a time window, returning a 429-class error.
 
@@ -30,9 +34,7 @@ The system SHALL reject callers that exceed a configured request threshold withi
 - **When** one key reaches its limit
 - **Then** calls with the other key are not affected
 
----
-
-### Requirement: ADDED Email delivery infrastructure
+### Requirement: Email delivery infrastructure
 
 The system SHALL send a password reset email containing the reset URL to the specified recipient.
 
@@ -48,9 +50,7 @@ The system SHALL send a password reset email containing the reset URL to the spe
 - **When** `sendPasswordResetEmail` is called
 - **Then** an error referencing `MAILTRAP_TOKEN` is thrown before any send attempt
 
----
-
-### Requirement: ADDED Reset token lifecycle
+### Requirement: Reset token lifecycle
 
 The system SHALL generate, store, validate, and consume one-time password reset tokens.
 
@@ -102,9 +102,7 @@ The system SHALL generate, store, validate, and consume one-time password reset 
 - **When** `consumeResetToken(tokenHash)` is called
 - **Then** `updateOne` is called with `{ $set: { consumedAt: <Date> } }` on the matching document
 
----
-
-### Requirement: ADDED DB index for token lookup
+### Requirement: DB index for token lookup
 
 The system SHALL maintain a unique index on `password_reset_tokens.tokenHash` to support O(1) token lookup.
 
@@ -113,23 +111,6 @@ The system SHALL maintain a unique index on `password_reset_tokens.tokenHash` to
 - **Given** `initializeDatabase()` is called
 - **When** the function completes
 - **Then** a unique index on `{ tokenHash: 1 }` exists on the `password_reset_tokens` collection
-
-## MODIFIED Requirements
-
-None — this change is additive only.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal (rate limiting) → D-I1 → `checkRateLimit` tests
-- Proposal (email delivery) → D-I2 → `sendPasswordResetEmail` tests
-- Proposal (token lifecycle) → D-I3, D-I4 → `generateResetToken`, `hashToken`, `storeResetToken`, `validateResetToken`, `consumeResetToken` tests
-- Proposal (DB index) → `initializeDatabase()` change
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

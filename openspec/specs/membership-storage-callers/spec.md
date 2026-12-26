@@ -1,8 +1,12 @@
-## ADDED Requirements
+# membership-storage-callers Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-28-migrate-membership-storage-callers/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Callers use membershipRepo for membership operations
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Callers use membershipRepo for membership operations
 
 The system SHALL route every call to a membership-domain operation (`addMember`, `updateMemberStatus`, `listMembersForCampaign`, `getMember`, `listInvitationsForUser`, `getUserById`, `getUsersByIds`) from the 15 identified caller files through a direct `membershipRepo` import (named imports from `@/lib/storage/membershipRepo`, or a relative `./membershipRepo` import for `lib/storage/partyRepo.ts`) rather than through the `storage` facade.
 
@@ -26,7 +30,7 @@ The 15 files are: `lib/utils/campaign.ts`, `lib/server/transport.ts`, `lib/stora
 - **When** the migration is applied
 - **Then** the handler calls `addMember(...)` imported from `@/lib/storage/membershipRepo`, and the existing `instanceof DuplicateMemberError` catch branch is unchanged and still returns 409 on a duplicate key
 
-### Requirement: ADDED Non-membership calls in mixed-domain files remain on the storage facade
+### Requirement: Non-membership calls in mixed-domain files remain on the storage facade
 
 The system SHALL continue routing calls to non-membership-domain operations (`removeShare`, `addShare`, `listSharesForCampaign`, `listAllSharesForCampaign`, `loadCharacterById`, `loadPartiesByCampaign`, `saveParty`, `listCampaignRolls`, `saveCampaignRoll`, `loadGlobalCampaignTemplateById`) in the 7 mixed-domain files through the existing `storage` import, unchanged.
 
@@ -43,27 +47,6 @@ The 7 mixed-domain files are: `lib/storage/partyRepo.ts`, `app/api/campaigns/[id
 - **Given** `app/api/campaigns/global/[id]/copy/route.ts` loads a global campaign template before adding the creator as a member
 - **When** the migration is applied
 - **Then** the template lookup still calls `storage.loadGlobalCampaignTemplateById(...)`, and only the subsequent `addMember` call switches to `membershipRepo`
-
-## MODIFIED Requirements
-
-*(None — this change does not modify externally observable requirements; it modifies internal module organization only. See ADDED Requirements above.)*
-
-## REMOVED Requirements
-
-*(None — no requirement, capability, or facade method is removed. `storage.ts`'s public membership methods remain available for any caller not covered by this issue's inventory.)*
-
-## Traceability
-
-- Proposal element: "8 pure-membership files get a full import swap" + "7 mixed-domain files get a partial import swap" -> Requirement: "ADDED Callers use membershipRepo for membership operations" + "ADDED Non-membership calls in mixed-domain files remain on the storage facade"
-- Proposal element: "`lib/storage/partyRepo.ts`'s internal `storage.getMember` call is migrated in this change" -> Requirement: "ADDED Callers use membershipRepo for membership operations" (Scenario: Internal repo-to-repo call is migrated)
-- Proposal element: "`DuplicateMemberError` handling preserved" -> Requirement: "ADDED Callers use membershipRepo for membership operations" (Scenario: Duplicate-member error handling is preserved after migration)
-- Design decision: Decision 1 (full vs. partial import swap per file) -> Requirement: "ADDED Callers use membershipRepo for membership operations" / "ADDED Non-membership calls in mixed-domain files remain on the storage facade"
-- Design decision: Decision 2 (named imports) -> Requirement: "ADDED Callers use membershipRepo for membership operations"
-- Design decision: Decision 3 (partyRepo internal call in scope) -> Requirement: "ADDED Callers use membershipRepo for membership operations" (Scenario: Internal repo-to-repo call is migrated)
-- Requirement: "ADDED Callers use membershipRepo for membership operations" -> Task(s): per-file migration tasks for each of the 15 files (see [`tasks.md`](../../changes/archive/2026-09-28-migrate-membership-storage-callers/tasks.md))
-- Requirement: "ADDED Non-membership calls in mixed-domain files remain on the storage facade" -> Task(s): per-file partial-swap verification tasks for the 7 mixed-domain files (see [`tasks.md`](../../changes/archive/2026-09-28-migrate-membership-storage-callers/tasks.md))
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

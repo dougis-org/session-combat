@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-membership-panel Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-07-party-membership-panel/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Per-party character membership panel on the campaign page
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Per-party character membership panel on the campaign page
 
 The system SHALL render one membership panel per party in the current campaign on the campaign page, each showing a multi-select of the current player's own characters, allowing the player to independently toggle their characters' active membership in that specific party.
 
@@ -53,14 +57,6 @@ The system SHALL render one membership panel per party in the current campaign o
 - **Given** the campaign has zero parties
 - **When** the player views the campaign page
 - **Then** no membership panel sections are rendered (or an empty-state message is shown)
-
-## Traceability
-
-- Proposal element -> Requirement: New UI section, one panel per party, wired to existing PUT endpoint -> ADDED Per-party character membership panel on the campaign page
-- Design decision -> Requirement: Decisions 2 & 3 -> ADDED Per-party character membership panel on the campaign page
-- Requirement -> Task(s): See [`tasks.md`](../../changes/archive/2026-07-07-party-membership-panel/tasks.md) in the archived `party-membership-panel` change.
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

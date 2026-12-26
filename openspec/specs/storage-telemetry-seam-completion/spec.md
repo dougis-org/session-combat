@@ -1,8 +1,12 @@
-## ADDED Requirements
+# storage-telemetry-seam-completion Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-05-storage-refactor-close-gaps/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Saved-content methods live in a dedicated repo built on runStorageOp
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Saved-content methods live in a dedicated repo built on runStorageOp
 
 The system SHALL implement `savedContent.list`, `savedContent.create`,
 `savedContent.update`, and `savedContent.remove` in a new
@@ -40,7 +44,7 @@ in a single `runStorageOp` call. `list` SHALL pass
   `savedContentRepo.ts` and no longer have an inline implementation with a
   `try/catch`/`console.error` in `lib/storage.ts`
 
-### Requirement: ADDED Encounter-campaign linking methods live in encounterRepo, built on runStorageOp
+### Requirement: Encounter-campaign linking methods live in encounterRepo, built on runStorageOp
 
 The system SHALL implement `loadEncountersByIds`, `addEncounterToCampaign`,
 and `removeEncounterFromCampaign` in the existing
@@ -78,7 +82,7 @@ SHALL pass no `isEmpty`.
   longer have an inline implementation with a `try/catch`/`console.error` in
   `lib/storage.ts`
 
-### Requirement: ADDED lib/storage.ts has zero remaining console.error/console.warn call sites
+### Requirement: lib/storage.ts has zero remaining console.error/console.warn call sites
 
 The system SHALL, after this change, contain no `console.error` or
 `console.warn` call sites in `lib/storage.ts` — every storage operation SHALL
@@ -89,40 +93,6 @@ log exclusively through `logStorageEvent` via `runStorageOp`.
 - **Given** the change is implemented
 - **When** `lib/storage.ts` is searched for `console.error` or `console.warn`
 - **Then** zero matches are found
-
-## MODIFIED Requirements
-
-None. This change extends the storage-content-reference-domains and
-storage-domain-decomposition efforts to methods those capabilities' original
-scopes omitted; it does not alter any requirement already specified in
-`openspec/specs/storage-content-reference-domains/spec.md` or
-`openspec/specs/storage-domain-decomposition/spec.md`.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element: Move `savedContent.*` onto `runStorageOp` -> Requirement:
-  "ADDED Saved-content methods live in a dedicated repo built on runStorageOp"
-- Proposal element: Move 3 encounter-linking methods onto `runStorageOp` ->
-  Requirement: "ADDED Encounter-campaign linking methods live in
-  encounterRepo, built on runStorageOp"
-- Proposal element: Zero remaining console.error/console.warn in
-  lib/storage.ts -> Requirement: "ADDED lib/storage.ts has zero remaining
-  console.error/console.warn call sites"
-- Design decision -> Requirement: Decision 1 (new savedContentRepo.ts) ->
-  "ADDED Saved-content methods..."; Decision 2 (join encounterRepo.ts) ->
-  "ADDED Encounter-campaign linking methods..."; Decision 3 (isEmpty policy)
-  -> both ADDED requirements' `isEmpty` clauses; Decision 4 (intentional
-  behavior change) -> the "Database failure during a previously-swallowing
-  read" scenario
-- Requirement -> Task(s): see `tasks.md` — one task per repo file change, one
-  task per `lib/storage.ts` delegation update, one task for the
-  console.error/warn sweep verification
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

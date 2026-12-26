@@ -1,8 +1,12 @@
-## ADDED Requirements
+# drag-reorder Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-01-chapter-drag-reorder/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Mouse/pointer drag reorders chapters
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Mouse/pointer drag reorders chapters
 
 The system SHALL reorder chapters when a user drags a chapter row's handle to a new position using a pointer (mouse or stylus).
 
@@ -30,7 +34,7 @@ The system SHALL reorder chapters when a user drags a chapter row's handle to a 
 - **When** the user drops it on its original position
 - **Then** the chapter list order is unchanged
 
-### Requirement: ADDED Touch drag reorders chapters (tablet)
+### Requirement: Touch drag reorders chapters (tablet)
 
 The system SHALL reorder chapters when a user drag-and-drops a chapter row's handle using a touch gesture on a tablet.
 
@@ -39,16 +43,6 @@ The system SHALL reorder chapters when a user drag-and-drops a chapter row's han
 - **Given** a campaign with multiple chapters on a touch-enabled device
 - **When** the user touch-drags a chapter handle to a new row position
 - **Then** the chapter list reflects the new order after the touch gesture completes
-
-## Traceability
-
-- Proposal element "Drag handle reorders chapters" -> Requirements: ADDED Mouse/pointer drag reorders chapters, ADDED Touch drag reorders chapters (tablet)
-- Design decision 1 (@dnd-kit) -> Requirements: both drag requirements
-- Design decision 2 (PointerSensor + TouchSensor) -> Requirements: both drag requirements
-- Design decision 4 (arrayMove + renormalization) -> Requirements: both drag requirements
-- Requirements -> Task: "Implement DndContext + SortableContext + onDragEnd in CampaignEditor"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

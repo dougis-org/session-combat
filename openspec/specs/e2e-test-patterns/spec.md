@@ -1,4 +1,7 @@
+# e2e-test-patterns Specification
+
 ## Purpose
+
 Define stable, maintainable E2E test authoring patterns and selector/waiting conventions.
 
 ## Requirements

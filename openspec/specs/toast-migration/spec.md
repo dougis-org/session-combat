@@ -1,8 +1,12 @@
-## ADDED Requirements
+# toast-migration Specification
 
-This document details *changes* to requirements and is additive to the archived design document at `openspec/changes/archive/2026-06-09-migrate-toast-to-shared-component/design.md`, not a replacement.
+## Purpose
 
-### Requirement: ADDED `ActiveCombatView` renders shared Toast component
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `ActiveCombatView` renders shared Toast component
 
 The system SHALL render `<Toast toast={toast} />` from `lib/components/Toast.tsx` in place of the inline fixed div.
 
@@ -18,7 +22,7 @@ The system SHALL render `<Toast toast={toast} />` from `lib/components/Toast.tsx
 - **When** the component renders
 - **Then** no element with `role="status"` is present in the DOM
 
-### Requirement: ADDED `QuickCombatantModal` renders shared Toast component
+### Requirement: `QuickCombatantModal` renders shared Toast component
 
 The system SHALL render `<Toast toast={toast} />` from `lib/components/Toast.tsx` in place of its inline fixed div.
 
@@ -40,9 +44,7 @@ The system SHALL render `<Toast toast={toast} />` from `lib/components/Toast.tsx
 - **When** the user clicks "Add" on a monster
 - **Then** an element with `role="status"` containing `'Failed to add monster'` appears
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `UseCombatReturn` exposes `showToast` instead of `setToast`
+### Requirement: `UseCombatReturn` exposes `showToast` instead of `setToast`
 
 The system SHALL expose `showToast(message: string, type: 'success' | 'error') => void` on `UseCombatReturn` in place of `setToast`.
 
@@ -52,7 +54,7 @@ The system SHALL expose `showToast(message: string, type: 'success' | 'error') =
 - **When** the return value is inspected
 - **Then** it includes a `showToast` function and does not include `setToast`
 
-### Requirement: MODIFIED `QuickCombatantModal` prop renamed from `showToast` to `enableToast`
+### Requirement: `QuickCombatantModal` prop renamed from `showToast` to `enableToast`
 
 The system SHALL accept `enableToast?: boolean` (default `true`) to control whether success toasts fire; error toasts fire unconditionally.
 
@@ -67,33 +69,6 @@ The system SHALL accept `enableToast?: boolean` (default `true`) to control whet
 - **Given** the modal is rendered without the `enableToast` prop
 - **When** the user clicks "Add" on a monster
 - **Then** an element with `role="status"` containing the monster name appears
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Inline toast state and timer in `useCombat`
-
-Reason for removal: Replaced by `useToast()` from `lib/components/Toast.tsx`. The inline `useState` + `useEffect` pattern is deleted; `setToast` is removed from `UseCombatReturn`.
-
-### Requirement: REMOVED Inline toast state and timer in `QuickCombatantModal`
-
-Reason for removal: Replaced by `useToast()` from `lib/components/Toast.tsx`.
-
-## Traceability
-
-Proposal elements and Design Decisions referenced below are defined in the archived change at `openspec/changes/archive/2026-06-09-migrate-toast-to-shared-component/`.
-
-- Proposal element "Replace useCombat inline state/timer" → Requirement: MODIFIED `UseCombatReturn` exposes `showToast`
-- Proposal element "Replace ActiveCombatView inline div" → Requirement: ADDED `ActiveCombatView` renders shared Toast component
-- Proposal element "Replace QuickCombatantModal inline state/timer" → Requirement: ADDED `QuickCombatantModal` renders shared Toast component
-- Proposal element "Rename showToast prop" → Requirement: MODIFIED `QuickCombatantModal` prop renamed to `enableToast`
-- Design Decision 1 (per-component `useToast()`) → All ADDED requirements
-- Design Decision 2 (prop rename to `enableToast`) → MODIFIED `QuickCombatantModal` prop renamed
-- Design Decision 3 (unify duration to 3s) → No explicit scenario (timer duration is internal; not user-observable in tests)
-- ADDED `ActiveCombatView` renders Toast -> Task: Update ActiveCombatView
-- ADDED `QuickCombatantModal` renders Toast -> Task: Update QuickCombatantModal
-- MODIFIED `UseCombatReturn` -> Task: Update useCombat hook + fixture
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

@@ -1,10 +1,12 @@
-## ADDED Requirements
+# dedupe-engine Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED importMonsterSingle uses shouldImport for existence check
+## Requirements
+
+### Requirement: importMonsterSingle uses shouldImport for existence check
 
 The system SHALL check for duplicate monsters via `shouldImport("monsters", name, source)` before attempting to transform or save, consistent with the spell import path.
 
@@ -31,19 +33,3 @@ The system SHALL check for duplicate monsters via `shouldImport("monsters", name
 - **Given** no monster with the given name and source exists in the database
 - **When** `importMonsterSingle` is called with a raw creature that fails `transformMonster` validation
 - **Then** it returns `{ inserted: false, skipped: false, error: true }`
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Direct `storage.findMonsterByNameAndSource` call in `importMonsterSingle`
-
-Reason for removal: Replaced by `shouldImport("monsters", ...)` to eliminate duplication with the spell import path.
-
-## Traceability
-
-- Proposal element "importMonsterSingle duplicates existence check" -> Requirement: MODIFIED importMonsterSingle uses shouldImport
-- Design decision 1 (call shouldImport first) -> Requirement: MODIFIED importMonsterSingle uses shouldImport
-- Requirement -> Task: "Refactor importMonsterSingle to use shouldImport" in tasks.md
-
-## Non-Functional Acceptance Criteria
-
-Not applicable — this is a pure refactor with no performance, security, or reliability impact. Transform is cheap; the order change has no measurable latency effect.

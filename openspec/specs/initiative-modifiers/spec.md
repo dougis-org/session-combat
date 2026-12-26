@@ -1,4 +1,10 @@
-## ADDED Requirements
+# initiative-modifiers Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Combatant stores initiative modifier settings
 The system SHALL persist per-combatant initiative modifier settings — advantage toggle and flat bonus — on `CombatantState` for the full duration of the combat session.
@@ -14,8 +20,6 @@ The system SHALL persist per-combatant initiative modifier settings — advantag
 #### Scenario: Settings are independent per combatant
 - **WHEN** advantage is enabled for combatant A
 - **THEN** combatant B's advantage setting is unaffected
-
----
 
 ### Requirement: Advantage rolls two d20s and takes the higher
 The system SHALL roll exactly two d20s when a combatant has `initiativeAdvantage: true` and the "Roll d20" action is triggered, using the higher result as the initiative roll.
@@ -36,8 +40,6 @@ The system SHALL roll exactly two d20s when a combatant has `initiativeAdvantage
 - **WHEN** a combatant does not have advantage enabled and the user clicks "Roll d20"
 - **THEN** exactly one d20 is rolled, `altRoll` is absent, and `InitiativeRoll.advantage` is absent or `false`
 
----
-
 ### Requirement: Bulk roll respects per-combatant advantage setting
 The system SHALL apply each combatant's `initiativeAdvantage` setting when the "Roll All" bulk initiative action is triggered.
 
@@ -48,8 +50,6 @@ The system SHALL apply each combatant's `initiativeAdvantage` setting when the "
 #### Scenario: Bulk roll uses single die for non-advantage combatants
 - **WHEN** the user triggers a bulk initiative roll and combatant B has no advantage setting
 - **THEN** combatant B's roll uses a single d20
-
----
 
 ### Requirement: Flat bonus is applied on top of the DEX modifier
 The system SHALL add `initiativeFlatBonus` to the initiative total in addition to the DEX modifier when rolling or entering initiative.
@@ -74,8 +74,6 @@ The system SHALL add `initiativeFlatBonus` to the initiative total in addition t
 - **WHEN** a combatant has `initiativeFlatBonus: 0` or no flat bonus set
 - **THEN** the total equals d20 result plus DEX modifier (no flat bonus change)
 
----
-
 ### Requirement: Initiative modifier settings are clearable individually
 The system SHALL allow clearing advantage and flat bonus independently without triggering a re-roll.
 
@@ -86,8 +84,6 @@ The system SHALL allow clearing advantage and flat bonus independently without t
 #### Scenario: Clear button resets flat bonus to zero
 - **WHEN** a user clicks the clear (✕) button next to the flat bonus input
 - **THEN** `initiativeFlatBonus` is set to `0` and no re-roll occurs
-
----
 
 ### Requirement: Initiative roll display shows full breakdown
 The system SHALL display advantage roll details and flat bonus in the initiative breakdown when they were applied.
@@ -103,8 +99,6 @@ The system SHALL display advantage roll details and flat bonus in the initiative
 #### Scenario: Standard roll shows no advantage detail
 - **WHEN** an initiative roll was made without advantage
 - **THEN** no dropped die or advantage notation appears in the display
-
----
 
 ### Requirement: DEX modifier correctly applied in per-combatant roll
 The system SHALL compute the DEX initiative modifier from `combatant.abilityScores.dexterity` in the `InitiativeEntry` component, not return a hardcoded zero.

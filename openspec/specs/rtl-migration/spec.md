@@ -1,8 +1,12 @@
-## ADDED Requirements
+# rtl-migration Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED TextInputField generates accessible id from label
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: TextInputField generates accessible id from label
 
 The system SHALL derive a stable `id` attribute for `TextInputField`'s `<input>` element from the `label` prop when no explicit `id` is supplied, by lowercasing, replacing non-alphanumeric character runs with `-`, and stripping leading/trailing hyphens.
 
@@ -24,9 +28,7 @@ The system SHALL derive a stable `id` attribute for `TextInputField`'s `<input>`
 - **When** `screen.getByRole('textbox', { name: /campaign name/i })` is called
 - **Then** it returns the name input without throwing
 
----
-
-### Requirement: ADDED Chapter title inputs have accessible names
+### Requirement: Chapter title inputs have accessible names
 
 The system SHALL render each chapter title `<input>` with `aria-label="Chapter N title"` where N is the 1-based position of the chapter in the list.
 
@@ -42,9 +44,7 @@ The system SHALL render each chapter title `<input>` with `aria-label="Chapter N
 - **When** `screen.getAllByRole('textbox', { name: /chapter \d+ title/i })` is called
 - **Then** it returns an array of exactly 3 elements
 
----
-
-### Requirement: ADDED Chapter remove button has accessible name
+### Requirement: Chapter remove button has accessible name
 
 The system SHALL render each chapter's remove button with `aria-label="Remove <title>"` when the chapter has a non-empty title, or `aria-label="Remove chapter N"` when the title is empty.
 
@@ -60,11 +60,7 @@ The system SHALL render each chapter's remove button with `aria-label="Remove <t
 - **When** `screen.getByRole('button', { name: /remove chapter 1/i })` is called
 - **Then** it returns the remove button without throwing
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED CampaignEditor unit tests use React Testing Library exclusively
+### Requirement: CampaignEditor unit tests use React Testing Library exclusively
 
 The test file `tests/unit/components/CampaignEditor.test.tsx` SHALL use `@testing-library/react` and `@testing-library/user-event` for all rendering, querying, and interaction — with no remaining usage of `createReactRoot`, `unmountReactRoot`, `act`, `IS_REACT_ACT_ENVIRONMENT`, or manual DOM mutation.
 
@@ -92,33 +88,6 @@ The test file `tests/unit/components/CampaignEditor.test.tsx` SHALL use `@testin
 - **When** tests are run in any order (including `--randomize`)
 - **Then** pass/fail results are identical regardless of order
 
----
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Direct DOM container access in CampaignEditor tests
-
-The `container` variable and all `container.querySelector*`, `container.textContent`, `Array.from(container.querySelectorAll(…))` patterns are removed from `CampaignEditor.test.tsx`.
-
-Reason for removal: Replaced by `screen.getBy*` / `screen.queryBy*` queries, which are more resilient and semantically correct.
-
----
-
-## Traceability
-
-- Proposal element "TextInputField generates id from label" → Requirement "TextInputField generates accessible id from label" → Task: Update `lib/components/ui.tsx`
-- Proposal element "Chapter title inputs gain accessible name" → Requirement "Chapter title inputs have accessible names" → Task: Update `app/campaigns/CampaignEditor.tsx`
-- Proposal element "Remove button gains aria-label" → Requirement "Chapter remove button has accessible name" → Task: Update `app/campaigns/CampaignEditor.tsx`
-- Proposal element "All act()/dispatchEvent hacks removed" → Requirement "CampaignEditor tests use RTL exclusively" → Task: Rewrite `tests/unit/components/CampaignEditor.test.tsx`
-- Design Decision 1 → Requirement "TextInputField generates accessible id"
-- Design Decision 2 → Requirements "Chapter title inputs" + "Chapter remove button"
-- Design Decision 3 → Requirement "CampaignEditor tests use RTL exclusively"
-- Design Decision 4 → Requirement "CampaignEditor tests use RTL exclusively" (openChapters helper)
-
----
-
-## Non-Functional Acceptance Criteria
-
 ### Requirement: Reliability
 
 #### Scenario: Test isolation
@@ -135,10 +104,6 @@ Reason for removal: Replaced by `screen.getBy*` / `screen.queryBy*` queries, whi
 - **When** `tsc --noEmit` is run
 - **Then** zero TypeScript errors are reported
 
----
-
-## ADDED Requirements — 4-file RTL migration (migrate-createreactroot-to-rtl)
-
 ### Requirement: Component test infrastructure — 4 files use RTL
 
 The system SHALL render all 4 migrated test components using RTL `render` from `@testing-library/react` with no manual container setup.
@@ -148,8 +113,6 @@ The system SHALL render all 4 migrated test components using RTL `render` from `
 - **Given** any of `CombatStatsRow.test.tsx`, `CharacterMiniSummary.test.tsx`, `LairForm.test.tsx`, `LairActionsSlot.test.tsx`
 - **When** the test suite runs
 - **Then** RTL `render(...)` is called with no `createReactRoot`, no `act` wrapper, and no manual `container`/`root` lifecycle
-
----
 
 ### Requirement: Component test assertions use semantic RTL queries
 
@@ -167,8 +130,6 @@ The system SHALL query rendered output using `screen.getByRole`, `screen.getByTe
 - **When** a test queries an element by `data-testid`
 - **Then** it uses `screen.getByTestId('...')`
 
----
-
 ### Requirement: Click interactions use `userEvent.setup()` per test
 
 The system SHALL simulate user interactions using `userEvent.setup()` instantiated per test (before render), consistent with project convention.
@@ -178,8 +139,6 @@ The system SHALL simulate user interactions using `userEvent.setup()` instantiat
 - **Given** any migrated test that simulates a click
 - **When** the test runs
 - **Then** `const user = userEvent.setup()` is called before `render`, and `await user.click(el)` performs the interaction
-
----
 
 ### Requirement: No `createReactRoot` imports in the 4 migrated files
 
@@ -191,17 +150,11 @@ The system SHALL have zero imports from `@/tests/unit/helpers/reactRoot` in the 
 - **When** `grep "reactRoot" tests/unit/LairForm.test.tsx tests/unit/CharacterMiniSummary.test.tsx tests/unit/LairActionsSlot.test.tsx tests/unit/CombatStatsRow.test.tsx` is run
 - **Then** the command returns no matches
 
----
-
-### Requirement: REMOVED Manual DOM container lifecycle (4 files)
+### Requirement: Manual DOM container lifecycle (4 files)
 
 Reason for removal: `createReactRoot` setup (`let container`, `let root`, `beforeEach`, `afterEach` with `unmountReactRoot`) is replaced by RTL's automatic render and cleanup in the 4 migrated files.
 
----
-
-## ADDED Requirements — LoginPage, EncountersPage, EncounterEditor test coverage (test-login-and-encounters-pages)
-
-### Requirement: ADDED LoginPage unit test coverage
+### Requirement: LoginPage unit test coverage
 
 The system SHALL have unit tests for `LoginPage` covering rendering, client-side validation, submission behavior, error display, and authenticated redirect.
 
@@ -253,9 +206,7 @@ The system SHALL have unit tests for `LoginPage` covering rendering, client-side
 - **When** the component mounts
 - **Then** `router.replace('/campaigns')` is called without user interaction
 
----
-
-### Requirement: ADDED EncountersPage unit test coverage
+### Requirement: EncountersPage unit test coverage
 
 The system SHALL have unit tests for `EncountersContent` covering fetch-on-mount, list rendering, empty state, error handling, the Add button, and the delete flow.
 
@@ -297,9 +248,7 @@ The system SHALL have unit tests for `EncountersContent` covering fetch-on-mount
 - **When** the user clicks the delete button
 - **Then** no DELETE request is made
 
----
-
-### Requirement: ADDED EncounterEditor extraction and unit test coverage
+### Requirement: EncounterEditor extraction and unit test coverage
 
 `EncounterEditor` SHALL be extracted from `app/encounters/page.tsx` into `app/encounters/EncounterEditor.tsx` as a named export. A shared dependency (`MonsterEditor`) is extracted into `app/encounters/MonsterEditor.tsx` to break a circular import between `page.tsx` and `EncounterEditor.tsx`. Unit tests SHALL cover rendering, field pre-population, save/cancel callbacks, monster list display, and monster interactions.
 

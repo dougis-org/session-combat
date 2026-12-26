@@ -1,0 +1,108 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+populate-campaigns-g2,G2 Encounter Population,main,,,5,,2026-09-01-populate-campaigns-g2
+populate-campaigns-g2,G2 Custom Monster Constraints,main,,,2,,2026-09-01-populate-campaigns-g2
+populate-campaigns-g3,G3 Encounter Population,main,,,6,,2026-09-02-populate-campaigns-g3
+populate-campaigns-g3,G3 Custom Monster Constraints,main,,,2,,2026-09-02-populate-campaigns-g3
+populate-campaigns-g3,Performance,2026-09-02-populate-campaigns-g3,,,1,,2026-09-02-populate-campaigns-g3
+populate-campaigns-g3,Security,2026-09-02-populate-campaigns-g3,,,0,,2026-09-02-populate-campaigns-g3
+populate-campaigns-g3,Reliability,2026-09-02-populate-campaigns-g3,,,1,,2026-09-02-populate-campaigns-g3
+populate-campaigns-g4,None,2026-09-02-populate-campaigns-g4,removed,,1,,2026-09-02-populate-campaigns-g4
+populate-campaigns-g4,CampaignTemplate data structure (G4 catalog entries),2026-09-02-populate-campaigns-g4,,,1,,2026-09-02-populate-campaigns-g4
+populate-campaigns-g5,Performance,2026-09-03-populate-campaigns-g5,,,1,,2026-09-03-populate-campaigns-g5
+populate-campaigns-g5,Security,2026-09-03-populate-campaigns-g5,,,0,,2026-09-03-populate-campaigns-g5
+populate-campaigns-g5,Reliability,2026-09-03-populate-campaigns-g5,,,1,,2026-09-03-populate-campaigns-g5
+populate-monsters-by-type,populateMonstersByType is importable without auto-executing,main,,,1,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,"normalizeType maps swarm types to ""beast""",main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,getCRExperience returns correct XP for known challenge ratings,main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,transformMonster maps D&D 5e API (dnd5eapi.co) response to MonsterTemplate schema,main,,,5,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,generateTypeFile produces correctly structured TypeScript file content,main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,Reliability,main,,,1,,2026-05-27-scripts-test-coverage
+port-isolation,Directory-derived port selection,2026-05-26-parallel-test-isolation,,,3,,2026-05-26-parallel-test-isolation
+port-isolation,CI-observable port log line,2026-05-26-parallel-test-isolation,,,2,,2026-05-26-parallel-test-isolation
+port-isolation,E2E test port default,2026-05-26-parallel-test-isolation,,,2,,2026-05-26-parallel-test-isolation
+port-isolation,Reliability,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
+profile-settings,Profile Page,main,,,4,,2026-09-17-auto-scroll-next-combatant
+profile-settings,User Menu profile entry,main,,,1,,
+profile-settings,Dice color and surface preferences,main,,,8,,2026-09-26-consume-dice-preferences
+profile-settings,Optimistic update latency,main,,,1,,
+profile-settings,Sync failure recovery,main,,,1,,
+profile-settings,Help & Onboarding settings section,main,,,3,,2026-12-11-help-inline-tips-prefs
+profile-settings,schema settings,2026-09-03-profile-settings,,,3,,2026-09-03-profile-settings
+profile-settings,User Menu,2026-09-03-profile-settings,,,1,,2026-09-03-profile-settings
+profile-settings,Performance,2026-09-17-auto-scroll-next-combatant,,,0,,2026-09-17-auto-scroll-next-combatant
+profile-settings,Security,2026-09-17-auto-scroll-next-combatant,,,0,,2026-09-17-auto-scroll-next-combatant
+profile-settings,Reliability,2026-09-17-auto-scroll-next-combatant,,,0,,2026-09-17-auto-scroll-next-combatant
+profile-settings,Edit dice preferences,2026-09-26-consume-dice-preferences,,,1,,2026-09-26-consume-dice-preferences
+prompt-builder-ui,Prompt Builder accessible at `/campaigns/[id]/prompts`,main,,,2,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,Template selector shows five tabs,main,,,2,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,"""Generate Prompt"" assembles and displays the prompt",main,,,2,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,"""Copy to Clipboard"" copies `fullText`",main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,"""Save to Library"" button is present but disabled (stub)",main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,Loading and error states displayed,main,,,2,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,Performance,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,Security,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-builder-ui,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-context,Session context in CampaignContext,main,,,0,,2026-05-26-prompt-builder-session-context
+prompt-context,`fetchCampaignContext` fetches four endpoints in parallel,main,,,0,,2026-05-26-prompt-builder-session-context
+prompt-context,Recent sessions block in generated prompts,main,,,0,,2026-05-26-prompt-builder-session-context
+prompt-context,Prompt Builder loading label reflects sessions fetch,main,,,0,,2026-05-26-prompt-builder-session-context
+prompt-templates,Five prompt templates defined in `lib/prompts/templates.ts`,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-templates,Each template's `build()` returns a `BuiltPrompt` with non-empty fields,main,,,3,,2026-05-25-prompt-builder-campaign-child
+prompt-templates,`buildSystemPrompt` utility shared across templates,main,,,2,,2026-05-25-prompt-builder-campaign-child
+prompt-templates,Each template defines its `fields` metadata,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-templates,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
+prompt-templates,Extensibility,main,,,1,,2026-05-25-prompt-builder-campaign-child
+registration-factory,`registerTestUser` replaces `createTestUser` as the HTTP registration helper,main,,,3,,2026-05-26-consolidate-test-user-factory
+registration-factory,All non-auth integration test files use `registerTestUser`,main,,,1,,2026-05-26-consolidate-test-user-factory
+registration-factory,`uniqueEmail` export from `helpers/users.ts`,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+registration-factory,async `createTestUser` export from `helpers/users.ts`,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+registration-factory,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+remove-member,DM can remove an active or invited member (soft-delete),main,,,6,,2026-06-07-campaign-member-management-ui
+remove-member,Reliability,main,,,1,,2026-06-07-campaign-member-management-ui
+remove-member,Security,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
+removed-from-play-conditions,Catalog exposes a Banished condition,main,,,2,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Applied conditions carry the flag,main,,,2,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Removed-from-play state is derived from conditions,main,,,2,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Initiative skips removed-from-play combatants,main,,,3,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Unrolled initiative handling excludes removed-from-play combatants,main,,,2,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Targeting excludes removed-from-play combatants,main,,,2,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Target-add path uses the shared condition modal,main,,,3,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Removed-from-play cards are greyed,main,,,1,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Default catalog ships 19 conditions,main,,,1,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Performance,main,,,1,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Security,main,,,1,,2026-10-02-add-banished-condition
+removed-from-play-conditions,Reliability,main,,,1,,2026-10-02-add-banished-condition
+render-and-navigation,Unit tests for modal render and navigation,main,,,7,,2026-05-28-quick-combatant-modal-unit-tests
+render-and-navigation,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
+roll-share-ui,Interleaved feed of messages and rolls,main,,,3,,2026-06-20-issue-317-roll-share-ui
+roll-share-ui,Roll history loaded on dock expand,main,,,3,,2026-06-20-issue-317-roll-share-ui
+roll-share-ui,CampaignChat accepts activeSessionId prop,main,,,3,,2026-09-14-fix-chat-session-awareness
+roll-share-ui,Chat dock shows a no-active-session footer instead of a dice bar,main,,,3,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Roll feed renders a percentile roll through the existing formula path,main,,,2,,2026-08-30-dice-labels-and-percentile-die
+roll-share-ui,"Feed auto-scrolls on a new dice roll, consumed solely via the SSE stream",main,,,7,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Roll feed item rendering,main,,,4,,2026-08-20-dice-roll-enhancements
+roll-share-ui,Roll-entry strip in the chat dock,2026-06-20-issue-317-roll-share-ui,,,9,,2026-06-20-issue-317-roll-share-ui
+roll-share-ui,Performance,2026-06-20-issue-317-roll-share-ui,,,1,,2026-06-20-issue-317-roll-share-ui
+roll-share-ui,Security,2026-08-30-remove-chat-docked-dice,,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Reliability,2026-09-14-fix-chat-session-awareness,,,0,,2026-09-14-fix-chat-session-awareness
+roll-share-ui,Immediate-click-to-roll behavior,2026-08-19-multi-dice-pool-popout,removed,,0,,2026-08-19-multi-dice-pool-popout
+roll-share-ui,Dice pop-out trigger anchored to the chat dock,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Floating dice pop-out renders outside the chat dock's DOM subtree,2026-08-20-dice-roll-enhancements,removed,,0,,2026-08-20-dice-roll-enhancements
+roll-share-ui,Dice staging pool,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Commit rolls the entire staged pool as one combined roll,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Roll-entry strip is replaced by the dice pop-out trigger and pool,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Dice panel renders as an in-flow flex sibling to the left of the chat dock,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-share-ui,Feed auto-scrolls to a roll the current user just posted,2026-08-20-dice-roll-enhancements,,,3,,2026-08-20-dice-roll-enhancements
+roll-share-ui,"Feed auto-scrolls on a new dice roll, gated by bottom proximity for remote rolls",2026-08-21-dice-panel-scroll-fixes,,,7,,2026-08-21-dice-panel-scroll-fixes
+roll-share-ui,CampaignChat submits externally-requested rolls through its existing commit path,2026-08-29-decouple-dice-roll-capability,removed,,0,,2026-08-29-decouple-dice-roll-capability
+roll-share-ui,Standalone percentile (d%) roll control,2026-08-30-remove-chat-docked-dice,removed,,0,,2026-08-30-remove-chat-docked-dice
+roll-submission-validation,Shared roll-submission validator with dice-derived bounds,main,,,2,,2026-09-13-bound-rolls-api-validation
+roll-submission-validation,Rolls API rejects out-of-bounds roll payloads,main,,,7,,2026-09-13-bound-rolls-api-validation
+roll-submission-validation,Rolls API caps the request body size,main,,,3,,2026-09-13-bound-rolls-api-validation
+roll-submission-validation,Rolls API accepts well-formed rolls unchanged,main,,,5,,2026-09-13-bound-rolls-api-validation
+roll-submission-validation,Rolls API preserves existing auth and session errors,main,,,4,,2026-09-13-bound-rolls-api-validation
+roll-submission-validation,Client hook mirrors server-side roll-submission validation,main,,,6,,2026-09-27-wire-roll-validator-client-712
+roll-submission-validation,Performance,main,,,1,,2026-09-27-wire-roll-validator-client-712
+roll-submission-validation,Security,main,,,0,,2026-09-27-wire-roll-validator-client-712
+roll-submission-validation,Reliability,main,,,2,,2026-09-27-wire-roll-validator-client-712
+roll-submission-validation,Client-side defense-in-depth performance,main,,,1,,

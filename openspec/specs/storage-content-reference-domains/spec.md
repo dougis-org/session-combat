@@ -1,3 +1,5 @@
+# storage-content-reference-domains Specification
+
 ## Purpose
 
 Define the per-domain decomposition of the session-log, campaign-character-share,

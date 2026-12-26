@@ -1,8 +1,11 @@
-# D&D Beyond Character Import
+# dnd-beyond-character-import Specification
 
 ## Purpose
+
 Allow authenticated users to import D&D Beyond characters into the app by submitting a publicly available character URL that the system can fetch and parse.
+
 ## Requirements
+
 ### Requirement: Users can import a public D&D Beyond character by URL
 The system SHALL allow an authenticated user to submit a publicly available D&D Beyond character URL and import that character into the user's character list when the system can access and parse the character data from that URL.
 
@@ -281,4 +284,3 @@ The system SHALL display the "Sync from D&D Beyond" action for characters linked
 - **THEN** the system displays the "Sync from D&D Beyond" button
 - **WHEN** the user clicks the button
 - **THEN** the system opens the sync confirmation modal
-

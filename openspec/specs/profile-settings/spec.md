@@ -1,4 +1,4 @@
-# Profile Settings
+# profile-settings Specification
 
 ## Purpose
 

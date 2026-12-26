@@ -1,8 +1,12 @@
-## ADDED Requirements
+# chat-window-resize Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-30-chat-window-resize/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Expand toggle — compact to large mode
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Expand toggle — compact to large mode
 
 The system SHALL provide a square expand icon button in the chat header that toggles the panel between compact (33vh fixed overlay) and large (calc(100vh - 60px) side-by-side) modes.
 
@@ -25,9 +29,7 @@ The system SHALL provide a square expand icon button in the chat header that tog
 - **Then** the panel renders at `calc(100vh - 60px)` regardless of the saved 400px value
 - **And** clicking expand again returns to 400px (custom height is preserved)
 
----
-
-### Requirement: ADDED Drag-to-resize handle
+### Requirement: Drag-to-resize handle
 
 The system SHALL render a drag handle at the top edge of the chat panel in compact mode, allowing the user to drag vertically to set a custom height.
 
@@ -49,9 +51,7 @@ The system SHALL render a drag handle at the top edge of the chat panel in compa
 - **When** the user views the chat header
 - **Then** no drag handle is rendered (drag resize is unavailable in full-height mode)
 
----
-
-### Requirement: ADDED Custom height persistence with screen guard
+### Requirement: Custom height persistence with screen guard
 
 The system SHALL persist the user's custom drag height to localStorage and restore it on reload, discarding the saved value if the screen dimensions differ by more than 100px in either dimension.
 
@@ -73,9 +73,7 @@ The system SHALL persist the user's custom drag height to localStorage and resto
 - **When** the chat panel mounts
 - **Then** the panel renders at the default 33vh height with no error thrown
 
----
-
-### Requirement: ADDED Side-by-side layout in large mode
+### Requirement: Side-by-side layout in large mode
 
 The system SHALL render campaign content and the large chat panel in a horizontal flex layout so campaign content remains fully visible alongside the chat.
 
@@ -91,9 +89,7 @@ The system SHALL render campaign content and the large chat panel in a horizonta
 - **When** the user collapses the chat to compact mode
 - **Then** campaign content returns to full width and the chat renders as a fixed overlay
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED CampaignChat accepts onSizeChange prop
+### Requirement: CampaignChat accepts onSizeChange prop
 
 The system SHALL support an optional `onSizeChange?: (isLarge: boolean) => void` prop on `CampaignChat` so parent layouts can respond to large/compact transitions.
 
@@ -108,26 +104,6 @@ The system SHALL support an optional `onSizeChange?: (isLarge: boolean) => void`
 - **Given** `CampaignChat` is in large mode with an `onSizeChange` callback
 - **When** the user clicks the expand button to collapse
 - **Then** `onSizeChange(false)` is called
-
-## REMOVED Requirements
-
-No requirements are removed by this change.
-
-## Traceability
-
-- Proposal element "expand button" → Requirement: expand toggle
-- Proposal element "drag-to-resize" → Requirement: drag-to-resize handle
-- Proposal element "persist height with screen guard" → Requirement: custom height persistence
-- Proposal element "side-by-side in large mode" → Requirement: side-by-side layout
-- Design decision 1 (DockState extension) → Requirements: expand toggle, drag-to-resize handle
-- Design decision 2 (onSizeChange prop) → Requirement: CampaignChat onSizeChange prop, side-by-side layout
-- Design decision 3 (height resolution order) → Requirement: expand toggle (expand overrides drag scenario)
-- Design decision 4 (drag handle) → Requirement: drag-to-resize handle
-- Design decision 5 (localStorage persistence) → Requirement: custom height persistence
-- Design decision 6 (150px minimum) → Requirement: drag-to-resize handle (minimum height scenario)
-- All requirements → Task: implement-chat-window-resize (tasks.md)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

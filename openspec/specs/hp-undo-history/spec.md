@@ -1,4 +1,10 @@
-## ADDED Requirements
+# hp-undo-history Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: HP history entry recorded before every HP change
 
@@ -28,8 +34,6 @@ Each `HpHistoryEntry` SHALL contain:
 - **WHEN** temp HP is granted to a combatant with `hp = 25`, `tempHp = 3`
 - **THEN** a history entry `{ hp: 25, tempHp: 3, type: 'tempHp', amount: <input>, timestamp: <now> }` is pushed before `tempHp` is modified
 
----
-
 ### Requirement: History stack capped at 10 entries per combatant
 
 The history stack for each combatant SHALL hold at most 10 entries. When a new entry is pushed and the stack already contains 10 entries, the oldest entry SHALL be discarded (FIFO overflow) before the new entry is added.
@@ -39,8 +43,6 @@ The history stack for each combatant SHALL hold at most 10 entries. When a new e
 - **GIVEN** a combatant whose history stack already contains 10 entries
 - **WHEN** an 11th HP change is applied
 - **THEN** the oldest (first) entry is removed and the new entry is appended, keeping the stack at 10 entries
-
----
 
 ### Requirement: Undo restores the most recent pre-change snapshot
 
@@ -66,8 +68,6 @@ The undo SHALL NOT record a new history entry for itself (undoing is not itself 
 - **WHEN** the context menu is opened
 - **THEN** the "Undo HP Change" menu item is disabled (not hidden)
 
----
-
 ### Requirement: Undo accessible via combatant context menu
 
 Each combatant row SHALL expose an "Undo HP Change" action in its context menu. The item SHALL be enabled only when the combatant's history stack is non-empty.
@@ -84,8 +84,6 @@ Each combatant row SHALL expose an "Undo HP Change" action in its context menu. 
 - **WHEN** the DM opens the combatant context menu
 - **THEN** "Undo HP Change" is present but disabled
 
----
-
 ### Requirement: History cleared when combat ends
 
 When `CombatState.isActive` transitions to `false` (combat ended), the system SHALL remove the `hp-history:<combatId>` key from localStorage for that combat.
@@ -96,8 +94,6 @@ When `CombatState.isActive` transitions to `false` (combat ended), the system SH
 - **WHEN** combat ends (`isActive` becomes `false`)
 - **THEN** the `hp-history:<combatId>` localStorage entry is deleted
 - **THEN** all combatant undo stacks are empty
-
----
 
 ### Requirement: History isolated per combat session
 

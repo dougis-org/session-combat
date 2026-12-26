@@ -1,8 +1,12 @@
-## ADDED Requirements
+# monster-spell-callers-narrow-imports Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-30-migrate-monster-spell-repo-callers/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Callers use monsterTemplateRepo for Monster Template operations
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Callers use monsterTemplateRepo for Monster Template operations
 
 The system SHALL route every call to a Monster Template operation (`saveMonsterTemplate`, `loadMonsterTemplates`, `loadAllMonsterTemplates`, `loadGlobalMonsterTemplates`, `deleteMonsterTemplate`, `saveManyMonsterTemplates`, `deleteMonsterTemplatesByIds`, `findExistingMonsterKeys`, `findMonsterByNameAndSource`) from the identified caller files (`lib/import/dedupeEngine.ts`, `app/api/monsters/route.ts`, `app/api/monsters/[id]/route.ts`, `app/api/monsters/[id]/duplicate/route.ts`, `app/api/monsters/global/route.ts`, `app/api/monsters/global/[id]/route.ts`, `app/api/monsters/upload/route.ts`) through a direct `monsterTemplateRepo` import (`import * as monsterTemplateRepo from '@/lib/storage/monsterTemplateRepo'`) rather than through the `storage` facade.
 
@@ -24,7 +28,7 @@ The system SHALL route every call to a Monster Template operation (`saveMonsterT
 - **When** the migration is applied
 - **Then** it calls `monsterTemplateRepo.saveManyMonsterTemplates(...)` and, on the compensating-delete path, `monsterTemplateRepo.deleteMonsterTemplatesByIds(...)`, not the `storage` equivalents
 
-### Requirement: ADDED Callers use spellRepo for Spell Template operations
+### Requirement: Callers use spellRepo for Spell Template operations
 
 The system SHALL route every call to a Spell Template operation (`loadSpells`, `loadSpellById`, `saveSpellTemplate`, `deleteSpellTemplate`, `spellExistsByNameAndSource`) from the identified caller files (`lib/import/dedupeEngine.ts`, `app/api/spells/route.ts`, `app/api/spells/[id]/route.ts`) through a direct `spellRepo` import (`import * as spellRepo from '@/lib/storage/spellRepo'`) rather than through the `storage` facade.
 
@@ -40,7 +44,7 @@ The system SHALL route every call to a Spell Template operation (`loadSpells`, `
 - **When** the migration is applied
 - **Then** it calls `spellRepo.spellExistsByNameAndSource(...)`, not `storage.spellExistsByNameAndSource(...)`
 
-### Requirement: ADDED dedupeEngine.ts imports both repos without a shared abstraction
+### Requirement: dedupeEngine.ts imports both repos without a shared abstraction
 
 The system SHALL have `lib/import/dedupeEngine.ts` import both `monsterTemplateRepo` and `spellRepo` directly (no intermediate wrapper module), selecting the correct repo per call site based on the `collection` value (`"monsters"` vs `"spells"`).
 
@@ -50,7 +54,7 @@ The system SHALL have `lib/import/dedupeEngine.ts` import both `monsterTemplateR
 - **When** the function executes
 - **Then** it calls `spellRepo.spellExistsByNameAndSource(name, source)` and does not reference `monsterTemplateRepo` in that branch
 
-### Requirement: ADDED No other storage.ts domain or file is touched by this migration
+### Requirement: No other storage.ts domain or file is touched by this migration
 
 The system SHALL leave `lib/storage.ts`'s Monster/Spell Template delegation methods (lines 81-222) intact and unmodified, and SHALL leave `lib/storage/campaignTemplateRepo.ts` untouched, since it does not import the `storage` facade.
 
@@ -65,24 +69,6 @@ The system SHALL leave `lib/storage.ts`'s Monster/Spell Template delegation meth
 - **Given** `lib/storage/campaignTemplateRepo.ts` implements its own MongoDB access via `runStorageOp` and never imports `@/lib/storage`
 - **When** this migration is applied
 - **Then** `lib/storage/campaignTemplateRepo.ts` has zero diff
-
-## MODIFIED Requirements
-
-*(None — this change does not modify externally observable requirements; it modifies internal module organization only. See ADDED Requirements above.)*
-
-## REMOVED Requirements
-
-*(None — no requirement, capability, or facade method is removed. `storage.ts`'s public surface is fully preserved via delegation.)*
-
-## Traceability
-
-- Proposal element: "9 production files change their import statement and call-site prefix only" -> Requirement: "ADDED Callers use monsterTemplateRepo for Monster Template operations" + "ADDED Callers use spellRepo for Spell Template operations"
-- Proposal element: "`lib/import/dedupeEngine.ts` calls into both `monsterTemplateRepo` and `spellRepo`" -> Requirement: "ADDED dedupeEngine.ts imports both repos without a shared abstraction"
-- Proposal element: "`lib/storage.ts` delegation code and `lib/storage/campaignTemplateRepo.ts` are explicitly out of scope" -> Requirement: "ADDED No other storage.ts domain or file is touched by this migration"
-- Design decision: Decision 1 (namespace import matching facade style) -> Requirement: "ADDED Callers use monsterTemplateRepo for Monster Template operations" / "ADDED Callers use spellRepo for Spell Template operations"
-- Design decision: Decision 2 (mechanical per-file replacement, no shared abstraction) -> Requirement: "ADDED dedupeEngine.ts imports both repos without a shared abstraction"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

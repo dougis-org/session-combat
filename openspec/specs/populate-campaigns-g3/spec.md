@@ -1,8 +1,11 @@
 # populate-campaigns-g3 Specification
 
 ## Purpose
+
 TBD - created by archiving change populate-campaigns-g3. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: G3 Encounter Population
 The system MUST populate every G3 (Planar & non-Realms) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `findCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.
 
@@ -52,4 +55,3 @@ Every new `cm-` monster added for the G3 group SHALL satisfy the invariants alre
 #### Scenario: Passive perception is a string
 - **WHEN** a new `cm-` monster is authored for G3
 - **THEN** the `senses["passive Perception"]` value is a string (e.g. `"12"`), not a number
-

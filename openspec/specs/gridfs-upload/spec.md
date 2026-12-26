@@ -1,8 +1,12 @@
-## ADDED Requirements
+# gridfs-upload Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-20-gridfs-attachment-upload-serve/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED POST /api/campaigns/[id]/attachments — upload image to GridFS
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: POST /api/campaigns/[id]/attachments — upload image to GridFS
 
 The system SHALL accept a multipart/form-data POST from an authenticated DM, validate the file, store it in MongoDB GridFS, and return an `attachmentId`.
 
@@ -71,25 +75,6 @@ The system SHALL accept a multipart/form-data POST from an authenticated DM, val
 - **Given** an authenticated user
 - **When** they POST to `/api/campaigns/nonexistent-id/attachments`
 - **Then** the response is `404 Not Found`
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "DM-only upload" → Requirement: ADDED POST /api/campaigns/[id]/attachments
-- Proposal element "5 MB max, JPEG/PNG/WebP/GIF" → Scenarios: file exceeds limit, unsupported MIME type
-- Design decision D1 (two-step upload) → this endpoint returns `attachmentId` only
-- Design decision D2 (lazy orphan sweep) → sweep fires before GridFS insert (see specs/gridfs-orphan/spec.md)
-- Design decision D4 (MIME from formData file.type) → unsupported MIME scenario
-- Requirement → Task: T1 (lib/gridfs.ts), T2 (POST /attachments route)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

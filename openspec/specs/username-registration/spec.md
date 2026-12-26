@@ -1,8 +1,12 @@
-## ADDED Requirements
+# username-registration Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Username required at registration
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Username required at registration
 
 The system SHALL require a `username` field in `POST /api/auth/register` and reject registrations where it is absent or invalid.
 
@@ -47,23 +51,6 @@ The system SHALL require a `username` field in `POST /api/auth/register` and rej
 - **Given** a user with `email: "foo@example.com"` already exists
 - **When** `POST /api/auth/register` is called with the same email but a new username
 - **Then** the response is `409` with a message about email conflict (not username conflict)
-
-## MODIFIED Requirements
-
-_(none — no existing requirements are changed by this spec)_
-
-## REMOVED Requirements
-
-_(none)_
-
-## Traceability
-
-- Proposal element: `POST /api/auth/register` extended → Requirement: ADDED Username required at registration
-- Design Decision 3 (DB-layer uniqueness + 11000 catch) → Scenarios: Duplicate username returns 409, Same username different casing accepted
-- Design Decision 1 (validation module called before insert) → Scenarios: missing/invalid/reserved username rejected
-- Requirement: ADDED Username required at registration → Task 2 (update register route)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

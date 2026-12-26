@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-template-admin Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED GET /api/campaigns/global — authenticated list
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: GET /api/campaigns/global — authenticated list
 
 The system SHALL expose `GET /api/campaigns/global`, which returns all global campaign templates only to authenticated users.
 
@@ -23,9 +27,8 @@ The system SHALL expose `GET /api/campaigns/global`, which returns all global ca
 - **Given** the requester is authenticated and no global templates exist
 - **When** `GET /api/campaigns/global` is called
 - **Then** the response is `200` with `[]`
----
 
-### Requirement: ADDED POST /api/campaigns/global — admin creates template
+### Requirement: POST /api/campaigns/global — admin creates template
 
 The system SHALL expose an admin-only `POST /api/campaigns/global` endpoint that creates a new global campaign template.
 
@@ -53,9 +56,7 @@ The system SHALL expose an admin-only `POST /api/campaigns/global` endpoint that
 - **When** `POST /api/campaigns/global` is called with `chapters: []`
 - **Then** the response is `201` with an empty chapters array — a template without chapters is valid
 
----
-
-### Requirement: MODIFIED DELETE /api/campaigns/global/[id] — admin deletes template
+### Requirement: DELETE /api/campaigns/global/[id] — admin deletes template
 
 The system SHALL expose an admin-only `DELETE /api/campaigns/global/[id]` endpoint that validates the template id before any storage access.
 
@@ -82,9 +83,8 @@ The system SHALL expose an admin-only `DELETE /api/campaigns/global/[id]` endpoi
 - **Given** the requester is an admin
 - **When** `DELETE /api/campaigns/global/[id]` is called with an empty id or an id longer than 200 characters
 - **Then** the response is `400` and `deleteCampaignTemplate` is not called
----
 
-### Requirement: ADDED PUT /api/campaigns/global — seed stub
+### Requirement: PUT /api/campaigns/global — seed stub
 
 The system SHALL expose an admin-only `PUT /api/campaigns/global` endpoint that returns `501 Not Implemented` as a reserved hook for future bulk seed ingestion.
 
@@ -100,9 +100,7 @@ The system SHALL expose an admin-only `PUT /api/campaigns/global` endpoint that 
 - **When** `PUT /api/campaigns/global` is called
 - **Then** the response is `403 Forbidden`
 
----
-
-### Requirement: ADDED storage functions for global campaign templates
+### Requirement: storage functions for global campaign templates
 
 The system SHALL add `loadGlobalCampaignTemplates()`, `saveCampaignTemplate(template)`, and `deleteCampaignTemplate(id)` to `lib/storage.ts`.
 
@@ -123,27 +121,6 @@ The system SHALL add `loadGlobalCampaignTemplates()`, `saveCampaignTemplate(temp
 - **Given** a template with a known id exists
 - **When** `deleteCampaignTemplate(id)` is called
 - **Then** the template is no longer returned by `loadGlobalCampaignTemplates()`
-
-## MODIFIED Requirements
-
-None. This capability is entirely new.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "admin write routes" -> Requirements: POST, DELETE, PUT endpoints
-- Proposal element "public GET" -> Requirement: GET /api/campaigns/global
-- Design decision 1 (mirror monster pattern) -> All route requirements
-- Design decision 5 (seed stub) -> Requirement: PUT 501 stub
-- Requirement GET -> Task: Create app/api/campaigns/global/route.ts GET handler
-- Requirement POST -> Task: Create POST handler with requireAdmin
-- Requirement DELETE -> Task: Create app/api/campaigns/global/[id]/route.ts DELETE handler
-- Requirement storage functions -> Task: Add to lib/storage.ts
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

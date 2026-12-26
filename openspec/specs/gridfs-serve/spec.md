@@ -1,8 +1,12 @@
-## ADDED Requirements
+# gridfs-serve Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-20-gridfs-attachment-upload-serve/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS
 
 The system SHALL stream the raw image bytes from GridFS to any authenticated active campaign member, setting `Content-Type` to the file's stored MIME type, and reject all others.
 
@@ -50,24 +54,6 @@ The system SHALL stream the raw image bytes from GridFS to any authenticated act
 - **Given** an authenticated active member of campaign `campaignId`
 - **When** they GET `/api/campaigns/[id]/attachments/not-a-valid-objectid`
 - **Then** the response is `400 Bad Request` with `{ "error": "Invalid attachmentId" }`
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "any active member can fetch" → Scenario: Active member fetches a valid attachment
-- Proposal element "non-members cannot" → Scenario: Non-member attempts fetch
-- Proposal element "bytes survive Fly restart" → NFAC Reliability scenario (gridfs-upload/spec.md)
-- Design decision D5 (campaignId enforced on serve) → Scenario: Attachment belongs to a different campaign
-- Requirement → Task: T3 (GET /attachments/[attachmentId] route), T1 (lib/gridfs.ts openDownloadStream)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

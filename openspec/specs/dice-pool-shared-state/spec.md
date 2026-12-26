@@ -1,3 +1,5 @@
+# dice-pool-shared-state Specification
+
 ## Purpose
 
 Provide shared, component-agnostic hooks for dice-pool selection state (`useDicePoolState`) and roll submission (`useRollSubmission`), so the chat-docked dice panel and `GlobalDiceFab` — and any future trigger UI — drive identical behavior from one implementation.
@@ -65,8 +67,6 @@ _(Modified 2026-08-30, `add-dice-roll-animation`.)_ `buildRoll()` SHALL **additi
 - **When** `buildPercentileRoll()` is called
 - **Then** it returns `{ formula: "d%", rolls: [value], total: value }` with a single integer `value` in 1..100 equal to `total`, computed client-side via `rollPercentile()`, with no HTTP request issued and no change to the staged pool or modifier
 
----
-
 ### Requirement: Shared roll-submission capability callable independent of any mounted component
 
 The system SHALL provide a single `lib/dice/useRollSubmission.ts` module exposing a `useRollSubmission(campaignId)` hook that returns a `submitRoll(formula, rolls, total, visibility)` function. `submitRoll` POSTs to `/api/campaigns/[id]/rolls` (with `campaignId` URL-encoded) and resolves to `'success'` (HTTP 201, response body never parsed since it is unused by any caller), `'conflict'` (HTTP 409), or `'error'` (any other status or a thrown/network error), callable directly by any component without requiring any other specific component to be mounted.
@@ -93,14 +93,3 @@ The system SHALL provide a single `lib/dice/useRollSubmission.ts` module exposin
 - **When** `submitRoll` resolves
 - **Then** it resolves to `'conflict'` or `'error'` respectively rather than throwing, so
   callers can render inline error state without a try/catch at the call site
-
----
-
-## Traceability
-
-- Proposal "Decision 1" (shared `lib/dice/` module) → Requirements: both requirements in
-  this capability
-- Design decision 1 (`useDicePoolState`/`useRollSubmission` split) → Requirements: both
-  requirements in this capability
-- Requirement → Task(s): see `openspec/changes/archive/2026-08-29-decouple-dice-roll-capability/tasks.md`, "Shared dice hooks" task group
-- (2026-08-30, `add-dice-roll-animation`) Additive `BuiltRoll` data seam (`breakdown` / `modifier` / `percentileFaces`) → Requirement: MODIFIED Shared dice-pool selection state usable by any trigger UI. See `openspec/changes/archive/2026-08-30-add-dice-roll-animation/tasks.md`, task group E1.

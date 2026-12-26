@@ -1,8 +1,12 @@
-## ADDED Requirements
+# monster-open5e-sync Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Monster open5e Sync
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Monster open5e Sync
 
 The system SHALL allow syncing monsters from open5e API via admin import.
 
@@ -20,8 +24,6 @@ The system SHALL allow syncing monsters from open5e API via admin import.
 - **Then** "Goblin" from open5e SHALL be skipped (exists with different source)
 - **And** existing "Goblin" SHALL remain unchanged
 
-## MODIFIED Requirements
-
 ### Requirement: Monster import page scope
 
 The system SHALL limit the `/monsters/import` page to the administrative open5e sync function and SHALL NOT provide a JSON-file upload form on that page. User-facing JSON import is a separate capability: the `Import Monster(s)` modal on `/monsters` (see the `monster-import` capability).
@@ -32,11 +34,3 @@ The system SHALL limit the `/monsters/import` page to the administrative open5e 
 - **When** the page renders
 - **Then** the open5e sync panel is present
 - **And** no "Upload Monster JSON File" form is present
-
-## Traceability
-
-- Proposal element: Monster import extended to use open5e as additional data source
-  - Requirement: Monster open5e Sync
-- Design decision: Enhanced import UI, transformMonster.ts
-  - Requirement: Monster open5e Sync
-- Task(s): TBD in tasks.md

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-cleanup Specification
 
-This document details *changes* to requirements and is additive to the `../../changes/archive/2026-06-08-party-builder-shared-characters/design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `setPartyMemberLeftAt` storage helper
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `setPartyMemberLeftAt` storage helper
 
 The system SHALL expose `storage.setPartyMemberLeftAt(campaignId: string, characterId: string, timestamp: Date): Promise<void>` that finds all parties in the campaign, locates active members matching `characterId` (no `leftAt`), sets `leftAt` to `timestamp`, and saves each modified party. Errors SHALL be caught and logged without re-throwing.
 
@@ -30,7 +34,7 @@ The system SHALL expose `storage.setPartyMemberLeftAt(campaignId: string, charac
 - **When** `setPartyMemberLeftAt` is called
 - **Then** the error is logged and the function returns without throwing
 
-### Requirement: ADDED proactive cleanup on character unshare
+### Requirement: proactive cleanup on character unshare
 
 The system SHALL call `setPartyMemberLeftAt(campaignId, characterId, now)` after a successful `DELETE /api/campaigns/[id]/characters/[cid]` response. Cleanup errors SHALL NOT affect the HTTP response.
 
@@ -46,7 +50,7 @@ The system SHALL call `setPartyMemberLeftAt(campaignId, characterId, now)` after
 - **When** P1 calls `DELETE /api/campaigns/C/characters/X` (share exists and is deleted successfully)
 - **Then** the response is still HTTP 204
 
-### Requirement: ADDED proactive cleanup on member removal
+### Requirement: proactive cleanup on member removal
 
 The system SHALL enumerate all shares in the campaign belonging to the removed member and call `setPartyMemberLeftAt` for each after a successful `DELETE /api/campaigns/[id]/members/[userId]`. Cleanup errors SHALL NOT affect the HTTP response.
 
@@ -68,9 +72,7 @@ The system SHALL enumerate all shares in the campaign belonging to the removed m
 - **When** the DM calls `DELETE /api/campaigns/C/members/P1` (member status update succeeds)
 - **Then** the response is still HTTP 200 with `{ status: 'removed' }`
 
-## ADDED Requirements — Storage Helpers
-
-### Requirement: ADDED `listAllSharesForCampaign` storage method
+### Requirement: `listAllSharesForCampaign` storage method
 
 The system SHALL expose `storage.listAllSharesForCampaign(campaignId: string): Promise<CampaignCharacterShare[]>` that returns all shares in the campaign regardless of which user created them.
 
@@ -86,7 +88,7 @@ The system SHALL expose `storage.listAllSharesForCampaign(campaignId: string): P
 - **When** `listAllSharesForCampaign('C')` is called
 - **Then** returns `[]`
 
-### Requirement: ADDED `loadPartiesByCampaign` storage method with timing observability
+### Requirement: `loadPartiesByCampaign` storage method with timing observability
 
 The system SHALL expose `storage.loadPartiesByCampaign(campaignId: string): Promise<Party[]>` that returns all parties with `campaignId` matching, logging `[perf] loadPartiesByCampaign <campaignId>: <ms>ms` to `console.log` when query duration exceeds 10ms.
 
@@ -101,17 +103,6 @@ The system SHALL expose `storage.loadPartiesByCampaign(campaignId: string): Prom
 - **Given** the MongoDB query takes longer than 10ms
 - **When** `loadPartiesByCampaign` is called
 - **Then** a `[perf]` line is written to `console.log` containing the campaignId and duration in ms
-
-## Traceability
-
-- Proposal element "setPartyMemberLeftAt proactive cleanup" → Requirement: ADDED `setPartyMemberLeftAt`, proactive cleanup on unshare, proactive cleanup on member removal
-- Proposal element "listAllSharesForCampaign" → Requirement: ADDED `listAllSharesForCampaign`
-- Proposal element "loadPartiesByCampaign with timing" → Requirement: ADDED `loadPartiesByCampaign`
-- Design decision 5 (fire-and-forget cleanup) → Requirement: cleanup errors do not propagate
-- Design decision 4 (timing log) → Requirement: timing log emitted
-- Requirements → Tasks: "Add storage helpers", "Extend unshare route with cleanup", "Extend member-removal route with cleanup"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

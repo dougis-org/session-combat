@@ -1,8 +1,11 @@
 # monster-filter Specification
 
 ## Purpose
+
 TBD - created by archiving change monster-filter-name-type. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Filter monsters by name
 The monsters screen SHALL provide a text input that filters both the "My Monsters" and "Global
 Monster Library" sections to show only templates whose `name` contains the input value as a
@@ -65,4 +68,3 @@ add/edit form display SHALL be unaffected by filter state.
 - **WHEN** the user opens the add or edit form for a monster
 - **THEN** the filter controls remain visible above the section
 - **AND** the form is displayed normally regardless of current filter values
-

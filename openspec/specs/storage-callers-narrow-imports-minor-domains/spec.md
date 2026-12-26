@@ -1,5 +1,10 @@
-## Requirements
+# storage-callers-narrow-imports-minor-domains Specification
 
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Share, Campaign Template and Preferences Caller Imports
 
@@ -19,16 +24,6 @@ The system SHALL use direct narrow-repo imports (`shareRepo`, `campaignTemplateR
 - **When** `npm run test:unit` runs
 - **Then** each test mocks the relevant `@/lib/storage/<repo>` module rather than `@/lib/storage`
 - **And** all pre-existing assertions pass unchanged
-
-## Traceability
-
-- Proposal element -> Requirement: Migrate share/template/preferences routes -> Share, Campaign Template and Preferences Caller Imports
-- Proposal element -> Requirement: Retarget 6 unit tests -> scenario "Unit tests mock narrow repos"
-- Design decision -> Requirement: Decision 1 (namespace imports) -> "Route handlers directly call narrow repos"
-- Design decision -> Requirement: Decision 2 (mock narrow repos) -> "Unit tests mock narrow repos"
-- Requirement -> Task(s): Tasks 2.1–2.3 (routes), 3.1–3.3 (tests), 4.1–4.2 (verification)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

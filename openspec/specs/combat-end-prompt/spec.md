@@ -1,3 +1,5 @@
+# combat-end-prompt Specification
+
 ## Purpose
 
 Prompt the DM to end combat when one side can no longer act (all monsters at 0 HP, or every player dead), ending combat without a second confirmation on Yes. Introduced by `auto-end-combat-prompt` (#812, 2026-10-01); design rationale in [`design.md`](../../changes/archive/2026-10-01-auto-end-combat-prompt/design.md) and tasks in [`tasks.md`](../../changes/archive/2026-10-01-auto-end-combat-prompt/tasks.md).
@@ -55,8 +57,6 @@ The system SHALL prompt the user to end combat when every monster is at 0 HP or 
 - **Given** the user chose No and the condition later clears (e.g. a monster is added or revived)
 - **When** the condition becomes true again
 - **Then** the prompt is shown again
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# mock-withauth-in-unit-tests Specification
 
-This document details *changes* to requirements and is additive to the [design document](../archive/2026-06-05-mock-withauth-in-unit-tests/design.md), not a replacement.
+## Purpose
 
-### Requirement: ADDED Mock Auth State Helper
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Mock Auth State Helper
 
 The system SHALL provide a central state object `mockAuthState` that allows changing the mock authentication state dynamically inside test blocks. The state object is module-scoped and must be reset in `beforeEach` blocks or via `try/finally` guards to maintain test isolation and prevent concurrent mutation between tests.
 
@@ -18,9 +22,7 @@ The system SHALL provide a central state object `mockAuthState` that allows chan
 - **When** calling an API route wrapped with `withAuth` or `withAuthAndParams`
 - **Then** the request is rejected with a 401 Unauthorized status.
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Shared Route Test Helper Assertions
+### Requirement: Shared Route Test Helper Assertions
 
 The system SHALL assert route authentication behaviors by mutating `mockAuthState.payload` rather than configuring a direct mock of `requireAuth`.
 
@@ -29,21 +31,6 @@ The system SHALL assert route authentication behaviors by mutating `mockAuthStat
 - **Given** `itReturns401` or `itReturns401WithParams` is executed
 - **When** the route handler is invoked within the assertion block
 - **Then** `mockAuthState.payload` is set to `null` during the invocation, the status code is checked for `401`, and `mockAuthState.payload` is safely restored to its previous value afterwards.
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Direct Mocks of `requireAuth` in Unit Tests
-
-Reason for removal: The `requireAuth` helper is deprecated, and mocking it directly bypasses the `withAuth` and `withAuthAndParams` wrappers, leading to a coverage gap. All unit tests must mock the wrappers at the boundary instead.
-
-## Traceability
-
-- Proposal element: Update 28 unit tests -> Requirement: ADDED Mock Auth State Helper, MODIFIED Shared Route Test Helper Assertions, REMOVED Direct Mocks of `requireAuth`
-- Design decision: Decision 1 (State-Based Middleware Mock Factory) -> Requirement: ADDED Mock Auth State Helper
-- Design decision: Decision 2 (Remove `requireAuth` Mocking and Imports) -> Requirement: REMOVED Direct Mocks of `requireAuth`
-- Requirement -> Task(s): (Defined in [tasks.md](../archive/2026-06-05-mock-withauth-in-unit-tests/tasks.md))
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability / Maintenance
 

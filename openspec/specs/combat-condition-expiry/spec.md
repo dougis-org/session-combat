@@ -1,4 +1,10 @@
-## ADDED Requirements
+# combat-condition-expiry Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Timed conditions are removed when their duration reaches zero at round end
 When a combat round completes (turn index wraps back to the first combatant), any condition whose `duration` would reach `0` after decrement SHALL be removed from the combatant's condition list and SHALL NOT appear in subsequent combat state.

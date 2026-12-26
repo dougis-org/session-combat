@@ -1,8 +1,12 @@
-## ADDED Requirements
+# hp-display Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED HP bar width reflects hp/maxHp ratio
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: HP bar width reflects hp/maxHp ratio
 
 The system SHALL render `data-testid="health-bar"` with an inline `width` style proportional to `hp / (maxHp + tempHp)`.
 
@@ -24,7 +28,7 @@ The system SHALL render `data-testid="health-bar"` with an inline `width` style 
 - **When** `CombatantCard` renders
 - **Then** `data-testid="health-bar"` has `style.width` less than `"25%"`
 
-### Requirement: ADDED Dead state indicator visible when hp ≤ 0
+### Requirement: Dead state indicator visible when hp ≤ 0
 
 The system SHALL display a ☠️ emoji in the combatant name heading when `hp <= 0`.
 
@@ -40,7 +44,7 @@ The system SHALL display a ☠️ emoji in the combatant name heading when `hp <
 - **When** `CombatantCard` renders
 - **Then** the `<h3>` heading does not contain `☠️`
 
-### Requirement: ADDED Temp HP bar renders when tempHp > 0
+### Requirement: Temp HP bar renders when tempHp > 0
 
 The system SHALL render `data-testid="temp-hp-bar"` only when `tempHp > 0`.
 
@@ -55,25 +59,6 @@ The system SHALL render `data-testid="temp-hp-bar"` only when `tempHp > 0`.
 - **Given** a combatant with no `tempHp` (or `tempHp: 0`)
 - **When** `CombatantCard` renders
 - **Then** no element with `data-testid="temp-hp-bar"` is present
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (HP bar width/color) → Requirement: HP bar width reflects hp/maxHp ratio
-- Proposal element (dead state) → Requirement: Dead state indicator visible when hp ≤ 0
-- Proposal element (temp HP bar) → Requirement: Temp HP bar renders when tempHp > 0
-- Design decision 3 (inline style assertion) → HP bar width requirement
-- Design decision 4 (emoji text content) → Dead state requirement
-- Requirements → Task T1 (HP display tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

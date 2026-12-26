@@ -1,8 +1,12 @@
-## ADDED Requirements
+# combat-page-coverage Specification
 
-This document details *changes* to requirements and is additive to the archived [design.md](../../changes/archive/2026-05-27-combat-page-test-coverage/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Central `useCombat` mock factory
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Central `useCombat` mock factory
 
 The system SHALL provide a typed factory function `makeUseCombat(overrides?)` in `tests/unit/fixtures/useCombat.ts` that returns a complete `UseCombatReturn` object with safe defaults and `jest.fn()` stubs for all action fields.
 
@@ -24,9 +28,7 @@ The system SHALL provide a typed factory function `makeUseCombat(overrides?)` in
 - **When** the project is compiled
 - **Then** TypeScript produces a compile error in `tests/unit/fixtures/useCombat.ts` until the factory is updated
 
----
-
-### Requirement: ADDED Unit tests for `CombatPage` loading branch
+### Requirement: Unit tests for `CombatPage` loading branch
 
 The system SHALL have a test that verifies `CombatContent` renders the loading indicator when `useCombat` returns `loading: true`.
 
@@ -37,9 +39,7 @@ The system SHALL have a test that verifies `CombatContent` renders the loading i
 - **Then** the container text contains "Loading combat data..."
 - **And** neither "CombatSetupView" nor "ActiveCombatView" sentinel text is present
 
----
-
-### Requirement: ADDED Unit tests for `CombatPage` setup branch
+### Requirement: Unit tests for `CombatPage` setup branch
 
 The system SHALL have a test that verifies `CombatContent` renders `CombatSetupView` when `useCombat` returns `loading: false` and `combatState: null`.
 
@@ -50,9 +50,7 @@ The system SHALL have a test that verifies `CombatContent` renders `CombatSetupV
 - **Then** the container text contains "CombatSetupView"
 - **And** the container text does not contain "ActiveCombatView"
 
----
-
-### Requirement: ADDED Unit tests for `CombatPage` active branch
+### Requirement: Unit tests for `CombatPage` active branch
 
 The system SHALL have a test that verifies `CombatContent` renders `ActiveCombatView` when `useCombat` returns a non-null `combatState`.
 
@@ -62,29 +60,6 @@ The system SHALL have a test that verifies `CombatContent` renders `ActiveCombat
 - **When** `CombatPage` is rendered
 - **Then** the container text contains "ActiveCombatView"
 - **And** the container text does not contain "CombatSetupView"
-
----
-
-## MODIFIED Requirements
-
-None. No existing requirements are changed by this work.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "mock at module boundary" → Requirement: Central mock factory
-- Proposal element "≥80% statement coverage" → Requirements: loading, setup, active branch tests
-- Design decision 1 (CombatPage with ProtectedRoute mocked) → Requirements: all three branch tests
-- Design decision 2 (makeUseCombat factory) → Requirement: Central mock factory
-- Design decision 3 (createRoot + act) → Requirements: all three branch tests
-- Design decision 4 (sentinel text) → Requirements: setup branch test, active branch test
-- Requirement: Central mock factory → Task: Create `tests/unit/fixtures/useCombat.ts`
-- Requirement: Loading/setup/active branch tests → Task: Create `tests/unit/combat/combatPage.test.tsx`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

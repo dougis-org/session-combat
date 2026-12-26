@@ -1,8 +1,12 @@
-## ADDED Requirements
+# temp-hp Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Damage drains temp HP before real HP
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Damage drains temp HP before real HP
 
 The system SHALL absorb damage into `tempHp` first, reducing `hp` only after `tempHp` reaches zero.
 
@@ -23,21 +27,3 @@ The system SHALL absorb damage into `tempHp` first, reducing `hp` only after `te
 - **Given** a combatant with `hp: 30`, `maxHp: 30`, `tempHp: 0` (or no tempHp field)
 - **When** the user types `10` and clicks "Damage"
 - **Then** `onUpdate` is called with `{ hp: 20, tempHp: 0 }`
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (temp HP drain mechanics) → all requirements above
-- Design decision 2 (userEvent interactions) → all requirements above
-- Requirements → Task T3 (temp HP tests)
-
-## Non-Functional Acceptance Criteria
-
-None — temp HP behavior is purely functional with no performance or security implications.

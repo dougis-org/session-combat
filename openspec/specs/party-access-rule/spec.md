@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-access-rule Specification
 
-This document details *changes* to requirements and is additive to the `../../changes/archive/2026-06-08-party-builder-shared-characters/design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `canAddToCampaignParty` access rule
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `canAddToCampaignParty` access rule
 
 The system SHALL expose a `storage.canAddToCampaignParty(campaignId, characterId, dmUserId): Promise<boolean>` helper that returns `true` if and only if the character is owned by `dmUserId` OR an active share exists in `campaignCharacterShares` where `characterId` matches and the share's `userId` belongs to a campaign member with `status === 'active'`.
 
@@ -36,7 +40,7 @@ The system SHALL expose a `storage.canAddToCampaignParty(campaignId, characterId
 - **When** `canAddToCampaignParty('C', X.id, dmUserId)` is called
 - **Then** returns `false`
 
-### Requirement: ADDED party POST access rule enforcement
+### Requirement: party POST access rule enforcement
 
 The system SHALL reject `POST /api/parties` with HTTP 403 if any `characterId` in the request fails `canAddToCampaignParty` when the request body includes a `campaignId`.
 
@@ -64,7 +68,7 @@ The system SHALL reject `POST /api/parties` with HTTP 403 if any `characterId` i
 - **When** DM calls `POST /api/parties` without `campaignId` and `characterIds: [X.id]`
 - **Then** response is HTTP 403 only if X is not DM-owned; no share lookup occurs
 
-### Requirement: ADDED party PUT access rule enforcement
+### Requirement: party PUT access rule enforcement
 
 The system SHALL reject `PUT /api/parties/[id]` with HTTP 403 if any newly added `characterId` fails `canAddToCampaignParty` when the party has a `campaignId`.
 
@@ -91,14 +95,6 @@ The system SHALL reject `PUT /api/parties/[id]` with HTTP 403 if any newly added
 - **Given** party P has no `campaignId`; character X is DM-owned
 - **When** DM calls `PUT /api/parties/P` adding X
 - **Then** response is HTTP 200 without share lookup
-
-## Traceability
-
-- Proposal element "access rule helper `canAddToCampaignParty`" → Requirement: ADDED `canAddToCampaignParty`
-- Design decision 2 (access rule helper) → Requirement: ADDED `canAddToCampaignParty`, ADDED POST rule, ADDED PUT rule
-- Requirement → Tasks: "Add `canAddToCampaignParty` storage helper", "Enforce access rule in POST /api/parties", "Enforce access rule in PUT /api/parties/[id]"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

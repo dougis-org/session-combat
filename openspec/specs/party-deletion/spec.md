@@ -1,10 +1,12 @@
-## ADDED Requirements
+# party-deletion Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED Party deletion removes the record from the database
+## Requirements
+
+### Requirement: Party deletion removes the record from the database
 
 The system SHALL delete the party document from MongoDB when a confirmed delete request is received, such that the party does not reappear after the UI refreshes.
 
@@ -38,18 +40,6 @@ Previously the deletion silently failed (`deleteOne` matched zero documents) bec
 - **When** the request is processed
 - **Then** the API returns HTTP 401
 - **And** no document is deleted
-
-## REMOVED Requirements
-
-None removed.
-
-## Traceability
-
-- Proposal element (fix `loadParties` id ordering) → Requirement: MODIFIED Party deletion removes the record
-- Design decision 1 (fix at the loader) → Requirement: MODIFIED Party deletion removes the record
-- Requirement → Tasks: `tasks.md` — Fix loadParties in lib/storage.ts; verify E2E party deletion test
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# ci-gate Specification
 
-This document details *changes* to requirements and is additive to the `../../changes/archive/2026-06-13-issue-405-doc-only-ci-skip/design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED ci-gate umbrella job
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: ci-gate umbrella job
 
 The system SHALL expose a single `ci-gate` job that succeeds when all upstream jobs either passed or were skipped, and fails if any upstream job concluded with `failure` or `cancelled`.
 
@@ -30,9 +34,7 @@ The system SHALL expose a single `ci-gate` job that succeeds when all upstream j
 - **When** a pull request targets `main`
 - **Then** only `ci-gate` (from the `Build & Test` workflow) appears as a required check; individual job names (`lint`, `unit-tests`, etc.) are not required checks; Codacy Quality remains a separate required check
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Branch protection required checks
+### Requirement: Branch protection required checks
 
 Branch protection for `main` SHALL require `ci-gate` instead of individual workflow job names and instead of Codacy Diff Coverage and Codacy Coverage Variation as separate checks.
 
@@ -47,24 +49,6 @@ Branch protection for `main` SHALL require `ci-gate` instead of individual workf
 - **Given** a pull request where `ci-gate` passes but Codacy Quality reports a failure
 - **When** a contributor attempts to merge
 - **Then** GitHub blocks the merge due to the Codacy Quality required check
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Individual job names as required branch-protection checks
-
-`lint`, `unit-tests`, `integration-tests`, `regression-tests`, and `finalize-coverage` are removed as individually required branch-protection checks.
-
-Reason for removal: The `ci-gate` job aggregates all of these; requiring individual jobs prevents the skip-on-docs-only pattern from working cleanly.
-
-## Traceability
-
-- Proposal element "single required branch-protection check" → Requirement: ci-gate umbrella job
-- Proposal element "branch protection restructure" → Requirement: MODIFIED Branch protection required checks
-- Design decision 5 (ci-gate umbrella) → Requirement: ci-gate umbrella job
-- Requirement: ci-gate umbrella job → Task: Add ci-gate job to build-test.yml
-- Requirement: MODIFIED Branch protection required checks → Task: Update branch protection rules
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

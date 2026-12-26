@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-callers-narrow-imports Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-27-migrate-party-callers-to-narrow-imports/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Callers use partyRepo for party operations
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Callers use partyRepo for party operations
 
 The system SHALL route every call to a party-domain operation (`loadParties`, `saveParty`, `saveParties`, `deleteParty`, `loadPartiesByCampaign`, `buildSharedCharacterEntries`, `setPartyMemberLeftAt`, `canAddToCampaignParty`, `addPartyToCampaign`, `removePartyFromCampaign`, `removePartyFromAllCampaigns`) from the 8 identified API route files (`app/api/parties/route.ts`, `app/api/parties/[id]/route.ts`, `app/api/campaigns/route.ts`, `app/api/campaigns/[id]/parties/route.ts`, `app/api/campaigns/[id]/members/[userId]/parties/[partyId]/route.ts`, `app/api/campaigns/[id]/members/[userId]/route.ts`, `app/api/campaigns/[id]/characters/route.ts`, `app/api/campaigns/[id]/characters/[cid]/route.ts`) through a direct `partyRepo` import (`import * as partyRepo from '@/lib/storage/partyRepo'`) rather than through the `storage` facade.
 
@@ -18,7 +22,7 @@ The system SHALL route every call to a party-domain operation (`loadParties`, `s
 - **When** the migration is applied
 - **Then** the callback calls `partyRepo.canAddToCampaignParty(...)`, not `storage.canAddToCampaignParty(...)`, and the surrounding control flow (map/Promise.all structure, error branching) is unchanged
 
-### Requirement: ADDED Non-party calls in the same files remain on the storage facade
+### Requirement: Non-party calls in the same files remain on the storage facade
 
 The system SHALL continue routing calls to non-party-domain operations (`getMember`, `addMember`, `updateMemberStatus`, `addShare`, `removeShare`, `listSharesForCampaign`, `listAllSharesForCampaign`) in the 8 identified files through the existing `storage` import, unchanged.
 
@@ -28,7 +32,7 @@ The system SHALL continue routing calls to non-party-domain operations (`getMemb
 - **When** the migration is applied
 - **Then** the membership check still calls `storage.getMember(...)`, and only the subsequent `loadPartiesByCampaign` call switches to `partyRepo.loadPartiesByCampaign(...)`
 
-### Requirement: ADDED Campaign-party linking functions relocated to partyRepo
+### Requirement: Campaign-party linking functions relocated to partyRepo
 
 The system SHALL define `addPartyToCampaign`, `removePartyFromCampaign`, and `removePartyFromAllCampaigns` as named exports of `lib/storage/partyRepo.ts`, with implementation bodies unchanged from their prior location in `lib/storage.ts` (same `runStorageOp` wrapper, same MongoDB query/update operations, same control flow).
 
@@ -43,25 +47,6 @@ The system SHALL define `addPartyToCampaign`, `removePartyFromCampaign`, and `re
 - **Given** external code (or an existing test) calls `storage.addPartyToCampaign(campaignId, partyId)` directly
 - **When** the call executes
 - **Then** `lib/storage.ts`'s `addPartyToCampaign` method delegates to `partyRepo.addPartyToCampaign(campaignId, partyId)` and returns/behaves identically to before this change
-
-## MODIFIED Requirements
-
-*(None — this change does not modify externally observable requirements; it modifies internal module organization only. See ADDED Requirements above.)*
-
-## REMOVED Requirements
-
-*(None — no requirement, capability, or facade method is removed. `storage.ts`'s public surface is fully preserved via delegation.)*
-
-## Traceability
-
-- Proposal element: "8 caller files switch party-method calls to `partyRepo.*` while keeping `storage.*` for non-party calls" -> Requirement: "ADDED Callers use partyRepo for party operations" + "ADDED Non-party calls in the same files remain on the storage facade"
-- Proposal element: "Move `addPartyToCampaign`/`removePartyFromCampaign`/`removePartyFromAllCampaigns` into `partyRepo.ts`; `storage.ts` delegates" -> Requirement: "ADDED Campaign-party linking functions relocated to partyRepo"
-- Design decision: Decision 1 (mixed imports per file) -> Requirement: "ADDED Callers use partyRepo for party operations" / "ADDED Non-party calls in the same files remain on the storage facade"
-- Design decision: Decision 2 (relocate campaign-linking functions) -> Requirement: "ADDED Campaign-party linking functions relocated to partyRepo"
-- Requirement: "ADDED Callers use partyRepo for party operations" -> Task(s): per-file migration tasks for each of the 8 route files (see [`tasks.md`](../../changes/archive/2026-09-27-migrate-party-callers-to-narrow-imports/tasks.md))
-- Requirement: "ADDED Campaign-party linking functions relocated to partyRepo" -> Task(s): partyRepo.ts relocation task, storage.ts delegation-rewrite task (see [`tasks.md`](../../changes/archive/2026-09-27-migrate-party-callers-to-narrow-imports/tasks.md))
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

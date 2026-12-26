@@ -1,0 +1,105 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+campaign-encounter-linking,GET /api/campaigns/[id]/encounters resolves linked encounters for any active member,main,,,4,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,"POST /api/campaigns/[id]/encounters links an existing encounter, DM only",main,,,4,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,"DELETE /api/campaigns/[id]/encounters/[encounterId] unlinks without deleting the encounter, DM only",main,,,3,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,POST /api/encounters accepts optional campaignId to create and link in one request,main,,,4,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,Performance,main,,,1,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,Security,main,,,0,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-linking,Reliability,main,,,1,,2026-08-24-campaign-encounter-link-api
+campaign-encounter-management-ui,Campaign encounters page lists only the current campaign's linked encounters,main,,,3,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,Linked-encounter cards show the encounter's monster roster,main,,,2,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,DM edits a linked encounter inline from the campaign encounters page,main,,,4,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,Campaign encounters page renders read-only for non-DM members,main,,,3,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,Campaign encounters page offers no encounter-deletion action,main,,,1,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,"""Link Existing Encounter"" picker filters client-side and excludes already-linked encounters",main,,,5,,2026-08-24-campaign-encounters-management-screen
+campaign-encounter-management-ui,"""Create New Encounter"" reuses EncounterEditor and links the result to the campaign",main,,,2,,2026-08-24-campaign-encounters-management-screen
+campaign-encounter-management-ui,"""Unlink"" removes the campaign association without deleting the encounter",main,,,3,,2026-08-24-campaign-encounters-management-screen
+campaign-encounter-management-ui,In-flight mutation buttons are disabled to prevent duplicate submissions,main,,,1,,2026-08-24-campaign-encounters-management-screen
+campaign-encounter-management-ui,Campaign layout nav includes Encounters and Combat tabs,main,,,2,,2026-08-24-campaign-encounters-management-screen
+campaign-encounter-management-ui,Non-functional acceptance criteria,main,,,4,,
+campaign-encounter-management-ui,Performance,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,Security,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-management-ui,Reliability,2026-08-30-campaign-encounter-edit-parity,,,1,,2026-08-30-campaign-encounter-edit-parity
+campaign-encounter-picker,Empty state for campaign combat setup without linked encounters,main,,,1,,2026-08-24-scope-campaign-encounter-picker
+campaign-encounter-picker,Scope combat setup encounters to campaign,main,,,2,,2026-08-24-scope-campaign-encounter-picker
+campaign-encounter-picker,Performance,main,,,1,,2026-08-24-scope-campaign-encounter-picker
+campaign-encounter-picker,Operability,main,,,1,,2026-08-24-scope-campaign-encounter-picker
+campaign-members,CampaignMember type and role enum,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-members,`campaignMembers` unique compound index,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
+campaign-members,`DuplicateMemberError`,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-members,`storage.addMember`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
+campaign-members,`storage.updateMember`,2026-05-31-campaign-members-collection,,,3,,2026-05-31-campaign-members-collection
+campaign-members,`storage.listMembersForCampaign`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
+campaign-members,`storage.listCampaignsForMember`,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
+campaign-members,DM membership seeding on campaign creation,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
+campaign-members,Campaign creation route,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-members,Reliability,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-members,Security,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-members,Performance,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
+campaign-message-type,`MessageKind` type exported from `lib/types.ts`,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
+campaign-message-type,`CampaignMessage` interface — add optional `kind` and `attachmentId` fields,main,,,3,,2026-06-20-gridfs-attachment-upload-serve
+campaign-message-type,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
+campaign-messages,CampaignMessage type and collection,main,,,2,,2026-06-14-issue-314-campaign-messages
+campaign-messages,POST /api/campaigns/[id]/messages — send a message,main,,,7,,2026-06-14-issue-314-campaign-messages
+campaign-messages,GET /api/campaigns/[id]/messages — paginated visibility-filtered history,main,,,10,,2026-06-14-issue-314-campaign-messages
+campaign-messages,SSE stream emits message events to eligible subscribers,main,,,4,,2026-06-14-issue-314-campaign-messages
+campaign-messages,CampaignStreamEvent — message variant added,main,,,1,,2026-06-14-issue-314-campaign-messages
+campaign-messages,transport subscribe() — userId parameter,main,,,2,,2026-06-14-issue-314-campaign-messages
+campaign-messages,Performance,main,,,1,,2026-06-14-issue-314-campaign-messages
+campaign-messages,Security,main,,,1,,2026-06-14-issue-314-campaign-messages
+campaign-messages,Reliability,main,,,1,,2026-06-14-issue-314-campaign-messages
+campaign-model,Campaign status field,main,,,4,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign notes field,main,,,3,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign copy sets status to 'planning',main,,,1,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign dashboard filters by status,main,,,3,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign status badge in list,main,,,1,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign dashboard shows notes snippet,main,,,2,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign form — status selector,main,,,3,,2026-12-16-campaign-editor-status-autosave
+campaign-model,Campaign edit form — auto-save,main,,,7,,2026-12-16-campaign-editor-status-autosave
+campaign-model,Campaign form — notes textarea,main,,,2,,2026-05-26-campaign-notes-and-status
+campaign-model,Security — notes stored as plain string,main,,,1,,
+campaign-model,Reliability — legacy document compatibility,main,,,3,,
+campaign-model,Campaign encounter links field,main,,,5,,2026-08-23-add-campaign-encounter-ids
+campaign-model,`active: boolean` on Campaign,2026-05-26-campaign-notes-and-status,removed,,0,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign form — status dropdown replaces active checkbox,2026-05-26-campaign-notes-and-status,,,2,,2026-05-26-campaign-notes-and-status
+campaign-model,Security,2026-05-26-campaign-notes-and-status,,,1,,2026-05-26-campaign-notes-and-status
+campaign-model,Reliability,2026-05-26-campaign-notes-and-status,,,1,,2026-05-26-campaign-notes-and-status
+campaign-model,Campaign form — status dropdown,2026-12-16-campaign-editor-status-autosave,removed,,0,,2026-12-16-campaign-editor-status-autosave
+campaign-model-expansion,CampaignChapter type,main,,,2,,2026-05-22-campaign-library
+campaign-model-expansion,CampaignTemplate type,main,,,2,,2026-05-22-campaign-library
+campaign-model-expansion,chapters and currentChapterId to Campaign,main,,,2,,2026-05-22-campaign-library
+campaign-model-expansion,templateId to Campaign,main,,,2,,2026-05-22-campaign-library
+campaign-model-expansion,Campaign model removes legacy chapter fields,main,,,1,,2026-05-22-campaign-library
+campaign-model-expansion,currentChapter and currentChapterOrder fields,main,removed,,0,,2026-05-22-campaign-library
+campaign-model-expansion,Security,main,,,1,,2026-05-22-campaign-library
+campaign-model-expansion,Reliability,main,,,1,,2026-05-22-campaign-library
+campaign-nav-encounter-fix,"Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions",main,,,3,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-nav-encounter-fix,E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker,main,,,2,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-nav-encounter-fix,E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping,main,,,1,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-nav-encounter-fix,Performance,main,,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-nav-encounter-fix,Security,main,,,0,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-nav-encounter-fix,Reliability,main,,,1,,2026-08-26-campaign-nav-fix-and-encounter-tests
+campaign-party-association,Party can be associated with a campaign,main,,,4,,2026-05-21-campaign-management
+campaign-party-association,Parties UI shows campaign selector,main,,,2,,2026-05-21-campaign-management
+campaign-party-association,Party model includes optional campaignId,main,,,1,,2026-05-21-campaign-management
+campaign-party-association,Reliability,main,,,1,,2026-05-21-campaign-management
+campaign-party-association,Security,main,,,1,,2026-05-21-campaign-management
+campaign-subnav,Campaign name header in sub-nav,main,,,2,,2026-06-27-campaign-session-access
+campaign-subnav,"Shared background surface across header, nav, content, and chat",main,,,3,,2026-07-09-fix-campaign-subnav-theming
+campaign-subnav,Tab bar on campaign sub-pages,main,,,6,,2026-07-09-fix-campaign-subnav-theming
+campaign-subnav,Campaign sub-page layout wrapping,main,,,2,,2026-07-09-fix-campaign-subnav-theming
+campaign-subnav,Performance,main,,,1,,2026-07-09-fix-campaign-subnav-theming
+campaign-subnav,Security,main,,,0,,2026-06-27-campaign-session-access
+campaign-subnav,Reliability,main,,,0,,2026-07-09-fix-campaign-subnav-theming
+campaign-template-admin,GET /api/campaigns/global — authenticated list,main,,,3,,2026-12-08-fix-campaign-route-validation-auth
+campaign-template-admin,POST /api/campaigns/global — admin creates template,main,,,4,,2026-05-22-campaign-library
+campaign-template-admin,DELETE /api/campaigns/global/[id] — admin deletes template,main,,,4,,2026-12-08-fix-campaign-route-validation-auth
+campaign-template-admin,PUT /api/campaigns/global — seed stub,main,,,2,,2026-05-22-campaign-library
+campaign-template-admin,storage functions for global campaign templates,main,,,3,,2026-05-22-campaign-library
+campaign-template-admin,Security,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
+campaign-template-admin,Reliability,main,,,1,,2026-05-22-campaign-library
+campaign-template-admin,GET /api/campaigns/global — public list,2026-05-22-campaign-library,,,2,,2026-05-22-campaign-library
+campaign-templates,None,2026-09-02-populate-campaigns-g4,removed,,1,,2026-09-02-populate-campaigns-g4
+campaign-templates,Performance,2026-08-30-campaign-encounter-templates,,,1,,2026-08-30-campaign-encounter-templates
+campaign-templates,Security,2026-08-30-campaign-encounter-templates,,,0,,2026-08-30-campaign-encounter-templates
+campaign-templates,Reliability,2026-08-30-campaign-encounter-templates,,,1,,2026-08-30-campaign-encounter-templates

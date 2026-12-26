@@ -1,8 +1,12 @@
-## ADDED Requirements
+# keyboard-a11y Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-01-chapter-drag-reorder/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Keyboard sorting via drag handle
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Keyboard sorting via drag handle
 
 The system SHALL allow keyboard users to reorder chapters by focusing the drag handle and using Space + arrow keys.
 
@@ -23,20 +27,6 @@ The system SHALL allow keyboard users to reorder chapters by focusing the drag h
 - **Given** a user has activated keyboard sorting (Space pressed, item lifted)
 - **When** the user presses Escape
 - **Then** the chapter returns to its original position (no state change)
-
-## REMOVED Requirements
-
-### Requirement: REMOVED ▲/▼ button keyboard fallback
-
-Reason for removal: The KeyboardSensor on the drag handle replaces the previous keyboard affordance (Tab to ▲/▼ button, Enter/Space to activate). There is no hidden fallback button; the drag handle itself is keyboard-operable.
-
-## Traceability
-
-- Proposal element "Keyboard accessibility" -> Requirement: ADDED Keyboard sorting via drag handle
-- Design decision 2 (KeyboardSensor + sortableKeyboardCoordinates) -> Requirement: ADDED Keyboard sorting via drag handle
-- Requirement -> Task: "Register KeyboardSensor in DndContext"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Accessibility
 

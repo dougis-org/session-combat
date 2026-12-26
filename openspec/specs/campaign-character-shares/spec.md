@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-character-shares Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `CampaignCharacterShare` type
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `CampaignCharacterShare` type
 
 The system SHALL define a `CampaignCharacterShare` interface with fields `id`, `campaignId`, `characterId`, `userId`, and `sharedAt`.
 
@@ -12,9 +16,7 @@ The system SHALL define a `CampaignCharacterShare` interface with fields `id`, `
 - **When** a value is typed as `CampaignCharacterShare`
 - **Then** it must have `id: string`, `campaignId: string`, `characterId: string`, `userId: string`, `sharedAt: Date`; any other shape is a TypeScript type error
 
----
-
-### Requirement: ADDED `campaignCharacterShares` unique compound index
+### Requirement: `campaignCharacterShares` unique compound index
 
 The system SHALL create a unique index on `{ campaignId: 1, characterId: 1 }` in the `campaignCharacterShares` MongoDB collection during `initializeDatabase()`.
 
@@ -36,9 +38,7 @@ The system SHALL create a unique index on `{ campaignId: 1, characterId: 1 }` in
 - **When** a record is inserted for `(campaignId=C, characterId=Y)`
 - **Then** the insert succeeds
 
----
-
-### Requirement: ADDED `DuplicateShareError`
+### Requirement: `DuplicateShareError`
 
 The system SHALL throw a `DuplicateShareError` (extending `Error`, `name = 'DuplicateShareError'`) when `addShare` is called with a `{campaignId, characterId}` pair that already exists. The error message SHALL include both `campaignId` and `characterId`.
 
@@ -48,9 +48,7 @@ The system SHALL throw a `DuplicateShareError` (extending `Error`, `name = 'Dupl
 - **When** `storage.addShare({ campaignId: C, characterId: X, ... })` is called
 - **Then** a `DuplicateShareError` is thrown (not a raw MongoError)
 
----
-
-### Requirement: ADDED `storage.addShare`
+### Requirement: `storage.addShare`
 
 The system SHALL provide `addShare(share: CampaignCharacterShare): Promise<void>` that inserts a new share record into `campaignCharacterShares`.
 
@@ -66,9 +64,7 @@ The system SHALL provide `addShare(share: CampaignCharacterShare): Promise<void>
 - **When** `addShare` is called with the same `{campaignId, characterId}`
 - **Then** `DuplicateShareError` is thrown
 
----
-
-### Requirement: ADDED `storage.removeShare`
+### Requirement: `storage.removeShare`
 
 The system SHALL provide `removeShare(campaignId: string, characterId: string, userId: string): Promise<boolean>` that deletes the share record matching `{campaignId, characterId, userId}` (scoped by owner for defense-in-depth). Returns `true` if a record was deleted, `false` if no record was found.
 
@@ -84,9 +80,7 @@ The system SHALL provide `removeShare(campaignId: string, characterId: string, u
 - **When** `removeShare(C, X, U)` is called
 - **Then** no error is thrown and the return value is `false`
 
----
-
-### Requirement: ADDED `storage.listSharesForCampaign`
+### Requirement: `storage.listSharesForCampaign`
 
 The system SHALL provide `listSharesForCampaign(campaignId: string, userId: string): Promise<CampaignCharacterShare[]>` that returns only the share records matching both `campaignId` and `userId`.
 
@@ -102,9 +96,7 @@ The system SHALL provide `listSharesForCampaign(campaignId: string, userId: stri
 - **When** `listSharesForCampaign(C, U)` is called
 - **Then** an empty array is returned
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/characters` — share a character
+### Requirement: `POST /api/campaigns/[id]/characters` — share a character
 
 The system SHALL allow an authenticated active player-member to share one of their own characters into a campaign by `POST`ing `{ characterId }` to `/api/campaigns/[id]/characters`.
 
@@ -156,9 +148,7 @@ The system SHALL allow an authenticated active player-member to share one of the
 - **When** `POST /api/campaigns/C/characters` with body `{}` or missing `characterId` is called
 - **Then** response is `400 Bad Request`
 
----
-
-### Requirement: ADDED `GET /api/campaigns/[id]/characters` — list caller's shares
+### Requirement: `GET /api/campaigns/[id]/characters` — list caller's shares
 
 The system SHALL allow an authenticated active member to list the characters they have shared into a campaign by `GET /api/campaigns/[id]/characters`.
 
@@ -180,9 +170,7 @@ The system SHALL allow an authenticated active member to list the characters the
 - **When** `GET /api/campaigns/C/characters` is called by U
 - **Then** response is `200` with an empty array
 
----
-
-### Requirement: ADDED `DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character
+### Requirement: `DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character
 
 The system SHALL allow an authenticated active player-member to remove their own character share from a campaign.
 
@@ -210,9 +198,7 @@ The system SHALL allow an authenticated active player-member to remove their own
 - **When** `DELETE /api/campaigns/C/characters/X` is called by U
 - **Then** response is `403 Forbidden`
 
----
-
-### Requirement: ADDED Player character-sharing UI on campaign view
+### Requirement: Player character-sharing UI on campaign view
 
 The system SHALL render a "Shared Characters" panel on the campaign view, visible only to the authenticated user when they are an active player-member of that campaign. The panel SHALL list the player's own characters with a toggle (share/unshare) per character.
 
@@ -246,9 +232,7 @@ The system SHALL render a "Shared Characters" panel on the campaign view, visibl
 - **When** the toggle action completes
 - **Then** character X shows as unshared; a DELETE to `/api/campaigns/C/characters/X` was made
 
----
-
-### Requirement: ADDED Character-share routes validate path ids
+### Requirement: Character-share routes validate path ids
 
 The system SHALL validate the campaign id on `POST` and `GET /api/campaigns/[id]/characters`, and both the campaign id and character id on `DELETE /api/campaigns/[id]/characters/[cid]`, before any membership or storage lookup.
 
@@ -270,35 +254,6 @@ The system SHALL validate the campaign id on `POST` and `GET /api/campaigns/[id]
 - **When** any of the three routes is called
 - **Then** responses match existing behavior (201/200/204, 403, 404)
 
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal: `CampaignCharacterShare` type → Requirement: ADDED `CampaignCharacterShare` type
-- Proposal: Unique `{campaignId, characterId}` index → Requirement: ADDED `campaignCharacterShares` unique compound index
-- Proposal: `DuplicateShareError` → Requirement: ADDED `DuplicateShareError`
-- Proposal: `addShare` storage method → Requirement: ADDED `storage.addShare`
-- Proposal: `removeShare` storage method → Requirement: ADDED `storage.removeShare`
-- Proposal: `listSharesForCampaign` storage method → Requirement: ADDED `storage.listSharesForCampaign`
-- Proposal: POST route → Requirement: ADDED `POST /api/campaigns/[id]/characters`
-- Proposal: GET route → Requirement: ADDED `GET /api/campaigns/[id]/characters`
-- Proposal: DELETE route → Requirement: ADDED `DELETE /api/campaigns/[id]/characters/[cid]`
-- Proposal: Player UI on campaign view → Requirement: ADDED Player character-sharing UI
-- Design Decision 1 (type shape) → `CampaignCharacterShare` type requirement
-- Design Decision 2 (index) → `campaignCharacterShares` index requirement
-- Design Decision 3 (error class) → `DuplicateShareError` requirement
-- Design Decision 4 (storage signatures) → `addShare`, `removeShare`, `listSharesForCampaign` requirements
-- Design Decision 5 (route layout) → POST, GET, DELETE route requirements
-- Design Decision 6 (UI panel) → Player UI requirement
-
-## Non-Functional Acceptance Criteria
-
 ### Requirement: Performance
 
 #### Scenario: List query is bounded
@@ -307,13 +262,7 @@ None.
 - **When** `listSharesForCampaign` is called
 - **Then** exactly one DB query is issued (no N+1 pattern)
 
----
-
-## MODIFIED Requirements (Phase 3b — party-builder-shared-characters)
-
-This section details *changes* added in Phase 3b. See `openspec/changes/archive/2026-06-08-party-builder-shared-characters/design.md` for design context.
-
-### Requirement: MODIFIED `GET /api/campaigns/[id]/characters` — role-aware response
+### Requirement: `GET /api/campaigns/[id]/characters` — role-aware response
 
 The system SHALL return an enriched `SharedCharacterEntry[]` response (including character metadata) when the authenticated caller is a DM of the campaign, and SHALL return the existing bare-share list for player callers.
 

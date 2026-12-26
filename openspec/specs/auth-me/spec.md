@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# auth-me Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED `GET /api/auth/me` response includes username
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `GET /api/auth/me` response includes username
 
 The system SHALL include the authenticated user's `username` in the `GET /api/auth/me` response body.
 
@@ -23,22 +27,6 @@ The system SHALL include the authenticated user's `username` in the `GET /api/au
 - **Given** a request with no auth cookie
 - **When** `GET /api/auth/me` is called
 - **Then** the response is `401` (behavior unchanged from before this change)
-
-## ADDED Requirements
-
-_(none — no new capability, only an extension of existing response shape)_
-
-## REMOVED Requirements
-
-_(none)_
-
-## Traceability
-
-- Proposal element: `GET /api/auth/me` returns username → Requirement: MODIFIED `GET /api/auth/me` response includes username
-- Design Decision 4 (read `username` from already-fetched user document) → Scenario: Authenticated user receives username in response
-- Requirement: MODIFIED `GET /api/auth/me` → Task 3 (update me route)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

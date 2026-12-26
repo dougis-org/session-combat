@@ -1,6 +1,7 @@
 # onboarding-checklists Specification
 
 ## Purpose
+
 Defines the dismissible, non-blocking `OnboardingChecklist` component and its role-aware DM First-Session and Player Join & Play checklists on `/campaigns` and `/invitations`, persisted via `preferences.help.dismissedTips`.
 
 ## Requirements

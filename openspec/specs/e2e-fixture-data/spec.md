@@ -1,4 +1,10 @@
-## ADDED Requirements
+# e2e-fixture-data Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: E2E fixture files are external JSON consumed by parameterized tests
 `tests/e2e/fixtures/characters.json` and `tests/e2e/fixtures/parties.json` SHALL exist as standalone JSON files importable via `import fixtures from './fixtures/characters.json'`. Each file SHALL be a JSON array of objects whose fields match the fixture usage in the corresponding spec file. Fixture files SHALL NOT contain test logic, assertions, or Playwright API calls.

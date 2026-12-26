@@ -1,8 +1,12 @@
-## ADDED Requirements
+# conditions Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Active conditions display with count
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Active conditions display with count
 
 The system SHALL render a button showing the condition count when the combatant has at least one condition.
 
@@ -18,7 +22,7 @@ The system SHALL render a button showing the condition count when the combatant 
 - **When** `CombatantCard` renders
 - **Then** no button matching `"Conditions"` is present
 
-### Requirement: ADDED Condition list expands on click
+### Requirement: Condition list expands on click
 
 The system SHALL toggle a condition list panel when the conditions count button is clicked.
 
@@ -28,7 +32,7 @@ The system SHALL toggle a condition list panel when the conditions count button 
 - **When** the user clicks the "Conditions (1)" button
 - **Then** the condition name (e.g., "Poisoned") is visible in the DOM
 
-### Requirement: ADDED Removing a condition calls onUpdate with filtered array
+### Requirement: Removing a condition calls onUpdate with filtered array
 
 The system SHALL call `onUpdate` with a `conditions` array that excludes the removed condition when the user clicks "Remove" on a condition.
 
@@ -43,22 +47,6 @@ The system SHALL call `onUpdate` with a `conditions` array that excludes the rem
 - **Given** a combatant with two conditions (`Poisoned`, `Blinded`) and the panel expanded
 - **When** the user clicks "Remove" next to "Poisoned"
 - **Then** `onUpdate` is called with `{ conditions: [{ id: 'c2', name: 'Blinded', ... }] }`
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (condition display and toggle) → all requirements above
-- Design decision 5 (text + button queries) → all requirements above
-- Requirements → Task T4 (conditions tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

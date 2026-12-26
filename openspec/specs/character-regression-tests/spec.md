@@ -1,4 +1,10 @@
-## ADDED Requirements
+# character-regression-tests Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Character creation happy-path is data-driven across class/race/alignment variants
 `tests/e2e/characters.spec.ts` SHALL iterate over `characterFixtures` (imported from `tests/e2e/fixtures/characters.json`) to generate one test per entry. Each fixture entry SHALL produce a named test that creates a character and asserts it appears in the character list. The fixture file SHALL contain at least 3 distinct entries covering different class/race/alignment combinations.

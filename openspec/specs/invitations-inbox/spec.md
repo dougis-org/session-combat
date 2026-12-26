@@ -1,10 +1,12 @@
-## ADDED Requirements
+# invitations-inbox Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-See also: [design](../../changes/archive/2026-06-07-player-invitations-inbox/design.md), [tasks](../../changes/archive/2026-06-07-player-invitations-inbox/tasks.md)
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED `Toast` component — success/error feedback
+## Requirements
+
+### Requirement: `Toast` component — success/error feedback
 
 The system SHALL provide a reusable `useToast()` hook and `<Toast>` renderer in `lib/components/Toast.tsx` that displays a temporary message at a fixed bottom-right position and auto-dismisses after 3 seconds.
 
@@ -26,9 +28,7 @@ The system SHALL provide a reusable `useToast()` hook and `<Toast>` renderer in 
 - **When** `showToast("Something went wrong", "error")` is called
 - **Then** a visible element containing "Something went wrong" is rendered with error styling (red)
 
----
-
-### Requirement: ADDED NavBar invitation count badge
+### Requirement: NavBar invitation count badge
 
 The system SHALL display a count pill link to `/invitations` in the NavBar when the authenticated user has one or more pending invitations.
 
@@ -59,9 +59,7 @@ The system SHALL display a count pill link to `/invitations` in the NavBar when 
 - **When** the NavBar mounts
 - **Then** the NavBar renders without crashing and no "Invitations" link is shown
 
----
-
-### Requirement: ADDED `/invitations` inbox page
+### Requirement: `/invitations` inbox page
 
 The system SHALL provide a `ProtectedRoute` page at `/invitations` that lists the authenticated user's pending campaign invitations.
 
@@ -86,9 +84,7 @@ The system SHALL provide a `ProtectedRoute` page at `/invitations` that lists th
 - **When** the page renders
 - **Then** a loading indicator is shown
 
----
-
-### Requirement: ADDED Accept invitation flow
+### Requirement: Accept invitation flow
 
 The system SHALL allow an invited player to accept a campaign invitation from the inbox.
 
@@ -108,9 +104,7 @@ The system SHALL allow an invited player to accept a campaign invitation from th
 - **Then** an `ErrorBanner` is rendered with a relevant error message
 - **And** the invite row remains in the list
 
----
-
-### Requirement: ADDED Decline invitation flow
+### Requirement: Decline invitation flow
 
 The system SHALL allow an invited player to decline a campaign invitation from the inbox.
 
@@ -130,9 +124,7 @@ The system SHALL allow an invited player to decline a campaign invitation from t
 - **Then** an `ErrorBanner` is rendered with a relevant error message
 - **And** the invite row remains in the list
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED NavBar — authenticated nav link set
+### Requirement: NavBar — authenticated nav link set
 
 The NavBar SHALL conditionally render an "Invitations (N)" link when the authenticated user has pending invitations (N > 0).
 
@@ -141,26 +133,6 @@ The NavBar SHALL conditionally render an "Invitations (N)" link when the authent
 - **Given** the user is authenticated with 1 pending invitation
 - **When** the NavBar mounts
 - **Then** "Invitations (1)" is rendered as a link in the same nav row as Campaigns, Encounters, etc.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal: Standalone `Toast` component → Requirement: ADDED `Toast` component
-- Proposal: NavBar count pill → Requirement: ADDED NavBar invitation count badge
-- Proposal: `/invitations` inbox page → Requirement: ADDED `/invitations` inbox page
-- Proposal: Accept flow → Requirement: ADDED Accept invitation flow
-- Proposal: Decline flow → Requirement: ADDED Decline invitation flow
-- Design Decision 1 (Toast.tsx) → Requirement: ADDED `Toast` component
-- Design Decision 2 (NavBar fetch on mount) → Requirement: ADDED NavBar invitation count badge
-- Design Decision 3 (optimistic removal) → Requirements: Accept flow, Decline flow
-- Design Decision 4 (relative time) → Requirement: ADDED `/invitations` inbox page (invite row display)
-- Design Decision 5 (hidden when 0) → Requirement: ADDED NavBar invitation count badge (hidden scenarios)
-- All requirements → tasks.md (implementation tasks)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

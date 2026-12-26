@@ -1,9 +1,12 @@
-## ADDED Requirements
+# typecheck-validation Specification
 
-This document details *changes* to requirements and is additive to the
-`design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED D&D Beyond fixture-contract cleanup can complete as a
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: D&D Beyond fixture-contract cleanup can complete as a
 focused typecheck change
 
 The system SHALL allow the D&D Beyond fixture-contract cleanup tracked in #138
@@ -26,9 +29,7 @@ production import behavior changes.
 - **And** `lib/dndBeyondCharacterImport.ts` contract definitions are not widened
   solely to silence test failures
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED test fixtures and helpers must match current exported
+### Requirement: test fixtures and helpers must match current exported
 contracts
 
 The system SHALL keep D&D Beyond import fixtures and tests aligned with the
@@ -52,41 +53,6 @@ current exported import and normalized-character contracts.
   unsafe casts
 - **And** optional normalized fields are narrowed explicitly before property
   assertions
-
-## REMOVED Requirements
-
-### Requirement: REMOVED tolerance for stale D&D Beyond fixture typing drift
-
-Reason for removal:
-The repository should no longer tolerate known stale D&D Beyond fixture and
-test patterns that obscure whether import-contract regressions are real.
-
-#### Scenario: Stale D&D Beyond fixture drift is treated as a failure
-
-- **Given** a D&D Beyond import test uses a fixture shape that no longer matches
-  the exported import contract
-- **When** `npx tsc --noEmit` is run
-- **Then** the mismatch is treated as a failure to be corrected in fixtures or
-  tests rather than excused as pre-existing noise
-
-## Traceability
-
-- Proposal element -> Requirement:
-  re-type the shared fixture source -> MODIFIED test fixtures and helpers must
-  match current exported contracts
-- Proposal element -> Requirement:
-  remove the D&D Beyond failure cluster -> ADDED D&D Beyond fixture-contract
-  cleanup can complete as a focused typecheck change
-- Design decision -> Requirement:
-  Decision 1 -> shared fixtures satisfy the current import contract
-- Design decision -> Requirement:
-  Decision 2 -> override-heavy tests preserve current unions
-- Design decision -> Requirement:
-  Decision 3 -> optional normalized fields are narrowed explicitly
-- Requirement -> Task(s):
-  ADDED/MODIFIED/REMOVED requirements -> tasks 1 through 6 in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# username-validation Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Username validation module
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Username validation module
 
 The system SHALL provide a `validateUsername(value: unknown): ValidationResult` function in `lib/validation/username.ts` that enforces length, charset, and reserved word rules.
 
@@ -83,25 +87,6 @@ The system SHALL provide a `validateUsername(value: unknown): ValidationResult` 
 - **Given** a value of `null`, `undefined`, `42`, or `{}`
 - **When** `validateUsername` is called with it
 - **Then** it returns `{ valid: false, errors: [{ field: "username", message: "..." }] }` with a message indicating the username must be a string
-
-## MODIFIED Requirements
-
-_(none — no existing requirements are changed by this spec)_
-
-## REMOVED Requirements
-
-_(none)_
-
-## Traceability
-
-- Proposal element: New `lib/validation/username.ts` → Requirement: ADDED Username validation module
-- Design Decision 1 (dedicated module) → Requirement: ADDED Username validation module
-- Design Decision 2 (case-insensitive reserved words) → Scenarios: Reserved word `Admin`, `ADMIN`
-- Design Decision 5 (length 4–20, charset `[a-zA-Z0-9_-]`) → Scenarios: length and charset scenarios
-- Design Decision 6 (reserved word list) → Scenarios: All reserved word scenarios
-- Requirement: ADDED Username validation module → Task 1 (implement `lib/validation/username.ts`)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

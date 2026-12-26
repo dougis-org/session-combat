@@ -1,9 +1,12 @@
-## ADDED Requirements
+# disclosure-indicator Specification
 
-This document details *changes* to requirements and is additive to the
-[`design.md`](../../changes/archive/2026-09-14-add-lucide-icons-disclosure/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Shared chevron indicator component
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Shared chevron indicator component
 
 The system SHALL provide a `Chevron` component in `lib/components/ui.tsx`,
 built on the `lucide-react` `ChevronRight` icon, that visually rotates between
@@ -22,7 +25,7 @@ a "closed" and "open" orientation based on an `expanded` boolean prop.
 - **Then** it renders the same icon with a 90-degree rotation class applied,
   visually distinguishing the open state from the closed state
 
-### Requirement: ADDED Shared controlled disclosure wrapper component
+### Requirement: Shared controlled disclosure wrapper component
 
 The system SHALL provide a `Disclosure` component in `lib/components/ui.tsx`
 that renders a `<button>` containing a label and a trailing `Chevron`, with
@@ -53,7 +56,7 @@ its own internal open/closed state.
   displayed `open` state does not change until the caller re-renders it with a
   new `open` value (the component holds no internal state of its own)
 
-### Requirement: ADDED Session log entries expose a visible expand/collapse indicator
+### Requirement: Session log entries expose a visible expand/collapse indicator
 
 The system SHALL render a `Chevron` inside each session log entry's title
 button in `app/campaigns/[id]/sessions/page.tsx` (`SessionEntryCard`),
@@ -83,7 +86,7 @@ reflecting the entry's current expanded/collapsed state, and set
   `aria-expanded` returns to `"false"`, and the `Chevron` rotates back to the
   closed orientation
 
-### Requirement: ADDED Condition list toggle exposes a visible expand/collapse indicator
+### Requirement: Condition list toggle exposes a visible expand/collapse indicator
 
 The system SHALL render a `Chevron` inside the "Conditions (N)" toggle button
 in `lib/components/combatant-card/ConditionControls.tsx`, reflecting the
@@ -112,7 +115,7 @@ button, without changing when the button itself is shown.
 - **Then** the conditions list becomes visible, `aria-expanded` becomes
   `"true"`, and the `Chevron` rotates to the open orientation
 
-### Requirement: ADDED Character card stat-block toggle uses the shared disclosure component
+### Requirement: Character card stat-block toggle uses the shared disclosure component
 
 The system SHALL replace the text-only "Expand"/"Collapse" toggle in
 `lib/components/CharacterCard.tsx` with a `Disclosure` component, preserving
@@ -133,7 +136,7 @@ the same content (the `CreatureStatBlock`) being shown or hidden.
   content/props from before migration), `aria-expanded` becomes `"true"`, and
   the `Chevron` rotates open
 
-### Requirement: ADDED Campaign editor chapters section uses the shared disclosure component
+### Requirement: Campaign editor chapters section uses the shared disclosure component
 
 The system SHALL replace the unicode `▲`/`▼` indicator in the chapters
 accordion section of `app/campaigns/CampaignEditor.tsx` with a `Disclosure`
@@ -156,7 +159,7 @@ revealed content.
   (current chapter display, chapter list, etc.) is revealed unchanged, and the
   `Chevron` rotates open
 
-### Requirement: ADDED Campaign library entries use the shared disclosure component
+### Requirement: Campaign library entries use the shared disclosure component
 
 The system SHALL replace the unicode `▲`/`▼` indicator in
 `app/campaigns/[id]/library/page.tsx` with a `Chevron` embedded in the
@@ -179,7 +182,7 @@ existing entry button (preserving the type label, title, chapter, date, and
   migration is revealed unchanged, `aria-expanded` becomes `"true"`, and the
   `Chevron` rotates open
 
-### Requirement: ADDED Creature stats form sections use the shared disclosure component
+### Requirement: Creature stats form sections use the shared disclosure component
 
 The system SHALL replace the unicode `▶`/`▼` indicators in all five toggle
 sections of `lib/components/CreatureStatsForm.tsx` (ability scores, skills,
@@ -204,37 +207,6 @@ relative to the section label.
 - **Then** only the skills section's content becomes visible and only its
   `Chevron` rotates open; the other four sections remain collapsed with
   closed-orientation chevrons
-
-## Traceability
-
-- Proposal element: Add `lucide-react` dependency -> Requirement: ADDED Shared
-  chevron indicator component.
-- Proposal element: Shared `Disclosure`/`Chevron` component in `ui.tsx` ->
-  Requirement: ADDED Shared chevron indicator component; ADDED Shared
-  controlled disclosure wrapper component.
-- Proposal element: Migrate `SessionEntryCard` (closes #726) -> Requirement:
-  ADDED Session log entries expose a visible expand/collapse indicator.
-- Proposal element: Migrate `ConditionControls` -> Requirement: ADDED
-  Condition list toggle exposes a visible expand/collapse indicator.
-- Proposal element: Migrate `CharacterCard` -> Requirement: ADDED Character
-  card stat-block toggle uses the shared disclosure component.
-- Proposal element: Migrate `CampaignEditor` chapters section -> Requirement:
-  ADDED Campaign editor chapters section uses the shared disclosure component.
-- Proposal element: Migrate library page -> Requirement: ADDED Campaign
-  library entries use the shared disclosure component.
-- Proposal element: Migrate `CreatureStatsForm` (5 sections) -> Requirement:
-  ADDED Creature stats form sections use the shared disclosure component.
-- Design decision -> Requirement: Decision 1 (single rotating icon) ->
-  Shared chevron indicator component; Decision 2 (two exports) -> Shared
-  chevron indicator component + Shared controlled disclosure wrapper
-  component; Decision 3 (controlled API) -> Shared controlled disclosure
-  wrapper component; Decision 4 (trailing placement) -> all six per-call-site
-  requirements above; Decision 5 (conditional render preserved) -> Condition
-  list toggle requirement.
-- Requirement -> Task(s): see `tasks.md` (one implementation task per
-  requirement above, plus the shared-component task each depends on).
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

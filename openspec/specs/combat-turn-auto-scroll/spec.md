@@ -1,4 +1,4 @@
-# Combat Turn Auto-Scroll
+# combat-turn-auto-scroll Specification
 
 ## Purpose
 

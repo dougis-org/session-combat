@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# campaign-catalog Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-fix-campaign-catalog-copy/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED Campaign catalog list is alphabetically sorted
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign catalog list is alphabetically sorted
 
 The system SHALL return global campaign templates sorted ascending by name using `.sort({ name: 1 }).collation({ locale: 'en', strength: 2 })` for true case-insensitive alphabetical ordering at the DB level.
 
@@ -18,7 +22,7 @@ The system SHALL return global campaign templates sorted ascending by name using
 - **When** `GET /api/campaigns/global` is called
 - **Then** the response is an empty array `[]`
 
-### Requirement: MODIFIED Campaign catalog UI supports name search
+### Requirement: Campaign catalog UI supports name search
 
 The system SHALL provide a text input in the catalog section that filters the displayed templates to only those whose name contains the search string (case-insensitive).
 
@@ -40,25 +44,6 @@ The system SHALL provide a text input in the catalog section that filters the di
 - **When** the user types a string that matches no template names
 - **Then** the template grid renders no template cards
 - **And** an appropriate empty-state message is shown (e.g., "No templates match your search.")
-
-## ADDED Requirements
-
-_(none)_
-
-## REMOVED Requirements
-
-_(none)_
-
-## Traceability
-
-- Proposal element "Alphabetize catalog list" → Requirement: MODIFIED Campaign catalog list is alphabetically sorted
-- Proposal element "Add search/filter to catalog UI" → Requirement: MODIFIED Campaign catalog UI supports name search
-- Design decision 2 (sort in storage layer) → Requirement: MODIFIED Campaign catalog list is alphabetically sorted
-- Design decision 3 (client-side search state) → Requirement: MODIFIED Campaign catalog UI supports name search
-- Requirement: MODIFIED Campaign catalog list is alphabetically sorted → Task: Sort global templates in storage
-- Requirement: MODIFIED Campaign catalog UI supports name search → Task: Add search input to catalog UI
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

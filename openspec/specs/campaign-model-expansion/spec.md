@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-model-expansion Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED CampaignChapter type
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: CampaignChapter type
 
 The system SHALL define a `CampaignChapter` interface in `lib/types.ts` with fields: `id: string`, `title: string`, `order: number`, `description?: string`, `levelRange?: string`, `location?: string`.
 
@@ -18,9 +22,7 @@ The system SHALL define a `CampaignChapter` interface in `lib/types.ts` with fie
 - **When** all fields including `description`, `levelRange`, and `location` are provided
 - **Then** TypeScript accepts all fields without type error
 
----
-
-### Requirement: ADDED CampaignTemplate type
+### Requirement: CampaignTemplate type
 
 The system SHALL define a `CampaignTemplate` interface in `lib/types.ts` with fields: `id: string`, `userId: string`, `isGlobal: boolean`, `name: string`, `moduleName: string`, `description?: string`, `chapters: CampaignChapter[]`, `createdAt: Date`, `updatedAt: Date`.
 
@@ -36,9 +38,7 @@ The system SHALL define a `CampaignTemplate` interface in `lib/types.ts` with fi
 - **When** TypeScript compiles
 - **Then** no type errors are raised
 
----
-
-### Requirement: ADDED chapters and currentChapterId to Campaign
+### Requirement: chapters and currentChapterId to Campaign
 
 The system SHALL add `chapters: CampaignChapter[]` (default `[]`) and `currentChapterId?: string` to the `Campaign` interface in `lib/types.ts`.
 
@@ -54,9 +54,7 @@ The system SHALL add `chapters: CampaignChapter[]` (default `[]`) and `currentCh
 - **When** the campaign is retrieved from storage
 - **Then** `chapters` is an empty array and `currentChapterId` is undefined
 
----
-
-### Requirement: ADDED templateId to Campaign
+### Requirement: templateId to Campaign
 
 The system SHALL add `templateId?: string` to the `Campaign` interface to record the source template when a campaign is created via copy.
 
@@ -72,9 +70,7 @@ The system SHALL add `templateId?: string` to the `Campaign` interface to record
 - **When** the resulting Campaign document is fetched from storage
 - **Then** `templateId` is undefined
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Campaign model removes legacy chapter fields
+### Requirement: Campaign model removes legacy chapter fields
 
 The system SHALL remove `currentChapter: string` and `currentChapterOrder: number` from the `Campaign` interface and all storage/API code.
 
@@ -83,22 +79,6 @@ The system SHALL remove `currentChapter: string` and `currentChapterOrder: numbe
 - **Given** code attempts to set `currentChapter` or `currentChapterOrder` on a Campaign object
 - **When** TypeScript compiles
 - **Then** a type error is raised for each removed field
-
-## REMOVED Requirements
-
-### Requirement: REMOVED currentChapter and currentChapterOrder fields
-
-Reason for removal: These fields tracked a single chapter as a freeform string and integer order. The richer `chapters[]` + `currentChapterId` model replaces them entirely. No real data exists in these fields so no migration is required.
-
-## Traceability
-
-- Proposal element "expand Campaign model" -> Requirements: ADDED chapters/currentChapterId, ADDED templateId, MODIFIED removes legacy fields
-- Design decision 2 (remove currentChapter/currentChapterOrder) -> Requirement: MODIFIED Campaign model removes legacy fields
-- Design decision 4 (chapter schema fields) -> Requirement: ADDED CampaignChapter type
-- Requirement ADDED CampaignTemplate -> Task: Add types to lib/types.ts
-- Requirement ADDED chapters/currentChapterId -> Task: Update Campaign type, storage, and API
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

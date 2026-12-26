@@ -1,8 +1,12 @@
-## ADDED Requirements
+# rtl-setup Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED RTL packages installed
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: RTL packages installed
 
 The system SHALL have `@testing-library/react`, `@testing-library/jest-dom`, and `@testing-library/user-event` listed in `devDependencies` in `package.json` and resolvable in `node_modules`.
 
@@ -18,9 +22,7 @@ The system SHALL have `@testing-library/react`, `@testing-library/jest-dom`, and
 - **When** a test imports `@testing-library/react`
 - **Then** Jest throws `Cannot find module '@testing-library/react'`
 
----
-
-### Requirement: ADDED jest-dom matchers globally available
+### Requirement: jest-dom matchers globally available
 
 The system SHALL make jest-dom custom matchers (e.g. `toBeInTheDocument`, `toHaveTextContent`) available in all unit tests without per-file imports.
 
@@ -36,9 +38,7 @@ The system SHALL make jest-dom custom matchers (e.g. `toBeInTheDocument`, `toHav
 - **When** a test file uses `toBeInTheDocument` without explicit type import
 - **Then** TypeScript compiles without error
 
----
-
-### Requirement: ADDED smoke test for CombatStatsRow using RTL
+### Requirement: smoke test for CombatStatsRow using RTL
 
 The system SHALL have a passing RTL smoke test at `tests/unit/CombatStatsRow.rtl.test.tsx` that renders `CombatStatsRow` and asserts on visible text using `screen` queries and jest-dom matchers.
 
@@ -54,9 +54,7 @@ The system SHALL have a passing RTL smoke test at `tests/unit/CombatStatsRow.rtl
 - **When** it is read
 - **Then** it imports from `@testing-library/react`, uses `render` and `screen`, and uses `toBeInTheDocument` or equivalent jest-dom matchers — no `createRoot`, no `container.querySelector`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Jest global test environment
+### Requirement: Jest global test environment
 
 The system SHALL use `jsdom` as the default `testEnvironment` in `jest.config.js` so component tests can use browser globals (`document`, `window`) without per-file docblock overrides.
 
@@ -71,23 +69,6 @@ The system SHALL use `jsdom` as the default `testEnvironment` in `jest.config.js
 - **Given** `jest.integration.config.js` retains its own `testEnvironment: "node"`
 - **When** `npm run test:integration` is run
 - **Then** all integration tests pass as before
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal: Install three RTL packages → Requirement: RTL packages installed
-- Proposal: Add jest-dom import to jest.setup.ts → Requirement: jest-dom matchers globally available
-- Proposal: Switch global env to jsdom → Requirement: Jest global test environment (MODIFIED)
-- Proposal: Smoke test for CombatStatsRow → Requirement: Smoke test for CombatStatsRow
-- Design Decision 1 → Requirement: Jest global test environment (MODIFIED)
-- Design Decision 2 → Requirement: Smoke test for CombatStatsRow
-- Design Decision 3 → Requirement: jest-dom matchers globally available
-- All four requirements → tasks.md tasks 1–4
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

@@ -1,3 +1,5 @@
+# confirm-dialog Specification
+
 ## Purpose
 
 Define the shared `ConfirmDialog` component (built on `Modal`, with a caller-supplied `titleId`), its use for End Combat in the active combat view, and the removal of the native `confirm()` prompt from `useCombat.endCombat`. Introduced by `shared-confirm-dialog-end-combat` (#811, 2026-10-01); design rationale in [`design.md`](../../changes/archive/2026-10-01-shared-confirm-dialog-end-combat/design.md). Extended by `confirm-dialog-hook-and-focus-order` (#821 part 1, 2026-10-05): confirm-first order and focus, `variant`, and the `useConfirmDialog()` hook (`const { confirm, dialog } = useConfirmDialog()` — render `dialog` once, call `confirm({ title, message, confirmLabel, cancelLabel, variant?, onConfirm })` to open it); rationale in [`design.md`](../../changes/archive/2026-10-05-confirm-dialog-hook-and-focus-order/design.md). Extended by `migrate-native-confirm-sites` (#821 part 2, 2026-12-08): all remaining native `confirm()` call sites migrated to the hook; rationale in [`design.md`](../../changes/archive/2026-12-08-migrate-native-confirm-sites/design.md).

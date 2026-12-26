@@ -1,10 +1,12 @@
-## ADDED Requirements
+# monster-template-deletion Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED User monster template deletion removes the record from the database
+## Requirements
+
+### Requirement: User monster template deletion removes the record from the database
 
 The system SHALL delete a user-owned monster template document from MongoDB when a valid delete request is received, such that the template does not reappear after the UI refreshes.
 
@@ -24,7 +26,7 @@ Previously the deletion silently failed because `loadMonsterTemplates` returned 
 - **Then** the API returns HTTP 401
 - **And** no document is deleted
 
-### Requirement: MODIFIED Global monster template loader returns correct id
+### Requirement: Global monster template loader returns correct id
 
 The system SHALL return the UUID `id` field (not the ObjectId string) from `loadGlobalMonsterTemplates`, consistent with the fix applied to all other loaders.
 
@@ -36,19 +38,6 @@ Note: Full validation of admin global template deletion is tracked in #126 (the 
 - **When** `storage.loadGlobalMonsterTemplates()` is called
 - **Then** each returned template has `id` equal to the UUID stored in the document
 - **And** not the MongoDB ObjectId string
-
-## REMOVED Requirements
-
-None removed.
-
-## Traceability
-
-- Proposal element (fix `loadMonsterTemplates` id ordering) → Requirement: MODIFIED User monster template deletion
-- Proposal element (fix `loadGlobalMonsterTemplates` id ordering) → Requirement: MODIFIED Global monster template loader
-- Design decision 1 (fix at the loader) → both MODIFIED requirements
-- Requirements → Tasks: `tasks.md` — Fix loadMonsterTemplates and loadGlobalMonsterTemplates in lib/storage.ts
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

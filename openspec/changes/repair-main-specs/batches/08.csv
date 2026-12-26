@@ -1,0 +1,100 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+dndBeyond-skills-senses-extraction,local definitions in `dndBeyondCharacterImport.ts`,extract-dnd-skills-senses,removed,,0,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,`collectModifierSubtypeSet` to `dndBeyond-utils.ts`,extract-dnd-skills-senses,,,1,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,`dndBeyond-skills-senses` module,extract-dnd-skills-senses,,,9,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,`dndBeyond-utils.ts` gains `collectModifierSubtypeSet`,extract-dnd-skills-senses,,,1,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,`dndBeyondCharacterImport.ts` no longer defines proficiency-score normalizers locally,extract-dnd-skills-senses,,,1,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,Reliability,extract-dnd-skills-senses,,,1,,extract-dnd-skills-senses
+dndBeyond-skills-senses-extraction,Operability (no circular dependency),extract-dnd-skills-senses,,,1,,extract-dnd-skills-senses
+dndBeyond-utils,Local definition of DnD Beyond shared helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation
+dndBeyond-utils,DnD Beyond shared helpers module,2026-05-04-extract-dnd-ability-scores-foundation,,,3,,2026-05-04-extract-dnd-ability-scores-foundation
+dndBeyond-utils,Original file no longer defines DnD Beyond shared helpers,2026-05-04-extract-dnd-ability-scores-foundation,,,1,,2026-05-04-extract-dnd-ability-scores-foundation
+dndBeyond-utils,Reliability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+dndBeyond-utils,`flattenModifiers` as a private function in `dndBeyondCharacterImport.ts`,2026-05-04-fix-import-utility-placement,removed,,0,,2026-05-04-fix-import-utility-placement
+dndBeyond-utils,`flattenModifiers()` exported from `dndBeyond-utils.ts`,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
+dndBeyond-utils,`dndBeyond-utils.ts` contains only DnD Beyond-specific code,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
+dndBeyond-utils,Operability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+dndbeyond-test-helpers,`createModifier` factory,main,,,3,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`createModifierList` factory,main,,,2,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`open5eTestHelpers.ts` (renamed from `importTestHelpers.ts`),main,,,2,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,scope-defining header comment in `dndBeyondTestHelpers.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,inline modifier arrays in `dndBeyond-armor-class.test.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`importTestHelpers.ts` path,main,removed,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,Reliability,main,,,2,,2026-06-04-expand-test-helper-factories
+doc-only-ci-skip,Docs-only change detection,main,,,3,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Lint and build always run,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Test jobs skip on docs-only changes,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Coverage upload and finalize skip on docs-only changes,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Build job is standalone,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Per-job inline coverage upload,main,removed,,0,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Performance,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Reliability,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
+doc-only-ci-skip,Security,main,,,0,,2026-06-13-issue-405-doc-only-ci-skip
+drag-handle,Drag handle on each chapter row,main,,,2,,2026-07-01-chapter-drag-reorder
+drag-handle,▲/▼ move buttons,main,removed,,0,,2026-07-01-chapter-drag-reorder
+drag-handle,Accessibility,main,,,1,,2026-07-01-chapter-drag-reorder
+drag-reorder,Mouse/pointer drag reorders chapters,main,,,4,,2026-07-01-chapter-drag-reorder
+drag-reorder,Touch drag reorders chapters (tablet),main,,,1,,2026-07-01-chapter-drag-reorder
+drag-reorder,Performance,main,,,1,,2026-07-01-chapter-drag-reorder
+drag-reorder,Reliability,main,,,1,,2026-07-01-chapter-drag-reorder
+e2e-fixture-data,E2E fixture files are external JSON consumed by parameterized tests,main,,,2,,2026-04-05-character-party-regression-tests
+e2e-fixture-data,Fixture data covers meaningful domain variations,main,,,2,,2026-04-05-character-party-regression-tests
+e2e-fixture-data,Fixture files can be extended without touching spec code,main,,,1,,2026-04-05-character-party-regression-tests
+e2e-test-patterns,E2E helpers use explicit element-based waits instead of networkidle,main,,,3,,2026-03-07-robust-test-suite
+e2e-test-patterns,E2E tests use data-testid selectors for key elements,main,,,2,,2026-03-07-robust-test-suite
+e2e-test-patterns,Per-test database cleanup in Playwright specs,main,,,3,,2026-03-13-optimize-playwright-regression-test-suite-performance
+e2e-test-patterns,No duplicate E2E spec coverage,main,,,3,,2026-04-05-character-party-regression-tests
+e2e-test-patterns,Regression helpers avoid fixed delay waits,main,,,2,,2026-03-13-optimize-playwright-regression-test-suite-performance
+e2e-tests,Monster Import Regression Tests,main,,,3,,2026-07-04-add-monster-import-tests
+e2e-tests,Encounter Creation Regression Tests,main,,,1,,2026-07-04-add-monster-import-tests
+e2e-tests,Performance,main,,,1,,2026-07-04-add-monster-import-tests
+e2e-tests,Security,main,,,0,,2026-07-04-add-monster-import-tests
+e2e-tests,Reliability,main,,,1,,2026-07-04-add-monster-import-tests
+email-generation,`createTestEmail` in `auth.test.helpers.ts` is the preferred email generator,main,,,2,,2026-05-26-consolidate-test-user-factory
+email-generation,`uniqueEmail` as an alternative email generator,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+email-generation,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+encounter-deletion,Encounter deletion removes the record from the database,main,,,3,,2026-04-07-fix-entity-id-mapping-deletion-bug
+encounter-deletion,Reliability,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
+encounter-deletion,Security,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
+encounter-editor,EncounterEditor extraction and unit test coverage,2026-06-06-test-login-and-encounters-pages,,,10,,2026-06-06-test-login-and-encounters-pages
+encounter-editor,EncounterEditor file location,2026-06-06-test-login-and-encounters-pages,,,2,,2026-06-06-test-login-and-encounters-pages
+encounter-editor,Reliability,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
+encounter-management-ui,Inline Encounter Editing,main,,,3,,2026-08-30-encounter-inline-editing
+encounter-management-ui,Top-Level Editor,main,,,1,,2026-08-30-encounter-inline-editing
+encounter-management-ui,Top-Level Editor for Existing Encounters,main,removed,,0,,2026-08-30-encounter-inline-editing
+encounter-management-ui,Performance,main,,,1,,2026-08-30-encounter-inline-editing
+encounter-management-ui,Security,main,,,1,,2026-08-30-encounter-inline-editing
+encounter-management-ui,Reliability,main,,,1,,2026-08-30-encounter-inline-editing
+encounter-storage-callers,Encounter callers import encounterRepo directly,main,,,2,,2026-09-27-migrate-encounter-storage-callers
+encounter-storage-callers,encounterRepo.saveEncounters calls the local saveEncounter directly,main,,,2,,2026-09-27-migrate-encounter-storage-callers
+encounter-storage-callers,Performance,main,,,0,,2026-09-27-migrate-encounter-storage-callers
+encounter-storage-callers,Security,main,,,0,,2026-09-27-migrate-encounter-storage-callers
+encounter-storage-callers,Reliability,main,,,1,,2026-09-27-migrate-encounter-storage-callers
+encounters-page,EncountersPage unit test coverage,2026-06-06-test-login-and-encounters-pages,,,6,,2026-06-06-test-login-and-encounters-pages
+encounters-page,EncountersContent export visibility,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
+encounters-page,Reliability,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
+eslint-config,ESLint config loads without missing-package error,main,,,2,,2026-06-15-flatten-eslint-next-config
+eslint-config,ESLint config produces identical resolved rules,main,,,3,,2026-06-15-flatten-eslint-next-config
+eslint-config,Implicit dependency on `eslint-config-next` for ESLint config resolution,main,removed,,0,,2026-06-15-flatten-eslint-next-config
+eslint-config,Operability,main,,,1,,2026-06-15-flatten-eslint-next-config
+eslint-config,Reliability,main,,,1,,2026-06-15-flatten-eslint-next-config
+eslint-config,Security,main,,,0,,2026-06-15-flatten-eslint-next-config
+feedback-help-menu,NavBar help button — auth-gated,main,,,3,,2026-06-28-add-feedback-help-menu
+feedback-help-menu,FeedbackModal opens from the account menu,main,,,2,,
+feedback-help-menu,"FeedbackForm — type toggle, title, description",main,,,5,,2026-06-28-add-feedback-help-menu
+feedback-help-menu,POST /api/feedback — sends feedback email,main,,,6,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,IP rate limiting — 12 submissions per hour,main,,,3,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Auto-context in feedback email,main,,,3,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,NavBar — authenticated nav element set,main,,,1,,2026-06-28-add-feedback-help-menu
+feedback-help-menu,POST /api/feedback — creates GitHub issue,main,removed,,0,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Auto-context in GitHub issue body,main,removed,,0,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Security,main,,,3,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Performance,main,,,1,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Reliability,main,,,3,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,Operability,main,,,2,,2026-09-01-switch-feedback-to-email
+feedback-help-menu,FeedbackModal opens on help button click,2026-06-28-add-feedback-help-menu,,,2,,2026-06-28-add-feedback-help-menu
+flyio-health-check,fly.io performs HTTP health check on `/api/health`,2026-05-25-fix-flyio-port-binding,,,2,,2026-05-25-fix-flyio-port-binding
+flyio-health-check,Operability,2026-05-25-fix-flyio-port-binding,,,1,,2026-05-25-fix-flyio-port-binding
+flyio-health-check,Reliability,2026-05-25-fix-flyio-port-binding,,,1,,2026-05-25-fix-flyio-port-binding
+flyio-port-binding,Fly Doctor alert is acknowledged as false positive,2026-05-25-fix-flyio-port-binding,,,2,,2026-05-25-fix-flyio-port-binding
+flyio-port-binding,Reliability,2026-05-25-fix-flyio-port-binding,,,1,,2026-05-25-fix-flyio-port-binding

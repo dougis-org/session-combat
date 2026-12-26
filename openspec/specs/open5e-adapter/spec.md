@@ -1,8 +1,12 @@
-## ADDED Requirements
+# open5e-adapter Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED open5e Adapter
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: open5e Adapter
 
 The system SHALL provide a reusable adapter for fetching data from open5e API.
 
@@ -84,11 +88,3 @@ The system SHALL provide a reusable adapter for fetching data from open5e API.
 - **When** transformSpell is called
 - **Then** the output SHALL match SpellTemplate schema
 - **And** concentration field SHALL be correctly mapped from `concentration: true/false`
-
-## Traceability
-
-- Proposal element: open5e API integration for spell data
-  - Requirement: open5e Adapter
-- Design decision: lib/import/open5eAdapter.ts, transformMonster.ts, transformSpell.ts
-  - Requirement: open5e Adapter
-- Task(s): TBD in tasks.md

@@ -1,6 +1,10 @@
-## ADDED Requirements
+# roll-submission-validation Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-13-bound-rolls-api-validation/design.md) document, not a replacement.
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Shared roll-submission validator with dice-derived bounds
 
@@ -187,38 +191,6 @@ The system SHALL validate the outgoing roll payload in `useRollSubmission`'s `su
 - **Given** a caller of `submitRoll` with a payload shaped like `useDicePoolState.buildPercentileRoll()`'s output (`formula` `"d%"`, a single `rolls` entry between 1 and 100)
 - **When** `submitRoll` is invoked
 - **Then** local validation passes and `fetch` is called with the unmodified payload
-
-## MODIFIED Requirements
-
-_None. This change adds a new capability and does not modify a previously-recorded requirement._
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "shared bounded roll-payload validator" -> Requirement: Shared roll-submission validator with dice-derived bounds
-- Proposal element "enforce it in the route before saveCampaignRoll, returning 400" -> Requirement: Rolls API rejects out-of-bounds roll payloads
-- Proposal element "add a request-body size cap, returning 413" -> Requirement: Rolls API caps the request body size
-- Proposal element "confirm a normal pool roll and a d% percentile roll still succeed" -> Requirement: Rolls API accepts well-formed rolls unchanged
-- Proposal element "validate only, do not parse formula or recompute total" -> Requirement: Rolls API accepts well-formed rolls unchanged (scenario: Total is not recomputed or cross-checked)
-- Proposal element "include label, max 128" -> Requirement: Rolls API rejects out-of-bounds roll payloads (scenario: Oversized label is rejected); Requirement: Shared roll-submission validator (MAX_LABEL_LENGTH = 128)
-- Design Decision 1 & 2 -> Requirement: Shared roll-submission validator with dice-derived bounds
-- Design Decision 3 -> Requirement: Rolls API caps the request body size
-- Design Decision 4 -> Requirement: Rolls API rejects out-of-bounds roll payloads; Requirement: Rolls API preserves existing auth and session errors
-- Design Decision 5 -> this capability document
-- Requirement: Shared roll-submission validator -> Tasks: "Create lib/validation/rollSubmission.ts", "Schema unit tests"
-- Requirement: Rolls API rejects out-of-bounds roll payloads -> Tasks: "Wire safeParse into the route", "Route rejection tests"
-- Requirement: Rolls API caps the request body size -> Tasks: "Add lib/server/readBoundedJson.ts", "Wire bounded read into the route", "Body-size tests"
-- Requirement: Rolls API accepts well-formed rolls unchanged -> Tasks: "Route happy-path tests"
-- Requirement: Rolls API preserves existing auth and session errors -> Tasks: "Retain/adjust existing route tests"
-- Proposal element "`submitRoll` runs the shared schema's `safeParse` ... before `fetch`" (change: wire-roll-validator-client-712) -> Requirement: Client hook mirrors server-side roll-submission validation
-- Proposal element "On parse failure: return `'error'`, do not call `fetch`" (change: wire-roll-validator-client-712) -> Requirement: Client hook mirrors server-side roll-submission validation (all rejection scenarios)
-- Proposal element "valid pool roll and `d%` percentile roll → still submitted" (change: wire-roll-validator-client-712) -> Requirement: Client hook mirrors server-side roll-submission validation (both happy-path scenarios)
-- Requirement: Client hook mirrors server-side roll-submission validation -> Tasks: "Wire safeParse into submitRoll", "Client rejection unit tests", "Client boundary happy-path unit tests" (see [design.md](../../changes/archive/2026-09-27-wire-roll-validator-client-712/design.md) Decisions 1-3)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

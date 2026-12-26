@@ -1,8 +1,12 @@
-## ADDED Requirements
+# turn-order-advancement Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-15-skip-downed-monster-turn/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Skip downed monsters when advancing the turn
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Skip downed monsters when advancing the turn
 
 The system SHALL, when advancing to the next turn, skip any combatant whose
 `type` is `"monster"` and whose `hp` is `0` or less, and land on the next
@@ -24,7 +28,7 @@ monster.
 - **Then** the turn pointer lands on `D`, and neither `B` nor `C` is ever
   set as the current turn
 
-### Requirement: ADDED Dying players are never skipped
+### Requirement: Dying players are never skipped
 
 The system SHALL always stop the turn pointer on a player combatant when it
 is that player's turn, regardless of the player's `hp` or `lifeState`
@@ -37,7 +41,7 @@ is that player's turn, regardless of the player's `hp` or `lifeState`
 - **When** the DM advances to the next turn
 - **Then** the turn pointer lands on `B`
 
-### Requirement: ADDED Lair combatants are never skipped
+### Requirement: Lair combatants are never skipped
 
 The system SHALL never apply the downed-monster skip to combatants of type
 `"lair"`, since lair slots are not creatures and do not have a meaningful HP
@@ -50,7 +54,7 @@ state.
 - **When** the DM advances to the next turn
 - **Then** the turn pointer lands on `L`
 
-### Requirement: ADDED Round-end processing fires once per wrap crossed while skipping
+### Requirement: Round-end processing fires once per wrap crossed while skipping
 
 The system SHALL run round-end processing (condition-duration decrement,
 expiring-condition collection, and `currentRound` increment) exactly once
@@ -73,7 +77,7 @@ boundary at most once per `nextTurn()` call — a full lap visits every
 position exactly once, so a second wrap within the same call is not
 possible.
 
-### Requirement: ADDED No combatant can act is a no-op with a DM-facing alert
+### Requirement: No combatant can act is a no-op with a DM-facing alert
 
 The system SHALL, when every combatant reachable within one full pass of
 the initiative list is either a downed monster or otherwise ineligible,
@@ -90,7 +94,7 @@ to take a turn.
   are unchanged from before the action, and the DM is shown an alert
   stating no combatant can act
 
-### Requirement: ADDED Legendary-action pool reset targets only the final landing combatant
+### Requirement: Legendary-action pool reset targets only the final landing combatant
 
 The system SHALL apply the legendary-action pool reset only to the
 combatant the turn pointer finally lands on, not to any downed monster
@@ -106,7 +110,7 @@ skipped over along the way.
   reset to `C.legendaryActionCount`, and `B.legendaryActionsRemaining`
   remains `0`
 
-### Requirement: ADDED Turn advancement selects the next combatant able to act
+### Requirement: Turn advancement selects the next combatant able to act
 
 The system SHALL, when advancing the turn, select the next combatant in
 initiative order that is able to act (i.e. not a downed monster), instead
@@ -121,37 +125,6 @@ its ability to act.
 - **When** the DM advances the turn to the point where `M` is next in
   initiative order
 - **Then** the turn pointer lands on `M` (it is no longer skipped)
-
-## Traceability
-
-- Proposal element: skip condition `type === 'monster' && hp <= 0`, never
-  skip players/lair -> Requirement: "ADDED Skip downed monsters when
-  advancing the turn", "ADDED Dying players are never skipped", "ADDED Lair
-  combatants are never skipped".
-- Proposal element: bounded multi-skip loop; round-end processing fires per
-  wrap crossed -> Requirement: "ADDED Round-end processing fires once per
-  wrap crossed while skipping".
-- Proposal element: all-dead edge case is a no-op + DM alert -> Requirement:
-  "ADDED No combatant can act is a no-op with a DM-facing alert".
-- Proposal element: `resetIncomingLegendaryPool` applies only to the final
-  landing index -> Requirement: "ADDED Legendary-action pool reset targets
-  only the final landing combatant".
-- Proposal element: no special revival handling -> Requirement: "ADDED
-  Turn advancement selects the next combatant able to act" (scenario
-  "Healed monster resumes its normal turn").
-- Design decision 1 (skip predicate) -> Requirement: "ADDED Skip downed
-  monsters when advancing the turn", "ADDED Dying players are never
-  skipped", "ADDED Lair combatants are never skipped".
-- Design decision 2 (bounded loop, reused round-end/legendary-pool calls)
-  -> Requirement: "ADDED Round-end processing fires once per wrap crossed
-  while skipping", "ADDED Legendary-action pool reset targets only the
-  final landing combatant".
-- Design decision 3 (all-dead no-op + alert) -> Requirement: "ADDED No
-  combatant can act is a no-op with a DM-facing alert".
-- Requirement -> Task(s): see `tasks.md` (T1-T5) for the implementation and
-  test tasks covering each requirement above.
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

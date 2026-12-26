@@ -1,8 +1,12 @@
-## ADDED Requirements
+# drag-handle Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-01-chapter-drag-reorder/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Drag handle on each chapter row
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Drag handle on each chapter row
 
 The system SHALL render a visible drag handle (⠿ grip icon) as the leftmost element of each chapter row in the campaign editor.
 
@@ -17,20 +21,6 @@ The system SHALL render a visible drag handle (⠿ grip icon) as the leftmost el
 - **Given** the campaign editor is saving
 - **When** the save operation is in progress
 - **Then** all drag handles are non-interactive (pointer-events-none, non-focusable via `tabindex="-1"`, or `aria-disabled`) so dragging cannot be initiated by pointer or keyboard input
-
-## REMOVED Requirements
-
-### Requirement: REMOVED ▲/▼ move buttons
-
-Reason for removal: Replaced by drag handle. The ▲ (move up) and ▼ (move down) buttons are removed from every chapter row. The `data-testid="move-up-{index}"` and `data-testid="move-down-{index}"` elements no longer exist in the DOM.
-
-## Traceability
-
-- Proposal element "Replace ▲/▼ with drag handle" -> Requirement: ADDED Drag handle on each chapter row
-- Design decision 3 (inline SortableChapterRow) -> Requirement: ADDED Drag handle on each chapter row
-- Requirement -> Task: "Add drag handle and remove ▲/▼ buttons from CampaignEditor"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Accessibility
 

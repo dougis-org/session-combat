@@ -1,8 +1,12 @@
-## ADDED Requirements
+# spell-import-ui Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Spell Import UI
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Spell Import UI
 
 The system SHALL provide an admin-only web interface for importing spells from open5e.
 
@@ -38,11 +42,3 @@ The system SHALL provide an admin-only web interface for importing spells from o
 - **When** admin triggers sync
 - **Then** the system SHALL display error message
 - **And** partial progress SHALL be preserved (restartable)
-
-## Traceability
-
-- Proposal element: Admin import UI for spells
-  - Requirement: Spell Import UI
-- Design decision: app/spells/import/page.tsx
-  - Requirement: Spell Import UI
-- Task(s): TBD in tasks.md

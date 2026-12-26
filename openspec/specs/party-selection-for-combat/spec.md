@@ -1,8 +1,11 @@
 # party-selection-for-combat Specification
 
 ## Purpose
+
 TBD - created by archiving change party-selection-for-combat. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Party selector is available in combat setup
 
 The combat setup "From Library" panel SHALL display a party selector dropdown allowing users to optionally choose one party from their library.
@@ -23,8 +26,6 @@ The combat setup "From Library" panel SHALL display a party selector dropdown al
 
 - **WHEN** the combat page loads and the user has no saved parties
 - **THEN** the party dropdown renders with only the "No party (all characters)" option
-
----
 
 ### Requirement: Party selection scopes which characters enter combat
 
@@ -48,8 +49,6 @@ When no party is selected, all library characters SHALL be added to combat (exis
 - **THEN** no characters are added from the party
 - **AND** combat proceeds normally (monsters from encounter, if any, are still added)
 
----
-
 ### Requirement: Party characters are silently deduplicated against setupCombatants
 
 If a character would be added from a party but is already present in `setupCombatants` (added via quick entry), that character SHALL be silently skipped — no warning, no error.
@@ -68,8 +67,6 @@ If a character would be added from a party but is already present in `setupComba
 - **AND** starts combat
 - **THEN** all party characters are added as combatants
 
----
-
 ### Requirement: Party selection is cleared when combat ends
 
 When the user ends a combat session, the party selection state SHALL be reset to the default for the current setup page.
@@ -83,8 +80,6 @@ When the user ends a combat session, the party selection state SHALL be reset to
 
 - **WHEN** the user ends a campaign combat session and the campaign has a preselectable party
 - **THEN** the selector resets to that party
-
----
 
 ### Requirement: Party utility functions are isolated and testable
 
@@ -102,8 +97,6 @@ The logic for expanding a party to characters and detecting duplicates SHALL liv
 - **AND** some party characters have IDs that appear as substrings in setupCombatants IDs
 - **THEN** those characters are returned as duplicates
 - **AND** non-overlapping characters are not included in the result
-
----
 
 ### Requirement: Campaign combat setup preselects the campaign party
 

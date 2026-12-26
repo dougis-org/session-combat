@@ -14,6 +14,17 @@ accept-decline-api,`GET /api/me/invitations` — list pending invitations,main,,
 accept-decline-api,Security,main,,,2,,2026-06-06-accept-decline-api
 accept-decline-api,Reliability,main,,,2,,2026-06-06-accept-decline-api
 accept-decline-api,Performance,main,,,1,,2026-06-06-accept-decline-api
+active-combat-view,ActiveCombatView renders combatant list,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+active-combat-view,Next turn button dispatches nextTurn callback,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+active-combat-view,Active combatant is visually distinguished,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+active-combat-view,Encounter description modal is controlled by showEncounterDescription,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+active-combat-view,Remove combatant confirm flow triggers removeCombatant,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+active-combat-view,Reliability,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,CombatSetupView renders setup combatant list,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Start combat button dispatches startCombatWithSetupCombatants callback,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Add combatant button opens QuickCombatantModal,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Remove from setup calls removeCombatantFromSetup,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Reliability,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
 active-session-lifecycle,`Campaign.activeSessionId` field,main,,,2,,2026-06-09-campaign-active-session-lifecycle
 active-session-lifecycle,`POST /api/campaigns/:id/sessions/active` — open session,main,,,4,,2026-06-09-campaign-active-session-lifecycle
 active-session-lifecycle,`DELETE /api/campaigns/:id/sessions/active` — close session,main,,,4,,2026-06-09-campaign-active-session-lifecycle
@@ -24,27 +35,28 @@ active-session-lifecycle,Security,main,,,0,,2026-06-09-campaign-active-session-l
 active-session-lifecycle,Reliability,main,,,1,,2026-06-09-campaign-active-session-lifecycle
 ad-hoc-combat,Show in-progress campaign banner,main,,,3,,2026-08-27-add-in-progress-campaign-banner
 ad-hoc-combat,Performance,main,,,1,,2026-08-27-add-in-progress-campaign-banner
-adventure-import,Bundle validation,main,,,4,,2026-12-08-adventure-importer-cli
-adventure-import,Planning and deterministic ids,main,,,4,,2026-12-08-adventure-importer-cli
-adventure-import,Idempotent apply without collateral writes,main,,,6,,2026-12-08-adventure-importer-cli
-adventure-import,CLI safety and behavior,main,,,5,,2026-12-08-adventure-importer-cli
-adventure-import,Imported template integration,main,,,2,,2026-12-08-adventure-importer-cli
-adventure-import,Repository hygiene,main,,,1,,2026-12-08-adventure-importer-cli
-adventure-import,No secret or text leakage,main,,,1,,2026-12-08-adventure-importer-cli
-alignment-api-validation,Write endpoints reject invalid alignment values,main,,,1,,
-alignment-api-validation,Write endpoints normalize valid alignment input,main,,,4,,
-alignment-api-validation,Alignment validation runs before database writes,main,,,1,,
-alignment-select-component,A reusable AlignmentSelect component exists,main,,,4,,
-alignment-select-component,Character editor uses AlignmentSelect,main,,,1,,
-alignment-select-component,Monster editor uses AlignmentSelect,main,,,1,,
-alignment-type-safety,Character alignment uses DnDAlignment,main,,,1,,
-alignment-type-safety,MonsterTemplate alignment uses DnDAlignment,main,,,1,,
-alignment-type-safety,Monster alignment uses DnDAlignment,main,,,1,,
-app-navigation-layout,Single NavBar on profile,main,,,1,,2026-12-10-fix-nav-layout-audit-bugs
-app-navigation-layout,Single SessionControl on sessions page,main,,,1,,2026-12-10-fix-nav-layout-audit-bugs
-app-navigation-layout,Active campaign banner resumes combat,main,,,3,,2026-12-10-fix-nav-layout-audit-bugs
-app-navigation-layout,Spells discoverable from global navigation,main,,,2,,2026-12-10-fix-nav-layout-audit-bugs
-app-navigation-layout,Guide quick link on active DM campaign cards,main,,,1,,2026-12-10-fix-nav-layout-audit-bugs
+adr-test-helper-layers,ADR document,main,,,1,,2026-06-04-expand-test-helper-factories
+adventure-import,Bundle validation,main,kept,Bundle validation,4,4,2026-12-08-adventure-importer-cli
+adventure-import,Planning and deterministic ids,main,kept,Planning and deterministic ids,4,4,2026-12-08-adventure-importer-cli
+adventure-import,Idempotent apply without collateral writes,main,kept,Idempotent apply without collateral writes,6,6,2026-12-08-adventure-importer-cli
+adventure-import,CLI safety and behavior,main,kept,CLI safety and behavior,5,5,2026-12-08-adventure-importer-cli
+adventure-import,Imported template integration,main,kept,Imported template integration,2,2,2026-12-08-adventure-importer-cli
+adventure-import,Repository hygiene,main,kept,Repository hygiene,1,1,2026-12-08-adventure-importer-cli
+adventure-import,No secret or text leakage,main,kept,No secret or text leakage,1,1,2026-12-08-adventure-importer-cli
+alignment-api-validation,Write endpoints reject invalid alignment values,main,kept,Write endpoints reject invalid alignment values,1,1,
+alignment-api-validation,Write endpoints normalize valid alignment input,main,kept,Write endpoints normalize valid alignment input,4,4,
+alignment-api-validation,Alignment validation runs before database writes,main,kept,Alignment validation runs before database writes,1,1,
+alignment-select-component,A reusable AlignmentSelect component exists,main,kept,A reusable AlignmentSelect component exists,4,4,
+alignment-select-component,Character editor uses AlignmentSelect,main,kept,Character editor uses AlignmentSelect,1,1,
+alignment-select-component,Monster editor uses AlignmentSelect,main,kept,Monster editor uses AlignmentSelect,1,1,
+alignment-type-safety,Character alignment uses DnDAlignment,main,kept,Character alignment uses DnDAlignment,1,1,
+alignment-type-safety,MonsterTemplate alignment uses DnDAlignment,main,kept,MonsterTemplate alignment uses DnDAlignment,1,1,
+alignment-type-safety,Monster alignment uses DnDAlignment,main,kept,Monster alignment uses DnDAlignment,1,1,
+app-navigation-layout,Single NavBar on profile,main,kept,Single NavBar on profile,1,1,2026-12-10-fix-nav-layout-audit-bugs
+app-navigation-layout,Single SessionControl on sessions page,main,kept,Single SessionControl on sessions page,1,1,2026-12-10-fix-nav-layout-audit-bugs
+app-navigation-layout,Active campaign banner resumes combat,main,kept,Active campaign banner resumes combat,3,3,2026-12-10-fix-nav-layout-audit-bugs
+app-navigation-layout,Spells discoverable from global navigation,main,kept,Spells discoverable from global navigation,2,2,2026-12-10-fix-nav-layout-audit-bugs
+app-navigation-layout,Guide quick link on active DM campaign cards,main,kept,Guide quick link on active DM campaign cards,1,1,2026-12-10-fix-nav-layout-audit-bugs
 auth-coverage-tests,Parallel-safe test execution,main,,,0,,2026-03-16-wave-1-auth-coverage
 auth-coverage-tests,Test data generation,main,,,0,,2026-03-16-wave-1-auth-coverage
 auth-coverage-tests,Unit test coverage for lib/auth.ts token functions,main,,,7,,2026-03-16-wave-1-auth-coverage
@@ -206,7 +218,14 @@ campaign-encounter-picker,Empty state for campaign combat setup without linked e
 campaign-encounter-picker,Scope combat setup encounters to campaign,main,,,2,,2026-08-24-scope-campaign-encounter-picker
 campaign-encounter-picker,Performance,main,,,1,,2026-08-24-scope-campaign-encounter-picker
 campaign-encounter-picker,Operability,main,,,1,,2026-08-24-scope-campaign-encounter-picker
-campaign-encounter-rollout,Rollout completion marker,main,,,1,,2026-09-03-populate-campaigns-g5
+campaign-encounter-rollout,Rollout completion marker,main,kept,Rollout completion marker,1,1,2026-09-03-populate-campaigns-g5
+invite-search,DM can search for users and invite them to a campaign,main,,,6,,2026-06-07-campaign-member-management-ui
+invite-search,Security,main,,,1,,2026-06-07-campaign-member-management-ui
+invite-search,Reliability,main,,,1,,2026-06-07-campaign-member-management-ui
+member-list,"List campaign members with usernames, roles, and statuses",main,,,7,,2026-06-07-campaign-member-management-ui
+member-list,Performance,main,,,1,,2026-06-07-campaign-member-management-ui
+remove-member,DM can remove an active or invited member (soft-delete),main,,,6,,2026-06-07-campaign-member-management-ui
+remove-member,Reliability,main,,,1,,2026-06-07-campaign-member-management-ui
 campaign-message-type,`MessageKind` type exported from `lib/types.ts`,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
 campaign-message-type,`CampaignMessage` interface — add optional `kind` and `attachmentId` fields,main,,,3,,2026-06-20-gridfs-attachment-upload-serve
 campaign-message-type,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
@@ -239,10 +258,10 @@ campaign-model,Campaign form — notes textarea,main,,,2,,2026-05-26-campaign-no
 campaign-model,Security — notes stored as plain string,main,,,1,,
 campaign-model,Reliability — legacy document compatibility,main,,,3,,
 campaign-model,Campaign encounter links field,main,,,5,,2026-08-23-add-campaign-encounter-ids
-campaign-monsters,Global Campaign Monsters Library Seed,main,,,2,,2026-09-03-populate-campaigns-g5
-campaign-monsters,Fully Populated Campaign Encounters,main,,,2,,2026-09-03-populate-campaigns-g5
-campaign-monsters,G3 Custom Monster Constraints,main,,,2,,
-campaign-monsters,G4 Custom Monster Constraints,main,,,3,,
+campaign-monsters,Global Campaign Monsters Library Seed,main,kept,Global Campaign Monsters Library Seed,2,2,2026-09-03-populate-campaigns-g5
+campaign-monsters,Fully Populated Campaign Encounters,main,kept,Fully Populated Campaign Encounters,2,2,2026-09-03-populate-campaigns-g5
+campaign-monsters,G3 Custom Monster Constraints,main,kept,G3 Custom Monster Constraints,2,2,
+campaign-monsters,G4 Custom Monster Constraints,main,kept,G4 Custom Monster Constraints,3,3,
 campaign-nav-encounter-fix,"Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions",main,,,3,,2026-08-26-campaign-nav-fix-and-encounter-tests
 campaign-nav-encounter-fix,E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker,main,,,2,,2026-08-26-campaign-nav-fix-and-encounter-tests
 campaign-nav-encounter-fix,E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping,main,,,1,,2026-08-26-campaign-nav-fix-and-encounter-tests
@@ -254,10 +273,10 @@ campaign-party-association,Parties UI shows campaign selector,main,,,2,,2026-05-
 campaign-party-association,Party model includes optional campaignId,main,,,1,,2026-05-21-campaign-management
 campaign-party-association,Reliability,main,,,1,,2026-05-21-campaign-management
 campaign-party-association,Security,main,,,1,,2026-05-21-campaign-management
-campaign-party-display,Campaign header names the linked party,main,,,5,,2026-12-24-fix-party-campaign-link-display
-campaign-role-visibility,DM notes are stripped for non-DM callers,main,,,3,,2026-12-10-tighten-role-boundaries-onboarding
-campaign-role-visibility,Prompt Builder is DM-only,main,,,3,,2026-12-10-tighten-role-boundaries-onboarding
-campaign-role-visibility,Empty states match viewer role,main,,,4,,2026-12-10-tighten-role-boundaries-onboarding
+campaign-party-display,Campaign header names the linked party,main,kept,Campaign header names the linked party,5,5,2026-12-24-fix-party-campaign-link-display
+campaign-role-visibility,DM notes are stripped for non-DM callers,main,kept,DM notes are stripped for non-DM callers,3,3,2026-12-10-tighten-role-boundaries-onboarding
+campaign-role-visibility,Prompt Builder is DM-only,main,kept,Prompt Builder is DM-only,3,3,2026-12-10-tighten-role-boundaries-onboarding
+campaign-role-visibility,Empty states match viewer role,main,kept,Empty states match viewer role,4,4,2026-12-10-tighten-role-boundaries-onboarding
 campaign-subnav,Campaign name header in sub-nav,main,,,2,,2026-06-27-campaign-session-access
 campaign-subnav,"Shared background surface across header, nav, content, and chat",main,,,3,,2026-07-09-fix-campaign-subnav-theming
 campaign-subnav,Tab bar on campaign sub-pages,main,,,6,,2026-07-09-fix-campaign-subnav-theming
@@ -272,11 +291,11 @@ campaign-template-admin,PUT /api/campaigns/global — seed stub,main,,,2,,2026-0
 campaign-template-admin,storage functions for global campaign templates,main,,,3,,2026-05-22-campaign-library
 campaign-template-admin,Security,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
 campaign-template-admin,Reliability,main,,,1,,2026-05-22-campaign-library
-campaign-templates,Encounter generation upon campaign template copy,main,,,2,,2026-09-01-populate-campaigns-g2
-campaign-templates,CampaignTemplate data structure,main,,,2,,2026-09-03-populate-campaigns-g5
-campaign-templates,Encounter insertion performance,main,,,1,,
-campaign-templates,Encounter insertion reliability,main,,,1,,
-campaign-templates,Vecna: Eve of Ruin seeded template includes chapter guides and chapter-accurate encounters,main,,,2,,2026-12-13-vecna-content-and-guide-backport
+campaign-templates,Encounter generation upon campaign template copy,main,kept,Encounter generation upon campaign template copy,2,2,2026-09-01-populate-campaigns-g2
+campaign-templates,CampaignTemplate data structure,main,kept,CampaignTemplate data structure,2,2,2026-09-03-populate-campaigns-g5
+campaign-templates,Encounter insertion performance,main,kept,Encounter insertion performance,1,1,
+campaign-templates,Encounter insertion reliability,main,kept,Encounter insertion reliability,1,1,
+campaign-templates,Vecna: Eve of Ruin seeded template includes chapter guides and chapter-accurate encounters,main,kept,Vecna: Eve of Ruin seeded template includes chapter guides and chapter-accurate encounters,2,2,2026-12-13-vecna-content-and-guide-backport
 chapter-active-indicator,Display-only current chapter block,main,,,3,,2026-07-01-campaign-chapter-active-indicator
 chapter-active-indicator,Active chapter row indicator,main,,,3,,2026-07-01-campaign-chapter-active-indicator
 chapter-active-indicator,Per-row activate button for inactive chapters,main,,,3,,2026-07-01-campaign-chapter-active-indicator
@@ -285,39 +304,39 @@ chapter-active-indicator,Interactive current-chapter select dropdown,main,remove
 chapter-active-indicator,Performance,main,,,0,,2026-07-01-campaign-chapter-active-indicator
 chapter-active-indicator,Security,main,,,0,,2026-07-01-campaign-chapter-active-indicator
 chapter-active-indicator,Reliability,main,,,1,,2026-07-01-campaign-chapter-active-indicator
-chapter-guide,Campaign guide persistence and cascade deletion,main,,,4,,2026-12-07-chapter-guide-write-api
-chapter-guide,Backend enforcement of chapter section limits,main,,,2,,2026-12-07-campaign-chapter-guide
-chapter-guide,Global template list omits sections while detail preserves them,main,,,2,,2026-12-07-campaign-chapter-guide
-chapter-guide,Template copy splits chapter sections into campaign guide,main,,,3,,2026-12-07-campaign-chapter-guide
-chapter-guide,DM-only guide retrieval endpoint,main,,,3,,2026-12-07-campaign-chapter-guide
-chapter-guide,No leakage of guide sections through existing campaign routes,main,,,1,,2026-12-07-campaign-chapter-guide
-chapter-guide,Shared scene message posting and paragraph-break rendering,main,,,2,,2026-12-07-campaign-chapter-guide
-chapter-guide,DM-only Guide navigation tab and shared role context,main,,,2,,2026-12-07-campaign-chapter-guide
-chapter-guide,Chapter Guide UI and scene push workflow,main,,,4,,2026-12-07-campaign-chapter-guide
-chapter-guide,Non-functional performance — bounded catalog list payload,main,,,1,,2026-12-07-campaign-chapter-guide
-chapter-guide,Non-functional security — no guide metadata in error responses,main,,,1,,2026-12-07-campaign-chapter-guide
-chapter-guide,Non-functional reliability — clean UI timer teardown,main,,,1,,2026-12-07-campaign-chapter-guide
-chapter-guide,DM-only chapter guide write API,main,,,2,,2026-12-07-chapter-guide-write-api
-chapter-guide,PUT replaces a chapter's sections,main,,,5,,2026-12-07-chapter-guide-write-api
-chapter-guide,DELETE clears a chapter idempotently,main,,,2,,2026-12-07-chapter-guide-write-api
-chapter-guide,Per-chapter concurrency without clobbering,main,,,2,,2026-12-07-chapter-guide-write-api
-chapter-guide,Orphaned guide entries are inert,main,,,1,,2026-12-07-chapter-guide-write-api
-chapter-guide,Guide writes leak no guide content,main,,,1,,2026-12-07-chapter-guide-write-api
-chapter-guide,Same-chapter parallel writes remain valid,main,,,1,,2026-12-07-chapter-guide-write-api
-chapter-guide,Strict all-or-nothing chapter matching for guide backport,main,,,3,,2026-12-13-vecna-content-and-guide-backport
-chapter-guide,Create-only guide persistence for backport,main,,,2,,2026-12-13-vecna-content-and-guide-backport
-chapter-guide,One-time chapter guide backport CLI,main,,,3,,2026-12-13-vecna-content-and-guide-backport
-chapter-guide,Optional map/image URL on chapter guide sections,main,,,2,,2026-12-13-vecna-content-and-guide-backport
-chapter-guide,Non-functional security — CLI report and connection hygiene,main,,,1,,2026-12-13-vecna-content-and-guide-backport
-chapter-guide,DM can add a guide section to any chapter,main,,,2,,2026-12-14-dm-edit-chapter-guide-sections
-chapter-guide,DM can edit a guide section,main,,,3,,2026-12-14-dm-edit-chapter-guide-sections
-chapter-guide,Editor enforces section limits before saving,main,,,2,,2026-12-14-chapter-guide-edit-ux-and-e2e
-chapter-guide,DM can delete a guide section with confirmation,main,,,2,,2026-12-14-chapter-guide-edit-ux-and-e2e
-chapter-guide,DM can reorder text sections,main,,,2,,2026-12-14-dm-edit-chapter-guide-sections
-chapter-guide,Failed saves do not desync the UI,main,,,3,,2026-12-14-chapter-guide-edit-ux-and-e2e
-chapter-guide,"Unsaved changes guard for navigation, links, and cancel",main,,,4,,2026-12-14-chapter-guide-edit-ux-and-e2e
-chapter-guide,Accessibility status announcements and focus management,main,,,2,,2026-12-14-chapter-guide-edit-ux-and-e2e
-chapter-guide,Real-API end-to-end guide editing workflow,main,,,1,,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,Campaign guide persistence and cascade deletion,main,kept,Campaign guide persistence and cascade deletion,4,4,2026-12-07-chapter-guide-write-api
+chapter-guide,Backend enforcement of chapter section limits,main,kept,Backend enforcement of chapter section limits,2,2,2026-12-07-campaign-chapter-guide
+chapter-guide,Global template list omits sections while detail preserves them,main,kept,Global template list omits sections while detail preserves them,2,2,2026-12-07-campaign-chapter-guide
+chapter-guide,Template copy splits chapter sections into campaign guide,main,kept,Template copy splits chapter sections into campaign guide,3,3,2026-12-07-campaign-chapter-guide
+chapter-guide,DM-only guide retrieval endpoint,main,kept,DM-only guide retrieval endpoint,3,3,2026-12-07-campaign-chapter-guide
+chapter-guide,No leakage of guide sections through existing campaign routes,main,kept,No leakage of guide sections through existing campaign routes,1,1,2026-12-07-campaign-chapter-guide
+chapter-guide,Shared scene message posting and paragraph-break rendering,main,kept,Shared scene message posting and paragraph-break rendering,2,2,2026-12-07-campaign-chapter-guide
+chapter-guide,DM-only Guide navigation tab and shared role context,main,kept,DM-only Guide navigation tab and shared role context,2,2,2026-12-07-campaign-chapter-guide
+chapter-guide,Chapter Guide UI and scene push workflow,main,kept,Chapter Guide UI and scene push workflow,4,4,2026-12-07-campaign-chapter-guide
+chapter-guide,Non-functional performance — bounded catalog list payload,main,kept,Non-functional performance — bounded catalog list payload,1,1,2026-12-07-campaign-chapter-guide
+chapter-guide,Non-functional security — no guide metadata in error responses,main,kept,Non-functional security — no guide metadata in error responses,1,1,2026-12-07-campaign-chapter-guide
+chapter-guide,Non-functional reliability — clean UI timer teardown,main,kept,Non-functional reliability — clean UI timer teardown,1,1,2026-12-07-campaign-chapter-guide
+chapter-guide,DM-only chapter guide write API,main,kept,DM-only chapter guide write API,2,2,2026-12-07-chapter-guide-write-api
+chapter-guide,PUT replaces a chapter's sections,main,kept,PUT replaces a chapter's sections,5,5,2026-12-07-chapter-guide-write-api
+chapter-guide,DELETE clears a chapter idempotently,main,kept,DELETE clears a chapter idempotently,2,2,2026-12-07-chapter-guide-write-api
+chapter-guide,Per-chapter concurrency without clobbering,main,kept,Per-chapter concurrency without clobbering,2,2,2026-12-07-chapter-guide-write-api
+chapter-guide,Orphaned guide entries are inert,main,kept,Orphaned guide entries are inert,1,1,2026-12-07-chapter-guide-write-api
+chapter-guide,Guide writes leak no guide content,main,kept,Guide writes leak no guide content,1,1,2026-12-07-chapter-guide-write-api
+chapter-guide,Same-chapter parallel writes remain valid,main,kept,Same-chapter parallel writes remain valid,1,1,2026-12-07-chapter-guide-write-api
+chapter-guide,Strict all-or-nothing chapter matching for guide backport,main,kept,Strict all-or-nothing chapter matching for guide backport,3,3,2026-12-13-vecna-content-and-guide-backport
+chapter-guide,Create-only guide persistence for backport,main,kept,Create-only guide persistence for backport,2,2,2026-12-13-vecna-content-and-guide-backport
+chapter-guide,One-time chapter guide backport CLI,main,kept,One-time chapter guide backport CLI,3,3,2026-12-13-vecna-content-and-guide-backport
+chapter-guide,Optional map/image URL on chapter guide sections,main,kept,Optional map/image URL on chapter guide sections,2,2,2026-12-13-vecna-content-and-guide-backport
+chapter-guide,Non-functional security — CLI report and connection hygiene,main,kept,Non-functional security — CLI report and connection hygiene,1,1,2026-12-13-vecna-content-and-guide-backport
+chapter-guide,DM can add a guide section to any chapter,main,kept,DM can add a guide section to any chapter,2,2,2026-12-14-dm-edit-chapter-guide-sections
+chapter-guide,DM can edit a guide section,main,kept,DM can edit a guide section,3,3,2026-12-14-dm-edit-chapter-guide-sections
+chapter-guide,Editor enforces section limits before saving,main,kept,Editor enforces section limits before saving,2,2,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,DM can delete a guide section with confirmation,main,kept,DM can delete a guide section with confirmation,2,2,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,DM can reorder text sections,main,kept,DM can reorder text sections,2,2,2026-12-14-dm-edit-chapter-guide-sections
+chapter-guide,Failed saves do not desync the UI,main,kept,Failed saves do not desync the UI,3,3,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,"Unsaved changes guard for navigation, links, and cancel",main,kept,"Unsaved changes guard for navigation, links, and cancel",4,4,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,Accessibility status announcements and focus management,main,kept,Accessibility status announcements and focus management,2,2,2026-12-14-chapter-guide-edit-ux-and-e2e
+chapter-guide,Real-API end-to-end guide editing workflow,main,kept,Real-API end-to-end guide editing workflow,1,1,2026-12-14-chapter-guide-edit-ux-and-e2e
 character-gender,Gender field on Character type,main,,,2,,2026-04-07-add-character-gender-field
 character-gender,Gender input in CharacterEditor,main,,,2,,2026-04-07-add-character-gender-field
 character-gender,Gender persists through create flow,main,,,2,,2026-04-07-add-character-gender-field
@@ -372,8 +391,8 @@ chat-window-resize,CampaignChat accepts onSizeChange prop,main,,,2,,2026-06-30-c
 chat-window-resize,Performance,main,,,1,,2026-06-30-chat-window-resize
 chat-window-resize,Security,main,,,0,,2026-06-30-chat-window-resize
 chat-window-resize,Reliability,main,,,1,,2026-06-30-chat-window-resize
-ci-actions-currency,GitHub Actions use Node 24 runtimes,main,,,2,,2026-03-11-update-github-actions-versions
-ci-actions-currency,All action version tags reference published releases,main,,,1,,2026-03-11-update-github-actions-versions
+ci-actions-currency,GitHub Actions use Node 24 runtimes,main,kept,GitHub Actions use Node 24 runtimes,2,2,2026-03-11-update-github-actions-versions
+ci-actions-currency,All action version tags reference published releases,main,kept,All action version tags reference published releases,1,1,2026-03-11-update-github-actions-versions
 ci-build-test,Workflow renamed to build-test,main,,,2,,2026-03-11-ci-coverage-codacy
 ci-build-test,Unit tests run in CI with coverage,main,,,2,,2026-03-11-ci-coverage-codacy
 ci-build-test,npm script for unit tests exists,main,,,1,,2026-03-11-ci-coverage-codacy
@@ -394,16 +413,24 @@ ci-gate,Individual job names as required branch-protection checks,main,removed,,
 ci-gate,Reliability,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
 ci-gate,Performance,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
 ci-gate,Security,main,,,0,,2026-06-13-issue-405-doc-only-ci-skip
-ci-lint-gate,Dedicated lint CI job gates all test jobs,main,,,2,,
-ci-lint-gate,Lint job is deterministic and has no external service dependencies,main,,,1,,
-ci-lint-gate,Test jobs declare lint as a prerequisite,main,,,1,,2026-04-10-fix-lint-workflow
-ci-lint-gate,Lint job completes quickly for fast feedback,main,,,1,,
+ci-lint-gate,Dedicated lint CI job gates all test jobs,main,kept,Dedicated lint CI job gates all test jobs,2,2,
+ci-lint-gate,Lint job is deterministic and has no external service dependencies,main,kept,Lint job is deterministic and has no external service dependencies,1,1,
+ci-lint-gate,Test jobs declare lint as a prerequisite,main,kept,Test jobs declare lint as a prerequisite,1,1,2026-04-10-fix-lint-workflow
+ci-lint-gate,Lint job completes quickly for fast feedback,main,kept,Lint job completes quickly for fast feedback,1,1,
 codacy-coverage-gate,Codacy coverage gate via workflow polling,main,,,5,,2026-06-13-issue-405-doc-only-ci-skip
 codacy-coverage-gate,Codacy partial coverage upload consolidated,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
 codacy-coverage-gate,Standalone Codacy branch-protection checks for coverage,main,removed,,0,,2026-06-13-issue-405-doc-only-ci-skip
 codacy-coverage-gate,Performance,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
 codacy-coverage-gate,Reliability,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
 codacy-coverage-gate,Security,main,,,0,,2026-06-13-issue-405-doc-only-ci-skip
+combat-api,useCombat accepts campaignId parameter,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,useCombat uses PUT for state updates after creation,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-api,GET /api/campaigns/[id]/combat-events endpoint,main,,,5,,2026-05-31-combat-event-auto-capture
+combat-api,/campaigns/[id]/combat route,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,MongoDB index on combatStates,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,POST /api/combat creates a new document,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,Security,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,Performance,main,,,1,,2026-05-31-combat-event-auto-capture
 combat-condition-expiry,Timed conditions are removed when their duration reaches zero at round end,main,,,4,,2026-03-17-condition-expiry-removal
 combat-condition-expiry,User receives an alert when conditions expire,main,,,4,,2026-03-17-condition-expiry-removal
 combat-damage-effects,CombatantState supports combat-scoped active damage effects,main,,,2,,
@@ -417,13 +444,33 @@ combat-encounter-picker-search,Encounter picker applies to all combat setup entr
 combat-encounter-picker-search,Filtering is synchronous and client-side,main,,,1,,
 combat-end-prompt,Prompt to end combat when a side is finished,main,,,8,,2026-10-01-auto-end-combat-prompt
 combat-end-prompt,Operability,main,,,1,,2026-10-01-auto-end-combat-prompt
-combat-hp-orchestration,Pure HP-change orchestrator,main,,,9,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,Named typed-damage result,main,,,2,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,HP-adjustment input validation lives in `useCombatantHp`,main,,,3,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,Selected damage type is shared with the effects panel,main,,,1,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,Performance,main,,,1,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,Security,main,,,0,,2026-09-04-decompose-combatant-card
-combat-hp-orchestration,Reliability,main,,,1,,2026-09-04-decompose-combatant-card
+combat-history,"Combat documents are inserted, not upserted",main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,`completedAt` is set when a combat ends,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,endCombat awaits server confirmation before clearing local state,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,Active combat query filters by isActive,main,,,3,,2026-05-31-combat-event-auto-capture
+combat-history,Upsert-by-userId behavior on POST,main,removed,,0,,2026-05-31-combat-event-auto-capture
+combat-history,Reliability,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-history,Security,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-hp-orchestration,Pure HP-change orchestrator,main,kept,Pure HP-change orchestrator,9,9,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,Named typed-damage result,main,kept,Named typed-damage result,2,2,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,HP-adjustment input validation lives in `useCombatantHp`,main,kept,HP-adjustment input validation lives in `useCombatantHp`,3,3,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,Selected damage type is shared with the effects panel,main,kept,Selected damage type is shared with the effects panel,1,1,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,Performance,main,kept,Performance,1,1,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,Security,main,kept,Security,0,0,2026-09-04-decompose-combatant-card
+combat-hp-orchestration,Reliability,main,kept,Reliability,1,1,2026-09-04-decompose-combatant-card
+combat-info-icon-tests,Two-column layout heading visibility,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Same-name combatant grouping with ×N multiplier,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Status condition display with duration,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,DEFEATED section with delimiter,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Strikethrough styling on dead combatants,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,"""None"" fallback text for empty alive section",main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Independent column alive+dead sections,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Empty state rendering,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Reliability,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+grouping,groupCombatantsForDisplay utility function,main,,,7,,2026-06-05-extract-combatant-grouping-util
+grouping,CombatInfoIcon data transformation,main,,,2,,2026-06-05-extract-combatant-grouping-util
+grouping,Reliability,main,,,1,,2026-06-05-extract-combatant-grouping-util
+grouping,Operability,main,,,1,,2026-06-05-extract-combatant-grouping-util
 combat-info-icon,CombatInfoIcon renders an icon button,main,,,1,,2026-05-28-standalone-components-coverage
 combat-info-icon,Tooltip is hidden by default,main,,,1,,2026-05-28-standalone-components-coverage
 combat-info-icon,Hovering the icon shows the tooltip,main,,,1,,
@@ -447,15 +494,15 @@ combat-turn-auto-scroll,"Auto-scroll fires only for the explicit ""done"" click"
 combat-turn-auto-scroll,Performance,main,,,1,,2026-09-17-auto-scroll-next-combatant
 combat-turn-auto-scroll,Security,main,,,0,,2026-09-17-auto-scroll-next-combatant
 combat-turn-auto-scroll,Reliability,main,,,1,,2026-09-17-auto-scroll-next-combatant
-combatant-card-decomposition,`CombatantCard` is a thin composition layer,main,,,3,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,HP controls extracted to `HpControls`,main,,,2,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Condition controls extracted to `ConditionControls`,main,,,4,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Card header extracted to `CombatantCardHeader`,main,,,1,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,`CombatantCard` no longer imports unused action panels,main,,,1,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Performance,main,,,1,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Security,main,,,0,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Reliability,main,,,1,,2026-09-04-decompose-combatant-card
-combatant-card-decomposition,Operability,main,,,1,,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,`CombatantCard` is a thin composition layer,main,kept,`CombatantCard` is a thin composition layer,3,3,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,HP controls extracted to `HpControls`,main,kept,HP controls extracted to `HpControls`,2,2,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Condition controls extracted to `ConditionControls`,main,kept,Condition controls extracted to `ConditionControls`,4,4,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Card header extracted to `CombatantCardHeader`,main,kept,Card header extracted to `CombatantCardHeader`,1,1,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,`CombatantCard` no longer imports unused action panels,main,kept,`CombatantCard` no longer imports unused action panels,1,1,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Performance,main,kept,Performance,1,1,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Security,main,kept,Security,0,0,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Reliability,main,kept,Reliability,1,1,2026-09-04-decompose-combatant-card
+combatant-card-decomposition,Operability,main,kept,Operability,1,1,2026-09-04-decompose-combatant-card
 combatant-card-layout,Semantic Layout Wrapping,main,,,1,,2026-09-15-combatant-card-semantic-grouping
 combatant-card-layout,Horizontal Scrolling on Mobile,main,,,1,,2026-09-15-combatant-card-semantic-grouping
 combatant-card-layout,Performance,main,,,0,,2026-09-15-combatant-card-semantic-grouping
@@ -471,8 +518,8 @@ test-migration,IS_REACT_ACT_ENVIRONMENT global flag,main,removed,,0,,2026-05-30-
 test-migration,Coverage does not decrease,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
 test-migration,Reliability — tests pass in isolation,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
 test-migration,Operability — legacy imports absent,main,,,1,,2026-05-30-migrate-combatant-card-tests-rtl
-combatant-condition-immunity-chips,Condition immunity chips on combat card,main,,,3,,2026-12-09-condition-immunity-chips
-combatant-condition-immunity-chips,Display only,main,,,1,,2026-12-09-condition-immunity-chips
+combatant-condition-immunity-chips,Condition immunity chips on combat card,main,kept,Condition immunity chips on combat card,3,3,2026-12-09-condition-immunity-chips
+combatant-condition-immunity-chips,Display only,main,kept,Display only,1,1,2026-12-09-condition-immunity-chips
 concentration-tracking,Concentration badge renders when combatant is concentrating,main,,,2,,2026-06-26-concentration-tracking
 concentration-tracking,CON save DC is displayed on the card after the combatant takes damage while concentrating,main,,,5,,2026-06-26-concentration-tracking
 concentration-tracking,`calcConSaveDC` computes the correct DC,main,,,5,,2026-06-26-concentration-tracking
@@ -519,10 +566,10 @@ content-library,Save to Library button in Prompt Builder,main,,,3,,2026-05-25-co
 content-library,Security,main,,,2,,2026-05-25-content-library
 content-library,Reliability,main,,,1,,2026-05-25-content-library
 content-library,Performance,main,,,1,,2026-05-25-content-library
-coverage-improvement-plan,Verified coverage baseline is recorded,main,,,1,,2026-03-21-increase-test-coverage
-coverage-improvement-plan,Coverage work is prioritized by risk-weighted milestones,main,,,2,,2026-03-21-increase-test-coverage
-coverage-improvement-plan,Existing Playwright-exercised client flows are eligible coverage contributors,main,,,2,,2026-03-25-e2e-coverage-instrumentation
-coverage-improvement-plan,Denominator changes require explicit review,main,,,1,,2026-03-21-increase-test-coverage
+coverage-improvement-plan,Verified coverage baseline is recorded,main,kept,Verified coverage baseline is recorded,1,1,2026-03-21-increase-test-coverage
+coverage-improvement-plan,Coverage work is prioritized by risk-weighted milestones,main,kept,Coverage work is prioritized by risk-weighted milestones,2,2,2026-03-21-increase-test-coverage
+coverage-improvement-plan,Existing Playwright-exercised client flows are eligible coverage contributors,main,kept,Existing Playwright-exercised client flows are eligible coverage contributors,2,2,2026-03-25-e2e-coverage-instrumentation
+coverage-improvement-plan,Denominator changes require explicit review,main,kept,Denominator changes require explicit review,1,1,2026-03-21-increase-test-coverage
 creature-stats-form,CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping,main,,,8,,2026-05-29-rtl-migrate-modal-form-ui-tests
 creature-stats-form,legacy `createRoot`/`Root`/`act` pattern in CreatureStatsForm.test.tsx,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
 creature-stats-form,DOM-walking label traversal for checkbox discovery,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
@@ -568,8 +615,8 @@ dependency-security-baseline,Application behavior unchanged,main,,,1,,2026-12-09
 dependency-security-baseline,Lockfile consistent,main,,,1,,2026-12-09-deps-security-audit-fixes
 dependency-security-baseline,Security,main,,,1,,2026-12-09-deps-security-audit-fixes
 dependency-security,Next.js version is patched to latest stable,main,,,4,,2026-03-10-update-nextjs-security
-dice-appearance,Selected appearance is applied to the 3D roll animation,main,,,6,,2026-09-26-consume-dice-preferences
-dice-appearance,Appearance selection does not affect roll outcomes,main,,,2,,2026-09-01-add-dice-appearance-gallery
+dice-appearance,Selected appearance is applied to the 3D roll animation,main,kept,Selected appearance is applied to the 3D roll animation,6,6,2026-09-26-consume-dice-preferences
+dice-appearance,Appearance selection does not affect roll outcomes,main,kept,Appearance selection does not affect roll outcomes,2,2,2026-09-01-add-dice-appearance-gallery
 dice-iconography,Vendored dice-face icon set covers all supported die sizes,main,,,2,,2026-08-20-dice-roll-enhancements
 dice-iconography,Icon lookup by die size,main,,,2,,2026-08-20-dice-roll-enhancements
 dice-iconography,Icon components are stylable like existing hand-rolled icons,main,,,2,,2026-08-20-dice-roll-enhancements
@@ -591,8 +638,8 @@ dice-rolling,Legacy d20-only helper is removed from the public dice API,main,,,1
 dice-rolling,Backend supports multi-group dice-pool rolls,main,,,3,,2026-08-19-multi-dice-pool-popout
 dice-rolling,Dice-pool rolls reuse the same secure randomness and validation as single-die rolls,main,,,3,,2026-08-19-multi-dice-pool-popout
 dice-rolling,Centralized percentile roll helper,main,,,5,,2026-08-30-dice-labels-and-percentile-die
-dice-session-bridge,"Typed, scoped presence channel from CampaignChat to the global dice fab",main,,,4,,2026-08-22-decouple-dice-panel-from-chat
-dice-session-bridge,CampaignChat announces and clears presence in lockstep with its own active-session lifecycle,main,,,4,,2026-08-22-decouple-dice-panel-from-chat
+dice-session-bridge,"Typed, scoped presence channel from CampaignChat to the global dice fab",main,kept,"Typed, scoped presence channel from CampaignChat to the global dice fab",4,4,2026-08-22-decouple-dice-panel-from-chat
+dice-session-bridge,CampaignChat announces and clears presence in lockstep with its own active-session lifecycle,main,kept,CampaignChat announces and clears presence in lockstep with its own active-session lifecycle,4,4,2026-08-22-decouple-dice-panel-from-chat
 disclosure-indicator,Shared chevron indicator component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
 disclosure-indicator,Shared controlled disclosure wrapper component,main,,,3,,2026-09-14-add-lucide-icons-disclosure
 disclosure-indicator,Session log entries expose a visible expand/collapse indicator,main,,,3,,2026-09-14-add-lucide-icons-disclosure
@@ -603,15 +650,15 @@ disclosure-indicator,Campaign library entries use the shared disclosure componen
 disclosure-indicator,Creature stats form sections use the shared disclosure component,main,,,2,,2026-09-14-add-lucide-icons-disclosure
 disclosure-indicator,Performance,main,,,1,,2026-09-14-add-lucide-icons-disclosure
 disclosure-indicator,Accessibility,main,,,1,,2026-09-14-add-lucide-icons-disclosure
-dm-inline-help-tips,Centralized typed DM tip registry,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Combat Setup surfaces wire inline HelpTips,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Active Combat HP and Damage Effects wire inline HelpTips,main,,,2,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Concentration discoverability and Detail Panel wire inline HelpTips,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,"Conditions, Death Saves, Lair, and Legendary surfaces wire inline HelpTips",main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Campaign Prep surfaces wire inline HelpTips,main,,,2,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Wired DM tips honor inline hints preference and dismissal,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Visual Subordination and Non-Blocking Table UX,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
-dm-inline-help-tips,Zero-Network Tip Copy,main,,,1,,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Centralized typed DM tip registry,main,kept,Centralized typed DM tip registry,1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Combat Setup surfaces wire inline HelpTips,main,kept,Combat Setup surfaces wire inline HelpTips,1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Active Combat HP and Damage Effects wire inline HelpTips,main,kept,Active Combat HP and Damage Effects wire inline HelpTips,2,2,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Concentration discoverability and Detail Panel wire inline HelpTips,main,kept,Concentration discoverability and Detail Panel wire inline HelpTips,1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,"Conditions, Death Saves, Lair, and Legendary surfaces wire inline HelpTips",main,kept,"Conditions, Death Saves, Lair, and Legendary surfaces wire inline HelpTips",1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Campaign Prep surfaces wire inline HelpTips,main,kept,Campaign Prep surfaces wire inline HelpTips,2,2,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Wired DM tips honor inline hints preference and dismissal,main,kept,Wired DM tips honor inline hints preference and dismissal,1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Visual Subordination and Non-Blocking Table UX,main,kept,Visual Subordination and Non-Blocking Table UX,1,1,2026-12-12-help-dm-inline-tips-wiring
+dm-inline-help-tips,Zero-Network Tip Copy,main,kept,Zero-Network Tip Copy,1,1,2026-12-12-help-dm-inline-tips-wiring
 dnd-beyond-character-import,Users can import a public D&D Beyond character by URL,main,,,3,,2026-04-01-dnd-beyond-public-character-url-import
 dnd-beyond-character-import,Duplicate-name imports require explicit abort-or-overwrite,main,,,3,,2026-03-13-import-dnd-beyond-character
 dnd-beyond-character-import,Imported data must be normalized and validated before storage,main,,,9,,2026-04-01-fix-subclass-bonus-import
@@ -640,15 +687,15 @@ drag-reorder,Mouse/pointer drag reorders chapters,main,,,4,,2026-07-01-chapter-d
 drag-reorder,Touch drag reorders chapters (tablet),main,,,1,,2026-07-01-chapter-drag-reorder
 drag-reorder,Performance,main,,,1,,2026-07-01-chapter-drag-reorder
 drag-reorder,Reliability,main,,,1,,2026-07-01-chapter-drag-reorder
-e2e-coverage-instrumentation,@bgotink/playwright-coverage is installed,main,,,1,,2026-03-25-e2e-coverage-instrumentation
-e2e-coverage-instrumentation,E2E test import uses coverage-aware test function,main,,,1,,2026-03-25-e2e-coverage-instrumentation
-e2e-coverage-instrumentation,Playwright config emits LCOV coverage to coverage-e2e/,main,,,2,,2026-03-25-e2e-coverage-instrumentation
-e2e-coverage-instrumentation,Production source maps are enabled only in CI for the E2E build,main,,,2,,2026-03-25-e2e-coverage-instrumentation
+e2e-coverage-instrumentation,@bgotink/playwright-coverage is installed,main,kept,@bgotink/playwright-coverage is installed,1,1,2026-03-25-e2e-coverage-instrumentation
+e2e-coverage-instrumentation,E2E test import uses coverage-aware test function,main,kept,E2E test import uses coverage-aware test function,1,1,2026-03-25-e2e-coverage-instrumentation
+e2e-coverage-instrumentation,Playwright config emits LCOV coverage to coverage-e2e/,main,kept,Playwright config emits LCOV coverage to coverage-e2e/,2,2,2026-03-25-e2e-coverage-instrumentation
+e2e-coverage-instrumentation,Production source maps are enabled only in CI for the E2E build,main,kept,Production source maps are enabled only in CI for the E2E build,2,2,2026-03-25-e2e-coverage-instrumentation
 e2e-fixture-data,E2E fixture files are external JSON consumed by parameterized tests,main,,,2,,2026-04-05-character-party-regression-tests
 e2e-fixture-data,Fixture data covers meaningful domain variations,main,,,2,,2026-04-05-character-party-regression-tests
 e2e-fixture-data,Fixture files can be extended without touching spec code,main,,,1,,2026-04-05-character-party-regression-tests
-e2e-regression-performance,Regression suite runtime is measured and budgeted,main,,,3,,2026-03-13-optimize-playwright-regression-test-suite-performance
-e2e-regression-performance,Optimization preserves critical regression coverage,main,,,2,,2026-03-13-optimize-playwright-regression-test-suite-performance
+e2e-regression-performance,Regression suite runtime is measured and budgeted,main,kept,Regression suite runtime is measured and budgeted,3,3,2026-03-13-optimize-playwright-regression-test-suite-performance
+e2e-regression-performance,Optimization preserves critical regression coverage,main,kept,Optimization preserves critical regression coverage,2,2,2026-03-13-optimize-playwright-regression-test-suite-performance
 e2e-test-patterns,E2E helpers use explicit element-based waits instead of networkidle,main,,,3,,2026-03-07-robust-test-suite
 e2e-test-patterns,E2E tests use data-testid selectors for key elements,main,,,2,,2026-03-07-robust-test-suite
 e2e-test-patterns,Per-test database cleanup in Playwright specs,main,,,3,,2026-03-13-optimize-playwright-regression-test-suite-performance
@@ -711,93 +758,93 @@ gridfs-serve,Security,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
 gridfs-upload,POST /api/campaigns/[id]/attachments — upload image to GridFS,main,,,11,,2026-06-20-gridfs-attachment-upload-serve
 gridfs-upload,Security,main,,,0,,2026-06-20-gridfs-attachment-upload-serve
 gridfs-upload,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
-help-center-article,Articles are public and statically generated,main,,,6,,2026-12-11-help-public-center
-help-center-article,Category sidebar navigation,main,,,2,,2026-12-11-help-public-center
-help-center-article,On This Page table of contents,main,,,2,,2026-12-11-help-public-center
-help-center-article,Role badges,main,,,2,,2026-12-11-help-public-center
-help-center-article,Workflow stepper and related guides,main,,,3,,2026-12-11-help-public-center
-help-center-article,Feedback trigger,main,,,1,,2026-12-11-help-public-center
-help-center-article,Responsive design-system layout,main,,,3,,2026-12-11-help-public-center
-help-center-article,Accessible semantics,main,,,1,,2026-12-11-help-public-center
-help-center-article,Requirement-to-task traceability,main,,,1,,2026-12-11-help-public-center
-help-center-landing,Landing page is public and statically rendered,main,,,2,,2026-12-11-help-public-center
-help-center-landing,Search help articles,main,,,3,,2026-12-11-help-public-center
-help-center-landing,Role switcher filters content,main,,,2,,2026-12-11-help-public-center
-help-center-landing,Admin-only articles are not published,main,,,1,,2026-12-11-help-public-center
-help-center-landing,Role quickstart cards,main,,,2,,2026-12-11-help-public-center
-help-center-landing,Browse by Diataxis kind,main,,,2,,2026-12-11-help-public-center
-help-center-landing,Performance budget,main,,,1,,2026-12-11-help-public-center
-help-center-landing,Accessible semantics,main,,,1,,2026-12-11-help-public-center
-help-center-landing,Requirement-to-task traceability,main,,,1,,2026-12-11-help-public-center
-help-content-integrity,Validate frontmatter against the schema,main,,,2,,2026-12-11-help-route-context-integrity
-help-content-integrity,Resolve related slugs and internal help links,main,,,4,,2026-12-11-help-route-context-integrity
-help-content-integrity,Map route patterns to real app routes,main,,,3,,2026-12-11-help-route-context-integrity
-help-content-integrity,Enforce brand voice,main,,,2,,2026-12-11-help-route-context-integrity
-help-content-integrity,Enforce unique slugs and orders,main,,,3,,2026-12-11-help-route-context-integrity
-help-content-integrity,Run in the unit suite on real content,main,,,1,,2026-12-11-help-route-context-integrity
-help-content-integrity,Actionable failure output,main,,,1,,2026-12-11-help-route-context-integrity
-help-content-integrity,Traceability,main,,,1,,
-help-content-pipeline,Frontmatter validation,main,,,2,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Slug integrity,main,,,3,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Lookup helpers,main,,,3,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Safe Markdown rendering,main,,,3,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Compile-time topic ids,main,,,1,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Client-safe search index,main,,,2,,2026-12-10-help-content-schema-loader
-help-content-pipeline,"Ranked, role-filtered search",main,,,2,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Sanitizer policy is restrictive,main,,,1,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Index payload is small,main,,,1,,2026-12-10-help-content-schema-loader
-help-content-pipeline,Traceability,main,,,1,,2026-12-10-help-content-schema-loader
-help-dm-combat-quickref-docs,DM Combat Setup and Initiative Guide,main,,,2,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,"DM Combat HP, Damage, and Concentration Guide",main,,,2,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,"DM Combat Conditions, Death Saves, Lair, and Legendary Guide",main,,,2,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,Keyboard Shortcuts Quick-Reference Cheat Sheet,main,,,2,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,Monster JSON Schema Quick-Reference Cheat Sheet,main,,,2,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,Topic Registry Synchronization and Independent Content Integrity,main,,,3,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-combat-quickref-docs,Sanitized HTML Rendering Security,main,,,1,,2026-12-12-help-dm-combat-quickref-docs
-help-dm-workflow-docs,Deliver the six DM workflow guides,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Maintain sequential DM workflow navigation,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Resolve contextual DM help on non-combat routes,main,,,2,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Expose inline anchor tips for Phase 3c,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Document Phase 5 fixed DM behaviors accurately,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Synchronize generated help topic registry,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Pass content integrity and brand-voice rules independently,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-dm-workflow-docs,Search index discoverability,main,,,1,,2026-12-12-help-dm-workflow-docs
-help-drawer,Global help provider,main,,,3,,2026-12-11-help-provider-drawer
-help-drawer,Contextual For This Page section,main,,,3,,2026-12-11-help-provider-drawer
-help-drawer,Instant search with role filter,main,,,2,,2026-12-11-help-provider-drawer
-help-drawer,Inline article reader with anchor jump,main,,,4,,2026-12-11-help-provider-drawer
-help-drawer,Article content route,main,,,2,,2026-12-11-help-provider-drawer
-help-drawer,Keyboard Shortcuts tab,main,,,1,,2026-12-11-help-provider-drawer
-help-drawer,Help Center link availability,main,,,1,,2026-12-11-help-provider-drawer
-help-drawer,Pinned footer actions,main,,,2,,2026-12-11-help-provider-drawer
-help-drawer,Global question-mark shortcut,main,,,4,,2026-12-11-help-provider-drawer
-help-drawer,Accessible slide-over behavior,main,,,4,,2026-12-11-help-provider-drawer
-help-drawer,Search index built once,main,,,1,,2026-12-11-help-provider-drawer
-help-drawer,Article route input safety,main,,,3,,2026-12-11-help-provider-drawer
-help-drawer,Listener cleanup,main,,,1,,2026-12-11-help-provider-drawer
+help-center-article,Articles are public and statically generated,main,kept,Articles are public and statically generated,6,6,2026-12-11-help-public-center
+help-center-article,Category sidebar navigation,main,kept,Category sidebar navigation,2,2,2026-12-11-help-public-center
+help-center-article,On This Page table of contents,main,kept,On This Page table of contents,2,2,2026-12-11-help-public-center
+help-center-article,Role badges,main,kept,Role badges,2,2,2026-12-11-help-public-center
+help-center-article,Workflow stepper and related guides,main,kept,Workflow stepper and related guides,3,3,2026-12-11-help-public-center
+help-center-article,Feedback trigger,main,kept,Feedback trigger,1,1,2026-12-11-help-public-center
+help-center-article,Responsive design-system layout,main,kept,Responsive design-system layout,3,3,2026-12-11-help-public-center
+help-center-article,Accessible semantics,main,kept,Accessible semantics,1,1,2026-12-11-help-public-center
+help-center-article,Requirement-to-task traceability,main,kept,Requirement-to-task traceability,1,1,2026-12-11-help-public-center
+help-center-landing,Landing page is public and statically rendered,main,kept,Landing page is public and statically rendered,2,2,2026-12-11-help-public-center
+help-center-landing,Search help articles,main,kept,Search help articles,3,3,2026-12-11-help-public-center
+help-center-landing,Role switcher filters content,main,kept,Role switcher filters content,2,2,2026-12-11-help-public-center
+help-center-landing,Admin-only articles are not published,main,kept,Admin-only articles are not published,1,1,2026-12-11-help-public-center
+help-center-landing,Role quickstart cards,main,kept,Role quickstart cards,2,2,2026-12-11-help-public-center
+help-center-landing,Browse by Diataxis kind,main,kept,Browse by Diataxis kind,2,2,2026-12-11-help-public-center
+help-center-landing,Performance budget,main,kept,Performance budget,1,1,2026-12-11-help-public-center
+help-center-landing,Accessible semantics,main,kept,Accessible semantics,1,1,2026-12-11-help-public-center
+help-center-landing,Requirement-to-task traceability,main,kept,Requirement-to-task traceability,1,1,2026-12-11-help-public-center
+help-content-integrity,Validate frontmatter against the schema,main,kept,Validate frontmatter against the schema,2,2,2026-12-11-help-route-context-integrity
+help-content-integrity,Resolve related slugs and internal help links,main,kept,Resolve related slugs and internal help links,4,4,2026-12-11-help-route-context-integrity
+help-content-integrity,Map route patterns to real app routes,main,kept,Map route patterns to real app routes,3,3,2026-12-11-help-route-context-integrity
+help-content-integrity,Enforce brand voice,main,kept,Enforce brand voice,2,2,2026-12-11-help-route-context-integrity
+help-content-integrity,Enforce unique slugs and orders,main,kept,Enforce unique slugs and orders,3,3,2026-12-11-help-route-context-integrity
+help-content-integrity,Run in the unit suite on real content,main,kept,Run in the unit suite on real content,1,1,2026-12-11-help-route-context-integrity
+help-content-integrity,Actionable failure output,main,kept,Actionable failure output,1,1,2026-12-11-help-route-context-integrity
+help-content-integrity,Traceability,main,kept,Traceability,1,1,
+help-content-pipeline,Frontmatter validation,main,kept,Frontmatter validation,2,2,2026-12-10-help-content-schema-loader
+help-content-pipeline,Slug integrity,main,kept,Slug integrity,3,3,2026-12-10-help-content-schema-loader
+help-content-pipeline,Lookup helpers,main,kept,Lookup helpers,3,3,2026-12-10-help-content-schema-loader
+help-content-pipeline,Safe Markdown rendering,main,kept,Safe Markdown rendering,3,3,2026-12-10-help-content-schema-loader
+help-content-pipeline,Compile-time topic ids,main,kept,Compile-time topic ids,1,1,2026-12-10-help-content-schema-loader
+help-content-pipeline,Client-safe search index,main,kept,Client-safe search index,2,2,2026-12-10-help-content-schema-loader
+help-content-pipeline,"Ranked, role-filtered search",main,kept,"Ranked, role-filtered search",2,2,2026-12-10-help-content-schema-loader
+help-content-pipeline,Sanitizer policy is restrictive,main,kept,Sanitizer policy is restrictive,1,1,2026-12-10-help-content-schema-loader
+help-content-pipeline,Index payload is small,main,kept,Index payload is small,1,1,2026-12-10-help-content-schema-loader
+help-content-pipeline,Traceability,main,kept,Traceability,1,1,2026-12-10-help-content-schema-loader
+help-dm-combat-quickref-docs,DM Combat Setup and Initiative Guide,main,kept,DM Combat Setup and Initiative Guide,2,2,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,"DM Combat HP, Damage, and Concentration Guide",main,kept,"DM Combat HP, Damage, and Concentration Guide",2,2,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,"DM Combat Conditions, Death Saves, Lair, and Legendary Guide",main,kept,"DM Combat Conditions, Death Saves, Lair, and Legendary Guide",2,2,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,Keyboard Shortcuts Quick-Reference Cheat Sheet,main,kept,Keyboard Shortcuts Quick-Reference Cheat Sheet,2,2,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,Monster JSON Schema Quick-Reference Cheat Sheet,main,kept,Monster JSON Schema Quick-Reference Cheat Sheet,2,2,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,Topic Registry Synchronization and Independent Content Integrity,main,kept,Topic Registry Synchronization and Independent Content Integrity,3,3,2026-12-12-help-dm-combat-quickref-docs
+help-dm-combat-quickref-docs,Sanitized HTML Rendering Security,main,kept,Sanitized HTML Rendering Security,1,1,2026-12-12-help-dm-combat-quickref-docs
+help-dm-workflow-docs,Deliver the six DM workflow guides,main,kept,Deliver the six DM workflow guides,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Maintain sequential DM workflow navigation,main,kept,Maintain sequential DM workflow navigation,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Resolve contextual DM help on non-combat routes,main,kept,Resolve contextual DM help on non-combat routes,2,2,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Expose inline anchor tips for Phase 3c,main,kept,Expose inline anchor tips for Phase 3c,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Document Phase 5 fixed DM behaviors accurately,main,kept,Document Phase 5 fixed DM behaviors accurately,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Synchronize generated help topic registry,main,kept,Synchronize generated help topic registry,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Pass content integrity and brand-voice rules independently,main,kept,Pass content integrity and brand-voice rules independently,1,1,2026-12-12-help-dm-workflow-docs
+help-dm-workflow-docs,Search index discoverability,main,kept,Search index discoverability,1,1,2026-12-12-help-dm-workflow-docs
+help-drawer,Global help provider,main,kept,Global help provider,3,3,2026-12-11-help-provider-drawer
+help-drawer,Contextual For This Page section,main,kept,Contextual For This Page section,3,3,2026-12-11-help-provider-drawer
+help-drawer,Instant search with role filter,main,kept,Instant search with role filter,2,2,2026-12-11-help-provider-drawer
+help-drawer,Inline article reader with anchor jump,main,kept,Inline article reader with anchor jump,4,4,2026-12-11-help-provider-drawer
+help-drawer,Article content route,main,kept,Article content route,2,2,2026-12-11-help-provider-drawer
+help-drawer,Keyboard Shortcuts tab,main,kept,Keyboard Shortcuts tab,1,1,2026-12-11-help-provider-drawer
+help-drawer,Help Center link availability,main,kept,Help Center link availability,1,1,2026-12-11-help-provider-drawer
+help-drawer,Pinned footer actions,main,kept,Pinned footer actions,2,2,2026-12-11-help-provider-drawer
+help-drawer,Global question-mark shortcut,main,kept,Global question-mark shortcut,4,4,2026-12-11-help-provider-drawer
+help-drawer,Accessible slide-over behavior,main,kept,Accessible slide-over behavior,4,4,2026-12-11-help-provider-drawer
+help-drawer,Search index built once,main,kept,Search index built once,1,1,2026-12-11-help-provider-drawer
+help-drawer,Article route input safety,main,kept,Article route input safety,3,3,2026-12-11-help-provider-drawer
+help-drawer,Listener cleanup,main,kept,Listener cleanup,1,1,2026-12-11-help-provider-drawer
 help-entry-points,NavBar question mark opens HelpDrawer,main,,,2,,2026-12-11-help-navbar-usermenu
 help-entry-points,UserMenu exposes Help Center and Send Feedback,main,,,4,,2026-12-11-help-navbar-usermenu
 help-entry-points,Feedback remains reachable and accessible,main,,,3,,2026-12-11-help-navbar-usermenu
 help-entry-points,Help controls restore focus,main,,,1,,2026-12-11-help-navbar-usermenu
-help-player-shared-docs,Player Workflow Guides,main,,,3,,2026-12-12-help-player-shared-docs
-help-player-shared-docs,Shared Reference Guides,main,,,3,,2026-12-12-help-player-shared-docs
-help-player-shared-docs,Contextual Route Resolution and Anchor Contracts,main,,,3,,2026-12-12-help-player-shared-docs
-help-player-shared-docs,Generated Topic Registry Synchronization,main,,,1,,2026-12-12-help-player-shared-docs
-help-player-shared-docs,Content Integrity and Brand Voice Compliance,main,,,2,,2026-12-12-help-player-shared-docs
-help-player-shared-docs,Rendered HTML Safety,main,,,1,,2026-12-12-help-player-shared-docs
-help-route-context,Match pathnames to article route patterns,main,,,5,,2026-12-11-help-route-context-integrity
-help-route-context,Rank results by exactness and active role,main,,,6,,2026-12-11-help-route-context-integrity
-help-route-context,Resolve deterministically for every app route,main,,,2,,2026-12-11-help-route-context-integrity
-help-route-context,Resolver performance budget,main,,,1,,2026-12-11-help-route-context-integrity
-help-route-context,Traceability,main,,,1,,
-help-troubleshooting-docs,D&D Beyond Import and Sync Troubleshooting Article,main,,,2,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Dice and Session Chat Troubleshooting Article,main,,,2,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Multiplayer and Permissions Troubleshooting Article,main,,,2,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Monsters and Spells Troubleshooting Article,main,,,2,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Independent Content Integrity and Cross-Link Hygiene,main,,,2,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Generated Help Topic Registry Synchronization,main,,,1,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Rendered Troubleshooting HTML Security,main,,,1,,2026-12-12-help-troubleshooting-faq-docs
-help-troubleshooting-docs,Deterministic Topic Generation,main,,,1,,2026-12-12-help-troubleshooting-faq-docs
+help-player-shared-docs,Player Workflow Guides,main,kept,Player Workflow Guides,3,3,2026-12-12-help-player-shared-docs
+help-player-shared-docs,Shared Reference Guides,main,kept,Shared Reference Guides,3,3,2026-12-12-help-player-shared-docs
+help-player-shared-docs,Contextual Route Resolution and Anchor Contracts,main,kept,Contextual Route Resolution and Anchor Contracts,3,3,2026-12-12-help-player-shared-docs
+help-player-shared-docs,Generated Topic Registry Synchronization,main,kept,Generated Topic Registry Synchronization,1,1,2026-12-12-help-player-shared-docs
+help-player-shared-docs,Content Integrity and Brand Voice Compliance,main,kept,Content Integrity and Brand Voice Compliance,2,2,2026-12-12-help-player-shared-docs
+help-player-shared-docs,Rendered HTML Safety,main,kept,Rendered HTML Safety,1,1,2026-12-12-help-player-shared-docs
+help-route-context,Match pathnames to article route patterns,main,kept,Match pathnames to article route patterns,5,5,2026-12-11-help-route-context-integrity
+help-route-context,Rank results by exactness and active role,main,kept,Rank results by exactness and active role,6,6,2026-12-11-help-route-context-integrity
+help-route-context,Resolve deterministically for every app route,main,kept,Resolve deterministically for every app route,2,2,2026-12-11-help-route-context-integrity
+help-route-context,Resolver performance budget,main,kept,Resolver performance budget,1,1,2026-12-11-help-route-context-integrity
+help-route-context,Traceability,main,kept,Traceability,1,1,
+help-troubleshooting-docs,D&D Beyond Import and Sync Troubleshooting Article,main,kept,D&D Beyond Import and Sync Troubleshooting Article,2,2,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Dice and Session Chat Troubleshooting Article,main,kept,Dice and Session Chat Troubleshooting Article,2,2,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Multiplayer and Permissions Troubleshooting Article,main,kept,Multiplayer and Permissions Troubleshooting Article,2,2,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Monsters and Spells Troubleshooting Article,main,kept,Monsters and Spells Troubleshooting Article,2,2,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Independent Content Integrity and Cross-Link Hygiene,main,kept,Independent Content Integrity and Cross-Link Hygiene,2,2,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Generated Help Topic Registry Synchronization,main,kept,Generated Help Topic Registry Synchronization,1,1,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Rendered Troubleshooting HTML Security,main,kept,Rendered Troubleshooting HTML Security,1,1,2026-12-12-help-troubleshooting-faq-docs
+help-troubleshooting-docs,Deterministic Topic Generation,main,kept,Deterministic Topic Generation,1,1,2026-12-12-help-troubleshooting-faq-docs
 hp-display,HP bar width reflects hp/maxHp ratio,main,,,3,,2026-05-27-combatant-card-hp-coverage
 hp-display,Dead state indicator visible when hp ≤ 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
 hp-display,Temp HP bar renders when tempHp > 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
@@ -838,23 +885,23 @@ initiative-modifiers,Flat bonus is applied on top of the DEX modifier,main,,,5,,
 initiative-modifiers,Initiative modifier settings are clearable individually,main,,,2,,
 initiative-modifiers,Initiative roll display shows full breakdown,main,,,3,,
 initiative-modifiers,DEX modifier correctly applied in per-combatant roll,main,,,3,,
-inline-help-primitives,HelpTip shows frontmatter copy for a typed topic,main,,,2,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,HelpTip can be dismissed by id,main,,,2,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,HelpTip is keyboard accessible,main,,,1,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,Read more opens the Help drawer at the anchor,main,,,1,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,Inline hints preference gates hint surfaces,main,,,3,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,EmptyStateGuide pairs a CTA with a drawer trigger,main,,,1,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,InlineHelpLink opens a typed topic,main,,,1,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,Dismissed tips are tracked with bounded eviction,main,,,4,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,Tip copy resolves without network access,main,,,1,,2026-12-11-help-inline-tips-prefs
-inline-help-primitives,HelpTip degrades gracefully without HelpProvider,main,,,2,,2026-12-12-help-dm-inline-tips-wiring
-integration-test-patterns,Integration tests authenticate before calling protected endpoints,main,,,3,,2026-03-07-robust-test-suite
-integration-test-patterns,Integration test assertions are not overly permissive,main,,,3,,2026-03-07-robust-test-suite
-integration-test-patterns,Duplicate integration test files are removed,main,,,1,,2026-03-07-robust-test-suite
-integration-test-patterns,waitForServer polling uses explicit logging and bounded retries,main,,,1,,2026-03-07-robust-test-suite
-integration-test-patterns,Central Admin Promotion Test Helper,main,,,2,,2026-06-05-centralize-admin-helper
-integration-test-patterns,Permissions Integration Test,main,,,1,,2026-06-05-centralize-admin-helper
-integration-test-patterns,Campaign Global API Integration Test,main,,,1,,2026-06-05-centralize-admin-helper
+inline-help-primitives,HelpTip shows frontmatter copy for a typed topic,main,kept,HelpTip shows frontmatter copy for a typed topic,2,2,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,HelpTip can be dismissed by id,main,kept,HelpTip can be dismissed by id,2,2,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,HelpTip is keyboard accessible,main,kept,HelpTip is keyboard accessible,1,1,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,Read more opens the Help drawer at the anchor,main,kept,Read more opens the Help drawer at the anchor,1,1,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,Inline hints preference gates hint surfaces,main,kept,Inline hints preference gates hint surfaces,3,3,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,EmptyStateGuide pairs a CTA with a drawer trigger,main,kept,EmptyStateGuide pairs a CTA with a drawer trigger,1,1,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,InlineHelpLink opens a typed topic,main,kept,InlineHelpLink opens a typed topic,1,1,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,Dismissed tips are tracked with bounded eviction,main,kept,Dismissed tips are tracked with bounded eviction,4,4,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,Tip copy resolves without network access,main,kept,Tip copy resolves without network access,1,1,2026-12-11-help-inline-tips-prefs
+inline-help-primitives,HelpTip degrades gracefully without HelpProvider,main,kept,HelpTip degrades gracefully without HelpProvider,2,2,2026-12-12-help-dm-inline-tips-wiring
+integration-test-patterns,Integration tests authenticate before calling protected endpoints,main,kept,Integration tests authenticate before calling protected endpoints,3,3,2026-03-07-robust-test-suite
+integration-test-patterns,Integration test assertions are not overly permissive,main,kept,Integration test assertions are not overly permissive,3,3,2026-03-07-robust-test-suite
+integration-test-patterns,Duplicate integration test files are removed,main,kept,Duplicate integration test files are removed,1,1,2026-03-07-robust-test-suite
+integration-test-patterns,waitForServer polling uses explicit logging and bounded retries,main,kept,waitForServer polling uses explicit logging and bounded retries,1,1,2026-03-07-robust-test-suite
+integration-test-patterns,Central Admin Promotion Test Helper,main,kept,Central Admin Promotion Test Helper,2,2,2026-06-05-centralize-admin-helper
+integration-test-patterns,Permissions Integration Test,main,kept,Permissions Integration Test,1,1,2026-06-05-centralize-admin-helper
+integration-test-patterns,Campaign Global API Integration Test,main,kept,Campaign Global API Integration Test,1,1,2026-06-05-centralize-admin-helper
 invitations-inbox,`Toast` component — success/error feedback,main,,,3,,2026-06-07-player-invitations-inbox
 invitations-inbox,NavBar invitation count badge,main,,,4,,2026-06-07-player-invitations-inbox
 invitations-inbox,`/invitations` inbox page,main,,,3,,2026-06-07-player-invitations-inbox
@@ -889,6 +936,13 @@ items-api,POST validates numeric field constraints,main,,,3,,2026-06-03-items-ro
 items-api,"POST validates `name` (existing, unchanged behavior)",main,,,2,,2026-06-03-items-route-loot-shape-and-tests
 items-api,Security,main,,,3,,2026-06-03-items-route-loot-shape-and-tests
 items-api,Reliability,main,,,2,,2026-06-03-items-route-loot-shape-and-tests
+jest-import-convention,jest-dom type augmentation covers all test files,main,,,2,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,ESLint gate blocks @jest/globals imports in test files,main,,,3,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,docs/TESTING.md documents the jest import convention,main,,,2,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,jest.setup.ts is the sole source of testing-library type augmentation,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,per-file @jest/globals imports in test files,main,removed,,0,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,Operability — no new runtime dependencies,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,Reliability — unit test suite continues to pass,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
 keyboard-a11y,Keyboard sorting via drag handle,main,,,3,,2026-07-01-chapter-drag-reorder
 keyboard-a11y,▲/▼ button keyboard fallback,main,removed,,0,,2026-07-01-chapter-drag-reorder
 keyboard-a11y,Accessibility,main,,,1,,2026-07-01-chapter-drag-reorder
@@ -922,13 +976,13 @@ legendary-actions-panel,LegendaryActionsPanel renders remaining count,main,,,3,,
 legendary-actions-panel,Spend button decrements remaining count,main,,,2,,2026-05-28-standalone-components-coverage
 legendary-actions-panel,Restore button resets to full count,main,,,1,,2026-05-28-standalone-components-coverage
 legendary-actions-panel,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
-lint-config,Lint script runs cleanly with ESLint 9 flat config,main,,,2,,
-lint-config,Lint covers source and test files and excludes generated output,main,,,2,,
-lint-config,Lint completes in a reasonable time,main,,,1,,
-lint-config,The lint script does not pass deprecated flags,main,,,1,,
-lint-config,No legacy eslint config file remains,main,,,1,,
-lint-config,Import rules resolve TypeScript path aliases,main,,,2,,2026-12-09-deps-test-lint-tooling-majors
-lint-config,Configured globals environments exist,main,,,1,,2026-12-09-deps-test-lint-tooling-majors
+lint-config,Lint script runs cleanly with ESLint 9 flat config,main,kept,Lint script runs cleanly with ESLint 9 flat config,2,2,
+lint-config,Lint covers source and test files and excludes generated output,main,kept,Lint covers source and test files and excludes generated output,2,2,
+lint-config,Lint completes in a reasonable time,main,kept,Lint completes in a reasonable time,1,1,
+lint-config,The lint script does not pass deprecated flags,main,kept,The lint script does not pass deprecated flags,1,1,
+lint-config,No legacy eslint config file remains,main,kept,No legacy eslint config file remains,1,1,
+lint-config,Import rules resolve TypeScript path aliases,main,kept,Import rules resolve TypeScript path aliases,2,2,2026-12-09-deps-test-lint-tooling-majors
+lint-config,Configured globals environments exist,main,kept,Configured globals environments exist,1,1,2026-12-09-deps-test-lint-tooling-majors
 membership-storage-callers,Callers use membershipRepo for membership operations,main,,,3,,2026-09-28-migrate-membership-storage-callers
 membership-storage-callers,Non-membership calls in mixed-domain files remain on the storage facade,main,,,2,,2026-09-28-migrate-membership-storage-callers
 membership-storage-callers,Performance,main,,,0,,2026-09-28-migrate-membership-storage-callers
@@ -943,19 +997,19 @@ mock-withauth-in-unit-tests,Mock Auth State Helper,main,,,2,,
 mock-withauth-in-unit-tests,Shared Route Test Helper Assertions,main,,,1,,
 mock-withauth-in-unit-tests,Direct Mocks of `requireAuth` in Unit Tests,main,removed,,0,,
 mock-withauth-in-unit-tests,Operability / Maintenance,main,,,1,,
-modal-initiative-entry,Pinned Initiative Modal Overlay,main,,,3,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Initiative entry controls are never visually clipped,main,,,2,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Entry row spans the available width,main,,,2,,2026-09-30-fix-initiative-entry-clipping
-modal-initiative-entry,Auto-Advance Initiative Prompt,main,,,2,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Auto-Open on Unset Initiative,main,,,3,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Dismiss Suppresses Auto-Reopen For That Combatant,main,,,2,,2026-09-16-fix-initiative-modal-overlay
-modal-initiative-entry,Unset Initiative Readout,main,,,2,,2026-09-16-fix-initiative-modal-overlay
-modal-initiative-entry,Single Unified Combatant List,main,,,2,,2026-09-16-modal-initiative-entry
-modal-initiative-entry,Performance,main,,,2,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Reliability,main,,,1,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Dimmed Backdrop,main,,,4,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Content-Sized Centered Dialog,main,,,3,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Accessible Dialog and Focus Management,main,,,5,,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Pinned Initiative Modal Overlay,main,kept,Pinned Initiative Modal Overlay,3,3,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Initiative entry controls are never visually clipped,main,kept,Initiative entry controls are never visually clipped,2,2,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Entry row spans the available width,main,kept,Entry row spans the available width,2,2,2026-09-30-fix-initiative-entry-clipping
+modal-initiative-entry,Auto-Advance Initiative Prompt,main,kept,Auto-Advance Initiative Prompt,2,2,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Auto-Open on Unset Initiative,main,kept,Auto-Open on Unset Initiative,3,3,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Dismiss Suppresses Auto-Reopen For That Combatant,main,kept,Dismiss Suppresses Auto-Reopen For That Combatant,2,2,2026-09-16-fix-initiative-modal-overlay
+modal-initiative-entry,Unset Initiative Readout,main,kept,Unset Initiative Readout,2,2,2026-09-16-fix-initiative-modal-overlay
+modal-initiative-entry,Single Unified Combatant List,main,kept,Single Unified Combatant List,2,2,2026-09-16-modal-initiative-entry
+modal-initiative-entry,Performance,main,kept,Performance,2,2,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Reliability,main,kept,Reliability,1,1,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Dimmed Backdrop,main,kept,Dimmed Backdrop,4,4,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Content-Sized Centered Dialog,main,kept,Content-Sized Centered Dialog,3,3,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Accessible Dialog and Focus Management,main,kept,Accessible Dialog and Focus Management,5,5,2026-10-01-centered-dimmed-initiative-modal
 modal,Modal renders children when open,main,,,1,,2026-05-28-standalone-components-coverage
 modal,Modal renders title when provided,main,,,2,,2026-05-28-standalone-components-coverage
 modal,Close button calls onClose,main,,,1,,2026-05-28-standalone-components-coverage
@@ -976,19 +1030,19 @@ monster-filter,Filter monsters by name,main,,,4,,2026-04-01-monster-filter-name-
 monster-filter,Filter monsters by type,main,,,4,,2026-04-01-monster-filter-name-type
 monster-filter,Name and type filters compose,main,,,2,,2026-04-01-monster-filter-name-type
 monster-filter,Filter controls do not affect edit and add flows,main,,,1,,2026-04-01-monster-filter-name-type
-monster-import,Import entry point on the monster library,main,,,2,,2026-09-04-monster-json-import-modal
-monster-import,Downloadable import structure document,main,,,2,,2026-09-04-monster-json-import-modal
-monster-import,Whole-file validation before preview,main,,,5,,2026-09-04-monster-json-import-modal
-monster-import,Import preview,main,,,1,,2026-09-04-monster-json-import-modal
-monster-import,Import scope selection,main,,,3,,2026-09-04-monster-json-import-modal
-monster-import,Duplicate handling on import,main,,,3,,2026-09-04-monster-json-import-modal
-monster-import,Atomic-ish ingestion with revert on failure,main,,,2,,2026-09-04-monster-json-import-modal
-monster-import,Import error reporting in the modal,main,,,1,,2026-09-04-monster-json-import-modal
-monster-import,Monster JSON upload endpoint,main,,,2,,2026-09-04-monster-json-import-modal
-monster-import,Challenge rating parsing never produces NaN,main,,,3,,2026-09-28-fix-challenge-rating-nan
-monster-import,Performance,main,,,2,,2026-09-04-monster-json-import-modal
-monster-import,Security,main,,,1,,2026-09-04-monster-json-import-modal
-monster-import,Reliability,main,,,3,,2026-09-28-fix-challenge-rating-nan
+monster-import,Import entry point on the monster library,main,kept,Import entry point on the monster library,2,2,2026-09-04-monster-json-import-modal
+monster-import,Downloadable import structure document,main,kept,Downloadable import structure document,2,2,2026-09-04-monster-json-import-modal
+monster-import,Whole-file validation before preview,main,kept,Whole-file validation before preview,5,5,2026-09-04-monster-json-import-modal
+monster-import,Import preview,main,kept,Import preview,1,1,2026-09-04-monster-json-import-modal
+monster-import,Import scope selection,main,kept,Import scope selection,3,3,2026-09-04-monster-json-import-modal
+monster-import,Duplicate handling on import,main,kept,Duplicate handling on import,3,3,2026-09-04-monster-json-import-modal
+monster-import,Atomic-ish ingestion with revert on failure,main,kept,Atomic-ish ingestion with revert on failure,2,2,2026-09-04-monster-json-import-modal
+monster-import,Import error reporting in the modal,main,kept,Import error reporting in the modal,1,1,2026-09-04-monster-json-import-modal
+monster-import,Monster JSON upload endpoint,main,kept,Monster JSON upload endpoint,2,2,2026-09-04-monster-json-import-modal
+monster-import,Challenge rating parsing never produces NaN,main,kept,Challenge rating parsing never produces NaN,3,3,2026-09-28-fix-challenge-rating-nan
+monster-import,Performance,main,kept,Performance,2,2,2026-09-04-monster-json-import-modal
+monster-import,Security,main,kept,Security,1,1,2026-09-04-monster-json-import-modal
+monster-import,Reliability,main,kept,Reliability,3,3,2026-09-28-fix-challenge-rating-nan
 monster-library-grid-layout,Monster cards display in a responsive multi-column grid,main,,,4,,
 monster-library-grid-layout,Monster editor opens as a modal overlay,main,,,6,,
 monster-open5e-sync,Monster open5e Sync,main,,,2,,2026-05-01-spell-collection-with-admin-import
@@ -1029,6 +1083,8 @@ monster-template-editor-extraction,Reliability,main,,,0,,2026-06-10-extract-mons
 network-detector,NetworkDetector reports current online status,main,,,3,,2026-03-11-restore-offline-persistence
 network-detector,NetworkDetector notifies listeners on status change,main,,,3,,2026-03-11-restore-offline-persistence
 network-detector,useNetworkStatus hook reflects live online status,main,,,3,,2026-03-11-restore-offline-persistence
+npc-auto-capture,NPC join/departure events auto-populated in session create form,main,,,7,,2026-05-23-campaign-session-journal
+npc-auto-capture,Reliability,main,,,1,,2026-05-23-campaign-session-journal
 offline-persistence,LocalStore stores data under versioned namespaced keys,main,,,3,,2026-03-11-restore-offline-persistence
 offline-persistence,LocalStore.clear() removes all sessionCombat:v1: keys,main,,,3,,2026-03-11-restore-offline-persistence
 offline-persistence,LocalStore handles storage quota exceeded,main,,,1,,2026-03-11-restore-offline-persistence
@@ -1039,8 +1095,8 @@ onboarding-checklists,Player Join & Play Checklist renders on /campaigns and /in
 onboarding-checklists,Non-blocking accessible checklist layout,main,,,2,,2026-12-13-help-onboarding-checklists
 onboarding-checklists,Checklists add zero extra network fetches,main,,,1,,2026-12-13-help-onboarding-checklists
 open5e-adapter,open5e Adapter,main,,,12,,2026-05-01-spell-collection-with-admin-import
-open5e-api-shape-verification,Manual Open5E API shape verification script,main,,,4,,2026-09-19-mock-open5e-api-shape-test
-open5e-api-shape-verification,`npm run` entry for the manual shape-check script,main,,,1,,2026-09-19-mock-open5e-api-shape-test
+open5e-api-shape-verification,Manual Open5E API shape verification script,main,kept,Manual Open5E API shape verification script,4,4,2026-09-19-mock-open5e-api-shape-test
+open5e-api-shape-verification,`npm run` entry for the manual shape-check script,main,kept,`npm run` entry for the manual shape-check script,1,1,2026-09-19-mock-open5e-api-shape-test
 parties,Campaign hosts Parties,main,,,2,,2026-08-31-decouple-parties
 parties,Campaign deletion isolation,main,,,1,,2026-08-31-decouple-parties
 parties,Party exclusively belongs to a Campaign,main,removed,,0,,2026-08-31-decouple-parties
@@ -1065,12 +1121,12 @@ party-campaign-authorization,Reject non-string `campaignId`,main,,,3,,2026-09-30
 party-campaign-authorization,Reject malformed PUT request body,main,,,2,,2026-09-30-fix-party-campaign-authz
 party-campaign-authorization,Security,main,,,0,,2026-09-30-fix-party-campaign-authz
 party-campaign-authorization,Reliability,main,,,1,,2026-09-30-fix-party-campaign-authz
-party-campaign-link-read,Party responses carry the live campaign link,main,,,4,,2026-12-24-fix-party-campaign-link-display
-party-campaign-link-read,Edits preserve the campaign link,main,,,2,,2026-12-24-fix-party-campaign-link-display
-party-campaign-link-read,Unlinked parties can be reported without writes,main,,,1,,2026-12-24-fix-party-campaign-link-display
-party-campaign-link-read,Legacy migration preserves concurrent links,main,,,1,,2026-12-24-fix-party-campaign-link-display
-party-campaign-link-read,Default-party backfill follows the live link,main,,,3,,2026-12-24-fix-party-campaign-link-display
-party-campaign-link-read,Link derivation is bounded,main,,,1,,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Party responses carry the live campaign link,main,kept,Party responses carry the live campaign link,4,4,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Edits preserve the campaign link,main,kept,Edits preserve the campaign link,2,2,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Unlinked parties can be reported without writes,main,kept,Unlinked parties can be reported without writes,1,1,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Legacy migration preserves concurrent links,main,kept,Legacy migration preserves concurrent links,1,1,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Default-party backfill follows the live link,main,kept,Default-party backfill follows the live link,3,3,2026-12-24-fix-party-campaign-link-display
+party-campaign-link-read,Link derivation is bounded,main,kept,Link derivation is bounded,1,1,2026-12-24-fix-party-campaign-link-display
 party-cleanup,`setPartyMemberLeftAt` storage helper,main,,,4,,2026-06-08-party-builder-shared-characters
 party-cleanup,proactive cleanup on character unshare,main,,,2,,2026-06-08-party-builder-shared-characters
 party-cleanup,proactive cleanup on member removal,main,,,3,,2026-06-08-party-builder-shared-characters
@@ -1088,6 +1144,13 @@ party-management,Security,main,,,1,,2026-07-07-party-membership-panel
 party-management,Reliability,main,,,2,,2026-07-07-party-membership-panel
 party-member-expansion,Party card groups members by characterType,main,,,6,,2026-05-22-party-dashboard-member-expansion
 party-member-expansion,Party card member display replaces comma list,main,,,1,,2026-05-22-party-dashboard-member-expansion
+party-members,PartyMember type with join and departure timestamps,main,,,4,,2026-05-23-campaign-session-journal
+party-members,Migration default for existing party documents,main,,,2,,2026-05-23-campaign-session-journal
+party-members,Character soft-delete cascades to party memberships,main,,,2,,2026-05-23-campaign-session-journal
+party-members,Party create initialises members from characterIds input,main,,,1,,2026-05-23-campaign-session-journal
+party-members,Party.characterIds field,main,removed,,0,,2026-05-23-campaign-session-journal
+party-members,Reliability,main,,,1,,2026-05-23-campaign-session-journal
+party-members,Security,main,,,1,,2026-05-23-campaign-session-journal
 party-membership-panel,Per-party character membership panel on the campaign page,main,,,8,,2026-07-07-party-membership-panel
 party-membership-panel,Performance,main,,,1,,2026-07-07-party-membership-panel
 party-membership-panel,Security,main,,,0,,2026-07-07-party-membership-panel
@@ -1125,27 +1188,27 @@ password-reset,forgot-password endpoint returns generic response,main,,,2,,2026-
 password-reset,"reset tokens are hashed, expiring, and one-time",main,,,3,,2026-05-29-add-password-reset-ability
 password-reset,reset endpoints are protected from abuse,main,,,2,,2026-05-29-add-password-reset-ability
 password-reset,successful reset invalidates active sessions,main,,,1,,2026-05-29-add-password-reset-ability
-player-onboarding-ux,Open Campaign link after accepting an invite,main,,,2,,2026-12-10-tighten-role-boundaries-onboarding
-player-onboarding-ux,Party membership guidance,main,,,2,,2026-12-10-tighten-role-boundaries-onboarding
-player-onboarding-ux,Player card quick links,main,,,1,,2026-12-10-tighten-role-boundaries-onboarding
-player-onboarding-ux,Inline auth rules,main,,,2,,2026-12-10-tighten-role-boundaries-onboarding
-player-shared-inline-help,High-friction empty states use EmptyStateGuide,main,,,5,,2026-12-13-help-onboarding-checklists
-player-shared-inline-help,Inline HelpTip popovers wire into Player and Shared surfaces,main,,,5,,2026-12-13-help-onboarding-checklists
-player-shared-inline-help,Inline triggers do not obscure live session controls,main,,,1,,2026-12-13-help-onboarding-checklists
-player-shared-inline-help,Wired help topics and anchors pass compile-time integrity,main,,,1,,2026-12-13-help-onboarding-checklists
+player-onboarding-ux,Open Campaign link after accepting an invite,main,kept,Open Campaign link after accepting an invite,2,2,2026-12-10-tighten-role-boundaries-onboarding
+player-onboarding-ux,Party membership guidance,main,kept,Party membership guidance,2,2,2026-12-10-tighten-role-boundaries-onboarding
+player-onboarding-ux,Player card quick links,main,kept,Player card quick links,1,1,2026-12-10-tighten-role-boundaries-onboarding
+player-onboarding-ux,Inline auth rules,main,kept,Inline auth rules,2,2,2026-12-10-tighten-role-boundaries-onboarding
+player-shared-inline-help,High-friction empty states use EmptyStateGuide,main,kept,High-friction empty states use EmptyStateGuide,5,5,2026-12-13-help-onboarding-checklists
+player-shared-inline-help,Inline HelpTip popovers wire into Player and Shared surfaces,main,kept,Inline HelpTip popovers wire into Player and Shared surfaces,5,5,2026-12-13-help-onboarding-checklists
+player-shared-inline-help,Inline triggers do not obscure live session controls,main,kept,Inline triggers do not obscure live session controls,1,1,2026-12-13-help-onboarding-checklists
+player-shared-inline-help,Wired help topics and anchors pass compile-time integrity,main,kept,Wired help topics and anchors pass compile-time integrity,1,1,2026-12-13-help-onboarding-checklists
 populate-campaigns-g2,G2 Encounter Population,main,,,5,,2026-09-01-populate-campaigns-g2
 populate-campaigns-g2,G2 Custom Monster Constraints,main,,,2,,2026-09-01-populate-campaigns-g2
 populate-campaigns-g3,G3 Encounter Population,main,,,6,,2026-09-02-populate-campaigns-g3
 populate-campaigns-g3,G3 Custom Monster Constraints,main,,,2,,2026-09-02-populate-campaigns-g3
-populate-campaigns-g4,G4 Encounter Population,main,,,9,,2026-09-02-populate-campaigns-g4
-populate-campaigns-g4,G4 Custom Monster Constraints,main,,,2,,2026-09-02-populate-campaigns-g4
-populate-campaigns-g4,Performance,main,,,1,,2026-09-02-populate-campaigns-g4
-populate-campaigns-g4,Security,main,,,1,,2026-09-02-populate-campaigns-g4
-populate-campaigns-g4,Reliability,main,,,1,,2026-09-02-populate-campaigns-g4
-populate-campaigns-g5,G5 Encounter Population,main,,,25,,2026-09-03-populate-campaigns-g5
-populate-campaigns-g5,G5 Custom Monster Constraints,main,,,2,,2026-09-03-populate-campaigns-g5
-populate-campaigns-g5,G5 3PP Stat Block Constraints,main,,,1,,2026-09-03-populate-campaigns-g5
-populate-campaigns-g5,G5 catalog wiring,main,,,1,,2026-09-03-populate-campaigns-g5
+populate-campaigns-g4,G4 Encounter Population,main,kept,G4 Encounter Population,9,9,2026-09-02-populate-campaigns-g4
+populate-campaigns-g4,G4 Custom Monster Constraints,main,kept,G4 Custom Monster Constraints,2,2,2026-09-02-populate-campaigns-g4
+populate-campaigns-g4,Performance,main,kept,Performance,1,1,2026-09-02-populate-campaigns-g4
+populate-campaigns-g4,Security,main,kept,Security,1,1,2026-09-02-populate-campaigns-g4
+populate-campaigns-g4,Reliability,main,kept,Reliability,1,1,2026-09-02-populate-campaigns-g4
+populate-campaigns-g5,G5 Encounter Population,main,kept,G5 Encounter Population,25,25,2026-09-03-populate-campaigns-g5
+populate-campaigns-g5,G5 Custom Monster Constraints,main,kept,G5 Custom Monster Constraints,2,2,2026-09-03-populate-campaigns-g5
+populate-campaigns-g5,G5 3PP Stat Block Constraints,main,kept,G5 3PP Stat Block Constraints,1,1,2026-09-03-populate-campaigns-g5
+populate-campaigns-g5,G5 catalog wiring,main,kept,G5 catalog wiring,1,1,2026-09-03-populate-campaigns-g5
 profile-settings,Profile Page,main,,,4,,2026-09-17-auto-scroll-next-combatant
 profile-settings,User Menu profile entry,main,,,1,,
 profile-settings,Dice color and surface preferences,main,,,8,,2026-09-26-consume-dice-preferences
@@ -1178,6 +1241,16 @@ prompt-templates,`buildSystemPrompt` utility shared across templates,main,,,2,,2
 prompt-templates,Each template defines its `fields` metadata,main,,,1,,2026-05-25-prompt-builder-campaign-child
 prompt-templates,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
 prompt-templates,Extensibility,main,,,1,,2026-05-25-prompt-builder-campaign-child
+custom-form,Unit tests for custom combatant form,main,,,13,,2026-05-28-quick-combatant-modal-unit-tests
+custom-form,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
+render-and-navigation,Unit tests for modal render and navigation,main,,,7,,2026-05-28-quick-combatant-modal-unit-tests
+render-and-navigation,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
+search-and-filter,Unit tests for monster search and filter,main,,,10,,2026-05-28-quick-combatant-modal-unit-tests
+search-and-filter,Unit tests for character search and filter,main,,,4,,2026-05-28-quick-combatant-modal-unit-tests
+search-and-filter,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
+selection,Unit tests for monster selection,main,,,7,,2026-05-28-quick-combatant-modal-unit-tests
+selection,Unit tests for character selection,main,,,2,,2026-05-28-quick-combatant-modal-unit-tests
+selection,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
 removed-from-play-conditions,Catalog exposes a Banished condition,main,,,2,,2026-10-02-add-banished-condition
 removed-from-play-conditions,Applied conditions carry the flag,main,,,2,,2026-10-02-add-banished-condition
 removed-from-play-conditions,Removed-from-play state is derived from conditions,main,,,2,,2026-10-02-add-banished-condition
@@ -1216,6 +1289,20 @@ rolls-api,`CampaignStreamEvent` union,main,,,1,,2026-06-19-campaign-rolls-api
 rolls-api,Performance,main,,,1,,2026-06-19-campaign-rolls-api
 rolls-api,Security,main,,,1,,2026-06-19-campaign-rolls-api
 rolls-api,Reliability,main,,,1,,2026-06-19-campaign-rolls-api
+campaign-editor,RTL render pattern,main,,,2,,
+campaign-editor,Accessible button queries,main,,,3,,
+campaign-editor,Label-based input queries,main,,,2,,
+campaign-editor,testId-based queries for unlabelled controls,main,,,3,,
+campaign-editor,userEvent.setup() interaction pattern,main,,,3,,
+campaign-editor,openChapters helper,main,,,2,,
+campaign-editor,Chapter display assertion uses input values,main,,,1,,
+campaign-editor,CampaignEditor test setup/teardown,main,,,1,,
+campaign-editor,createReactRoot / unmountReactRoot usage,main,removed,,0,,
+campaign-editor,container / root module-level variables,main,removed,,0,,
+campaign-editor,findButton / getInput local helpers,main,removed,,0,,
+campaign-editor,raw act() / dispatchEvent interactions,main,removed,,0,,
+campaign-editor,Reliability,main,,,1,,
+campaign-editor,No legacy imports,main,,,1,,
 rtl-migration,TextInputField generates accessible id from label,main,,,3,,2026-06-04-migrate-campaigneditor-test-to-rtl
 rtl-migration,Chapter title inputs have accessible names,main,,,2,,2026-06-04-migrate-campaigneditor-test-to-rtl
 rtl-migration,Chapter remove button has accessible name,main,,,2,,2026-06-04-migrate-campaigneditor-test-to-rtl
@@ -1231,6 +1318,8 @@ rtl-migration,Manual DOM container lifecycle (4 files),main,,,0,,
 rtl-migration,LoginPage unit test coverage,main,,,8,,
 rtl-migration,EncountersPage unit test coverage,main,,,6,,
 rtl-migration,EncounterEditor extraction and unit test coverage,main,,,3,,
+userevent-setup,Use `userEvent.setup()` instance for all interactions,main,,,0,,
+userevent-setup,All tests continue to pass after migration,main,,,0,,
 rtl-setup,RTL packages installed,main,,,2,,2026-05-28-install-rtl-infrastructure
 rtl-setup,jest-dom matchers globally available,main,,,2,,2026-05-28-install-rtl-infrastructure
 rtl-setup,smoke test for CombatStatsRow using RTL,main,,,2,,2026-05-28-install-rtl-infrastructure
@@ -1248,6 +1337,16 @@ scene-push-render,POST /messages — text field,main,,,1,,2026-06-28-issue-319-s
 scene-push-render,Performance,main,,,1,,2026-06-28-issue-319-scene-push-render
 scene-push-render,Security,main,,,0,,2026-06-28-issue-319-scene-push-render
 scene-push-render,Reliability,main,,,1,,2026-06-28-issue-319-scene-push-render
+migrate-global-monsters,migrateGlobalMonsters is importable without auto-executing,main,,,1,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,"migrateGlobalMonsters tags untagged global monsters with source ""SRD""",main,,,3,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,migrateGlobalMonsters is idempotent,main,,,1,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,Reliability,main,,,1,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,populateMonstersByType is importable without auto-executing,main,,,1,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,"normalizeType maps swarm types to ""beast""",main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,getCRExperience returns correct XP for known challenge ratings,main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,transformMonster maps D&D 5e API (dnd5eapi.co) response to MonsterTemplate schema,main,,,5,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,generateTypeFile produces correctly structured TypeScript file content,main,,,3,,2026-05-27-scripts-test-coverage
+populate-monsters-by-type,Reliability,main,,,1,,2026-05-27-scripts-test-coverage
 scripts,backfillDefaultParties finds campaigns with no associated party,main,,,4,,2026-07-11-backfill-default-party
 scripts,backfillDefaultParties creates a default Main Party matching the #474 auto-create shape,main,,,2,,2026-07-11-backfill-default-party
 scripts,backfillDefaultParties is idempotent across repeated runs,main,,,1,,2026-07-11-backfill-default-party
@@ -1286,6 +1385,11 @@ session-event,Reliability,main,replaced,,0,,2026-09-14-fix-chat-session-awarenes
 session-event,Performance,main,,,1,,2026-06-28-fix-dice-roll-session-event
 session-event,Security,main,,,0,,2026-06-28-fix-dice-roll-session-event
 session-event,Reliability,main,,,1,,2026-09-14-fix-chat-session-awareness
+session-journal-integration,Session log create form pre-populates combat events,main,,,4,,2026-05-31-combat-event-auto-capture
+session-journal-integration,`since` defaults to campaign createdAt when no prior sessions exist,main,,,2,,2026-05-31-combat-event-auto-capture
+session-journal-integration,combat_completed event shape,main,,,2,,2026-05-31-combat-event-auto-capture
+session-journal-integration,Reliability,main,,,1,,2026-05-31-combat-event-auto-capture
+session-journal-integration,Security,main,,,1,,2026-05-31-combat-event-auto-capture
 session-log-validation,Session log POST body size is bounded before parsing,main,,,2,,2026-09-20-validate-session-post-body
 session-log-validation,`datePlayed` must parse to a valid date,main,,,3,,2026-09-20-validate-session-post-body
 session-log-validation,`title` and `summary` are length-bounded,main,,,4,,2026-09-20-validate-session-post-body
@@ -1295,6 +1399,15 @@ session-log-validation,Session log creation validates request structure before p
 session-log-validation,Performance,main,,,0,,2026-09-20-validate-session-post-body
 session-log-validation,Security,main,,,0,,2026-09-20-validate-session-post-body
 session-log-validation,Reliability,main,,,1,,2026-09-20-validate-session-post-body
+session-log,Session log creation,main,,,3,,2026-08-27-fix-get-next-session-number-fallback
+session-log,Session number generation failure is surfaced explicitly,main,,,3,,2026-08-27-fix-get-next-session-number-fallback
+session-log,Session log listing,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session log update,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session log deletion,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session journal UI,main,,,10,,2026-09-14-hide-session-edit-controls-for-non-dm
+session-log,Session Log link on campaign cards,main,,,1,,2026-05-23-campaign-session-journal
+session-log,Security,main,,,2,,2026-09-14-session-log-inline-edit
+session-log,Reliability,main,,,1,,2026-09-14-session-log-inline-edit
 session-logs-refactor,Session logs page uses all linked parties for NPC event suggestions,main,,,3,,2026-05-25-prompt-builder-campaign-child
 session-logs-refactor,Session logs page data fetching uses `useCampaignContext`,main,,,2,,2026-05-25-prompt-builder-campaign-child
 session-logs-refactor,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
@@ -1399,14 +1512,40 @@ test-environment-setup,No redundant @jest-environment docblocks in unit test fil
 test-environment-setup,No per-file IS_REACT_ACT_ENVIRONMENT assignments in test files,main,,,1,,
 test-environment-setup,DnD Beyond mock server started in globalSetup,main,,,0,,
 test-environment-setup,jest-dom matchers and typings available to unit tests,main,,,2,,2026-12-09-deps-test-lint-tooling-majors
+character-test-helpers,`createAbilityScores` factory,main,,,2,,2026-06-04-expand-test-helper-factories
+character-test-helpers,`createClassEntry` factory,main,,,2,,2026-06-04-expand-test-helper-factories
+character-test-helpers,`createCharacterData` factory (moved from `dndBeyondImport.ts`),main,,,2,,2026-06-04-expand-test-helper-factories
+character-test-helpers,scope-defining header comment in `characterTestHelpers.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
+character-test-helpers,`testFactories.ts` re-exports,main,,,1,,2026-06-04-expand-test-helper-factories
+character-test-helpers,`createImportedCharacterDraft` retained as alias in `dndBeyondImport.ts`,main,,,0,,
+character-test-helpers,Reliability,main,,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`createModifier` factory,main,,,3,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`createModifierList` factory,main,,,2,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`open5eTestHelpers.ts` (renamed from `importTestHelpers.ts`),main,,,2,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,scope-defining header comment in `dndBeyondTestHelpers.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,inline modifier arrays in `dndBeyond-armor-class.test.ts`,main,,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,`importTestHelpers.ts` path,main,removed,,1,,2026-06-04-expand-test-helper-factories
+dndbeyond-test-helpers,Reliability,main,,,2,,2026-06-04-expand-test-helper-factories
 test-infrastructure,Test Dependency Baseline,main,,,4,,2026-09-19-jest-30-upgrade
 test-infrastructure,Unit Test Script Path Filtering,main,,,1,,2026-09-19-jest-30-upgrade
 test-infrastructure,Security,main,,,1,,2026-06-14-fix-audit-cves
 test-infrastructure,Reliability,main,,,1,,2026-09-19-jest-30-upgrade
 test-infrastructure,Operability,main,,,1,,2026-09-19-jest-30-upgrade
-testing-conventions,No local test helper shadows a `helpers.tsx` export name,main,,,2,,2026-09-18-fix-resize-test-opendock-shadow
-testing-conventions,Existing resize-test behavior is preserved across the rename,main,,,1,,2026-09-18-fix-resize-test-opendock-shadow
-testing-conventions,`helpers.tsx` documents the naming-collision risk for local test helpers,main,,,1,,2026-09-18-fix-resize-test-opendock-shadow
+email-generation,`createTestEmail` in `auth.test.helpers.ts` is the preferred email generator,main,,,2,,2026-05-26-consolidate-test-user-factory
+email-generation,`uniqueEmail` as an alternative email generator,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+email-generation,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+migration-completeness,`login.test.ts` uses `registerTestUser` for setup,main,,,2,,2026-05-26-consolidate-test-user-factory
+migration-completeness,`register.test.ts` retains `registerUser` as test subject,main,,,1,,2026-05-26-consolidate-test-user-factory
+migration-completeness,`createTestUser` import from `helpers/users.ts` in all test files,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+migration-completeness,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+registration-factory,`registerTestUser` replaces `createTestUser` as the HTTP registration helper,main,,,3,,2026-05-26-consolidate-test-user-factory
+registration-factory,All non-auth integration test files use `registerTestUser`,main,,,1,,2026-05-26-consolidate-test-user-factory
+registration-factory,`uniqueEmail` export from `helpers/users.ts`,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+registration-factory,async `createTestUser` export from `helpers/users.ts`,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+registration-factory,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+testing-conventions,No local test helper shadows a `helpers.tsx` export name,main,kept,No local test helper shadows a `helpers.tsx` export name,2,2,2026-09-18-fix-resize-test-opendock-shadow
+testing-conventions,Existing resize-test behavior is preserved across the rename,main,kept,Existing resize-test behavior is preserved across the rename,1,1,2026-09-18-fix-resize-test-opendock-shadow
+testing-conventions,`helpers.tsx` documents the naming-collision risk for local test helpers,main,kept,`helpers.tsx` documents the naming-collision risk for local test helpers,1,1,2026-09-18-fix-resize-test-opendock-shadow
 toast-migration,`ActiveCombatView` renders shared Toast component,main,,,2,,2026-06-09-migrate-toast-to-shared-component
 toast-migration,`QuickCombatantModal` renders shared Toast component,main,,,3,,2026-06-09-migrate-toast-to-shared-component
 toast-migration,`UseCombatReturn` exposes `showToast` instead of `setToast`,main,,,1,,2026-06-09-migrate-toast-to-shared-component
@@ -1496,6 +1635,10 @@ user-search,Unauthenticated access denied,main,,,1,,
 user-search,Security — Regex injection prevention,main,,,1,,
 user-search,Security — Access control,main,,,0,,
 user-search,Reliability — Graceful empty state,main,,,0,,
+username-model,Username field on User type,main,,,2,,2026-05-30-add-username-to-user-model
+username-model,Sparse unique index on users.username,main,,,4,,2026-05-30-add-username-to-user-model
+username-model,Idempotent username backfill script,main,,,4,,2026-05-30-add-username-to-user-model
+username-model,Reliability,main,,,2,,2026-05-30-add-username-to-user-model
 username-registration,Username required at registration,main,,,7,,2026-05-31-username-validation-and-registration
 username-registration,Security,main,,,1,,2026-05-31-username-validation-and-registration
 username-registration,Reliability,main,,,1,,2026-05-31-username-validation-and-registration
@@ -1676,24 +1819,6 @@ test-migration,File naming matches source module names,2026-05-22-extract-dndbey
 test-migration,`dndBeyondCharacterImport.test.ts` contains only multi-domain orchestration tests,2026-05-22-extract-dndbeyond-unit-tests,,,2,,2026-05-22-extract-dndbeyond-unit-tests
 test-migration,`dndBeyond-armor-class.test.ts` extended with 5 additional tests,2026-05-22-extract-dndbeyond-unit-tests,,,1,,2026-05-22-extract-dndbeyond-unit-tests
 test-migration,Reliability,2026-05-22-extract-dndbeyond-unit-tests,,,2,,2026-05-22-extract-dndbeyond-unit-tests
-npc-auto-capture,NPC join/departure events auto-populated in session create form,2026-05-23-campaign-session-journal,,,7,,2026-05-23-campaign-session-journal
-npc-auto-capture,Reliability,2026-05-23-campaign-session-journal,,,1,,2026-05-23-campaign-session-journal
-party-members,Party.characterIds field,2026-05-23-campaign-session-journal,removed,,0,,2026-05-23-campaign-session-journal
-party-members,PartyMember type with join and departure timestamps,2026-05-23-campaign-session-journal,,,4,,2026-05-23-campaign-session-journal
-party-members,Migration default for existing party documents,2026-05-23-campaign-session-journal,,,2,,2026-05-23-campaign-session-journal
-party-members,Character soft-delete cascades to party memberships,2026-05-23-campaign-session-journal,,,2,,2026-05-23-campaign-session-journal
-party-members,Party create initialises members from characterIds input,2026-05-23-campaign-session-journal,,,1,,2026-05-23-campaign-session-journal
-party-members,Reliability,2026-05-23-campaign-session-journal,,,1,,2026-05-23-campaign-session-journal
-party-members,Security,2026-05-23-campaign-session-journal,,,1,,2026-05-23-campaign-session-journal
-session-log,Session log creation,2026-08-27-fix-get-next-session-number-fallback,,,3,,2026-08-27-fix-get-next-session-number-fallback
-session-log,Session log listing,2026-05-23-campaign-session-journal,,,2,,2026-05-23-campaign-session-journal
-session-log,Session log update,2026-05-23-campaign-session-journal,,,2,,2026-05-23-campaign-session-journal
-session-log,Session log deletion,2026-05-23-campaign-session-journal,,,2,,2026-05-23-campaign-session-journal
-session-log,Session journal UI,2026-09-14-hide-session-edit-controls-for-non-dm,,,8,,2026-09-14-hide-session-edit-controls-for-non-dm
-session-log,Session Log link on campaign cards,2026-05-23-campaign-session-journal,,,1,,2026-05-23-campaign-session-journal
-session-log,Security,2026-09-14-session-log-inline-edit,,,0,,2026-09-14-session-log-inline-edit
-session-log,Reliability,2026-09-14-session-log-inline-edit,,,0,,2026-09-14-session-log-inline-edit
-session-log,Session number generation failure is surfaced explicitly,2026-08-27-fix-get-next-session-number-fallback,,,3,,2026-08-27-fix-get-next-session-number-fallback
 session-log,Inline session editing,2026-09-14-session-log-inline-edit,,,2,,2026-09-14-session-log-inline-edit
 session-log,Performance,2026-09-14-session-log-inline-edit,,,0,,2026-09-14-session-log-inline-edit
 dashboard,Active Campaigns dashboard section,2026-05-24-active-campaign-dashboard,,,3,,2026-05-24-active-campaign-dashboard
@@ -1748,18 +1873,6 @@ user-factory,Parallel-safe user factory,2026-05-26-parallel-test-isolation,,,4,,
 user-factory,Factory supports multiple users per test file,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
 user-factory,All integration test files use the shared factory,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
 user-factory,Reliability,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
-email-generation,`uniqueEmail` as an alternative email generator,2026-05-26-consolidate-test-user-factory,removed,,0,,2026-05-26-consolidate-test-user-factory
-email-generation,`createTestEmail` in `auth.test.helpers.ts` is the preferred email generator,2026-05-26-consolidate-test-user-factory,,,2,,2026-05-26-consolidate-test-user-factory
-email-generation,Reliability,2026-05-26-consolidate-test-user-factory,,,1,,2026-05-26-consolidate-test-user-factory
-migration-completeness,`createTestUser` import from `helpers/users.ts` in all test files,2026-05-26-consolidate-test-user-factory,removed,,0,,2026-05-26-consolidate-test-user-factory
-migration-completeness,`login.test.ts` uses `registerTestUser` for setup,2026-05-26-consolidate-test-user-factory,,,2,,2026-05-26-consolidate-test-user-factory
-migration-completeness,`register.test.ts` retains `registerUser` as test subject,2026-05-26-consolidate-test-user-factory,,,1,,2026-05-26-consolidate-test-user-factory
-migration-completeness,Reliability,2026-05-26-consolidate-test-user-factory,,,1,,2026-05-26-consolidate-test-user-factory
-registration-factory,`uniqueEmail` export from `helpers/users.ts`,2026-05-26-consolidate-test-user-factory,removed,,0,,2026-05-26-consolidate-test-user-factory
-registration-factory,async `createTestUser` export from `helpers/users.ts`,2026-05-26-consolidate-test-user-factory,removed,,0,,2026-05-26-consolidate-test-user-factory
-registration-factory,`registerTestUser` replaces `createTestUser` as the HTTP registration helper,2026-05-26-consolidate-test-user-factory,,,3,,2026-05-26-consolidate-test-user-factory
-registration-factory,All non-auth integration test files use `registerTestUser`,2026-05-26-consolidate-test-user-factory,,,1,,2026-05-26-consolidate-test-user-factory
-registration-factory,Reliability,2026-05-26-consolidate-test-user-factory,,,1,,2026-05-26-consolidate-test-user-factory
 campaign-model,`active: boolean` on Campaign,2026-05-26-campaign-notes-and-status,removed,,0,,2026-05-26-campaign-notes-and-status
 campaign-model,Campaign form — status dropdown replaces active checkbox,2026-05-26-campaign-notes-and-status,,,2,,2026-05-26-campaign-notes-and-status
 campaign-model,Security,2026-05-26-campaign-notes-and-status,,,1,,2026-05-26-campaign-notes-and-status
@@ -1773,43 +1886,12 @@ parallel-runners,CI regression test worker count,2026-05-27-parallel-test-runner
 parallel-runners,Reliability,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
 parallel-runners,Performance,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
 parallel-runners,Operability,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
-migrate-global-monsters,migrateGlobalMonsters is importable without auto-executing,2026-05-27-scripts-test-coverage,,,1,,2026-05-27-scripts-test-coverage
-migrate-global-monsters,"migrateGlobalMonsters tags untagged global monsters with source ""SRD""",2026-05-27-scripts-test-coverage,,,3,,2026-05-27-scripts-test-coverage
-migrate-global-monsters,migrateGlobalMonsters is idempotent,2026-05-27-scripts-test-coverage,,,1,,2026-05-27-scripts-test-coverage
-migrate-global-monsters,Reliability,2026-05-27-scripts-test-coverage,,,1,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,populateMonstersByType is importable without auto-executing,2026-05-27-scripts-test-coverage,,,1,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,"normalizeType maps swarm types to ""beast""",2026-05-27-scripts-test-coverage,,,3,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,getCRExperience returns correct XP for known challenge ratings,2026-05-27-scripts-test-coverage,,,3,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,transformMonster maps D&D 5e API (dnd5eapi.co) response to MonsterTemplate schema,2026-05-27-scripts-test-coverage,,,5,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,generateTypeFile produces correctly structured TypeScript file content,2026-05-27-scripts-test-coverage,,,3,,2026-05-27-scripts-test-coverage
-populate-monsters-by-type,Reliability,2026-05-27-scripts-test-coverage,,,1,,2026-05-27-scripts-test-coverage
 combat-info-icon,Clicking the icon shows the tooltip,2026-05-28-standalone-components-coverage,,,1,,2026-05-28-standalone-components-coverage
 combat-info-icon,Clicking again hides the tooltip,2026-05-28-standalone-components-coverage,,,1,,2026-05-28-standalone-components-coverage
 initiative-entry,None,2026-10-01-fix-initiative-set-button-layout,removed,,0,,2026-10-01-fix-initiative-set-button-layout
 initiative-entry,Operability,2026-10-01-fix-initiative-set-button-layout,,,1,,2026-10-01-fix-initiative-set-button-layout
 initiative-entry,Security,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
 initiative-entry,Performance,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
-custom-form,Unit tests for custom combatant form,2026-05-28-quick-combatant-modal-unit-tests,,,13,,2026-05-28-quick-combatant-modal-unit-tests
-custom-form,Reliability,2026-05-28-quick-combatant-modal-unit-tests,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-render-and-navigation,Unit tests for modal render and navigation,2026-05-28-quick-combatant-modal-unit-tests,,,7,,2026-05-28-quick-combatant-modal-unit-tests
-render-and-navigation,Reliability,2026-05-28-quick-combatant-modal-unit-tests,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-search-and-filter,Unit tests for monster search and filter,2026-05-28-quick-combatant-modal-unit-tests,,,10,,2026-05-28-quick-combatant-modal-unit-tests
-search-and-filter,Unit tests for character search and filter,2026-05-28-quick-combatant-modal-unit-tests,,,4,,2026-05-28-quick-combatant-modal-unit-tests
-search-and-filter,Reliability,2026-05-28-quick-combatant-modal-unit-tests,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Unit tests for monster selection,2026-05-28-quick-combatant-modal-unit-tests,,,7,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Unit tests for character selection,2026-05-28-quick-combatant-modal-unit-tests,,,2,,2026-05-28-quick-combatant-modal-unit-tests
-selection,Reliability,2026-05-28-quick-combatant-modal-unit-tests,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-active-combat-view,ActiveCombatView renders combatant list,2026-05-29-active-and-setup-view-integration-tests,,,2,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Next turn button dispatches nextTurn callback,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Active combatant is visually distinguished,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Encounter description modal is controlled by showEncounterDescription,2026-05-29-active-and-setup-view-integration-tests,,,2,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Remove combatant confirm flow triggers removeCombatant,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-active-combat-view,Reliability,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-combat-setup-view,CombatSetupView renders setup combatant list,2026-05-29-active-and-setup-view-integration-tests,,,2,,2026-05-29-active-and-setup-view-integration-tests
-combat-setup-view,Start combat button dispatches startCombatWithSetupCombatants callback,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-combat-setup-view,Add combatant button opens QuickCombatantModal,2026-05-29-active-and-setup-view-integration-tests,,,2,,2026-05-29-active-and-setup-view-integration-tests
-combat-setup-view,Remove from setup calls removeCombatantFromSetup,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
-combat-setup-view,Reliability,2026-05-29-active-and-setup-view-integration-tests,,,1,,2026-05-29-active-and-setup-view-integration-tests
 rtl-migration,Manual lifecycle boilerplate in three test files,2026-05-29-rtl-migration-issue-260,removed,,0,,2026-05-29-rtl-migration-issue-260
 rtl-migration,AlignmentSelect test suite uses RTL,2026-05-29-rtl-migration-issue-260,,,4,,2026-05-29-rtl-migration-issue-260
 rtl-migration,NavBar test suite uses RTL,2026-05-29-rtl-migration-issue-260,,,4,,2026-05-29-rtl-migration-issue-260
@@ -1833,17 +1915,6 @@ rtl-migration,openChapters helper,2026-06-06-rtl-migration-campaign-editor,,,2,,
 rtl-migration,Chapter display assertion uses input values,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
 rtl-migration,CampaignEditor test setup/teardown,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
 rtl-migration,No legacy imports,2026-06-06-rtl-migration-campaign-editor,,,1,,2026-06-06-rtl-migration-campaign-editor
-jest-import-convention,per-file @jest/globals imports in test files,2026-05-30-fix-jest-globals-type-augmentation,removed,,0,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,jest-dom type augmentation covers all test files,2026-05-30-fix-jest-globals-type-augmentation,,,2,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,ESLint gate blocks @jest/globals imports in test files,2026-05-30-fix-jest-globals-type-augmentation,,,3,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,docs/TESTING.md documents the jest import convention,2026-05-30-fix-jest-globals-type-augmentation,,,2,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,jest.setup.ts is the sole source of testing-library type augmentation,2026-05-30-fix-jest-globals-type-augmentation,,,1,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,Operability — no new runtime dependencies,2026-05-30-fix-jest-globals-type-augmentation,,,1,,2026-05-30-fix-jest-globals-type-augmentation
-jest-import-convention,Reliability — unit test suite continues to pass,2026-05-30-fix-jest-globals-type-augmentation,,,1,,2026-05-30-fix-jest-globals-type-augmentation
-username-model,Username field on User type,2026-05-30-add-username-to-user-model,,,2,,2026-05-30-add-username-to-user-model
-username-model,Sparse unique index on users.username,2026-05-30-add-username-to-user-model,,,4,,2026-05-30-add-username-to-user-model
-username-model,Idempotent username backfill script,2026-05-30-add-username-to-user-model,,,4,,2026-05-30-add-username-to-user-model
-username-model,Reliability,2026-05-30-add-username-to-user-model,,,2,,2026-05-30-add-username-to-user-model
 campaign-members,CampaignMember type and role enum,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
 campaign-members,`campaignMembers` unique compound index,2026-05-31-campaign-members-collection,,,2,,2026-05-31-campaign-members-collection
 campaign-members,`DuplicateMemberError`,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
@@ -1856,35 +1927,6 @@ campaign-members,Campaign creation route,2026-05-31-campaign-members-collection,
 campaign-members,Reliability,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
 campaign-members,Security,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
 campaign-members,Performance,2026-05-31-campaign-members-collection,,,1,,2026-05-31-campaign-members-collection
-combat-api,useCombat accepts campaignId parameter,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-api,useCombat uses PUT for state updates after creation,2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-combat-api,GET /api/campaigns/[id]/combat-events endpoint,2026-05-31-combat-event-auto-capture,,,5,,2026-05-31-combat-event-auto-capture
-combat-api,/campaigns/[id]/combat route,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-api,MongoDB index on combatStates,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-api,POST /api/combat creates a new document,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-api,Security,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-api,Performance,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-history,Upsert-by-userId behavior on POST,2026-05-31-combat-event-auto-capture,removed,,0,,2026-05-31-combat-event-auto-capture
-combat-history,"Combat documents are inserted, not upserted",2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-combat-history,`completedAt` is set when a combat ends,2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-combat-history,endCombat awaits server confirmation before clearing local state,2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-combat-history,Active combat query filters by isActive,2026-05-31-combat-event-auto-capture,,,3,,2026-05-31-combat-event-auto-capture
-combat-history,Reliability,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-history,Security,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-session-journal-integration,Session log create form pre-populates combat events,2026-05-31-combat-event-auto-capture,,,4,,2026-05-31-combat-event-auto-capture
-session-journal-integration,`since` defaults to campaign createdAt when no prior sessions exist,2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-session-journal-integration,combat_completed event shape,2026-05-31-combat-event-auto-capture,,,2,,2026-05-31-combat-event-auto-capture
-session-journal-integration,Reliability,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-session-journal-integration,Security,2026-05-31-combat-event-auto-capture,,,1,,2026-05-31-combat-event-auto-capture
-combat-info-icon-tests,Two-column layout heading visibility,2026-05-31-combat-info-icon-test-coverage,,,2,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Same-name combatant grouping with ×N multiplier,2026-05-31-combat-info-icon-test-coverage,,,2,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Status condition display with duration,2026-05-31-combat-info-icon-test-coverage,,,2,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,DEFEATED section with delimiter,2026-05-31-combat-info-icon-test-coverage,,,2,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Strikethrough styling on dead combatants,2026-05-31-combat-info-icon-test-coverage,,,1,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,"""None"" fallback text for empty alive section",2026-05-31-combat-info-icon-test-coverage,,,2,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Independent column alive+dead sections,2026-05-31-combat-info-icon-test-coverage,,,1,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Empty state rendering,2026-05-31-combat-info-icon-test-coverage,,,1,,2026-05-31-combat-info-icon-test-coverage
-combat-info-icon-tests,Reliability,2026-05-31-combat-info-icon-test-coverage,,,1,,2026-05-31-combat-info-icon-test-coverage
 search,User search endpoint,2026-06-01-user-search-endpoint,,,4,,2026-06-01-user-search-endpoint
 search,Self-exclusion from search results,2026-06-01-user-search-endpoint,,,1,,2026-06-01-user-search-endpoint
 search,Input validation,2026-06-01-user-search-endpoint,,,4,,2026-06-01-user-search-endpoint
@@ -1921,25 +1963,7 @@ sessions-page,IS_REACT_ACT_ENVIRONMENT global mutation,2026-06-04-rtl-migrate-pa
 sessions-page,@jest-environment jsdom docblock,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
 sessions-page,SessionsPage tests use RTL render and screen queries,2026-06-04-rtl-migrate-page-tests,,,5,,2026-06-04-rtl-migrate-page-tests
 sessions-page,Reliability,2026-06-04-rtl-migrate-page-tests,,,1,,2026-06-04-rtl-migrate-page-tests
-adr-test-helper-layers,ADR document,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
 character-test-helpers,`createImportedCharacterDraft` from `dndBeyondImport.ts`,2026-06-04-expand-test-helper-factories,removed,,0,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createAbilityScores` factory,2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createClassEntry` factory,2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`createCharacterData` factory (moved from `dndBeyondImport.ts`),2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-character-test-helpers,scope-defining header comment in `characterTestHelpers.ts`,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
-character-test-helpers,`testFactories.ts` re-exports,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
-character-test-helpers,Reliability,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,`importTestHelpers.ts` path,2026-06-04-expand-test-helper-factories,removed,,1,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,`createModifier` factory,2026-06-04-expand-test-helper-factories,,,3,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,`createModifierList` factory,2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,`open5eTestHelpers.ts` (renamed from `importTestHelpers.ts`),2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,scope-defining header comment in `dndBeyondTestHelpers.ts`,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,inline modifier arrays in `dndBeyond-armor-class.test.ts`,2026-06-04-expand-test-helper-factories,,,1,,2026-06-04-expand-test-helper-factories
-dndbeyond-test-helpers,Reliability,2026-06-04-expand-test-helper-factories,,,2,,2026-06-04-expand-test-helper-factories
-grouping,groupCombatantsForDisplay utility function,2026-06-05-extract-combatant-grouping-util,,,7,,2026-06-05-extract-combatant-grouping-util
-grouping,CombatInfoIcon data transformation,2026-06-05-extract-combatant-grouping-util,,,2,,2026-06-05-extract-combatant-grouping-util
-grouping,Reliability,2026-06-05-extract-combatant-grouping-util,,,1,,2026-06-05-extract-combatant-grouping-util
-grouping,Operability,2026-06-05-extract-combatant-grouping-util,,,1,,2026-06-05-extract-combatant-grouping-util
 upload-route-coverage,Upload route unit test coverage,2026-06-05-upload-route-test-coverage,,,11,,2026-06-05-upload-route-test-coverage
 upload-route-coverage,Upload route integration test coverage,2026-06-05-upload-route-test-coverage,,,3,,2026-06-05-upload-route-test-coverage
 upload-route-coverage,207 partial-success page message,2026-06-05-upload-route-test-coverage,,,1,,2026-06-05-upload-route-test-coverage
@@ -1976,15 +2000,8 @@ encounters-page,EncountersContent export visibility,2026-06-06-test-login-and-en
 encounters-page,Reliability,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
 login-page,LoginPage unit test coverage,2026-06-06-test-login-and-encounters-pages,,,8,,2026-06-06-test-login-and-encounters-pages
 login-page,Reliability,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
-invite-search,DM can search for users and invite them to a campaign,2026-06-07-campaign-member-management-ui,,,6,,2026-06-07-campaign-member-management-ui
-invite-search,Security,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
-invite-search,Reliability,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
-member-list,"List campaign members with usernames, roles, and statuses",2026-06-07-campaign-member-management-ui,,,7,,2026-06-07-campaign-member-management-ui
 member-list,Security,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
-member-list,Performance,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
-remove-member,DM can remove an active or invited member (soft-delete),2026-06-07-campaign-member-management-ui,,,6,,2026-06-07-campaign-member-management-ui
 remove-member,Security,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
-remove-member,Reliability,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
 campaign-character-shares,Security,2026-12-08-fix-campaign-route-validation-auth,,,0,,2026-12-08-fix-campaign-route-validation-auth
 campaign-character-shares,Reliability,2026-06-07-campaign-character-sharing,,,1,,2026-06-07-campaign-character-sharing
 campaign-character-shares-dm-get,`GET /api/campaigns/[id]/characters` — role-aware response,2026-06-08-party-builder-shared-characters,,,6,,2026-06-08-party-builder-shared-characters

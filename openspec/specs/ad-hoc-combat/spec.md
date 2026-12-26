@@ -1,8 +1,12 @@
-## ADDED Requirements
+# ad-hoc-combat Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-27-add-in-progress-campaign-banner/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Show in-progress campaign banner
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Show in-progress campaign banner
 
 The system SHALL show a dismissible banner on the ad hoc combat setup screen if the current user has at least one active campaign.
 
@@ -33,30 +37,6 @@ The system SHALL show a dismissible banner on the ad hoc combat setup screen if 
 - **Then** the banner disappears
 - **And** a session storage flag `dismissed-campaign-banner` is set to true
 - **And** upon reloading the page within the same session, the banner does not reappear
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element: Dismissible banner for active campaigns
-  - Design decision: `<ActiveCampaignBanner />` component fetching campaigns.
-  - Requirement: ADDED Show in-progress campaign banner
-- Proposal element: Multiple active campaigns
-  - Design decision: Modal for multiple campaigns inside `<ActiveCampaignBanner />`.
-  - Requirement: ADDED Show in-progress campaign banner
-- Proposal element: Session-local dismiss
-  - Design decision: `sessionStorage.setItem('dismissed-campaign-banner', 'true')`
-  - Requirement: ADDED Show in-progress campaign banner
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

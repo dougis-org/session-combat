@@ -1,8 +1,12 @@
-## ADDED Requirements
+# party-campaign-authorization Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-30-fix-party-campaign-authz/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Party-campaign link authorization
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Party-campaign link authorization
 
 The system SHALL require that the caller linking, relinking, or unlinking a party to/from a campaign hold active DM membership on that target campaign, enforced inside `partyRepo.addPartyToCampaign` and `partyRepo.reassignPartyCampaign` (not only at the route layer).
 
@@ -48,7 +52,7 @@ The system SHALL require that the caller linking, relinking, or unlinking a part
 - **When** the function is invoked directly (not through an HTTP route)
 - **Then** it throws `PartyCampaignAuthorizationError` without writing any link and without removing any existing link
 
-### Requirement: ADDED Reject non-string `campaignId`
+### Requirement: Reject non-string `campaignId`
 
 The system SHALL reject a `campaignId` value that is present (not `undefined`) and not a string, in both `POST /api/parties` and `PUT /api/parties/[id]`, with HTTP 400 — without altering the existing meaning of `campaignId: undefined` (no change) or `campaignId: ''` (explicit unlink).
 
@@ -70,7 +74,7 @@ The system SHALL reject a `campaignId` value that is present (not `undefined`) a
 - **When** `PUT /api/parties/[id]` processes the body
 - **Then** the party is unlinked from its campaign (HTTP 200) — this is unchanged from current behavior
 
-### Requirement: ADDED Reject malformed PUT request body
+### Requirement: Reject malformed PUT request body
 
 The system SHALL reject a `PUT /api/parties/[id]` request whose parsed JSON body is not a non-null, non-array object, returning HTTP 400 before any field is destructured or any repository call is made.
 
@@ -85,20 +89,6 @@ The system SHALL reject a `PUT /api/parties/[id]` request whose parsed JSON body
 - **Given** a `PUT /api/parties/[id]` request whose parsed JSON body is a plain object (e.g. `{ name: 'Updated' }`)
 - **When** the route handler processes the request
 - **Then** processing proceeds as today (subject to the other requirements in this spec)
-
-## Traceability
-
-- Proposal element: "Linking is gated on active DM membership, enforced at the repository layer" -> Requirement: ADDED Party-campaign link authorization
-- Proposal element: "A non-string, present campaignId is rejected with 400" -> Requirement: ADDED Reject non-string `campaignId`
-- Proposal element: "PUT's body is validated as a non-null plain object before any field is destructured" -> Requirement: ADDED Reject malformed PUT request body
-- Design decision: Decision 1 (repo-level authorization) -> Requirement: ADDED Party-campaign link authorization
-- Design decision: Decision 2 (typed error mapped to 403) -> Requirement: ADDED Party-campaign link authorization (rejection scenarios)
-- Design decision: Decision 3 (campaignId classification) -> Requirement: ADDED Reject non-string `campaignId`
-- Requirement: ADDED Party-campaign link authorization -> Task(s): implement `PartyCampaignAuthorizationError` (Task 1), implement DM check in `addPartyToCampaign` (Task 3) and in `reassignPartyCampaign` for *both* the removal of `existingCampaignId` and the addition of a new campaign (Task 4), update both routes' error handling (Tasks 5-6), add unit tests including the negative unauthorized-unlink case (Task 8)
-- Requirement: ADDED Reject non-string `campaignId` -> Task(s): implement `campaignId` classification helper, wire into both routes, add unit tests
-- Requirement: ADDED Reject malformed PUT request body -> Task(s): add body-shape guard to `PUT`, add unit tests
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

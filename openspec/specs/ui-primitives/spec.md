@@ -1,10 +1,12 @@
-# Capability: UI Primitives Test Migration
+# ui-primitives Specification
 
-Covers `tests/unit/components/ui.test.tsx` — migration to RTL for `ErrorBanner`, `ValidationError`, `LoadingState`, `FormField`, `EditorShell`, `textInputClass`, and `TextInputField`.
+## Purpose
 
-## MODIFIED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: MODIFIED ui.test.tsx uses RTL APIs exclusively
+## Requirements
+
+### Requirement: ui.test.tsx uses RTL APIs exclusively
 
 The system SHALL render and interact with UI primitives using `@testing-library/react` and `@testing-library/user-event`, with no `createRoot`, `Root`, `act`, `IS_REACT_ACT_ENVIRONMENT`, or `createReactRoot`/`unmountReactRoot` imports.
 
@@ -109,21 +111,6 @@ The system SHALL render and interact with UI primitives using `@testing-library/
 - **Then** `screen.getByLabelText(...)` is disabled
 - **When** `placeholder="Enter username"` is passed
 - **Then** the input has the correct placeholder
-
-## REMOVED Requirements
-
-### Requirement: REMOVED legacy `createReactRoot` / `unmountReactRoot` usage in ui.test.tsx
-
-Reason for removal: RTL handles DOM cleanup automatically; the helper is no longer needed for this file.
-
-## Traceability
-
-- Proposal: "Migrate `ui.test.tsx` to RTL" → Requirement: MODIFIED ui.test.tsx uses RTL APIs exclusively
-- Design decision 1 (migration order) → This spec is first in implementation sequence
-- Design decision 4 (query strategy: `getByLabelText`, `getByRole`, `getByText`) → All scenarios above
-- Requirement → Task: "Migrate ui.test.tsx"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

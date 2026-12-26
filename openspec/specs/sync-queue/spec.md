@@ -1,8 +1,11 @@
 # sync-queue Specification
 
 ## Purpose
+
 TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: SyncQueue enqueues outbound operations
 SyncQueue SHALL persist pending sync operations to `sessionCombat:v1:syncQueue` in localStorage. Each entry SHALL include: `id`, `entity`, `action`, `payload`, `createdAt`, `attempts`, `nextRetryAt`.
 
@@ -42,4 +45,3 @@ SyncQueue SHALL silently no-op all operations when `typeof window === 'undefined
 #### Scenario: Server-side enqueue does not throw
 - **WHEN** `SyncQueue.enqueue()` is called in an environment without `window`
 - **THEN** no error is thrown
-

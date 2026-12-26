@@ -1,8 +1,11 @@
 # network-detector Specification
 
 ## Purpose
+
 TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: NetworkDetector reports current online status
 NetworkDetector SHALL expose a `isOnline()` function that returns the current browser online status.
 
@@ -47,4 +50,3 @@ The `useNetworkStatus` React hook SHALL return the current network status and up
 #### Scenario: Hook cleans up listeners on unmount
 - **WHEN** the component using `useNetworkStatus()` unmounts
 - **THEN** no memory leaks or dangling event listeners remain
-

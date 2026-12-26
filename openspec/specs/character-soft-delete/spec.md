@@ -1,4 +1,8 @@
-# Character Soft Delete
+# character-soft-delete Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
 
 ## Requirements
 
@@ -86,33 +90,3 @@ The system SHALL handle existing characters in the database that do not have a `
 - **WHEN** the system executes a character list query
 - **THEN** the filter correctly excludes characters with `deletedAt != null`
 - **THEN** the filter includes characters with `deletedAt = null` or where field is missing
-
-## Non-Functional Requirements
-
-### Performance
-
-The system SHALL maintain query performance when filtering deleted characters.
-
-#### Scenario: Character list query with many deleted characters
-- **WHEN** a user has 100+ characters with 50+ deleted
-- **THEN** listing characters completes in < 100ms
-- **THEN** filtering deleted characters does not cause noticeable performance degradation
-
-### Data Integrity
-
-The system SHALL preserve all character data for audit and potential recovery purposes.
-
-#### Scenario: Deleted character data remains in database
-- **WHEN** a character is soft deleted
-- **THEN** all character data (name, stats, abilities, etc.) remains unchanged
-- **THEN** only the `deletedAt` timestamp is modified
-
-### Consistency
-
-The system SHALL ensure consistent filtering of deleted characters across all queries and endpoints.
-
-#### Scenario: Deleted characters cannot be accessed through any endpoint
-- **WHEN** a character is deleted
-- **THEN** the character is excluded from all GET list queries
-- **THEN** GET detail endpoint returns 404 for the character
-- **THEN** the character does not appear in party combats

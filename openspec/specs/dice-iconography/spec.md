@@ -1,10 +1,10 @@
+# dice-iconography Specification
+
 ## Purpose
 
 Provide a single vendored set of dice-face SVG icon components (d4/d6/d8/d10/d12/d20) sourced from game-icons.net, exposed as React components with a `DIE_ICONS` lookup and a shared `DieGlyph` component that pairs each icon with its always-visible die label, so every dice surface renders the same iconography.
 
 ## Requirements
-
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-20-dice-roll-enhancements/design.md) document, not a replacement.
 
 ### Requirement: Vendored dice-face icon set covers all supported die sizes
 
@@ -88,13 +88,3 @@ The system SHALL NOT add a d100 entry to `DIE_ICONS`; percentile support reuses 
 
 - **WHEN** the keys of `DIE_ICONS` are enumerated
 - **THEN** they are exactly `4, 6, 8, 10, 12, 20` (no `100` entry added)
-
----
-
-## Traceability
-
-- Proposal element "Vendor a small set of dice-face SVG icons (d4/d6/d8/d10/d12/d20) from game-icons.net" → Requirements: Vendored dice-face icon set covers all supported die sizes; Icon lookup by die size
-- Proposal element "Add the required attribution notice" → Requirements: Source attribution is present for the vendored icon set
-- Design decision D1 (vendor as inline React components, not an npm package) → Requirements: Vendored dice-face icon set covers all supported die sizes
-- Design decision D2 (new `lib/components/icons/dice.tsx` module with `DIE_ICONS` lookup) → Requirements: Icon lookup by die size
-- Requirements → Tasks: see `openspec/changes/archive/2026-08-20-dice-roll-enhancements/tasks.md` (section 1)

@@ -1,4 +1,10 @@
-## ADDED Requirements
+# party-regression-tests Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Party creation happy-path is data-driven across name/description variants
 `tests/e2e/parties.spec.ts` SHALL iterate over `partyFixtures` (imported from `tests/e2e/fixtures/parties.json`) to generate one test per entry. Each fixture entry SHALL produce a named test that creates a party and asserts it appears in the party list. The fixture file SHALL contain at least 3 distinct entries covering different name and description combinations (including an empty description).

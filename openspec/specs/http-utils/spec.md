@@ -1,10 +1,12 @@
 # http-utils Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-## ADDED Requirements
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED calculateBackoffMs computes exponential backoff
+## Requirements
+
+### Requirement: calculateBackoffMs computes exponential backoff
 
 The system SHALL return the minimum of `1000 * 2^attempt` and `MAX_BACKOFF_MS` (10 000 ms) when no `Retry-After` header value is provided.
 
@@ -20,9 +22,7 @@ The system SHALL return the minimum of `1000 * 2^attempt` and `MAX_BACKOFF_MS` (
 - **When** `calculateBackoffMs(attempt)` is called with attempt 4 or higher
 - **Then** the returned value is exactly 10 000 ms (never exceeds cap)
 
----
-
-### Requirement: ADDED calculateBackoffMs respects Retry-After header
+### Requirement: calculateBackoffMs respects Retry-After header
 
 The system SHALL parse a `Retry-After` header string as seconds and convert to milliseconds, capped at `MAX_BACKOFF_MS`.
 
@@ -44,9 +44,7 @@ The system SHALL parse a `Retry-After` header string as seconds and convert to m
 - **When** `calculateBackoffMs(0, "0")` is called
 - **Then** the returned value is 0 ms
 
----
-
-### Requirement: ADDED handleRateLimitResponse sleeps and signals retry when retries remain
+### Requirement: handleRateLimitResponse sleeps and signals retry when retries remain
 
 The system SHALL wait for the calculated backoff duration and return `true` when `attempt < retries`.
 
@@ -62,9 +60,7 @@ The system SHALL wait for the calculated backoff duration and return `true` when
 - **When** `handleRateLimitResponse(response, 1, 3)` is called
 - **Then** a sleep of 3000 ms occurs and the function resolves to `true`
 
----
-
-### Requirement: ADDED handleRateLimitResponse returns false on last attempt without sleeping
+### Requirement: handleRateLimitResponse returns false on last attempt without sleeping
 
 The system SHALL return `false` immediately (no sleep) when `attempt === retries`.
 
@@ -74,11 +70,7 @@ The system SHALL return `false` immediately (no sleep) when `attempt === retries
 - **When** `handleRateLimitResponse(response, 3, 3)` is called
 - **Then** no sleep occurs and the function resolves to `false`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED fetchWithBackoff delegates backoff and rate-limit logic
+### Requirement: fetchWithBackoff delegates backoff and rate-limit logic
 
 The system SHALL continue to retry failed requests with exponential backoff and honour 429 Retry-After responses, delegating the math to `calculateBackoffMs` and `handleRateLimitResponse`.
 
@@ -93,33 +85,6 @@ The system SHALL continue to retry failed requests with exponential backoff and 
 - **Given** the refactored `lib/import/open5eAdapter.ts`
 - **When** the source is inspected
 - **Then** no literal `10000` or `10_000` appears in `fetchWithBackoff`
-
----
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Inline backoff calculation in fetchWithBackoff
-
-Reason for removal: The duplicated inline math (`Math.min(1000 * Math.pow(2, attempt), 10000)`) is replaced by calls to `calculateBackoffMs`. The magic literal `10000` is replaced by the named constant `MAX_BACKOFF_MS` in `http-utils.ts`.
-
----
-
-## Traceability
-
-- Proposal element "Extract calculateBackoffMs" → Requirement: ADDED calculateBackoffMs computes exponential backoff, ADDED calculateBackoffMs respects Retry-After header
-- Proposal element "Extract handleRateLimitResponse" → Requirement: ADDED handleRateLimitResponse sleeps and signals retry, ADDED handleRateLimitResponse returns false on last attempt
-- Proposal element "Keep fetchWithBackoff as orchestrator" → Requirement: MODIFIED fetchWithBackoff delegates backoff and rate-limit logic
-- Design decision D1 → ADDED requirements (new file), MODIFIED fetchWithBackoff
-- Design decision D2 → ADDED handleRateLimitResponse requirements
-- Design decision D3 → REMOVED inline backoff calculation
-- Design decision D4 → ADDED calculateBackoffMs requirements
-- Requirement ADDED calculateBackoffMs → Task: Create lib/import/http-utils.ts, Task: Unit test calculateBackoffMs
-- Requirement ADDED handleRateLimitResponse → Task: Create lib/import/http-utils.ts, Task: Unit test handleRateLimitResponse
-- Requirement MODIFIED fetchWithBackoff → Task: Refactor open5eAdapter.ts
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability — Backoff values are deterministic
 

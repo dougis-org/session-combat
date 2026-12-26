@@ -1,8 +1,12 @@
-## ADDED Requirements
+# character-type Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Character carries a characterType field
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Character carries a characterType field
 
 The system SHALL store `characterType` as one of `'character'`, `'npc'`, or `'companion'` on every `Character` document. New documents without an explicit value SHALL default to `'character'`.
 
@@ -33,7 +37,7 @@ The system SHALL store `characterType` as one of `'character'`, `'npc'`, or `'co
 - **Then** the response status is `400`
 - **And** the response body contains a validation error describing the invalid value
 
-### Requirement: ADDED characterType persists through update
+### Requirement: characterType persists through update
 
 The system SHALL update `characterType` when a valid value is supplied in a PUT request.
 
@@ -49,7 +53,7 @@ The system SHALL update `characterType` when a valid value is supplied in a PUT 
 - **When** a user PUTs to `/api/characters/[id]` with no `characterType` in the body
 - **Then** a subsequent GET still returns `characterType: 'companion'`
 
-### Requirement: ADDED GET /api/characters supports characterType filter
+### Requirement: GET /api/characters supports characterType filter
 
 The system SHALL filter the character list when `?characterType=character|npc|companion` is provided. Omitting the param or passing `?characterType=all` SHALL return all characters.
 
@@ -78,7 +82,7 @@ The system SHALL filter the character list when `?characterType=character|npc|co
 - **When** a user GETs `/api/characters?characterType=npc`
 - **Then** the response is an empty array with status `200`
 
-### Requirement: ADDED Characters list groups members by type
+### Requirement: Characters list groups members by type
 
 The system SHALL render the characters list (`app/characters/page.tsx`) with one section per `characterType`. Sections with no members SHALL be hidden.
 
@@ -102,7 +106,7 @@ The system SHALL render the characters list (`app/characters/page.tsx`) with one
 - **When** the user selects "Travelling NPCs only" from the filter control
 - **Then** only the "Travelling NPCs" section is visible
 
-### Requirement: ADDED CharacterEditor includes Type selector
+### Requirement: CharacterEditor includes Type selector
 
 The system SHALL include a Type selector (Player Character / Travelling NPC / Companion) in the `CharacterEditor` form. The selector SHALL default to "Player Character" for new characters.
 
@@ -119,7 +123,7 @@ The system SHALL include a Type selector (Player Character / Travelling NPC / Co
 - **When** the user opens the CharacterEditor for that character
 - **Then** the Type selector shows "Travelling NPC" as the current value
 
-### Requirement: ADDED PartyEditor splits members by characterType
+### Requirement: PartyEditor splits members by characterType
 
 The system SHALL split the party member list in `app/parties/page.tsx` into sections: **Player Characters**, **Travelling NPCs**, **Companions**. Sections with no members SHALL be hidden.
 
@@ -137,9 +141,7 @@ The system SHALL split the party member list in `app/parties/page.tsx` into sect
 - **Then** only the "Player Characters" section is rendered
 - **And** no "Travelling NPCs" or "Companions" sections appear
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Character CRUD API accepts characterType field
+### Requirement: Character CRUD API accepts characterType field
 
 The system SHALL accept `characterType` as an optional field in POST and PUT request bodies, in addition to all previously accepted fields.
 
@@ -149,26 +151,6 @@ The system SHALL accept `characterType` as an optional field in POST and PUT req
 - **When** the character is created
 - **Then** all other character fields persist normally
 - **And** `characterType` defaults to `'character'`
-
-## REMOVED Requirements
-
-No requirements have been removed by this change.
-
-## Traceability
-
-- Proposal element "characterType field on Character" → Requirement: ADDED Character carries a characterType field
-- Proposal element "API filter ?characterType=..." → Requirement: ADDED GET /api/characters supports characterType filter
-- Proposal element "Characters list grouped by type" → Requirement: ADDED Characters list groups members by type
-- Proposal element "CharacterEditor type selector" → Requirement: ADDED CharacterEditor includes Type selector
-- Proposal element "Parties UI split by type" → Requirement: ADDED PartyEditor splits members by characterType
-- Design Decision 1 → Requirement: ADDED Character carries a characterType field
-- Design Decision 2 → Requirement: ADDED PartyEditor splits members by characterType
-- Design Decision 3 → Requirement: ADDED GET /api/characters supports characterType filter
-- Design Decision 4 → Non-Functional Reliability scenario (backward-compat)
-- Design Decision 5 → Requirement: ADDED Characters list groups members by type; ADDED PartyEditor splits members by characterType
-- All ADDED requirements → tasks.md Step 1–6
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability — backward compatibility
 

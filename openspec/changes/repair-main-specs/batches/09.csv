@@ -1,0 +1,104 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+global-dice-fab,Persistent dice fab visible on every page for authenticated users,main,,,3,,2026-08-22-decouple-dice-panel-from-chat
+global-dice-fab,Standalone dice pool modal with no session dependency,main,,,7,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,"Modal closes only on Escape or outside click, never on a timeout",main,,,3,,2026-08-22-decouple-dice-panel-from-chat
+global-dice-fab,"""Send to session chat"" option appears only while a matching campaign session is present",main,,,6,,2026-08-30-add-dice-roll-animation
+global-dice-fab,Rolling plays a dice animation then a total modal,main,,,18,,2026-08-31-enhance-dice-modal-numeric-readout
+global-dice-fab,Animated dice faces are reconciled against the decided roll,main,,,5,,2026-08-30-fix-dice-animation-predetermined-faces
+global-dice-fab,The 3D dice engine's d4 forced-face support is restored via a vendored patch,main,,,5,,2026-08-31-restore-d4-forced-face-support
+global-dice-fab,Dismissing the roll overlay leaves the dice panel open,main,,,3,,2026-08-30-add-dice-roll-animation
+global-dice-fab,Animation preference follows reduced-motion until explicitly set,main,,,4,,2026-08-30-add-dice-roll-animation
+global-dice-fab,Sending to session chat succeeds whether or not CampaignChat is mounted,main,,,2,,2026-08-29-decouple-dice-roll-capability
+global-dice-fab,Dice appearance configuration modal,main,,,3,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,Persisted dice appearance preference,main,,,2,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,Performance,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,Security,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,Reliability,2026-09-01-add-dice-appearance-gallery,,,1,,2026-09-01-add-dice-appearance-gallery
+global-dice-fab,Instant Tooltips,2026-08-22-pin-dice-panel-lower-left,,,1,,2026-08-22-pin-dice-panel-lower-left
+global-dice-fab,Global Dice Panel Positioning,2026-08-22-pin-dice-panel-lower-left,,,1,,2026-08-22-pin-dice-panel-lower-left
+global-dice-fab,Operability,2026-08-31-enhance-dice-modal-numeric-readout,,,1,,2026-08-31-enhance-dice-modal-numeric-readout
+global-dice-fab,Instant tooltips for dice buttons,2026-08-30-dice-labels-and-percentile-die,removed,,0,,2026-08-30-dice-labels-and-percentile-die
+gridfs-orphan,Lazy orphan sweep — delete abandoned pending uploads before each new upload,main,,,4,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-orphan,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-serve,GET /api/campaigns/[id]/attachments/[attachmentId] — stream image from GridFS,main,,,7,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-serve,Security,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-upload,POST /api/campaigns/[id]/attachments — upload image to GridFS,main,,,11,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-upload,Security,main,,,0,,2026-06-20-gridfs-attachment-upload-serve
+gridfs-upload,Reliability,main,,,1,,2026-06-20-gridfs-attachment-upload-serve
+grouping,groupCombatantsForDisplay utility function,main,,,7,,2026-06-05-extract-combatant-grouping-util
+grouping,CombatInfoIcon data transformation,main,,,2,,2026-06-05-extract-combatant-grouping-util
+grouping,Reliability,main,,,1,,2026-06-05-extract-combatant-grouping-util
+grouping,Operability,main,,,1,,2026-06-05-extract-combatant-grouping-util
+help-entry-points,NavBar question mark opens HelpDrawer,main,,,2,,2026-12-11-help-navbar-usermenu
+help-entry-points,UserMenu exposes Help Center and Send Feedback,main,,,4,,2026-12-11-help-navbar-usermenu
+help-entry-points,Feedback remains reachable and accessible,main,,,3,,2026-12-11-help-navbar-usermenu
+help-entry-points,Help controls restore focus,main,,,1,,2026-12-11-help-navbar-usermenu
+hp-display,HP bar width reflects hp/maxHp ratio,main,,,3,,2026-05-27-combatant-card-hp-coverage
+hp-display,Dead state indicator visible when hp ≤ 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
+hp-display,Temp HP bar renders when tempHp > 0,main,,,2,,2026-05-27-combatant-card-hp-coverage
+hp-display,Reliability,main,,,1,,2026-05-27-combatant-card-hp-coverage
+hp-undo-history,HP history entry recorded before every HP change,main,,,3,,
+hp-undo-history,History stack capped at 10 entries per combatant,main,,,1,,
+hp-undo-history,Undo restores the most recent pre-change snapshot,main,,,2,,
+hp-undo-history,Undo accessible via combatant context menu,main,,,2,,
+hp-undo-history,History cleared when combat ends,main,,,1,,
+hp-undo-history,History isolated per combat session,main,,,1,,
+http-utils,calculateBackoffMs computes exponential backoff,main,,,2,,2026-05-21-extract-http-backoff-utils
+http-utils,calculateBackoffMs respects Retry-After header,main,,,3,,2026-05-21-extract-http-backoff-utils
+http-utils,handleRateLimitResponse sleeps and signals retry when retries remain,main,,,2,,2026-05-21-extract-http-backoff-utils
+http-utils,handleRateLimitResponse returns false on last attempt without sleeping,main,,,1,,2026-05-21-extract-http-backoff-utils
+http-utils,fetchWithBackoff delegates backoff and rate-limit logic,main,,,2,,2026-05-21-extract-http-backoff-utils
+http-utils,Inline backoff calculation in fetchWithBackoff,main,removed,,0,,2026-05-21-extract-http-backoff-utils
+http-utils,Reliability — Backoff values are deterministic,main,,,1,,2026-05-21-extract-http-backoff-utils
+http-utils,Operability — TypeScript compilation succeeds,main,,,1,,2026-05-21-extract-http-backoff-utils
+import-sync,Character sync block,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-sync,Character update via sync,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-sync,Sync UI and warning,main,,,2,,2026-08-23-add-character-source-url-and-update
+import-sync,Import Endpoint Payload Handling,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-sync,Performance,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-sync,Security,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-sync,Reliability,main,,,1,,2026-08-23-add-character-source-url-and-update
+import-utils,Local definition of math helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-dnd-ability-scores-foundation,removed,,0,,2026-05-04-extract-dnd-ability-scores-foundation
+import-utils,Generic D&D math helpers module,2026-05-04-extract-dnd-ability-scores-foundation,,,3,,2026-05-04-extract-dnd-ability-scores-foundation
+import-utils,Original file no longer defines generic math helpers,2026-05-04-extract-dnd-ability-scores-foundation,,,1,,2026-05-04-extract-dnd-ability-scores-foundation
+import-utils,Reliability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+import-utils,Local definition of helpers in dndBeyondCharacterImport.ts,2026-05-04-extract-generic-import-helpers,removed,,0,,2026-05-04-extract-generic-import-helpers
+import-utils,Generic import helpers module,2026-05-04-extract-generic-import-helpers,,,5,,2026-05-04-extract-generic-import-helpers
+import-utils,DAMAGE_TYPE_NAMES as central canonical reference,2026-05-04-extract-generic-import-helpers,,,1,,2026-05-04-extract-generic-import-helpers
+import-utils,Original file no longer defines generic helpers,2026-05-04-extract-generic-import-helpers,,,2,,2026-05-04-extract-generic-import-helpers
+import-utils,Operability,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+import-utils,"`isPresent`, `escapeRegExp`, `ABILITY_KEYS` from `dndBeyond-utils.ts`",2026-05-04-fix-import-utility-placement,removed,,0,,2026-05-04-fix-import-utility-placement
+import-utils,`ModifierLike` interface exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
+import-utils,`isPresent<T>()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,2,,2026-05-04-fix-import-utility-placement
+import-utils,`escapeRegExp()` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+import-utils,`ABILITY_KEYS` exported from `utils.ts`,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+import-utils,`isDamageTypeModifier` parameter type,2026-05-04-fix-import-utility-placement,,,1,,2026-05-04-fix-import-utility-placement
+initiative-entry,Roll mode generates initiative and calls onSet,main,,,2,,2026-05-28-standalone-components-coverage
+initiative-entry,Dice mode validates input range 1–20,main,,,3,,2026-05-28-standalone-components-coverage
+initiative-entry,Total mode sets initiative by direct value,main,,,1,,2026-05-28-standalone-components-coverage
+initiative-entry,Escape key closes when initiative already set,main,,,2,,2026-05-28-standalone-components-coverage
+initiative-entry,Dex modifier is reflected in the UI,main,,,2,,2026-05-28-standalone-components-coverage
+initiative-entry,"Entry controls sit below mode buttons, left-aligned",main,,,3,,2026-10-01-fix-initiative-set-button-layout
+initiative-entry,Existing initiative entry behavior is preserved,main,,,1,,2026-10-01-fix-initiative-set-button-layout
+initiative-entry,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
+initiative-entry,None,2026-10-01-fix-initiative-set-button-layout,removed,,0,,2026-10-01-fix-initiative-set-button-layout
+initiative-entry,Operability,2026-10-01-fix-initiative-set-button-layout,,,1,,2026-10-01-fix-initiative-set-button-layout
+initiative-entry,Security,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
+initiative-entry,Performance,2026-10-01-fix-initiative-set-button-layout,,,0,,2026-10-01-fix-initiative-set-button-layout
+initiative-modifiers,Combatant stores initiative modifier settings,main,,,3,,
+initiative-modifiers,Advantage rolls two d20s and takes the higher,main,,,4,,
+initiative-modifiers,Bulk roll respects per-combatant advantage setting,main,,,2,,
+initiative-modifiers,Flat bonus is applied on top of the DEX modifier,main,,,5,,
+initiative-modifiers,Initiative modifier settings are clearable individually,main,,,2,,
+initiative-modifiers,Initiative roll display shows full breakdown,main,,,3,,
+initiative-modifiers,DEX modifier correctly applied in per-combatant roll,main,,,3,,
+integration-test-patterns,Reliability,2026-06-05-centralize-admin-helper,,,1,,2026-06-05-centralize-admin-helper
+invitations-inbox,`Toast` component — success/error feedback,main,,,3,,2026-06-07-player-invitations-inbox
+invitations-inbox,NavBar invitation count badge,main,,,4,,2026-06-07-player-invitations-inbox
+invitations-inbox,`/invitations` inbox page,main,,,3,,2026-06-07-player-invitations-inbox
+invitations-inbox,Accept invitation flow,main,,,2,,2026-06-07-player-invitations-inbox
+invitations-inbox,Decline invitation flow,main,,,2,,2026-06-07-player-invitations-inbox
+invitations-inbox,NavBar — authenticated nav link set,main,,,1,,2026-06-07-player-invitations-inbox
+invitations-inbox,Performance,main,,,1,,2026-06-07-player-invitations-inbox
+invitations-inbox,Security,main,,,0,,2026-06-07-player-invitations-inbox
+invitations-inbox,Reliability,main,,,1,,2026-06-07-player-invitations-inbox

@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# save-persistence Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-01-chapter-drag-reorder/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED Chapter order persists after save
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Chapter order persists after save
 
 The system SHALL save chapters in the order produced by drag-and-drop reordering, with `order` values renormalized to 0-based contiguous integers.
 
@@ -23,14 +27,6 @@ The system SHALL save chapters in the order produced by drag-and-drop reordering
 - **Given** "The Inn" is the active chapter (currentChapterId = inn-id)
 - **When** the user reorders chapters so "The Inn" moves to a different index
 - **Then** "The Inn" still shows the ACTIVE badge (identity tracked by id, not index)
-
-## Traceability
-
-- Proposal element "Saving persists new order" -> Requirement: MODIFIED Chapter order persists after save
-- Design decision 4 (arrayMove + renormalization) -> Requirement: MODIFIED Chapter order persists after save
-- Requirement -> Task: "Add Playwright E2E test for drag-reorder save persistence"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

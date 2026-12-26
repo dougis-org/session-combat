@@ -1,8 +1,12 @@
-## ADDED Requirements
+# user-search Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED User search endpoint
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: User search endpoint
 
 The system SHALL expose `GET /api/users/search?q=<prefix>` returning a list of `{ id, username }` pairs for authenticated users.
 
@@ -30,7 +34,7 @@ The system SHALL expose `GET /api/users/search?q=<prefix>` returning a list of `
 - **When** `GET /api/users/search?q=test` is requested
 - **Then** the response is 200 with exactly 15 results
 
-### Requirement: ADDED Self-exclusion from search results
+### Requirement: Self-exclusion from search results
 
 The system SHALL never include the authenticated caller in their own search results.
 
@@ -40,7 +44,7 @@ The system SHALL never include the authenticated caller in their own search resu
 - **When** `GET /api/users/search?q=doug` is requested
 - **Then** the response does not include an entry with the caller's own `id`
 
-### Requirement: ADDED Input validation
+### Requirement: Input validation
 
 The system SHALL reject requests with missing or out-of-range `q` parameters with HTTP 400.
 
@@ -68,7 +72,7 @@ The system SHALL reject requests with missing or out-of-range `q` parameters wit
 - **When** `GET /api/users/search?q=<50-character-string>` is requested
 - **Then** the response is 200 (valid request)
 
-### Requirement: ADDED PII safety
+### Requirement: PII safety
 
 The system SHALL never return email, passwordHash, tokenVersion, isAdmin, or any field other than `id` and `username` in search results.
 
@@ -78,7 +82,7 @@ The system SHALL never return email, passwordHash, tokenVersion, isAdmin, or any
 - **When** `GET /api/users/search?q=<prefix>` is requested
 - **Then** each result object contains only `id` and `username` keys; no other fields are present
 
-### Requirement: ADDED Rate limiting on search endpoint
+### Requirement: Rate limiting on search endpoint
 
 The system SHALL enforce a rate limit of 20 requests per minute per authenticated user, returning HTTP 429 on excess.
 
@@ -94,7 +98,7 @@ The system SHALL enforce a rate limit of 20 requests per minute per authenticate
 - **When** the 21st search request is made within the same 60-second window
 - **Then** the response is 429
 
-### Requirement: ADDED Unauthenticated access denied
+### Requirement: Unauthenticated access denied
 
 The system SHALL return HTTP 401 for requests without a valid session token.
 
@@ -103,31 +107,6 @@ The system SHALL return HTTP 401 for requests without a valid session token.
 - **Given** no authenticated session
 - **When** `GET /api/users/search?q=test` is requested
 - **Then** the response is 401
-
-## MODIFIED Requirements
-
-None — this is a net-new capability with no changes to existing behavior.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal: "Authenticated access only" → Requirement: Unauthenticated access denied
-- Proposal: "Prefix search via MongoDB regex" → Requirement: User search endpoint (successful prefix search)
-- Proposal: "Rate limit 20 req/min per userId" → Requirement: Rate limiting on search endpoint
-- Proposal: "`q` required, length 1–50" → Requirement: Input validation
-- Proposal: "Regex injection prevention" → Non-functional: Security
-- Proposal: "`{ id, username }` response, max 15, caller excluded" → Requirements: PII safety, Self-exclusion, Result cap
-- Design Decision 1 (withAuth) → Requirement: Unauthenticated access denied → Task: implement route with withAuth
-- Design Decision 2 (prefix regex) → Requirement: User search endpoint → Task: implement DB query
-- Design Decision 3 (rate limit key) → Requirement: Rate limiting → Task: add checkRateLimit call
-- Design Decision 4 (input validation) → Requirement: Input validation → Task: validate q parameter
-- Design Decision 5 (regex escaping) → Non-functional: Security → Task: escape q before regex use
-- Design Decision 6 (result shape + cap) → Requirements: PII safety, Result cap → Task: projection + limit
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security — Regex injection prevention
 

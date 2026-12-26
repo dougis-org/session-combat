@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-dashboard Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Campaign Dashboard page
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign Dashboard page
 
 The system SHALL provide a Campaign Dashboard at `app/campaigns/page.tsx` as the app's primary landing page, displaying all of the user's campaigns with inline create, edit, and delete functionality.
 
@@ -36,7 +40,7 @@ The system SHALL provide a Campaign Dashboard at `app/campaigns/page.tsx` as the
 - **When** the user deletes it (with a confirmation prompt)
 - **Then** the campaign is removed from the list
 
-### Requirement: ADDED Campaign Dashboard as app landing page
+### Requirement: Campaign Dashboard as app landing page
 
 The system SHALL use `app/campaigns/page.tsx` as the default route, replacing the previous landing page.
 
@@ -46,7 +50,7 @@ The system SHALL use `app/campaigns/page.tsx` as the default route, replacing th
 - **When** they navigate to the app root `/`
 - **Then** they land on the Campaign Dashboard
 
-### Requirement: ADDED "Campaigns" as first nav item
+### Requirement: "Campaigns" as first nav item
 
 The system SHALL render "Campaigns" as the first navigation link in `app/layout.tsx`.
 
@@ -56,9 +60,7 @@ The system SHALL render "Campaigns" as the first navigation link in `app/layout.
 - **When** the navigation is rendered
 - **Then** "Campaigns" is the first nav link, preceding all other links
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Default landing page
+### Requirement: Default landing page
 
 The system SHALL redirect or render the Campaign Dashboard for the root route (previously the encounters or another page).
 
@@ -67,18 +69,6 @@ The system SHALL redirect or render the Campaign Dashboard for the root route (p
 - **Given** an authenticated user
 - **When** they navigate to the app root
 - **Then** they see the Campaign Dashboard, not the previous default page
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "Campaign Dashboard as landing page + first nav" → Requirement: Campaign Dashboard page + nav
-- Design decision 4 → all dashboard and nav scenarios
-- Requirement → Tasks: campaign dashboard page task, layout nav update task
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

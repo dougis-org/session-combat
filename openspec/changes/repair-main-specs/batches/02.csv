@@ -1,0 +1,103 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+campaign-character-shares,`CampaignCharacterShare` type,main,,,1,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`campaignCharacterShares` unique compound index,main,,,3,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`DuplicateShareError`,main,,,1,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`storage.addShare`,main,,,2,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`storage.removeShare`,main,,,2,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`storage.listSharesForCampaign`,main,,,2,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`POST /api/campaigns/[id]/characters` — share a character,main,,,8,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`GET /api/campaigns/[id]/characters` — list caller's shares,main,,,3,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`DELETE /api/campaigns/[id]/characters/[cid]` — unshare a character,main,,,4,,2026-06-07-campaign-character-sharing
+campaign-character-shares,Player character-sharing UI on campaign view,main,,,5,,2026-06-07-campaign-character-sharing
+campaign-character-shares,Character-share routes validate path ids,main,,,3,,2026-12-08-fix-campaign-route-validation-auth
+campaign-character-shares,Performance,main,,,1,,2026-06-07-campaign-character-sharing
+campaign-character-shares,`GET /api/campaigns/[id]/characters` — role-aware response,main,,,6,,
+campaign-character-shares,Security,2026-12-08-fix-campaign-route-validation-auth,,,0,,2026-12-08-fix-campaign-route-validation-auth
+campaign-character-shares,Reliability,2026-06-07-campaign-character-sharing,,,1,,2026-06-07-campaign-character-sharing
+campaign-character-shares-dm-get,`GET /api/campaigns/[id]/characters` — role-aware response,2026-06-08-party-builder-shared-characters,,,6,,2026-06-08-party-builder-shared-characters
+campaign-character-shares-dm-get,Security,2026-06-08-party-builder-shared-characters,,,0,,2026-06-08-party-builder-shared-characters
+campaign-chat-dock,CampaignChat dock shell renders on campaign pages,main,,,2,,
+campaign-chat-dock,Collapse/expand toggle,main,,,4,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Pin-open control persisted to LocalStore,main,,,5,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Keyboard accessibility,main,,,3,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Test suite location for CampaignChat dock shell,main,,,1,,2026-07-01-decompose-campaign-chat-tests
+campaign-chat-dock,Source location for CampaignChat submodules,main,,,4,,2026-08-30-remove-chat-docked-dice
+campaign-chat-dock,Escape closes topmost popover first,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
+campaign-chat-dock,CampaignChat dock shell renders globally,2026-06-09-campaign-chat-dock-shell,,,2,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Reliability — SSR safety,2026-06-09-campaign-chat-dock-shell,,,1,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Reliability — no layout regression,2026-06-09-campaign-chat-dock-shell,,,1,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-dock,Security,2026-06-09-campaign-chat-dock-shell,,,0,,2026-06-09-campaign-chat-dock-shell
+campaign-chat-wire,CampaignChat accepts campaignId prop and mounts in campaign layout,main,,,2,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,CampaignChat connects to SSE stream for live messages,main,,,3,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,"Message feed renders sender, timestamp, visibility marker, and text",main,,,3,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,History loads on dock open with infinite scroll,main,,,5,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Unread badge on collapsed pill,main,,,4,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Members fetched for @mention autocomplete,main,,,2,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Composer with visibility selector,main,,,3,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,@mention autocomplete for whisper targeting,main,,,5,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Send message via POST,main,,,4,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,CampaignChat dock shell renders globally,main,,,2,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Reliability — no layout regression,main,,,1,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Reliability — LocalStore failure does not crash,main,,,0,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Reliability — members fetch failure does not crash,main,,,0,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Security — send requires open stream,main,,,0,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Performance — history not fetched until dock opens,main,,,0,,2026-06-18-issue-315-chat-dock-wire
+campaign-chat-wire,Test suite location for CampaignChat live-data wiring,main,,,2,,2026-12-06-split-campaignchat-rollfeed-tests
+campaign-chat-wire,Whisper recipient persists,main,,,3,,2026-12-10-fix-chat-whisper-and-dice-mod
+campaign-chat-wire,Mention dropdown keyboard navigation,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
+campaign-chat-wire,Sent messages render once,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
+campaign-chat-wire,Send failure rolls back,main,,,2,,2026-12-10-fix-chat-whisper-and-dice-mod
+campaign-context,`fetchCampaignContext` returns all parties and merged members,main,,,3,,2026-05-25-prompt-builder-campaign-child
+campaign-context,`fetchCampaignContext` resolves current chapter,main,,,2,,2026-05-25-prompt-builder-campaign-child
+campaign-context,`fetchCampaignContext` resolves character objects for party members,main,,,2,,2026-05-25-prompt-builder-campaign-child
+campaign-context,fetches execute in parallel,main,,,1,,2026-05-25-prompt-builder-campaign-child
+campaign-context,`CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`,main,,,1,,2026-05-25-prompt-builder-campaign-child
+campaign-context,Performance,main,,,1,,2026-05-25-prompt-builder-campaign-child
+campaign-context,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
+campaign-context-shared-chars,`fetchCampaignContext` — includes shared player characters,main,,,6,,2026-06-08-party-builder-shared-characters
+campaign-context-shared-chars,Performance,main,,,1,,2026-06-08-party-builder-shared-characters
+campaign-context-shared-chars,Reliability,main,,,1,,2026-06-08-party-builder-shared-characters
+campaign-copy,POST /api/campaigns/global/[id]/copy — user copies template,main,,,6,,2026-05-22-campaign-library
+campaign-copy,Template copy validates template id with bounded validator,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
+campaign-copy,Security,main,,,2,,2026-12-08-fix-campaign-route-validation-auth
+campaign-copy,Reliability,main,,,1,,2026-05-22-campaign-library
+campaign-crud,Campaign CRUD API,main,,,11,,2026-05-21-campaign-management
+campaign-crud,Campaign creation auto-creates a default party,main,,,2,,2026-07-07-auto-create-default-party
+campaign-crud,Campaign creation rolls back the default party on later failure,main,,,2,,2026-07-07-auto-create-default-party
+campaign-crud,Campaign list entries are labeled with the caller's membership role and status,main,,,5,,2026-09-13-member-visible-campaign-list
+campaign-crud,Invited campaign list entries support inline accept/decline,main,,,3,,2026-09-13-member-visible-campaign-list
+campaign-crud,Creating a campaign with all fields,main,,,0,,2026-07-07-auto-create-default-party
+campaign-crud,Listing campaigns returns only the user's own campaigns,main,,,1,,2026-09-13-member-visible-campaign-list
+campaign-crud,Security,main,,,2,,2026-09-13-member-visible-campaign-list
+campaign-crud,Reliability,main,,,2,,2026-09-13-member-visible-campaign-list
+campaign-dashboard,Campaign Dashboard page,main,,,5,,2026-05-21-campaign-management
+campaign-dashboard,Campaign Dashboard as app landing page,main,,,1,,2026-05-21-campaign-management
+campaign-dashboard,"""Campaigns"" as first nav item",main,,,1,,2026-05-21-campaign-management
+campaign-dashboard,Default landing page,main,,,1,,2026-05-21-campaign-management
+campaign-dashboard,Security,main,,,1,,2026-05-21-campaign-management
+campaign-dashboard-sessions,Session Log button in Active Campaigns action row,main,,,2,,2026-06-27-campaign-session-access
+campaign-dashboard-sessions,Active Campaign card action row,main,,,1,,2026-06-27-campaign-session-access
+campaign-dashboard-sessions,Session section always renders on Active Campaign card,main,,,3,,2026-06-27-campaign-session-access
+campaign-dashboard-sessions,Performance,main,,,1,,2026-06-27-campaign-session-access
+campaign-dashboard-sessions,Security,main,,,0,,2026-06-27-campaign-session-access
+campaign-dashboard-sessions,Reliability,main,,,1,,2026-06-27-campaign-session-access
+campaign-deletion,Cascade delete of Party rows on campaign deletion,main,,,2,,2026-07-11-cascade-delete-campaign-children
+campaign-deletion,Cascade delete of CampaignMember rows on campaign deletion,main,,,1,,2026-07-11-cascade-delete-campaign-children
+campaign-deletion,"Cascade delete of SessionLog, CampaignRoll, CampaignCharacterShare, SavedContent, and CampaignMessage rows on campaign deletion",main,,,2,,2026-07-11-cascade-delete-campaign-children
+campaign-deletion,Campaign deletion removes the Campaign document,main,,,1,,2026-07-11-cascade-delete-campaign-children
+campaign-deletion,Reliability,main,,,1,,2026-07-11-cascade-delete-campaign-children
+campaign-deletion,Security,main,,,0,,2026-07-11-cascade-delete-campaign-children
+campaign-editor,RTL render pattern,main,,,2,,
+campaign-editor,Accessible button queries,main,,,3,,
+campaign-editor,Label-based input queries,main,,,2,,
+campaign-editor,testId-based queries for unlabelled controls,main,,,3,,
+campaign-editor,userEvent.setup() interaction pattern,main,,,3,,
+campaign-editor,openChapters helper,main,,,2,,
+campaign-editor,Chapter display assertion uses input values,main,,,1,,
+campaign-editor,CampaignEditor test setup/teardown,main,,,1,,
+campaign-editor,createReactRoot / unmountReactRoot usage,main,removed,,0,,
+campaign-editor,container / root module-level variables,main,removed,,0,,
+campaign-editor,findButton / getInput local helpers,main,removed,,0,,
+campaign-editor,raw act() / dispatchEvent interactions,main,removed,,0,,
+campaign-editor,Reliability,main,,,1,,
+campaign-editor,No legacy imports,main,,,1,,

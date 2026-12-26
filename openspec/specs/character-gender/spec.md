@@ -1,8 +1,12 @@
-## ADDED Requirements
+# character-gender Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Gender field on Character type
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Gender field on Character type
 
 The system SHALL support an optional `gender` string property on the `Character` type.
 
@@ -18,9 +22,7 @@ The system SHALL support an optional `gender` string property on the `Character`
 - **When** a character is created without a `gender` field
 - **Then** TypeScript accepts the omission and existing character objects are unaffected
 
----
-
-### Requirement: ADDED Gender input in CharacterEditor
+### Requirement: Gender input in CharacterEditor
 
 The system SHALL render a free-text input labeled `"Character gender"` inside `CharacterEditor`.
 
@@ -36,9 +38,7 @@ The system SHALL render a free-text input labeled `"Character gender"` inside `C
 - **When** the user opens the edit form for that character
 - **Then** an input with `aria-label="Character gender"` is visible, enabled, and pre-populated with the character's current gender (if any)
 
----
-
-### Requirement: ADDED Gender persists through create flow
+### Requirement: Gender persists through create flow
 
 The system SHALL save the gender value entered during character creation.
 
@@ -54,9 +54,7 @@ The system SHALL save the gender value entered during character creation.
 - **When** the user leaves the gender field empty and clicks "Save Character"
 - **Then** the character card appears without any gender value displayed; race (if set) displays normally
 
----
-
-### Requirement: ADDED Gender persists through edit flow
+### Requirement: Gender persists through edit flow
 
 The system SHALL update the gender value when a character is edited.
 
@@ -72,9 +70,7 @@ The system SHALL update the gender value when a character is edited.
 - **When** the user opens the edit form, clears the gender field, and saves
 - **Then** the character card displays no gender value
 
----
-
-### Requirement: ADDED Gender displayed prepended to race on character card
+### Requirement: Gender displayed prepended to race on character card
 
 The system SHALL display gender prepended to race (space-separated) in the character card subtitle, wherever race is displayed.
 
@@ -102,9 +98,7 @@ The system SHALL display gender prepended to race (space-separated) in the chara
 - **When** the character list is viewed
 - **Then** the card subtitle shows nothing — identical to current behavior
 
----
-
-### Requirement: ADDED API accepts and validates gender on POST
+### Requirement: API accepts and validates gender on POST
 
 The system SHALL accept an optional `gender` field in the `POST /api/characters` request body and reject values exceeding 50 characters.
 
@@ -126,9 +120,7 @@ The system SHALL accept an optional `gender` field in the `POST /api/characters`
 - **When** the request is processed
 - **Then** the response is 201 and the character is stored without a gender
 
----
-
-### Requirement: ADDED API accepts and validates gender on PUT
+### Requirement: API accepts and validates gender on PUT
 
 The system SHALL accept an optional `gender` field in the `PUT /api/characters/:id` request body and reject values exceeding 50 characters.
 
@@ -144,9 +136,7 @@ The system SHALL accept an optional `gender` field in the `PUT /api/characters/:
 - **When** the request is processed
 - **Then** the response is 400 with a descriptive error message
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `createCharacter()` E2E helper accepts optional gender
+### Requirement: `createCharacter()` E2E helper accepts optional gender
 
 The `createCharacter()` helper in `tests/e2e/helpers/actions.ts` SHALL accept an optional `gender` field and fill the gender input when provided.
 
@@ -161,25 +151,6 @@ The `createCharacter()` helper in `tests/e2e/helpers/actions.ts` SHALL accept an
 - **Given** `createCharacter(page, { name, class, race })` is called (no gender)
 - **When** the helper runs
 - **Then** the gender input is left empty and the character is saved successfully — no regression
-
-## REMOVED Requirements
-
-No requirements removed by this change.
-
-## Traceability
-
-- Proposal: `gender?: string` on `Character` type → Requirement: Gender field on Character type
-- Proposal: Free-text input in CharacterEditor → Requirement: Gender input in CharacterEditor
-- Proposal: Gender persists through create/edit → Requirements: Create persistence, Edit persistence
-- Proposal: Gender displayed prepended to race → Requirement: Display on card
-- Proposal: API max 50 chars → Requirements: API POST validation, API PUT validation
-- Design Decision 1 (free-text) → Requirement: Gender input in CharacterEditor
-- Design Decision 2 (join expression) → Requirement: Display on card
-- Design Decision 3 (optional helper param) → Requirement: createCharacter() helper
-- Design Decision 4 (inline length check) → Requirements: API POST/PUT validation
-- All requirements → Tasks: see `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security — Input length bounded
 

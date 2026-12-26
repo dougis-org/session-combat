@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# db-init-concurrency Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED connectToDatabase initialises the database exactly once per process
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: connectToDatabase initialises the database exactly once per process
 
 The system SHALL ensure that `initializeDatabase` is called at most once per process lifetime, regardless of how many concurrent calls to `connectToDatabase` are made before the first call completes.
 
@@ -23,18 +27,6 @@ The system SHALL ensure that `initializeDatabase` is called at most once per pro
 - **Given** the first call to `connectToDatabase` fails (e.g., MongoDB not reachable)
 - **When** a subsequent call to `connectToDatabase` is made after the failure
 - **Then** a new connection attempt is made (the failed promise is not reused), and the caller can successfully connect if MongoDB has become available
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: `connectToDatabase` concurrent-call race -> Requirement: MODIFIED connectToDatabase initialises exactly once
-- Design decision: Decision 1 (promise mutex) -> Requirement: MODIFIED connectToDatabase initialises exactly once
-- Requirement -> Task(s): Task 1 in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

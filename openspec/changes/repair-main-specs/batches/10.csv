@@ -1,0 +1,109 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+invite-api,"`MemberStatus` values `""invited""` and `""removed""`",main,,,1,,2026-06-06-invite-api
+invite-api,`MemberHistoryEntry` interface,main,,,1,,2026-06-06-invite-api
+invite-api,`CampaignMember` — history replaces flat fields,main,,,1,,2026-06-06-invite-api
+invite-api,`storage.updateMemberStatus`,main,,,2,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — successful invite,main,,,1,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — re-invite (upsert),main,,,2,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — guard: non-DM rejected,main,,,3,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — guard: self-invite rejected,main,,,1,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — guard: duplicate rejected,main,,,2,,2026-06-06-invite-api
+invite-api,`POST /api/campaigns/[id]/members` — guard: missing body field,main,,,1,,2026-06-06-invite-api
+invite-api,`storage.addMember` — callers pass `history`,main,,,1,,2026-06-06-invite-api
+invite-api,`storage.updateMember`,main,removed,,0,,2026-06-06-invite-api
+invite-api,"`CampaignMember.invitedBy`, `.invitedAt`, `.respondedAt`",main,removed,,0,,2026-06-06-invite-api
+invite-api,"`MemberStatus` value `""pending""`",main,removed,,0,,2026-06-06-invite-api
+invite-api,Security,main,,,0,,2026-06-06-invite-api
+invite-api,Reliability,main,,,1,,2026-06-06-invite-api
+invite-api,Operability,main,,,1,,2026-06-06-invite-api
+invite-search,DM can search for users and invite them to a campaign,main,,,6,,2026-06-07-campaign-member-management-ui
+invite-search,Security,main,,,1,,2026-06-07-campaign-member-management-ui
+invite-search,Reliability,main,,,1,,2026-06-07-campaign-member-management-ui
+items-api,Item interface includes full loot vocabulary,main,,,1,,2026-06-03-items-route-loot-shape-and-tests
+items-api,POST validates `type` as a required enum field,main,,,3,,2026-06-03-items-route-loot-shape-and-tests
+items-api,POST validates `rarity` as a required enum field,main,,,3,,2026-06-03-items-route-loot-shape-and-tests
+items-api,POST applies safe defaults for optional fields,main,,,1,,2026-06-03-items-route-loot-shape-and-tests
+items-api,POST validates numeric field constraints,main,,,3,,2026-06-03-items-route-loot-shape-and-tests
+items-api,"POST validates `name` (existing, unchanged behavior)",main,,,2,,2026-06-03-items-route-loot-shape-and-tests
+items-api,Security,main,,,3,,2026-06-03-items-route-loot-shape-and-tests
+items-api,Reliability,main,,,2,,2026-06-03-items-route-loot-shape-and-tests
+jest-config,`jest.docker.config.js`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
+jest-config,`test:docker` script from `package.json`,2026-04-16-cleanup-misclassified-integration-tests,removed,,0,,2026-04-16-cleanup-misclassified-integration-tests
+jest-config,"`jest.integration.config.js` uses single glob, no exclusions",2026-04-16-cleanup-misclassified-integration-tests,,,2,,2026-04-16-cleanup-misclassified-integration-tests
+jest-config,Operability,2026-04-16-cleanup-misclassified-integration-tests,,,1,,2026-04-16-cleanup-misclassified-integration-tests
+jest-import-convention,jest-dom type augmentation covers all test files,main,,,2,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,ESLint gate blocks @jest/globals imports in test files,main,,,3,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,docs/TESTING.md documents the jest import convention,main,,,2,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,jest.setup.ts is the sole source of testing-library type augmentation,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,per-file @jest/globals imports in test files,main,removed,,0,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,Operability — no new runtime dependencies,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
+jest-import-convention,Reliability — unit test suite continues to pass,main,,,1,,2026-05-30-fix-jest-globals-type-augmentation
+keyboard-a11y,Keyboard sorting via drag handle,main,,,3,,2026-07-01-chapter-drag-reorder
+keyboard-a11y,▲/▼ button keyboard fallback,main,removed,,0,,2026-07-01-chapter-drag-reorder
+keyboard-a11y,Accessibility,main,,,1,,2026-07-01-chapter-drag-reorder
+lair-action-charges,Per-action charge tracking on lair actions,main,,,2,,
+lair-action-charges,Charge decrement on use,main,,,3,,
+lair-action-charges,Charge editor controls,main,,,2,,
+lair-action-charges,Manual charge restore,main,,,2,,
+lair-action-charges,Charge pure functions in combat utils,main,,,4,,
+lair-action-slot,Lair slot type in CombatantState,main,,,2,,
+lair-action-slot,Lair slot sorts before creatures at initiative 20,main,,,2,,
+lair-action-slot,Add lair slot at setup and in-combat,main,,,4,,
+lair-action-slot,Remove lair slot,main,,,1,,
+lair-action-slot,Lair slot visual indicator in initiative order,main,,,2,,
+lair-action-slot,Lair slot is skippable,main,,,1,,
+lair-action-slot,Lair action descriptions locked during combat,main,,,2,,
+lair-actions-slot,LairActionsSlot renders inactive pill,main,,,2,,2026-05-28-standalone-components-coverage
+lair-actions-slot,LairActionsSlot renders active expanded panel,main,,,2,,2026-05-28-standalone-components-coverage
+lair-actions-slot,Restore all charges calls onUpdate,main,,,1,,2026-05-28-standalone-components-coverage
+lair-actions-slot,onNextTurn is callable from active panel,main,,,1,,2026-05-28-standalone-components-coverage
+lair-actions-slot,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
+legendary-action-tracking,Legendary action pool stored on monster stat block,main,,,3,,2026-03-27-legendary-actions
+legendary-action-tracking,Legendary action runtime state on combatant,main,,,3,,2026-03-27-legendary-actions
+legendary-action-tracking,Legendary action counter auto-resets at start of creature's turn,main,,,3,,2026-03-27-legendary-actions
+legendary-action-tracking,Legendary action can be used (manually decremented),main,,,3,,2026-03-27-legendary-actions
+legendary-action-tracking,DM can adjust the legendary action pool during combat,main,,,3,,2026-03-27-legendary-actions
+legendary-action-tracking,Restore All returns remaining to full pool,main,,,1,,2026-03-27-legendary-actions
+legendary-action-tracking,Counter badge visible in combatant row,main,,,6,,2026-09-04-legendary-badge-opens-detail
+legendary-action-tracking,Detail panel focuses the legendary section on request,main,,,3,,2026-09-04-legendary-badge-opens-detail
+legendary-action-tracking,Per-action Use buttons with cost displayed in detail panel,main,,,2,,2026-03-27-legendary-actions
+legendary-action-tracking,Backward-compatible contract,2026-09-04-legendary-badge-opens-detail,,,1,,2026-09-04-legendary-badge-opens-detail
+legendary-action-tracking,Reliability,2026-09-04-legendary-badge-opens-detail,,,1,,2026-09-04-legendary-badge-opens-detail
+legendary-action-tracking,Security,2026-09-04-legendary-badge-opens-detail,,,0,,2026-09-04-legendary-badge-opens-detail
+legendary-action-tracking,Accessibility,2026-09-04-legendary-badge-opens-detail,,,2,,2026-09-04-legendary-badge-opens-detail
+legendary-actions-panel,LegendaryActionsPanel renders remaining count,main,,,3,,2026-05-28-standalone-components-coverage
+legendary-actions-panel,Spend button decrements remaining count,main,,,2,,2026-05-28-standalone-components-coverage
+legendary-actions-panel,Restore button resets to full count,main,,,1,,2026-05-28-standalone-components-coverage
+legendary-actions-panel,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
+lint-config,Legacy `.eslintrc.json` config,2026-04-10-fix-lint-workflow,removed,,0,,2026-04-10-fix-lint-workflow
+lint-config,FR1 — Lint script runs cleanly with ESLint 9 flat config,2026-04-10-fix-lint-workflow,,,2,,2026-04-10-fix-lint-workflow
+lint-config,"FR2 — Lint covers source and test files, excludes generated output",2026-04-10-fix-lint-workflow,,,2,,2026-04-10-fix-lint-workflow
+lint-config,NFR1 — Lint completes in a reasonable time,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
+lint-config,Lint script command,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
+lint-config,Performance,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
+lint-config,Reliability,2026-04-10-fix-lint-workflow,,,1,,2026-04-10-fix-lint-workflow
+login-page,LoginPage unit test coverage,2026-06-06-test-login-and-encounters-pages,,,8,,2026-06-06-test-login-and-encounters-pages
+login-page,Reliability,2026-06-06-test-login-and-encounters-pages,,,1,,2026-06-06-test-login-and-encounters-pages
+member-list,"List campaign members with usernames, roles, and statuses",main,,,7,,2026-06-07-campaign-member-management-ui
+member-list,Performance,main,,,1,,2026-06-07-campaign-member-management-ui
+member-list,Security,2026-06-07-campaign-member-management-ui,,,1,,2026-06-07-campaign-member-management-ui
+membership-storage-callers,Callers use membershipRepo for membership operations,main,,,3,,2026-09-28-migrate-membership-storage-callers
+membership-storage-callers,Non-membership calls in mixed-domain files remain on the storage facade,main,,,2,,2026-09-28-migrate-membership-storage-callers
+membership-storage-callers,Performance,main,,,0,,2026-09-28-migrate-membership-storage-callers
+membership-storage-callers,Security,main,,,0,,2026-09-28-migrate-membership-storage-callers
+membership-storage-callers,Reliability,main,,,2,,2026-09-28-migrate-membership-storage-callers
+migrate-global-monsters,migrateGlobalMonsters is importable without auto-executing,main,,,1,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,"migrateGlobalMonsters tags untagged global monsters with source ""SRD""",main,,,3,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,migrateGlobalMonsters is idempotent,main,,,1,,2026-05-27-scripts-test-coverage
+migrate-global-monsters,Reliability,main,,,1,,2026-05-27-scripts-test-coverage
+migration,Campaign Encounters Migration Script,main,,,5,,2026-08-30-migrate-campaign-encounters
+migration,Migration Steps,2026-05-01-spell-collection-with-admin-import,,,4,,2026-05-01-spell-collection-with-admin-import
+migration,PUT /api/monsters/global/seed,2026-05-01-spell-collection-with-admin-import,,,1,,2026-05-01-spell-collection-with-admin-import
+migration-completeness,`login.test.ts` uses `registerTestUser` for setup,main,,,2,,2026-05-26-consolidate-test-user-factory
+migration-completeness,`register.test.ts` retains `registerUser` as test subject,main,,,1,,2026-05-26-consolidate-test-user-factory
+migration-completeness,`createTestUser` import from `helpers/users.ts` in all test files,main,removed,,0,,2026-05-26-consolidate-test-user-factory
+migration-completeness,Reliability,main,,,1,,2026-05-26-consolidate-test-user-factory
+migration-pattern,Static userEvent API usage,2026-06-06-rtl-userevent-setup-migration,removed,,0,,2026-06-06-rtl-userevent-setup-migration
+migration-pattern,Use `userEvent.setup()` instance in all RTL tests,2026-06-06-rtl-userevent-setup-migration,,,3,,2026-06-06-rtl-userevent-setup-migration
+migration-pattern,All migrated tests continue to pass,2026-06-06-rtl-userevent-setup-migration,,,2,,2026-06-06-rtl-userevent-setup-migration
+migration-pattern,RTL test interaction pattern,2026-06-06-rtl-userevent-setup-migration,,,5,,2026-06-06-rtl-userevent-setup-migration

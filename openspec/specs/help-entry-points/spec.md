@@ -1,8 +1,10 @@
+# help-entry-points Specification
+
 ## Purpose
 
 Defines the global shell entry points to help and feedback: the NavBar `?` control opens the contextual HelpDrawer and the account menu links to the Help Center and feedback form.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: NavBar question mark opens HelpDrawer
 

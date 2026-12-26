@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# soft-delete-test-assertions Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED soft-delete 404 test asserts all intermediate HTTP responses
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: soft-delete 404 test asserts all intermediate HTTP responses
 
 The test "should return 404 when accessing deleted character detail" SHALL assert the HTTP status of the character creation (POST) and the soft-delete (DELETE) requests before asserting the final GET returns 404, ensuring that a failure in any step produces an immediate, targeted assertion error rather than a confusing end-of-test failure.
 
@@ -23,18 +27,6 @@ The test "should return 404 when accessing deleted character detail" SHALL asser
 - **Given** the character is created successfully (POST returns 201) but the DELETE returns a non-200 status
 - **When** the test executes
 - **Then** `expect(deleteRes.status).toBe(200)` fails immediately, clearly identifying the delete step as the source of the problem rather than producing a confusing 200 on the final GET
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: 404 test missing intermediate assertions -> Requirement: MODIFIED soft-delete 404 test asserts all intermediate HTTP responses
-- Design decision: Decision 3 (explicit status assertions) -> Requirement: MODIFIED soft-delete 404 test asserts all intermediate HTTP responses
-- Requirement -> Task(s): Task 3 in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

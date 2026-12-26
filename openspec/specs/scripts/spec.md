@@ -1,8 +1,12 @@
-## ADDED Requirements
+# scripts Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-11-backfill-default-party/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED backfillDefaultParties finds campaigns with no associated party
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: backfillDefaultParties finds campaigns with no associated party
 
 The system SHALL identify every `Campaign` document with no associated party. When the campaign has a `partyIds` array, it is authoritative: the campaign has no party when `partyIds` names no existing `Party`. When the campaign has no `partyIds` array, the campaign has no party when no `Party` has `campaignId` equal to the campaign's `id`. Campaigns created within the last five minutes SHALL be skipped.
 
@@ -30,7 +34,7 @@ The system SHALL identify every `Campaign` document with no associated party. Wh
 - **When** the backfill script's candidate query runs
 - **Then** the campaign is not included
 
-### Requirement: ADDED backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
+### Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
 
 The system SHALL create, for each campaign identified as missing a party, exactly one `Party` document with `name: "Main Party"`, `description: ""`, `members: []`, `userId` set to the campaign's `userId`, and no `campaignId`. The party SHALL be linked by adding its id to the campaign's `partyIds`.
 
@@ -47,7 +51,7 @@ The system SHALL create, for each campaign identified as missing a party, exactl
 - **When** both documents' field sets are compared (excluding `id`, `createdAt`, `updatedAt`, and `campaignId`)
 - **Then** both have identical shape: `name: "Main Party"`, `description: ""`, `members: []`, and a `userId` matching their respective campaign's owner
 
-### Requirement: ADDED backfillDefaultParties is idempotent across repeated runs
+### Requirement: backfillDefaultParties is idempotent across repeated runs
 
 The system SHALL produce no additional `Party` documents when run again after a campaign has already been backfilled or already had a party.
 
@@ -57,7 +61,7 @@ The system SHALL produce no additional `Party` documents when run again after a 
 - **When** the script is run a second time
 - **Then** no new `Party` document is created for that campaign, and the run's summary count reflects zero additional backfills for it
 
-### Requirement: ADDED backfillDefaultParties modifies only the campaign's party link
+### Requirement: backfillDefaultParties modifies only the campaign's party link
 
 The only change the system SHALL make to a `Campaign` document is adding the new party's id to `partyIds`, and only while `partyIds` is unchanged (or still absent) since it was read. It SHALL NOT leave a reference to a party it removes.
 
@@ -72,28 +76,6 @@ The only change the system SHALL make to a `Campaign` document is adding the new
 - **Given** a candidate campaign whose `partyIds` changes, or which is deleted, after it was read
 - **When** the script tries to link the new party
 - **Then** the script unlinks and deletes the new party and reports that campaign as failed
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "script finds campaigns with no party" -> Requirement: backfillDefaultParties finds campaigns with no associated party
-- Proposal element "creates a default Main Party per identified campaign, owned by that campaign's userId" -> Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
-- Proposal element "must not touch campaigns that already have at least one party" -> Requirement: backfillDefaultParties finds campaigns with no associated party (exclusion scenario)
-- Proposal element "must reuse the exact Party shape from app/api/campaigns/route.ts" -> Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
-- Proposal element "safe to re-run (idempotent)" -> Requirement: backfillDefaultParties is idempotent across repeated runs
-- Proposal element "must not alter Campaign documents" (superseded by fix-party-campaign-link-display) -> Requirement: backfillDefaultParties modifies only the campaign's party link
-- Design Decision 1 (aggregation query) -> Requirement: backfillDefaultParties finds campaigns with no associated party
-- Design Decision 2 (exact Party shape) -> Requirement: backfillDefaultParties creates a default Main Party matching the #474 auto-create shape
-- Requirements -> Tasks: implementation of the query, the Party construction, and manual verification of idempotency (see tasks.md)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

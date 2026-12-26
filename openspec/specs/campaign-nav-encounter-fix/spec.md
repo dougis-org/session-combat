@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-nav-encounter-fix Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-26-campaign-nav-fix-and-encounter-tests/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions
 
 The system SHALL replace the single mislabeled "Start Encounter" link on each campaign list card with two links: "Encounters" routing to `/campaigns/{id}/encounters`, and "Start Combat" routing to `/campaigns/{id}/combat`.
 
@@ -24,7 +28,7 @@ The system SHALL replace the single mislabeled "Start Encounter" link on each ca
 - **When** the user clicks "Encounters" on that campaign's card
 - **Then** the browser navigates to `/campaigns/{id}/encounters` and the campaign encounter management screen renders
 
-### Requirement: ADDED E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker
+### Requirement: E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker
 
 The system SHALL be covered by an automated end-to-end test verifying that linking/unlinking an encounter via the campaign Encounters tab is reflected in the combat-setup "From Library" picker, without affecting the encounter's presence on the global `/encounters` list.
 
@@ -40,7 +44,7 @@ The system SHALL be covered by an automated end-to-end test verifying that linki
 - **When** the DM unlinks the encounter from `/campaigns/{id}/encounters` and returns to `/campaigns/{id}/combat`
 - **Then** the encounter no longer appears in the "From Library" panel for that campaign, and it still appears on the global `/encounters` page
 
-### Requirement: ADDED E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping
+### Requirement: E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping
 
 The system SHALL be covered by an automated end-to-end test verifying the ad hoc `/combat` page's Quick Entry path still starts combat successfully when no encounters are linked to any campaign.
 
@@ -49,22 +53,6 @@ The system SHALL be covered by an automated end-to-end test verifying the ad hoc
 - **Given** a signed-in user navigating directly to `/combat` (no `campaignId`)
 - **When** the user adds combatants via Quick Entry and starts combat
 - **Then** the active combat screen renders successfully, regardless of the state of any campaign's linked encounters
-
-## Traceability
-
-- Proposal element "campaign card two-link fix" -> Requirement: ADDED Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions
-- Proposal element "E2E: Start Combat reaches campaign combat setup" -> Requirement: ADDED Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions (scenario: Start Combat routes to campaign combat setup)
-- Proposal element "E2E: Encounters tab link/unlink reflected in picker" -> Requirement: ADDED E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker
-- Proposal element "E2E: ad hoc /combat zero-linked Quick Entry" -> Requirement: ADDED E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping
-- Design decision 1 (two links, not a dropdown) -> Requirement: ADDED Campaign list card offers correctly labeled, correctly routed Encounters and Start Combat actions
-- Design decision 4 (new E2E spec file) -> Requirement: ADDED E2E coverage confirms linking and unlinking an encounter updates the campaign-scoped combat-setup picker; ADDED E2E coverage confirms ad hoc combat with zero linked encounters is unaffected by campaign scoping
-- Requirement: ADDED Campaign list card... -> Task(s): update `app/campaigns/page.tsx`; add/update campaign-list-page unit test
-- Requirement: ADDED E2E coverage confirms linking and unlinking... -> Task(s): add `tests/e2e/campaign-combat-linking.spec.ts` scenario(s)
-- Requirement: ADDED E2E coverage confirms ad hoc combat... -> Task(s): add `tests/e2e/campaign-combat-linking.spec.ts` scenario
-
-## Non-Functional Acceptance Criteria
-
-> NFAC scenarios below do not duplicate the functional scenarios above; they express reliability and operability properties not otherwise captured.
 
 ### Requirement: Performance
 

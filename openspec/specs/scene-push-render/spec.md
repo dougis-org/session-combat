@@ -1,8 +1,12 @@
-## ADDED Requirements
+# scene-push-render Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-28-issue-319-scene-push-render/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Scene message creation via POST /messages
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Scene message creation via POST /messages
 
 The system SHALL accept `kind: 'scene'` on `POST /api/campaigns/[id]/messages`, with optional `text` and optional `attachmentId`, and SHALL reject scene creation by non-DM members with 403.
 
@@ -42,9 +46,7 @@ The system SHALL accept `kind: 'scene'` on `POST /api/campaigns/[id]/messages`, 
 - **When** the member POSTs `{ text: 'Hello', visibility: { scope: 'group' } }` (no `kind` field)
 - **Then** the response is 201 with a message where `kind` is absent or `'chat'`; existing validation (text required, non-empty) applies as before
 
----
-
-### Requirement: ADDED Push Scene button in CampaignChat (DM only)
+### Requirement: Push Scene button in CampaignChat (DM only)
 
 The system SHALL render a "Push Scene" button in the `CampaignChat` dock visible only to the DM, and SHALL NOT render it for non-DM members.
 
@@ -60,9 +62,7 @@ The system SHALL render a "Push Scene" button in the `CampaignChat` dock visible
 - **When** the dock is expanded
 - **Then** no "Push Scene" button is rendered
 
----
-
-### Requirement: ADDED SceneComposer — compose and submit a scene
+### Requirement: SceneComposer — compose and submit a scene
 
 The system SHALL provide a `SceneComposer` component that accepts a file, validates it client-side, and submits via two-step POST (attachments then messages).
 
@@ -102,9 +102,7 @@ The system SHALL provide a `SceneComposer` component that accepts a file, valida
 - **When** the DM clicks "Cancel"
 - **Then** the composer closes with no network calls made
 
----
-
-### Requirement: ADDED Scene message rendering in ChatFeed
+### Requirement: Scene message rendering in ChatFeed
 
 The system SHALL render `CampaignMessage` entries with `kind: 'scene'` with a distinct visual style, including the image (if present) as a clickable thumbnail and caption text.
 
@@ -132,9 +130,7 @@ The system SHALL render `CampaignMessage` entries with `kind: 'scene'` with a di
 - **When** the feed renders
 - **Then** those messages render using the existing chat bubble style, not the scene style
 
----
-
-### Requirement: ADDED Enlargeable image overlay
+### Requirement: Enlargeable image overlay
 
 The system SHALL allow any member to click a scene image thumbnail to open it fullscreen, and SHALL allow closing via Escape key or clicking outside the image.
 
@@ -156,9 +152,7 @@ The system SHALL allow any member to click a scene image thumbnail to open it fu
 - **When** the user clicks the backdrop (outside the image)
 - **Then** the dialog closes
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED POST /messages — text field
+### Requirement: POST /messages — text field
 
 The system SHALL accept an empty or absent `text` when `kind === 'scene'`, while continuing to require non-empty `text` for `kind === 'chat'` or when `kind` is absent.
 
@@ -167,31 +161,6 @@ The system SHALL accept an empty or absent `text` when `kind === 'scene'`, while
 - **Given** a POST to `/messages` with `{ text: '', visibility: { scope: 'group' } }` (no `kind`)
 - **When** the server processes the request
 - **Then** the response is 400 (existing behaviour preserved)
-
-## REMOVED Requirements
-
-None. No existing requirements are removed by this change.
-
-## Traceability
-
-- Proposal: "Extend POST /messages" → Requirement: ADDED Scene message creation
-- Proposal: "DM-only server gate" → Requirement: ADDED Scene message creation (non-DM 403 scenario)
-- Proposal: "Push Scene button, separate from composer" → Requirement: ADDED Push Scene button
-- Proposal: "Two-step submit, error handling" → Requirement: ADDED SceneComposer
-- Proposal: "Scene rendering in ChatFeed" → Requirement: ADDED Scene message rendering
-- Proposal: "Enlargeable image, Tailwind dialog" → Requirement: ADDED Enlargeable image overlay
-- Design Decision 1 → MODIFIED POST /messages; ADDED Scene message creation
-- Design Decision 2 → ADDED SceneComposer (upload step, message step)
-- Design Decision 3 → ADDED SceneComposer; ADDED Scene message rendering
-- Design Decision 4 → ADDED Enlargeable image overlay
-- Design Decision 5 → ADDED Scene message creation (non-DM 403 scenario); ADDED Push Scene button (DM-only render)
-- ADDED Scene message creation → tasks: T1 (extend route), T5 (unit tests), T6 (integration tests)
-- ADDED Push Scene button → tasks: T2 (ScenePushButton in CampaignChat), T9 (component tests)
-- ADDED SceneComposer → tasks: T3 (SceneComposer component), T7 (component tests)
-- ADDED Scene message rendering → tasks: T4 (SceneFeedItem), T8 (component tests)
-- ADDED Enlargeable image overlay → tasks: T4 (SceneFeedItem dialog), T8 (component tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

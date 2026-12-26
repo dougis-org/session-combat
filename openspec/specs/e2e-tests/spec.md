@@ -1,8 +1,12 @@
-## ADDED Requirements
+# e2e-tests Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-04-add-monster-import-tests/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Monster Import Regression Tests
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Monster Import Regression Tests
 
 The system SHALL verify the monster import functionality through automated Playwright regression tests.
 
@@ -24,7 +28,7 @@ The system SHALL verify the monster import functionality through automated Playw
 - **When** the user attempts to upload a file whose simulated size exceeds 5MB (the application's `MAX_FILE_SIZE` limit)
 - **Then** the UI immediately rejects the file and displays an error without attempting the upload
 
-### Requirement: ADDED Encounter Creation Regression Tests
+### Requirement: Encounter Creation Regression Tests
 
 The system SHALL verify the encounter creation functionality through automated Playwright regression tests.
 
@@ -33,25 +37,6 @@ The system SHALL verify the encounter creation functionality through automated P
 - **Given** an authenticated user who has imported a monster
 - **When** the user creates a new encounter and adds the imported monster
 - **Then** the encounter is successfully created and persisted with the correct data
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element -> Requirement: Two new E2E test files -> ADDED Monster Import Regression Tests, ADDED Encounter Creation Regression Tests
-- Design decision -> Requirement: Decision 1 (Domain-driven split) -> Maps to both ADDED requirements
-- Design decision -> Requirement: Decision 2 (Mock file size) -> Maps to 5MB File Size Rejection scenario
-- Requirement -> Task(s): To be defined in `tasks.md`
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

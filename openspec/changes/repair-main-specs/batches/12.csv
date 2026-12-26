@@ -1,0 +1,109 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+parallel-runners,Hard-coded sequential integration test execution,2026-05-27-parallel-test-runners,removed,,0,,2026-05-27-parallel-test-runners
+parallel-runners,Integration test worker configuration via env var,2026-05-27-parallel-test-runners,,,3,,2026-05-27-parallel-test-runners
+parallel-runners,Playwright smart local worker default,2026-05-27-parallel-test-runners,,,2,,2026-05-27-parallel-test-runners
+parallel-runners,Integration test suite runs sequentially,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
+parallel-runners,CI regression test worker count,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
+parallel-runners,Reliability,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
+parallel-runners,Performance,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
+parallel-runners,Operability,2026-05-27-parallel-test-runners,,,1,,2026-05-27-parallel-test-runners
+parties,Campaign hosts Parties,main,,,2,,2026-08-31-decouple-parties
+parties,Campaign deletion isolation,main,,,1,,2026-08-31-decouple-parties
+parties,Party exclusively belongs to a Campaign,main,removed,,0,,2026-08-31-decouple-parties
+parties,Performance,main,,,1,,2026-08-31-decouple-parties
+parties,Security,main,,,1,,2026-08-31-decouple-parties
+parties,Reliability,main,,,1,,2026-08-31-decouple-parties
+parties-page,setupUiTest / createReactRoot helper usage,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+parties-page,IS_REACT_ACT_ENVIRONMENT global mutation,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+parties-page,@jest-environment jsdom docblock,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+parties-page,PartiesPage tests use RTL render and screen queries,2026-06-04-rtl-migrate-page-tests,,,5,,2026-06-04-rtl-migrate-page-tests
+parties-page,Reliability,2026-06-04-rtl-migrate-page-tests,,,1,,2026-06-04-rtl-migrate-page-tests
+party-access-rule,`canAddToCampaignParty` access rule,main,,,5,,2026-06-08-party-builder-shared-characters
+party-access-rule,party POST access rule enforcement,main,,,4,,2026-06-08-party-builder-shared-characters
+party-access-rule,party PUT access rule enforcement,main,,,4,,2026-06-08-party-builder-shared-characters
+party-access-rule,Security,main,,,0,,2026-06-08-party-builder-shared-characters
+party-access-rule,Performance,main,,,1,,2026-06-08-party-builder-shared-characters
+party-builder-ui,`PartyEditor` — surfaces shared characters when campaign is selected,main,,,7,,2026-06-08-party-builder-shared-characters
+party-builder-ui,Security,main,,,0,,2026-06-08-party-builder-shared-characters
+party-callers-narrow-imports,Callers use partyRepo for party operations,main,,,2,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-callers-narrow-imports,Non-party calls in the same files remain on the storage facade,main,,,1,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-callers-narrow-imports,Campaign-party linking functions relocated to partyRepo,main,,,2,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-callers-narrow-imports,Performance,main,,,0,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-callers-narrow-imports,Security,main,,,0,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-callers-narrow-imports,Reliability,main,,,1,,2026-09-27-migrate-party-callers-to-narrow-imports
+party-campaign-authorization,Party-campaign link authorization,main,,,7,,2026-09-30-fix-party-campaign-authz
+party-campaign-authorization,Reject non-string `campaignId`,main,,,3,,2026-09-30-fix-party-campaign-authz
+party-campaign-authorization,Reject malformed PUT request body,main,,,2,,2026-09-30-fix-party-campaign-authz
+party-campaign-authorization,Security,main,,,0,,2026-09-30-fix-party-campaign-authz
+party-campaign-authorization,Reliability,main,,,1,,2026-09-30-fix-party-campaign-authz
+party-cleanup,`setPartyMemberLeftAt` storage helper,main,,,4,,2026-06-08-party-builder-shared-characters
+party-cleanup,proactive cleanup on character unshare,main,,,2,,2026-06-08-party-builder-shared-characters
+party-cleanup,proactive cleanup on member removal,main,,,3,,2026-06-08-party-builder-shared-characters
+party-cleanup,`listAllSharesForCampaign` storage method,main,,,2,,2026-06-08-party-builder-shared-characters
+party-cleanup,`loadPartiesByCampaign` storage method with timing observability,main,,,2,,2026-06-08-party-builder-shared-characters
+party-cleanup,Reliability,main,,,1,,2026-06-08-party-builder-shared-characters
+party-cleanup,Performance (observability),main,,,1,,2026-06-08-party-builder-shared-characters
+party-deletion,Party deletion removes the record from the database,main,,,4,,2026-04-07-fix-entity-id-mapping-deletion-bug
+party-deletion,Reliability,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
+party-deletion,Security,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
+party-management,Player-driven party management,main,,,4,,2026-07-06-update-party-members-api
+party-management,Campaign-scoped party listing for active members,main,,,4,,2026-07-07-party-membership-panel
+party-management,Performance,main,,,2,,2026-07-07-party-membership-panel
+party-management,Security,main,,,1,,2026-07-07-party-membership-panel
+party-management,Reliability,main,,,2,,2026-07-07-party-membership-panel
+party-member-expansion,Party card groups members by characterType,main,,,6,,2026-05-22-party-dashboard-member-expansion
+party-member-expansion,Party card member display replaces comma list,main,,,1,,2026-05-22-party-dashboard-member-expansion
+party-member-expansion,Performance,2026-05-22-party-dashboard-member-expansion,,,1,,2026-05-22-party-dashboard-member-expansion
+party-member-management-tests,Party member add regression test,2026-06-01-fix-createparty-member-selection,,,2,,2026-06-01-fix-createparty-member-selection
+party-member-management-tests,Party member remove regression test,2026-06-01-fix-createparty-member-selection,,,2,,2026-06-01-fix-createparty-member-selection
+party-member-management-tests,Party card shows correct names after member changes,2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
+party-member-management-tests,Reliability,2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
+party-members,PartyMember type with join and departure timestamps,main,,,4,,2026-05-23-campaign-session-journal
+party-members,Migration default for existing party documents,main,,,2,,2026-05-23-campaign-session-journal
+party-members,Character soft-delete cascades to party memberships,main,,,2,,2026-05-23-campaign-session-journal
+party-members,Party create initialises members from characterIds input,main,,,1,,2026-05-23-campaign-session-journal
+party-members,Party.characterIds field,main,removed,,0,,2026-05-23-campaign-session-journal
+party-members,Reliability,main,,,1,,2026-05-23-campaign-session-journal
+party-members,Security,main,,,1,,2026-05-23-campaign-session-journal
+party-membership-panel,Per-party character membership panel on the campaign page,main,,,8,,2026-07-07-party-membership-panel
+party-membership-panel,Performance,main,,,1,,2026-07-07-party-membership-panel
+party-membership-panel,Security,main,,,0,,2026-07-07-party-membership-panel
+party-membership-panel,Reliability,main,,,0,,2026-07-07-party-membership-panel
+party-persistence,Party saves use the application UUID as the canonical identifier,main,,,3,,2026-04-12-simplify-save-party-id-upsert
+party-regression-tests,Party creation happy-path is data-driven across name/description variants,main,,,2,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party creation validates empty name,main,,,2,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party form shows no-members message when user has no characters,main,,,1,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party with members shows correct member count and names in list,main,,,2,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party with no members can be created and persists,main,,,1,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party name can be edited and change persists,main,,,1,,2026-04-05-character-party-regression-tests
+party-regression-tests,Party can be deleted,main,,,1,,2026-04-05-character-party-regression-tests
+party-selection-for-combat,Party selector is available in combat setup,main,,,3,,2026-12-24-fix-party-campaign-link-display
+party-selection-for-combat,Party selection scopes which characters enter combat,main,,,3,,2026-03-21-party-selection-for-combat
+party-selection-for-combat,Party characters are silently deduplicated against setupCombatants,main,,,2,,2026-03-21-party-selection-for-combat
+party-selection-for-combat,Party selection is cleared when combat ends,main,,,2,,2026-12-24-fix-party-campaign-link-display
+party-selection-for-combat,Party utility functions are isolated and testable,main,,,2,,2026-03-21-party-selection-for-combat
+party-selection-for-combat,Campaign combat setup preselects the campaign party,main,,,4,,2026-12-24-fix-party-campaign-link-display
+password-reset,forgot-password endpoint returns generic response,main,,,2,,2026-05-29-add-password-reset-ability
+password-reset,"reset tokens are hashed, expiring, and one-time",main,,,3,,2026-05-29-add-password-reset-ability
+password-reset,reset endpoints are protected from abuse,main,,,2,,2026-05-29-add-password-reset-ability
+password-reset,successful reset invalidates active sessions,main,,,1,,2026-05-29-add-password-reset-ability
+password-reset-api,POST /api/auth/password/forgot endpoint,main,,,5,,2026-05-28-password-reset-api
+password-reset-api,POST /api/auth/password/reset endpoint,main,,,8,,2026-05-28-password-reset-api
+password-reset-api,Security,main,,,1,,2026-05-28-password-reset-api
+password-reset-api,Reliability,main,,,1,,2026-05-28-password-reset-api
+password-reset-infrastructure,Rate limiting infrastructure,main,,,4,,2026-05-27-password-reset-infrastructure
+password-reset-infrastructure,Email delivery infrastructure,main,,,2,,2026-05-27-password-reset-infrastructure
+password-reset-infrastructure,Reset token lifecycle,main,,,8,,2026-05-27-password-reset-infrastructure
+password-reset-infrastructure,DB index for token lookup,main,,,1,,2026-05-27-password-reset-infrastructure
+password-reset-infrastructure,Security,main,,,1,,2026-05-27-password-reset-infrastructure
+password-reset-infrastructure,Reliability,main,,,1,,2026-05-27-password-reset-infrastructure
+password-reset-ui,Forgot-password page,main,,,6,,2026-05-28-password-reset-ui
+password-reset-ui,Reset-password page,main,,,8,,2026-05-28-password-reset-ui
+password-reset-ui,Login page — add forgot-password link,main,,,1,,2026-05-28-password-reset-ui
+password-reset-ui,Accessibility,main,,,1,,2026-05-28-password-reset-ui
+password-reset-ui,Security,main,,,1,,2026-05-28-password-reset-ui
+permissions,Local `isUserAdmin` definitions in route files,2026-04-17-extract-isuseradmin-permissions-helper,removed,,0,,2026-04-17-extract-isuseradmin-permissions-helper
+permissions,Shared `isUserAdmin` authorization helper,2026-04-17-extract-isuseradmin-permissions-helper,,,5,,2026-04-17-extract-isuseradmin-permissions-helper
+permissions,Admin check in global monster routes,2026-04-17-extract-isuseradmin-permissions-helper,,,2,,2026-04-17-extract-isuseradmin-permissions-helper
+permissions,Reliability,2026-04-17-extract-isuseradmin-permissions-helper,,,1,,2026-04-17-extract-isuseradmin-permissions-helper
+permissions,Security,2026-04-17-extract-isuseradmin-permissions-helper,,,1,,2026-04-17-extract-isuseradmin-permissions-helper

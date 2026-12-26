@@ -1,4 +1,10 @@
-## MODIFIED Requirements
+# temp-hp-tracking Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Damage drains temp HP before regular HP
 
@@ -31,8 +37,6 @@ The effective damage entering temp HP absorption SHALL be the post-modifier valu
 - **GIVEN** a combatant with `hp = 20`, `maxHp = 40`, `tempHp = 8`, `damageImmunities = ['poison']`
 - **WHEN** 15 poison damage is applied
 - **THEN** `tempHp = 8`, `hp = 20` (nothing applied)
-
-## ADDED Requirements
 
 ### Requirement: Temp HP grant captured in HP history
 

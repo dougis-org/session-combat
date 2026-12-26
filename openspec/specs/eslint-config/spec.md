@@ -1,8 +1,12 @@
-## ADDED Requirements
+# eslint-config Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-15-flatten-eslint-next-config/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED ESLint config loads without missing-package error
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: ESLint config loads without missing-package error
 
 The system SHALL load `eslint.config.mjs` successfully in environments where only direct `devDependencies` are available (e.g., Codacy's sandboxed ESLint container).
 
@@ -18,11 +22,7 @@ The system SHALL load `eslint.config.mjs` successfully in environments where onl
 - **When** `npx eslint .` is run
 - **Then** the output contains no `Cannot find package` or `MODULE_NOT_FOUND` errors
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED ESLint config produces identical resolved rules
+### Requirement: ESLint config produces identical resolved rules
 
 The system SHALL resolve the same set of rules, severity levels, plugins, globals, parser, and file patterns as before the change.
 
@@ -43,32 +43,6 @@ The system SHALL resolve the same set of rules, severity levels, plugins, global
 - **Given** `eslint.config.mjs` has been rewritten
 - **When** a file in `tests/` imports from `@jest/globals`
 - **Then** ESLint reports an error for that import (rule is still active)
-
----
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Implicit dependency on `eslint-config-next` for ESLint config resolution
-
-Reason for removal: The change replaces the `eslint-config-next` import with direct plugin imports. `eslint-config-next` no longer needs to be a direct `devDependency` for ESLint to work; it remains a transitive peer dep of `next` but is not imported by `eslint.config.mjs`.
-
----
-
-## Traceability
-
-- Proposal element "Replace eslint-config-next import" → Requirement: MODIFIED (identical resolved rules)
-- Proposal element "Promote seven plugins to direct devDependencies" → Requirement: ADDED (config loads without missing-package error)
-- Proposal element "Remove eslint-config-next from devDependencies" → Requirement: REMOVED
-- Design Decision 1 (inline flat config) → ADDED scenario: Config loads in sandboxed environment
-- Design Decision 2 (pin exact versions) → MODIFIED scenario: Resolved config matches pre-change baseline
-- Design Decision 3 (merge ignores) → MODIFIED scenario: Previously ignored paths remain ignored
-- ADDED requirement → Task: Rewrite `eslint.config.mjs`
-- MODIFIED requirement → Task: Add direct devDependencies to `package.json`
-- REMOVED requirement → Task: Remove `eslint-config-next` from `package.json`
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Operability
 

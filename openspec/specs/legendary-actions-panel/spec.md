@@ -1,8 +1,12 @@
-## ADDED Requirements
+# legendary-actions-panel Specification
 
-This document details *changes* to requirements and is additive to the base design document ([design.md](../../changes/archive/2026-05-28-standalone-components-coverage/design.md)), not a replacement.
+## Purpose
 
-### Requirement: ADDED LegendaryActionsPanel renders remaining count
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: LegendaryActionsPanel renders remaining count
 
 The system SHALL display the remaining legendary action count from props.
 
@@ -24,7 +28,7 @@ The system SHALL display the remaining legendary action count from props.
 - **When** `LegendaryActionsPanel` renders
 - **Then** the text "0 remaining" (or equivalent) is visible
 
-### Requirement: ADDED Spend button decrements remaining count
+### Requirement: Spend button decrements remaining count
 
 The system SHALL call `onUpdate` with a decremented remaining count when the spend/use button is clicked.
 
@@ -40,7 +44,7 @@ The system SHALL call `onUpdate` with a decremented remaining count when the spe
 - **When** `LegendaryActionsPanel` renders
 - **Then** the spend button is disabled and `onUpdate` is not called
 
-### Requirement: ADDED Restore button resets to full count
+### Requirement: Restore button resets to full count
 
 The system SHALL call `onUpdate` with full remaining count when the "Restore All" button is clicked.
 
@@ -49,22 +53,6 @@ The system SHALL call `onUpdate` with full remaining count when the "Restore All
 - **Given** a combatant with `legendaryActionCount: 3`, `legendaryActionsRemaining: 1`
 - **When** the user clicks "Restore All" (`data-testid="legendary-action-restore"`)
 - **Then** `onUpdate` is called with a payload reflecting `legendaryActionsRemaining: 3`
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (LegendaryActionsPanel spend/reset) → Requirements above
-- Design decision 3 (`userEvent.setup()`) → all interaction scenarios
-- Requirements → Task T1 (LegendaryActionsPanel tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

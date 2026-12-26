@@ -1,8 +1,12 @@
-## ADDED Requirements
+# password-reset-ui Specification
 
-This document details changes to requirements and is additive to `openspec/changes/add-password-reset-ability/design.md`.
+## Purpose
 
-### Requirement: ADDED Forgot-password page
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Forgot-password page
 
 The system SHALL provide a page at `/forgot-password` where users can request a password reset link by entering their email address.
 
@@ -42,9 +46,7 @@ The system SHALL provide a page at `/forgot-password` where users can request a 
 - **When** the response is processed
 - **Then** a generic error banner is shown and the form remains available for retry
 
----
-
-### Requirement: ADDED Reset-password page
+### Requirement: Reset-password page
 
 The system SHALL provide a page at `/reset-password` where users can set a new password using a one-time token from a reset link.
 
@@ -96,9 +98,7 @@ The system SHALL provide a page at `/reset-password` where users can set a new p
 - **When** the API response is pending
 - **Then** the submit button is disabled
 
----
-
-### Requirement: MODIFIED Login page — add forgot-password link
+### Requirement: Login page — add forgot-password link
 
 The system SHALL display a "Forgot password?" link on the login page that navigates to `/forgot-password`.
 
@@ -107,20 +107,6 @@ The system SHALL display a "Forgot password?" link on the login page that naviga
 - **Given** a user is on the login page at `/login`
 - **When** the page renders
 - **Then** a "Forgot password?" link pointing to `/forgot-password` is visible below the login form
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal (forgot page UX states) → D-U1 → all forgot-page scenarios
-- Proposal (reset page token from URL) → D-U2 → missing-token redirect + valid-token scenarios
-- Proposal (client-side mismatch) → D-U3 → mismatch scenario
-- Proposal (success state) → D-U4 → successful-reset scenario
-- Proposal (login page link) → D-U5 → forgot-password link scenario
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Accessibility
 

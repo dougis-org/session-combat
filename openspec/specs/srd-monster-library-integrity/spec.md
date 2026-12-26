@@ -1,4 +1,10 @@
-## ADDED Requirements
+# srd-monster-library-integrity Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: SRD monster library is non-empty
 `ALL_SRD_MONSTERS` exported from `lib/data/monsters/index.ts` SHALL contain at least 300 monsters. The empty-array workaround from commit `064c546` is permanently removed.
@@ -10,8 +16,6 @@
 #### Scenario: Library covers all 14 creature categories
 - **WHEN** the monster array is grouped by `type`
 - **THEN** all 14 categories (aberration, beast, celestial, construct, dragon, elemental, fey, fiend, giant, humanoid, monstrosity, ooze, plant, undead) SHALL be represented
-
----
 
 ### Requirement: Every monster conforms to MonsterTemplate shape
 Every entry in `ALL_SRD_MONSTERS` SHALL be a valid `MonsterTemplate` with correct types for all fields — no raw API format remnants.
@@ -46,8 +50,6 @@ Every entry in `ALL_SRD_MONSTERS` SHALL be a valid `MonsterTemplate` with correc
 - **THEN** it SHALL equal its own `.toLowerCase()` value
 - **AND** it SHALL be one of: `tiny`, `small`, `medium`, `large`, `huge`, `gargantuan`
 
----
-
 ### Requirement: No forbidden extra fields on monster objects
 Monster entries SHALL NOT contain fields that are not part of `MonsterTemplate` and were present in the deleted raw API format.
 
@@ -63,8 +65,6 @@ Monster entries SHALL NOT contain fields that are not part of `MonsterTemplate` 
 - **WHEN** any monster object is inspected
 - **THEN** it SHALL NOT have a `hitPoints` property
 
----
-
 ### Requirement: Required MonsterTemplate fields are present on every monster
 Every monster SHALL have all fields required by `MonsterTemplate` (excluding `id`, `userId`, `createdAt`, `updatedAt` which are assigned at seed time).
 
@@ -72,16 +72,12 @@ Every monster SHALL have all fields required by `MonsterTemplate` (excluding `id
 - **WHEN** any monster in `ALL_SRD_MONSTERS` is inspected
 - **THEN** it SHALL have non-empty values for: `name`, `size`, `type`, `ac`, `hp`, `maxHp`, `speed`, `abilityScores`, `challengeRating`
 
----
-
 ### Requirement: TypeScript compilation succeeds with monster library imported
 The restored category files and updated `index.ts` SHALL compile with no TypeScript errors.
 
 #### Scenario: Build passes
 - **WHEN** `tsc --noEmit` is run against the project
 - **THEN** it SHALL exit with code 0 with no errors in `lib/data/monsters/`
-
----
 
 ### Requirement: SRD monster seeding via admin action imports monsters
 The `PUT /api/monsters/global` endpoint (admin "Import SRD Monsters" action) SHALL insert a non-zero count of monsters into the database.

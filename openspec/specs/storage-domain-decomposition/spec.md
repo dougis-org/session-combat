@@ -1,3 +1,5 @@
+# storage-domain-decomposition Specification
+
 ## Purpose
 
 Define the per-domain decomposition of the monster-template, campaign-template,
@@ -242,45 +244,3 @@ exactly one event per terminal path with the matching `outcome`
   `storage.setActiveCampaignSession`, `storage.claimActiveCampaignSession`,
   `storage.loadCampaignByIdAny`, `storage.listCampaignsForMember`, and
   `storage.getCampaignsByIds` are no longer present in the codebase.
-
-## Traceability
-
-- Proposal element "Move 27 methods into 4 repos on `runStorageOp`" -> Requirement:
-  ADDED Campaign and template domain methods live in per-domain repos.
-- Proposal element "`lib/storage.ts` public shape unchanged; no caller imports
-  change" -> Requirement: ADDED Public storage facade shape is preserved.
-- Proposal element "Swallow -> `StorageError`; empty/not-found unchanged" ->
-  Requirements: ADDED Storage failures in the migrated cluster surface as
-  StorageError; ADDED Empty and not-found results do not throw.
-- Proposal element "`getMember`/`assertCampaignAccess` and
-  `listMembersForCampaign` explicit verification" -> Requirement: ADDED Campaign
-  access checks do not mask storage failures as not-found (plus the ten-methods
-  scenario).
-- Proposal element "Characterization tests from #500 must still pass" ->
-  Requirement: ADDED Characterization coverage remains green.
-- Design Decision 2 -> Requirement: ADDED Public storage facade shape is preserved.
-- Design Decision 3 -> Requirements: ADDED Storage failures...; ADDED Empty and
-  not-found results do not throw.
-- Design Decision 4 -> Requirement: ADDED Campaign access checks do not mask
-  storage failures as not-found.
-- Design Decision 5 -> Requirement scenario: Cross-repo helper calls stay within
-  the repo layer.
-- Requirement "per-domain repos" -> Tasks: "Create repo modules", "Migrate
-  monster templates", "Migrate campaign templates", "Migrate campaigns",
-  "Migrate membership", "Update facade".
-- Requirement "facade shape preserved" -> Tasks: "Update facade",
-  "method-count + tsc guardrail", "run existing storage suites unmodified".
-- Requirement "failures surface as StorageError" / "empty does not throw" ->
-  Tasks: "per-repo unit tests".
-- Requirement "access checks do not mask failures" -> Tasks: "getMember /
-  assertCampaignAccess verification test".
-- Proposal element "Migrate 9 campaign methods" (migrate-campaign-callers) ->
-  Requirement: Storage God Object Callers for Campaign methods.
-- Design decision "Direct File Imports, Mocking Strategy"
-  (migrate-campaign-callers) -> Requirement: Storage God Object Callers for
-  Campaign methods.
-- Requirement "Storage God Object Callers for Campaign methods" -> Tasks:
-  Update API routes, Utils, Scripts, Test Files (migrate-campaign-callers).
-- Requirement "Storage God Object Callers for Campaign methods" -> Requirement
-  scenario: Operability (Code Coupling) / Decrease code coupling
-  (migrate-campaign-callers).

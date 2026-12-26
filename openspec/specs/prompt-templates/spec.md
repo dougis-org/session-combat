@@ -1,8 +1,12 @@
-## ADDED Requirements
+# prompt-templates Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Five prompt templates defined in `lib/prompts/templates.ts`
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Five prompt templates defined in `lib/prompts/templates.ts`
 
 The system SHALL export five `PromptTemplate` objects: `npcTemplate`, `locationTemplate`, `shopTemplate`, `magicItemTemplate`, and `roomTemplate`.
 
@@ -12,7 +16,7 @@ The system SHALL export five `PromptTemplate` objects: `npcTemplate`, `locationT
 - **When** TypeScript compilation runs
 - **Then** all five template exports conform to the `PromptTemplate` interface with no type errors
 
-### Requirement: ADDED Each template's `build()` returns a `BuiltPrompt` with non-empty fields
+### Requirement: Each template's `build()` returns a `BuiltPrompt` with non-empty fields
 
 The system SHALL return a `BuiltPrompt` whose `systemPrompt`, `userMessage`, and `fullText` are all non-empty strings when called with valid `fields` and a populated `CampaignContext`.
 
@@ -37,7 +41,7 @@ The system SHALL return a `BuiltPrompt` whose `systemPrompt`, `userMessage`, and
 - **When** any template's `build()` is called
 - **Then** `result.systemPrompt` contains a "no party members" or equivalent graceful note; no runtime error thrown
 
-### Requirement: ADDED `buildSystemPrompt` utility shared across templates
+### Requirement: `buildSystemPrompt` utility shared across templates
 
 The system SHALL export a `buildSystemPrompt(context: CampaignContext): string` function that assembles the campaign/party context block used by all templates.
 
@@ -53,7 +57,7 @@ The system SHALL export a `buildSystemPrompt(context: CampaignContext): string` 
 - **When** `buildSystemPrompt(context)` is called
 - **Then** no runtime error; string contains campaign name and module name at minimum
 
-### Requirement: ADDED Each template defines its `fields` metadata
+### Requirement: Each template defines its `fields` metadata
 
 The system SHALL define a `fields: PromptField[]` array on each template, with at least one required field.
 
@@ -62,24 +66,6 @@ The system SHALL define a `fields: PromptField[]` array on each template, with a
 - **Given** `npcTemplate.fields`
 - **When** the UI iterates over `fields` to render form inputs
 - **Then** each field has `key`, `label`, and at least a `placeholder`; required fields have `optional: false` or `optional` absent
-
-## MODIFIED Requirements
-
-No existing requirements modified.
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: 5 templates (NPC, Location, Shop, Magic Item, Room) → Requirement: ADDED Five templates
-- Proposal element: agentic-ready return type → Requirement: ADDED `build()` returns `BuiltPrompt`
-- Design decision: Decision 4 (`BuiltPrompt` interface) → Requirement: ADDED `build()` returns `BuiltPrompt`
-- Design decision: Decision 6 (shared `buildSystemPrompt`) → Requirement: ADDED `buildSystemPrompt` utility
-- Requirements → Tasks: Task group B in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

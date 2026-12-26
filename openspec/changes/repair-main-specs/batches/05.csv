@@ -1,0 +1,108 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+cleanup,Per-file jest environment override,2026-06-05-jest-env-boilerplate-cleanup,removed,,0,,2026-06-05-jest-env-boilerplate-cleanup
+cleanup,Per-file IS_REACT_ACT_ENVIRONMENT assignment,2026-06-05-jest-env-boilerplate-cleanup,removed,,0,,2026-06-05-jest-env-boilerplate-cleanup
+cleanup,Test file boilerplate,2026-06-05-jest-env-boilerplate-cleanup,,,5,,2026-06-05-jest-env-boilerplate-cleanup
+cleanup,Reliability,2026-06-05-jest-env-boilerplate-cleanup,,,1,,2026-06-05-jest-env-boilerplate-cleanup
+codacy-coverage-gate,Codacy coverage gate via workflow polling,main,,,5,,2026-06-13-issue-405-doc-only-ci-skip
+codacy-coverage-gate,Codacy partial coverage upload consolidated,main,,,2,,2026-06-13-issue-405-doc-only-ci-skip
+codacy-coverage-gate,Standalone Codacy branch-protection checks for coverage,main,removed,,0,,2026-06-13-issue-405-doc-only-ci-skip
+codacy-coverage-gate,Performance,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
+codacy-coverage-gate,Reliability,main,,,1,,2026-06-13-issue-405-doc-only-ci-skip
+codacy-coverage-gate,Security,main,,,0,,2026-06-13-issue-405-doc-only-ci-skip
+combat-api,useCombat accepts campaignId parameter,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,useCombat uses PUT for state updates after creation,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-api,GET /api/campaigns/[id]/combat-events endpoint,main,,,5,,2026-05-31-combat-event-auto-capture
+combat-api,/campaigns/[id]/combat route,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,MongoDB index on combatStates,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,POST /api/combat creates a new document,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,Security,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-api,Performance,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-condition-expiry,Timed conditions are removed when their duration reaches zero at round end,main,,,4,,2026-03-17-condition-expiry-removal
+combat-condition-expiry,User receives an alert when conditions expire,main,,,4,,2026-03-17-condition-expiry-removal
+combat-damage-effects,CombatantState supports combat-scoped active damage effects,main,,,2,,
+combat-damage-effects,Active effects merge with permanent resistances at damage resolution,main,,,3,,
+combat-damage-effects,DM can add a combat effect from a preset,main,,,3,,
+combat-damage-effects,DM can remove active effects by label,main,,,2,,
+combat-damage-effects,DAMAGE_EFFECT_PRESETS constant ships with initial preset set,main,,,3,,
+combat-decomposition,Keep `loadingTemplates` state,2026-05-25-decompose-combat-page,removed,,0,,2026-05-25-decompose-combat-page
+combat-decomposition,`useCombat` hook encapsulates all combat state and handlers,2026-05-25-decompose-combat-page,,,8,,2026-05-25-decompose-combat-page
+combat-decomposition,`CombatantCard` lives in `lib/components/CombatantCard.tsx`,2026-05-25-decompose-combat-page,,,3,,2026-05-25-decompose-combat-page
+combat-decomposition,`InitiativeEntry` lives in `lib/components/InitiativeEntry.tsx`,2026-05-25-decompose-combat-page,,,1,,2026-05-25-decompose-combat-page
+combat-decomposition,`CombatSetupView` renders setup-phase UI,2026-05-25-decompose-combat-page,,,2,,2026-05-25-decompose-combat-page
+combat-decomposition,`ActiveCombatView` renders active-combat UI,2026-05-25-decompose-combat-page,,,2,,2026-05-25-decompose-combat-page
+combat-decomposition,`CombatantDetailPanel` renders the combatant detail overlay,2026-05-25-decompose-combat-page,,,2,,2026-05-25-decompose-combat-page
+combat-decomposition,`app/combat/page.tsx` reduced to thin shell,2026-05-25-decompose-combat-page,,,1,,2026-05-25-decompose-combat-page
+combat-decomposition,Unit test import paths for `CombatantCard` and `InitiativeEntry`,2026-05-25-decompose-combat-page,,,2,,2026-05-25-decompose-combat-page
+combat-decomposition,Reliability,2026-05-25-decompose-combat-page,,,1,,2026-05-25-decompose-combat-page
+combat-decomposition,Operability (TypeScript),2026-05-25-decompose-combat-page,,,1,,2026-05-25-decompose-combat-page
+combat-decomposition,Operability (bundle),2026-05-25-decompose-combat-page,,,1,,2026-05-25-decompose-combat-page
+combat-encounter-picker-search,Encounter options sorted alphabetically,main,,,1,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Encounter search filters options by name,main,,,5,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Encounter picker applies to all combat setup entry points,main,,,1,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Filtering is synchronous and client-side,main,,,1,,
+combat-encounter-picker-search,None,2026-10-01-encounter-picker-sort-search,removed,,0,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Performance,2026-10-01-encounter-picker-sort-search,,,1,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Accessibility,2026-10-01-encounter-picker-sort-search,,,1,,2026-10-01-encounter-picker-sort-search
+combat-encounter-picker-search,Security,2026-10-01-encounter-picker-sort-search,,,0,,2026-10-01-encounter-picker-sort-search
+combat-end-prompt,Prompt to end combat when a side is finished,main,,,8,,2026-10-01-auto-end-combat-prompt
+combat-end-prompt,Operability,main,,,1,,2026-10-01-auto-end-combat-prompt
+combat-history,"Combat documents are inserted, not upserted",main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,`completedAt` is set when a combat ends,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,endCombat awaits server confirmation before clearing local state,main,,,2,,2026-05-31-combat-event-auto-capture
+combat-history,Active combat query filters by isActive,main,,,3,,2026-05-31-combat-event-auto-capture
+combat-history,Upsert-by-userId behavior on POST,main,removed,,0,,2026-05-31-combat-event-auto-capture
+combat-history,Reliability,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-history,Security,main,,,1,,2026-05-31-combat-event-auto-capture
+combat-hp-orchestration,Inline HP/death-state orchestration in `CombatantCard`,2026-09-04-decompose-combatant-card,removed,,0,,2026-09-04-decompose-combatant-card
+combat-info-icon,CombatInfoIcon renders an icon button,main,,,1,,2026-05-28-standalone-components-coverage
+combat-info-icon,Tooltip is hidden by default,main,,,1,,2026-05-28-standalone-components-coverage
+combat-info-icon,Hovering the icon shows the tooltip,main,,,1,,
+combat-info-icon,Unhovering hides the tooltip,main,,,1,,
+combat-info-icon,Combatant names appear in the expanded panel,main,,,3,,2026-05-28-standalone-components-coverage
+combat-info-icon,Reliability,main,,,1,,2026-05-28-standalone-components-coverage
+combat-info-icon,Clicking the icon shows the tooltip,2026-05-28-standalone-components-coverage,,,1,,2026-05-28-standalone-components-coverage
+combat-info-icon,Clicking again hides the tooltip,2026-05-28-standalone-components-coverage,,,1,,2026-05-28-standalone-components-coverage
+combat-info-icon-tests,Two-column layout heading visibility,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Same-name combatant grouping with ×N multiplier,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Status condition display with duration,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,DEFEATED section with delimiter,main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Strikethrough styling on dead combatants,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,"""None"" fallback text for empty alive section",main,,,2,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Independent column alive+dead sections,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Empty state rendering,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-info-icon-tests,Reliability,main,,,1,,2026-05-31-combat-info-icon-test-coverage
+combat-page-coverage,Central `useCombat` mock factory,main,,,3,,2026-05-27-combat-page-test-coverage
+combat-page-coverage,Unit tests for `CombatPage` loading branch,main,,,1,,2026-05-27-combat-page-test-coverage
+combat-page-coverage,Unit tests for `CombatPage` setup branch,main,,,1,,2026-05-27-combat-page-test-coverage
+combat-page-coverage,Unit tests for `CombatPage` active branch,main,,,1,,2026-05-27-combat-page-test-coverage
+combat-page-coverage,Reliability,main,,,1,,2026-05-27-combat-page-test-coverage
+combat-page-coverage,Performance,main,,,1,,2026-05-27-combat-page-test-coverage
+combat-party-tests,Aspirational `memberCount` values that exceed available characters,2026-06-01-fix-createparty-member-selection,removed,,0,,2026-06-01-fix-createparty-member-selection
+combat-party-tests,"""user can create a party"" seeds and selects 4 real members",2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
+combat-party-tests,"""party with different member counts"" seeds 6 characters and creates two parties",2026-06-01-fix-createparty-member-selection,,,2,,2026-06-01-fix-createparty-member-selection
+combat-party-tests,"""complete end-to-end flow"" passes explicit member name to `createParty`",2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
+combat-party-tests,Reliability,2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
+combat-setup-view,CombatSetupView renders setup combatant list,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Start combat button dispatches startCombatWithSetupCombatants callback,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Add combatant button opens QuickCombatantModal,main,,,2,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Remove from setup calls removeCombatantFromSetup,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-setup-view,Reliability,main,,,1,,2026-05-29-active-and-setup-view-integration-tests
+combat-stats-row,CombatStatsRow shared primitive,main,,,3,,2026-05-22-party-dashboard-member-expansion
+combat-stats-row,CreatureStatBlock uses CombatStatsRow internally,main,,,1,,2026-05-22-party-dashboard-member-expansion
+combat-stats-row,Reliability,2026-05-22-party-dashboard-member-expansion,,,1,,2026-05-22-party-dashboard-member-expansion
+combat-tracker,Batch Monster Initiative Rolling,main,,,2,,2026-10-01-issue-798-roll-all-monsters-initiative
+combat-tracker,Unrolled Combatant Sorting,main,,,1,,2026-10-01-issue-798-roll-all-monsters-initiative
+combat-tracker,Performance,main,,,1,,2026-10-01-issue-798-roll-all-monsters-initiative
+combat-tracker,Global `rollInitiative` Function,2026-10-01-issue-798-roll-all-monsters-initiative,removed,,0,,2026-10-01-issue-798-roll-all-monsters-initiative
+combat-turn-auto-scroll,Auto-scroll to the next active combatant on turn advance,main,,,2,,2026-09-17-auto-scroll-next-combatant
+combat-turn-auto-scroll,"Scroll target follows turn-selection, not list position",main,,,2,,2026-09-17-auto-scroll-next-combatant
+combat-turn-auto-scroll,"Auto-scroll fires only for the explicit ""done"" click",main,,,2,,2026-09-17-auto-scroll-next-combatant
+combat-turn-auto-scroll,Performance,main,,,1,,2026-09-17-auto-scroll-next-combatant
+combat-turn-auto-scroll,Security,main,,,0,,2026-09-17-auto-scroll-next-combatant
+combat-turn-auto-scroll,Reliability,main,,,1,,2026-09-17-auto-scroll-next-combatant
+combatant-card-decomposition,`window.prompt`-based condition entry for the current combatant,2026-09-04-decompose-combatant-card,removed,,0,,2026-09-04-decompose-combatant-card
+combatant-card-layout,Semantic Layout Wrapping,main,,,1,,2026-09-15-combatant-card-semantic-grouping
+combatant-card-layout,Horizontal Scrolling on Mobile,main,,,1,,2026-09-15-combatant-card-semantic-grouping
+combatant-card-layout,Performance,main,,,0,,2026-09-15-combatant-card-semantic-grouping
+combatant-card-layout,Security,main,,,0,,2026-09-15-combatant-card-semantic-grouping
+combatant-card-layout,Reliability,main,,,0,,2026-09-15-combatant-card-semantic-grouping

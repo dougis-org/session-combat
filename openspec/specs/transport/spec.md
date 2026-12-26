@@ -1,8 +1,12 @@
-## ADDED Requirements
+# transport Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Transport abstraction — subscribe/unsubscribe
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Transport abstraction — subscribe/unsubscribe
 
 The system SHALL expose a `subscribe(campaignId, onEvent)` function in `lib/server/transport.ts` that returns a no-arg teardown function. Calling the teardown function removes the subscriber.
 
@@ -48,9 +52,7 @@ The system SHALL expose a `subscribe(campaignId, onEvent)` function in `lib/serv
 - **Then** the cursor is closed immediately after it resolves
 - **And** no events are emitted after teardown
 
----
-
-### Requirement: ADDED Transport abstraction — change stream path (Atlas)
+### Requirement: Transport abstraction — change stream path (Atlas)
 
 The system SHALL, when running against a replica-set MongoDB, open a single shared
 **database-level** change stream per process (not collection-level, and not one cursor
@@ -82,9 +84,7 @@ incoming change documents to the correct per-campaign subscriber set based on bo
 - **And** if the reopen succeeds, event delivery resumes
 - **And** if the reopen fails, the transport closes the cursor and resets to polling mode
 
----
-
-### Requirement: ADDED Transport abstraction — polling path (standalone Mongo)
+### Requirement: Transport abstraction — polling path (standalone Mongo)
 
 The system SHALL, when running against a standalone (non-replica-set) MongoDB, poll `campaigns`, `campaignMessages`, and `campaignRolls` (by `campaignId` + `createdAt`/`updatedAt` greater than the subscription's `since` timestamp) on each subscription's own polling interval.
 
@@ -135,9 +135,7 @@ The system SHALL, when running against a standalone (non-replica-set) MongoDB, p
 - **Then** the new tick is skipped (no overlapping DB queries or duplicate `since`-window processing)
 - **And** the next tick after the in-flight cycle resolves is allowed to proceed normally
 
----
-
-### Requirement: ADDED Cross-instance delivery for message, roll, and session events
+### Requirement: Cross-instance delivery for message, roll, and session events
 
 The system SHALL deliver `message`, `roll`, and `session` `CampaignStreamEvent`s to every subscriber of a campaign regardless of which server process handled the write that produced the event, in both the change-stream (Atlas) and polling (standalone Mongo) transport paths.
 
@@ -166,9 +164,7 @@ The system SHALL deliver `message`, `roll`, and `session` `CampaignStreamEvent`s
 - **When** a session start/end, a roll insert, or a message insert occurs "on instance A" (i.e. is written to the shared underlying store)
 - **Then** instance B's next poll cycle observes the change and delivers the corresponding `session`/`roll`/`message` event to instance B's subscribers
 
----
-
-### Requirement: ADDED Same-instance fast path preserved alongside cross-instance delivery
+### Requirement: Same-instance fast path preserved alongside cross-instance delivery
 
 The system SHALL continue to deliver `message`, `roll`, and `session` events to
 same-instance subscribers via the existing synchronous `emitFiltered()` call, in
@@ -195,9 +191,7 @@ polling-mode subscriptions are registered alongside Atlas subscriptions so
 - **When** `emitFiltered()` delivers the roll immediately, and the change-stream/poll-derived path later also observes and re-delivers the same roll (same `id`) to the same subscriber
 - **Then** the client-side feed (`CampaignChat.tsx`'s `seenIds`-based dedup) contains exactly one entry for that roll `id`
 
----
-
-### Requirement: ADDED Session event derivation from activeSessionId field changes
+### Requirement: Session event derivation from activeSessionId field changes
 
 The system SHALL derive `session` events from observed changes to the `activeSessionId` field on a `campaigns` document, rather than requiring a separately-emitted event type in the change-stream/poll pipeline.
 
@@ -226,9 +220,7 @@ The system SHALL derive `session` events from observed changes to the `activeSes
 - **When** both observe the same `activeSessionId` transition on their respective poll cycles
 - **Then** both subscriptions' handlers receive the `session` event — one subscription's poll cycle observing the transition first does not suppress delivery to the other
 
----
-
-### Requirement: ADDED Visibility enforcement in the change-stream/poll-derived delivery path
+### Requirement: Visibility enforcement in the change-stream/poll-derived delivery path
 
 The system SHALL apply the same `canSeeMessage`/`canSeeRoll` visibility predicates to message/roll events delivered via the change-stream/poll-derived path as are already applied to the direct `emitFiltered` fast path — no unfiltered broadcast of DM-only content over either path.
 
@@ -252,9 +244,7 @@ The system SHALL apply the same `canSeeMessage`/`canSeeRoll` visibility predicat
 - **When** instance B's poll cycle observes the new roll document for the DM-only-subscribed campaign
 - **Then** `canSeeRoll` is evaluated per-subscription before delivery, with the same withhold/deliver outcome as the change-stream path
 
----
-
-### Requirement: ADDED CampaignStreamEvent type
+### Requirement: CampaignStreamEvent type
 
 The system SHALL define `CampaignStreamEvent` as a discriminated union in `lib/types.ts` with a `type` field.
 
@@ -270,9 +260,7 @@ The system SHALL define `CampaignStreamEvent` as a discriminated union in `lib/t
 - **When** code attempts to emit `{ type: 'unknown'; ... }`
 - **Then** TypeScript compilation fails
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED lib/middleware.ts — export checkAuth
+### Requirement: lib/middleware.ts — export checkAuth
 
 The system SHALL export `checkAuth` from `lib/middleware.ts` so it can be reused by `withStreamAndParams` without duplicating logic.
 
@@ -281,32 +269,6 @@ The system SHALL export `checkAuth` from `lib/middleware.ts` so it can be reused
 - **Given** `checkAuth` is exported
 - **When** `withStreamAndParams` calls it
 - **Then** the same tokenVersion DB check is performed as in `withAuthAndParams`
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal: single shared change stream per process → Requirement: ADDED Transport — change stream path; Scenario: First subscription opens stream; Scenario: Subsequent subscriptions reuse stream
-- Proposal: Promise-based locking → Scenario: Concurrent subscriptions do not race; Scenario: Last subscriber drops while open in flight
-- Proposal: Polling fallback uses getDatabase() singleton → Requirement: ADDED Transport — polling path
-- Proposal: Replica-set detection cached → Scenario: Detection result is cached
-- Proposal: CampaignStreamEvent discriminated union → Requirement: ADDED CampaignStreamEvent type
-- Design D1 → Scenarios: stream open, demux, last-drop close
-- Design D2 → Scenarios: concurrent subscribe race, in-flight teardown
-- Design D3 → Scenarios: detection selects polling path, detection cached
-- Design D4 → Scenarios: polling emits new events, polling teardown
-- Design D6 → Scenarios: heartbeat shape, TypeScript rejects unknown types
-- Requirement: ADDED Transport subscribe/unsubscribe → Task: implement lib/server/transport.ts
-- Requirement: ADDED CampaignStreamEvent → Task: add types to lib/types.ts
-- fix-cross-instance-transport-delivery (#443): broadened db-level watch/poll → Requirement: ADDED Transport — change stream path; Requirement: ADDED Transport — polling path
-- fix-cross-instance-transport-delivery (#443): dual-path + client dedup → Requirement: ADDED Same-instance fast path preserved alongside cross-instance delivery
-- fix-cross-instance-transport-delivery (#443): session derivation from activeSessionId → Requirement: ADDED Session event derivation from activeSessionId field changes
-- fix-cross-instance-transport-delivery (#443): visibility replication → Requirement: ADDED Visibility enforcement in the change-stream/poll-derived delivery path
-- fix-cross-instance-transport-delivery (#443) full design/spec/task history → `openspec/changes/archive/2026-07-10-fix-cross-instance-transport-delivery/`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

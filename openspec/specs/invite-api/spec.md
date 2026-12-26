@@ -1,8 +1,12 @@
-## ADDED Requirements
+# invite-api Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `MemberStatus` values `"invited"` and `"removed"`
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `MemberStatus` values `"invited"` and `"removed"`
 
 The system SHALL define `MemberStatus` as `"active" | "invited" | "declined" | "removed"`.
 
@@ -12,9 +16,7 @@ The system SHALL define `MemberStatus` as `"active" | "invited" | "declined" | "
 - **When** a variable is assigned each of `"active"`, `"invited"`, `"declined"`, `"removed"`
 - **Then** TypeScript compilation succeeds with no type errors
 
----
-
-### Requirement: ADDED `MemberHistoryEntry` interface
+### Requirement: `MemberHistoryEntry` interface
 
 The system SHALL export `MemberHistoryEntry` with fields `action: MemberStatus`, `by: string`, `at: Date`.
 
@@ -24,9 +26,7 @@ The system SHALL export `MemberHistoryEntry` with fields `action: MemberStatus`,
 - **When** all three fields are present with correct types
 - **Then** TypeScript accepts the value without error
 
----
-
-### Requirement: MODIFIED `CampaignMember` — history replaces flat fields
+### Requirement: `CampaignMember` — history replaces flat fields
 
 The system SHALL store membership transitions in `history: MemberHistoryEntry[]` and SHALL NOT include `invitedBy`, `invitedAt`, or `respondedAt` as top-level fields.
 
@@ -36,9 +36,7 @@ The system SHALL store membership transitions in `history: MemberHistoryEntry[]`
 - **When** `storage.addMember` is called for the DM owner
 - **Then** the stored document has `status: "active"` and `history` containing one entry `{ action: "active", by: <dmUserId>, at: <Date> }`, with no `invitedBy`, `invitedAt`, or `respondedAt` fields
 
----
-
-### Requirement: ADDED `storage.updateMemberStatus`
+### Requirement: `storage.updateMemberStatus`
 
 The system SHALL atomically update `status` and append a `MemberHistoryEntry` to `history` in a single `updateOne` call when `updateMemberStatus(campaignId, userId, status, actorId)` is invoked.
 
@@ -54,9 +52,7 @@ The system SHALL atomically update `status` and append a `MemberHistoryEntry` to
 - **When** `updateMemberStatus` is called
 - **Then** the call completes without error and no document is modified
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — successful invite
+### Requirement: `POST /api/campaigns/[id]/members` — successful invite
 
 The system SHALL create a new `CampaignMember` with `status: "invited"` and a single history entry when a DM invites a valid, uninvited user.
 
@@ -66,9 +62,7 @@ The system SHALL create a new `CampaignMember` with `status: "invited"` and a si
 - **When** they POST `{ userId: "<targetId>" }` where `targetId` ≠ callerId and target has no existing membership
 - **Then** the response is `201` with body `{ id: "<memberId>", status: "invited" }`, and a `CampaignMember` is persisted with `status: "invited"` and `history: [{ action: "invited", by: <callerId>, at: <Date> }]`
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — re-invite (upsert)
+### Requirement: `POST /api/campaigns/[id]/members` — re-invite (upsert)
 
 The system SHALL reset a `declined` or `removed` member back to `invited` status (appending a new history entry) when a DM re-invites them.
 
@@ -84,9 +78,7 @@ The system SHALL reset a `declined` or `removed` member back to `invited` status
 - **When** the DM POSTs `{ userId: "<targetId>" }`
 - **Then** the response is `201` with body `{ id: "<memberId>", status: "invited" }`, and the member document's `status` is `"invited"` with a new history entry appended
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — guard: non-DM rejected
+### Requirement: `POST /api/campaigns/[id]/members` — guard: non-DM rejected
 
 The system SHALL reject invite attempts by users who are not an `active` DM of the campaign.
 
@@ -108,9 +100,7 @@ The system SHALL reject invite attempts by users who are not an `active` DM of t
 - **When** a POST is made to the endpoint
 - **Then** the response is `401 Unauthorized`
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — guard: self-invite rejected
+### Requirement: `POST /api/campaigns/[id]/members` — guard: self-invite rejected
 
 The system SHALL reject requests where the `userId` in the body matches the authenticated caller's userId.
 
@@ -120,9 +110,7 @@ The system SHALL reject requests where the `userId` in the body matches the auth
 - **When** they POST `{ userId: "<their own userId>" }`
 - **Then** the response is `400 Bad Request`
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — guard: duplicate rejected
+### Requirement: `POST /api/campaigns/[id]/members` — guard: duplicate rejected
 
 The system SHALL reject invite attempts targeting a user who already has `active` or `invited` membership.
 
@@ -138,9 +126,7 @@ The system SHALL reject invite attempts targeting a user who already has `active
 - **When** the DM POSTs `{ userId: "<targetId>" }`
 - **Then** the response is `409 Conflict`
 
----
-
-### Requirement: ADDED `POST /api/campaigns/[id]/members` — guard: missing body field
+### Requirement: `POST /api/campaigns/[id]/members` — guard: missing body field
 
 The system SHALL reject requests with a missing or non-string `userId` field.
 
@@ -150,11 +136,7 @@ The system SHALL reject requests with a missing or non-string `userId` field.
 - **When** they POST `{}` or an empty body
 - **Then** the response is `400 Bad Request`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `storage.addMember` — callers pass `history`
+### Requirement: `storage.addMember` — callers pass `history`
 
 The system SHALL require all `addMember` callers to supply a populated `history: MemberHistoryEntry[]` array. The `invitedBy`, `invitedAt`, and `respondedAt` fields SHALL NOT be passed.
 
@@ -163,45 +145,6 @@ The system SHALL require all `addMember` callers to supply a populated `history:
 - **Given** the campaign creation handler at `app/api/campaigns/route.ts`
 - **When** a new campaign is created
 - **Then** `addMember` is called with `history: [{ action: "active", by: <userId>, at: <Date> }]` and no `invitedBy` / `invitedAt` fields
-
----
-
-## REMOVED Requirements
-
-### Requirement: REMOVED `storage.updateMember`
-
-Reason for removal: Replaced by `storage.updateMemberStatus` which atomically updates both `status` and `history`. The old method had no application call sites.
-
-### Requirement: REMOVED `CampaignMember.invitedBy`, `.invitedAt`, `.respondedAt`
-
-Reason for removal: Superseded by `history: MemberHistoryEntry[]`. These fields could not represent re-invite cycles.
-
-### Requirement: REMOVED `MemberStatus` value `"pending"`
-
-Reason for removal: Renamed to `"invited"` to match phase documentation. No existing data.
-
----
-
-## Traceability
-
-- Proposal element: `MemberStatus` change → Requirement: ADDED `MemberStatus` values
-- Proposal element: `MemberHistoryEntry` interface → Requirement: ADDED `MemberHistoryEntry`
-- Proposal element: `CampaignMember` schema change → Requirement: MODIFIED `CampaignMember`
-- Proposal element: Replace `updateMember` → Requirements: ADDED `updateMemberStatus`, REMOVED `updateMember`
-- Proposal element: Update DM owner seed → Requirement: MODIFIED `storage.addMember` callers
-- Proposal element: New route POST `/api/campaigns/[id]/members` → Requirements: ADDED POST route (all scenarios)
-- Design Decision 1 → Requirement: ADDED `MemberStatus` values
-- Design Decision 2 → Requirement: MODIFIED `CampaignMember`
-- Design Decision 3 → Requirement: ADDED `MemberHistoryEntry`
-- Design Decision 4 → Requirements: ADDED `updateMemberStatus`, REMOVED `updateMember`
-- Design Decision 5 → Requirements: ADDED POST route (upsert scenarios)
-- Design Decision 6 → Requirement: ADDED POST route (response shape)
-- All ADDED POST route requirements → Task: Add POST `/api/campaigns/[id]/members` route
-- ADDED/MODIFIED storage requirements → Task: Update types and storage layer
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

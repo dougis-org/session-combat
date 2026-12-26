@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-card-layout Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-campaign-layout-two-row-cards/design.md) document, not a replacement.
+## Purpose
 
-### Requirement FR1: Status chip is always visible alongside the campaign name
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Status chip is always visible alongside the campaign name
 
 The system SHALL render the status chip in a dedicated header row alongside the campaign name, never in the same flex container as action buttons.
 
@@ -20,7 +24,7 @@ The system SHALL render the status chip in a dedicated header row alongside the 
 - **Then** the status chip remains visible and is not pushed outside the card boundary
 - **And** the campaign name truncates with an ellipsis
 
-### Requirement FR2: Action buttons rendered below the header row, never overlapping it
+### Requirement: Action buttons rendered below the header row, never overlapping it
 
 The system SHALL render all action buttons/links in a dedicated action row beneath the campaign name and status chip.
 
@@ -38,7 +42,7 @@ The system SHALL render all action buttons/links in a dedicated action row benea
 - **Then** all 4 action links are accessible (not clipped, not hidden)
 - **And** if they wrap to a second line, they do not overlap the header row content
 
-### Requirement FR3: Long campaign names truncate gracefully
+### Requirement: Long campaign names truncate gracefully
 
 The system SHALL truncate campaign title text with an ellipsis when the title exceeds the available width, rather than pushing adjacent elements out of position.
 
@@ -49,7 +53,7 @@ The system SHALL truncate campaign title text with an ellipsis when the title ex
 - **Then** the title element has the `truncate` CSS class (or equivalent overflow ellipsis behavior)
 - **And** it has `min-w-0` to allow flex truncation to engage
 
-### Requirement FR4: All existing action links and buttons remain functional
+### Requirement: All existing action links and buttons remain functional
 
 The system SHALL preserve all existing action links and buttons in the action row with no change to their href, onClick, or disabled behavior.
 
@@ -71,9 +75,7 @@ The system SHALL preserve all existing action links and buttons in the action ro
 - **When** the Members link is clicked
 - **Then** navigation to `/campaigns/{id}` is triggered
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Campaign card DOM structure
+### Requirement: Campaign card DOM structure
 
 The existing single-row `flex justify-between` layout for campaign cards SHALL be replaced with a two-row stacked layout in both the campaign list section and the active campaigns section of `app/campaigns/page.tsx`.
 
@@ -82,26 +84,6 @@ The existing single-row `flex justify-between` layout for campaign cards SHALL b
 - **Given** the campaign list renders a campaign card
 - **When** the card DOM is inspected
 - **Then** there is no single flex container that holds both the status chip and action buttons as siblings
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element "status chip collides with action buttons" -> FR1, FR2
-- Proposal element "long campaign names overflow" -> FR3
-- Proposal element "all existing actions preserved" -> FR4
-- Design Decision 1 (two-row layout) -> FR2, Modified requirement
-- Design Decision 2 (header row structure) -> FR1, FR3
-- Design Decision 3 (action row structure) -> FR2, FR4
-- Design Decision 4 (both card contexts) -> All FRs apply to both sections
-- FR1 -> Tasks: Refactor campaign list card header, Refactor active campaigns card header
-- FR2 -> Tasks: Refactor campaign list card actions, Refactor active campaigns card actions
-- FR3 -> Tasks: Refactor campaign list card header
-- FR4 -> Tasks: Update CampaignsPage unit tests
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

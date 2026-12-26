@@ -1,4 +1,10 @@
-## ADDED Requirements
+# populate-campaigns-g2 Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: G2 Encounter Population
 The system MUST populate every G2 (Sword Coast & Savage Frontier) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `findCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.

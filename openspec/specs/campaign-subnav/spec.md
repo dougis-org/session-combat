@@ -1,13 +1,12 @@
 # campaign-subnav Specification
 
 ## Purpose
+
 To provide a consistent navigation header and tab bar (Members, Sessions, Prompts, Library) on all campaign sub-pages (`/campaigns/[id]/*`), with active tab highlighting based on the current route pathname, and a single continuous dark background surface owned by the shared layout.
 
 ## Requirements
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-27-campaign-session-access/design.md) document, not a replacement.
-
-### Requirement: ADDED Campaign name header in sub-nav
+### Requirement: Campaign name header in sub-nav
 
 The system SHALL display the campaign name as a header above the tab bar on all campaign sub-pages (`/campaigns/[id]/*`), fetched from the existing `/api/campaigns/${id}` response.
 
@@ -22,8 +21,6 @@ The system SHALL display the campaign name as a header above the tab bar on all 
 - **Given** a user navigates to any campaign sub-page
 - **When** the `/api/campaigns/${id}` fetch fails or returns no name
 - **Then** the tab bar still renders without an error; the name area is empty or omitted
-
----
 
 ### Requirement: Shared background surface across header, nav, content, and chat
 
@@ -46,8 +43,6 @@ The system SHALL render the campaign name header, the tab bar, the active sub-pa
 - **Given** a campaign sub-page whose content is shorter than the viewport (e.g., an empty Library page)
 - **When** the layout renders
 - **Then** the dark background still fills the full viewport height (via `min-h-screen` at the layout level), with no white gap below short content
-
----
 
 ### Requirement: Tab bar on campaign sub-pages
 
@@ -113,23 +108,6 @@ The system SHALL wrap all campaign sub-page content with the campaign name heade
 - **Given** any of the five campaign sub-page components (`page.tsx`, `sessions/page.tsx`, `prompts/page.tsx`, `library/page.tsx`, `combat/page.tsx`)
 - **When** the component renders
 - **Then** it no longer renders its own `min-h-screen bg-gray-900 text-white` (or equivalent) outer wrapper, relying instead on the shared layout for that background
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element "Campaign name header in sub-nav" → Requirement: ADDED Campaign name header in sub-nav
-- Proposal element "Tab bar Members | Sessions | Prompts | Library" → Requirement: Tab bar on campaign sub-pages
-- Proposal element "Active tab via usePathname()" → Requirement: Tab bar on campaign sub-pages
-- Proposal element "Centralize `bg-gray-900 min-h-screen text-white` in `layout.tsx`, remove from 5 page files" → Requirement: Shared background surface across header, nav, content, and chat; Campaign sub-page layout wrapping
-- Proposal element "Restyle sub-nav tabs to filled-pill tabs" → Requirement: Tab bar on campaign sub-pages
-- Design decision 3 (layout extension) → ADDED Campaign name header in sub-nav + Tab bar on campaign sub-pages
-- Design decision 4 (pathname matching) → Tab bar on campaign sub-pages
-- Requirements → Tasks: task-3 (update layout.tsx with name + tab bar); see [`tasks.md`](../../changes/archive/2026-07-09-fix-campaign-subnav-theming/tasks.md) for the background-centralization and tab-restyle tasks
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

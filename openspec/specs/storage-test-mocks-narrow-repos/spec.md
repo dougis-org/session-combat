@@ -1,11 +1,12 @@
 # storage-test-mocks-narrow-repos Specification
 
 ## Purpose
+
 TBD - created by archiving change issue-690-migrate-test-mocks. Update Purpose after archive.
 
 ## Requirements
 
-### Requirement: ADDED Route handlers use narrow storage repos
+### Requirement: Route handlers use narrow storage repos
 
 The system SHALL import narrow repo modules directly in the route handlers listed in `proposal.md` instead of the `storage` facade from `@/lib/storage`.
 
@@ -22,7 +23,7 @@ The system SHALL import narrow repo modules directly in the route handlers liste
 - **When** `app/` is searched for imports of `@/lib/storage`
 - **Then** no file imports the `storage` facade
 
-### Requirement: ADDED Unit tests mock narrow repos
+### Requirement: Unit tests mock narrow repos
 
 Unit tests for the migrated routes SHALL mock the specific repo modules they depend on rather than the `storage` facade.
 

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# user-account-menu Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-30-add-user-account-menu/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Account trigger displays user identity
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Account trigger displays user identity
 
 The system SHALL render, in the top-right of the global navigation bar, an
 account trigger control that shows the authenticated user's identity: the full
@@ -32,7 +36,7 @@ uppercased, at most two characters).
 - **Then** the account trigger's visible text is `"S"`
 - **And** its accessible name is `"stridertheranger"`
 
-### Requirement: ADDED Account trigger handles missing username
+### Requirement: Account trigger handles missing username
 
 The system SHALL fall back to the label `"Account"` when the authenticated
 user has no username (absent, empty, or whitespace-only), and SHALL still render
@@ -46,7 +50,7 @@ a non-empty, stable trigger.
 - **And** its accessible name is `"Account"`
 - **And** the trigger is not blank (it shows a person glyph or the letters `"AC"`)
 
-### Requirement: ADDED Account menu exposes logout
+### Requirement: Account menu exposes logout
 
 The system SHALL open a menu when the account trigger is activated, containing, in order,
 Profile & Settings, Help Center, Send Feedback, a separator and `Logout`. `Logout` invokes the existing client logout flow
@@ -71,7 +75,7 @@ browser-side cleanup and redirect behavior.
 - **Then** the account trigger and menu are removed from the DOM
 - **And** no error is thrown during unmount
 
-### Requirement: ADDED Account trigger visibility is gated on auth state
+### Requirement: Account trigger visibility is gated on auth state
 
 The system SHALL render the account trigger only when the user is authenticated
 and authentication state is not loading, matching the pre-existing gate on the
@@ -89,7 +93,7 @@ former inline logout button.
 - **When** the navigation bar renders
 - **Then** no account trigger is rendered
 
-### Requirement: ADDED Account menu is accessible
+### Requirement: Account menu is accessible
 
 The system SHALL implement the account menu using the WAI-ARIA menu-button
 pattern: the trigger opens the menu on `Enter`, `Space`, or `ArrowDown`; the
@@ -119,7 +123,7 @@ focus to the trigger; and the menu and its items expose correct roles.
 - **And** the `Logout` control has role `menuitem`
 - **And** the trigger exposes `aria-haspopup` and reflects `aria-expanded`
 
-### Requirement: ADDED Username is rendered as inert text
+### Requirement: Username is rendered as inert text
 
 The system SHALL render the username only as plain text content and accessible
 attributes, never as interpreted HTML.
@@ -131,7 +135,7 @@ attributes, never as interpreted HTML.
 - **Then** the account trigger shows the literal characters `<b>x</b>` (or the
   initials derived from them), and no bold element is created from the username
 
-### Requirement: ADDED Account menu primitive supports future submenus
+### Requirement: Account menu primitive supports future submenus
 
 The system SHALL provide the account menu via a reusable, composable menu
 primitive that supports nested submenus, so subsequent navigation menus can be
@@ -144,9 +148,7 @@ built on the same dependency without introducing another menu library.
   `SubTrigger` / `SubContent` API or equivalent)
 - **And** it declares support for React 19 in its peer dependencies
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Navigation bar authenticated controls
+### Requirement: Navigation bar authenticated controls
 
 The system SHALL, for authenticated users, present logout through the account
 menu described above instead of a standalone text button in the navigation row.
@@ -159,53 +161,6 @@ The help (`?`) button and the invitations link are unchanged by this requirement
 - **Then** there is no top-level `Logout` button as a direct child of the nav row
 - **And** the `?` help button is still present
 - **And** logout remains reachable via the account menu
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "Add accessible menu/dropdown library" -> Requirement
-  "Account menu primitive supports future submenus".
-- Proposal element "New UserMenu component replacing the inline Logout button"
-  -> Requirements "Account menu exposes logout", "Navigation bar authenticated
-  controls".
-- Proposal element "Initials / short-name badge logic" -> Requirements
-  "Account trigger displays user identity", "Account trigger handles missing
-  username".
-- Proposal element "Wire into NavBar, keep feedback button + auth/loading gate"
-  -> Requirements "Account trigger visibility is gated on auth state",
-  "Navigation bar authenticated controls".
-- Proposal element "Update unit + e2e tests that target logout" -> Requirement
-  "Account menu exposes logout" (preserved `data-testid`).
-- Design Decision 1 (Radix primitives) -> Requirements "Account menu is
-  accessible", "Account menu primitive supports future submenus".
-- Design Decision 2 (UserMenu component) -> Requirements "Account menu exposes
-  logout", "Account trigger visibility is gated on auth state".
-- Design Decision 3 (deriveUserMenuDisplay helper) -> Requirements "Account
-  trigger displays user identity", "Account trigger handles missing username",
-  "Username is rendered as inert text".
-- Design Decision 4 (trigger visuals / overflow) -> Requirement "Account trigger
-  displays user identity".
-- Requirement "Account trigger displays user identity" -> Tasks: helper
-  implementation + helper unit tests + UserMenu render tests.
-- Requirement "Account trigger handles missing username" -> Tasks: helper
-  fallback + helper unit tests.
-- Requirement "Account menu exposes logout" -> Tasks: UserMenu implementation,
-  UserMenu unit tests, NavBar wiring, e2e logout migration.
-- Requirement "Account trigger visibility is gated on auth state" -> Tasks:
-  UserMenu gate, NavBar unit tests.
-- Requirement "Account menu is accessible" -> Tasks: adopt Radix DropdownMenu,
-  accessibility unit tests, keyboard e2e check, a11y lint.
-- Requirement "Username is rendered as inert text" -> Tasks: UserMenu unit test
-  with markup username.
-- Requirement "Account menu primitive supports future submenus" -> Tasks: add +
-  pin dependency, verify peer range.
-- Requirement "Navigation bar authenticated controls" -> Tasks: NavBar wiring,
-  NavBar unit tests, e2e logout migration.
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

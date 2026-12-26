@@ -1,8 +1,12 @@
-## ADDED Requirements
+# combat-stats-row Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED CombatStatsRow shared primitive
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: CombatStatsRow shared primitive
 
 The system SHALL provide a `CombatStatsRow` component in `lib/components/CombatStatsRow.tsx` that renders AC and HP/maxHP as a labeled row, accepting `ac`, `acNote`, `hp`, and `maxHp` props.
 
@@ -24,9 +28,7 @@ The system SHALL provide a `CombatStatsRow` component in `lib/components/CombatS
 - **When** the component mounts
 - **Then** no parenthetical text appears next to the AC value
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED CreatureStatBlock uses CombatStatsRow internally
+### Requirement: CreatureStatBlock uses CombatStatsRow internally
 
 The system SHALL render `CombatStatsRow` within `CreatureStatBlock` for the AC/HP row, producing identical visual output to the previous inline implementation.
 
@@ -35,25 +37,3 @@ The system SHALL render `CombatStatsRow` within `CreatureStatBlock` for the AC/H
 - **Given** `CreatureStatBlock` is rendered with `ac={16}`, `hp={30}`, `maxHp={30}` and full ability scores
 - **When** the component mounts
 - **Then** "16" appears under "AC" and "30/30" appears under "HP", identical to pre-refactor output
-
-## REMOVED Requirements
-
-_None._
-
-## Traceability
-
-- Proposal element "Extract CombatStatsRow from CreatureStatBlock" → Requirement: ADDED CombatStatsRow shared primitive
-- Design decision 1 → Requirement: ADDED CombatStatsRow shared primitive
-- Design decision 1 → Requirement: MODIFIED CreatureStatBlock uses CombatStatsRow internally
-- Requirement: ADDED CombatStatsRow → Task: Create CombatStatsRow component
-- Requirement: MODIFIED CreatureStatBlock → Task: Refactor CreatureStatBlock to use CombatStatsRow
-
-## Non-Functional Acceptance Criteria
-
-**Requirement: Reliability**
-
-#### Scenario: No visual regression in CreatureStatBlock consumers
-
-- **Given** `CreatureStatBlock` is used in combat or encounter views
-- **When** the refactored version renders
-- **Then** AC and HP display is identical to the previous implementation with no layout shift

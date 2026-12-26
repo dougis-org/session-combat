@@ -1,8 +1,12 @@
-## ADDED Requirements
+# encounter-management-ui Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-30-encounter-inline-editing/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Inline Encounter Editing
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Inline Encounter Editing
 
 The system SHALL render the `EncounterEditor` directly in place of the `EncounterCard` when a user edits an existing encounter.
 
@@ -24,9 +28,7 @@ The system SHALL render the `EncounterEditor` directly in place of the `Encounte
 - **When** the user saves their changes
 - **Then** the editor is replaced by the updated `EncounterCard`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Top-Level Editor
+### Requirement: Top-Level Editor
 
 The system SHALL only render the top-level `EncounterEditor` when creating a new encounter.
 
@@ -35,22 +37,6 @@ The system SHALL only render the top-level `EncounterEditor` when creating a new
 - **Given** a user is viewing a list of encounters
 - **When** the user clicks "Add New Encounter" or "Create New Encounter"
 - **Then** the `EncounterEditor` appears at the top of the list, above the existing items
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Top-Level Editor for Existing Encounters
-
-Reason for removal: Editing existing encounters at the top of the list causes confusion when the user has scrolled down to a long list, as they cannot see the editor without scrolling up.
-
-## Traceability
-
-- Proposal element -> Requirement: Update global/campaign encounters page to render editor inline -> Inline Encounter Editing
-- Design decision -> Requirement: Decision 1 (Inline conditional rendering) -> Inline Encounter Editing
-- Requirement -> Task(s): Inline Encounter Editing -> Update app/encounters/page.tsx mapping, Update app/campaigns/[id]/encounters/page.tsx mapping
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

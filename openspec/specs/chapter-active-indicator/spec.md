@@ -1,8 +1,12 @@
-## ADDED Requirements
+# chapter-active-indicator Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-07-01-campaign-chapter-active-indicator/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Display-only current chapter block
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Display-only current chapter block
 
 The system SHALL display the active chapter's name as non-interactive text above the chapter list when chapters exist.
 
@@ -24,7 +28,7 @@ The system SHALL display the active chapter's name as non-interactive text above
 - **When** the Campaign edit screen renders the Chapters section
 - **Then** `data-testid="current-chapter-display"` is not present in the DOM
 
-### Requirement: ADDED Active chapter row indicator
+### Requirement: Active chapter row indicator
 
 The system SHALL render a clickable "ACTIVE" button on the chapter row that is currently the active chapter. Clicking it clears `currentChapterId`, restoring parity with the empty-option behavior of the removed `<select>`.
 
@@ -49,7 +53,7 @@ The system SHALL render a clickable "ACTIVE" button on the chapter row that is c
 - **When** the chapter list renders
 - **Then** no element with a `data-testid` matching `active-chapter-indicator-*` is present
 
-### Requirement: ADDED Per-row activate button for inactive chapters
+### Requirement: Per-row activate button for inactive chapters
 
 The system SHALL render a 🚩 activate button on every chapter row that is not currently active.
 
@@ -75,9 +79,7 @@ The system SHALL render a 🚩 activate button on every chapter row that is not 
 - **When** the chapter list renders
 - **Then** all activate buttons are disabled
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Chapter row layout includes status control
+### Requirement: Chapter row layout includes status control
 
 The chapter row layout is updated from `[Ch.N] [title] [▲][▼] [Remove]` to `[Ch.N] [title] [ACTIVE pill OR 🚩 button] [▲][▼] [Remove]`.
 
@@ -94,27 +96,6 @@ The chapter row layout is updated from `[Ch.N] [title] [▲][▼] [Remove]` to `
 - **When** its row renders
 - **Then** the row contains: chapter number label, title input, 🚩 activate button (`activate-chapter-{Y.id}`), ▲ button, ▼ button, Remove button — in that order
 - **And** no ACTIVE pill is present on this row
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Interactive current-chapter select dropdown
-
-The `<select data-testid="current-chapter-select">` control is removed from the Campaign editor UI.
-
-Reason for removal: Replaced by the display-only block (Decision 1) and per-row activate buttons (Decision 3) as specified in `design.md`. The select required users to scroll away from the chapter list to change the active chapter; the new design makes activation inline.
-
-## Traceability
-
-- Proposal: "Replace `<select>` with display-only block" → Requirement: ADDED Display-only current chapter block; REMOVED Interactive current-chapter select dropdown
-- Proposal: "Green ACTIVE pill per active row" → Requirement: ADDED Active chapter row indicator
-- Proposal: "🚩 activate button per inactive row" → Requirement: ADDED Per-row activate button for inactive chapters
-- Design Decision 1 → Requirement: ADDED Display-only current chapter block
-- Design Decision 2 → Requirement: ADDED Active chapter row indicator
-- Design Decision 3 → Requirement: ADDED Per-row activate button for inactive chapters
-- Design Decision 4 → Requirement: MODIFIED Chapter row layout
-- Requirements → Tasks: all requirements map to Task 1 (JSX changes) and Task 2 (test updates) in [`tasks.md`](../../changes/archive/2026-07-01-campaign-chapter-active-indicator/tasks.md)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

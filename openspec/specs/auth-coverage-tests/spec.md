@@ -1,4 +1,10 @@
-## ADDED Requirements
+# auth-coverage-tests Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: Parallel-safe test execution
 All unit and integration tests MUST be parallel-safe: each test independently sets up and tears down its own state (database connections, test data, fixtures). No shared global state, no interdependencies between tests. Tests SHALL pass when run sequentially or in parallel (via `jest --maxWorkers=5` or similar). Parallel execution MUST complete within 10 minutes maximum (to prevent infinite loops from test hangs; performance optimization is a later phase).
@@ -36,11 +42,6 @@ The system SHALL have comprehensive unit tests for all token generation, validat
 #### Scenario: Unit tests are parallel-safe and generate fresh data
 - **WHEN** unit tests are run concurrently (e.g., `jest --maxWorkers=5`)
 - **THEN** all tests pass without race conditions or shared state corruption; each test uses fresh user data (no shared fixtures)
-
-### Out-of-Scope: Security Testing & Message String Testing
-Password hashing verification, rate-limiting, brute-force protection, and other security hardening tests are OUT OF SCOPE for Wave 1. These will be addressed in a dedicated security hardening phase after auth coverage establishes baseline functionality.
-
-Tests MUST NOT validate against message strings (too brittle). Instead, test error codes, status codes, and response enums that reflect the implementation contract. If current code returns pass/fail boolean without structured error codes, accept that as the current contract and do not create test failures around it.
 
 ### Requirement: Integration test coverage for POST /api/auth/register route
 The system SHALL have comprehensive integration tests for user registration, covering success cases, validation errors, and database state. Tests SHALL use test containers for MongoDB isolation and MUST be parallel-safe (independent for each test run).

@@ -1,8 +1,12 @@
-## ADDED Requirements
+# character-storage-wiring Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-22-migrate-character-repo-callers/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Character API routes call characterRepo directly for character persistence
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Character API routes call characterRepo directly for character persistence
 
 The system SHALL route all character-domain reads and writes (`loadCharacters`, `loadCharacterById`, `saveCharacter`, `deleteCharacter`) in `app/api/characters/route.ts`, `app/api/characters/[id]/route.ts`, `app/api/characters/import/route.ts`, `app/api/campaigns/[id]/characters/[cid]/route.ts`, `app/api/campaigns/[id]/characters/route.ts`, and `app/api/campaigns/[id]/members/[userId]/parties/[partyId]/route.ts` through `lib/storage/characterRepo.ts`'s named exports instead of the `storage` facade.
 
@@ -17,22 +21,6 @@ The system SHALL route all character-domain reads and writes (`loadCharacters`, 
 - **Given** `app/api/campaigns/[id]/characters/[cid]/route.ts` needs both `loadCharacterById` (character domain) and `getMember`/`removeShare`/`setPartyMemberLeftAt` (membership/share domain)
 - **When** the route handler executes any of its handlers
 - **Then** `loadCharacterById` is called via the import from `@/lib/storage/characterRepo`, while `getMember`, `removeShare`, and `setPartyMemberLeftAt` continue to be called via the retained `storage` import from `@/lib/storage`
-
-## MODIFIED Requirements
-
-None. This change does not alter any existing user-facing requirement — it is an internal caller-wiring change with no behavior change, per proposal.md "What Changes".
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element: "In Scope" (six file bullets) -> Requirement: ADDED Character API routes call characterRepo directly for character persistence
-- Design decision: Decision 1 (per-file import strategy) -> Requirement: ADDED Character API routes call characterRepo directly for character persistence
-- Requirement: ADDED Character API routes call characterRepo directly for character persistence -> Task(s): per-file import/call-site edits in tasks.md
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

@@ -1,3 +1,5 @@
+# dice-rolling Specification
+
 ## Purpose
 
 Provide a single, centralized dice-rolling utility that supports standard RPG die sizes with cryptographically secure, bias-free randomness. All callers use one shared implementation instead of ad-hoc local dice logic.

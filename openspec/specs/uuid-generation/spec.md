@@ -1,12 +1,12 @@
-## ADDED Requirements
+# uuid-generation Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-_No net-new capabilities are added by this change._
+To be written (TOOLS-16 task 7).
 
-## MODIFIED Requirements
+## Requirements
 
-### Requirement: MODIFIED UUID generation uses Node built-in instead of the `uuid` package
+### Requirement: UUID generation uses Node built-in instead of the `uuid` package
 
 The system SHALL generate RFC 4122 v4 UUIDs for entity IDs using `crypto.randomUUID()` from Node's built-in `crypto` module, with no dependency on the `uuid` npm package.
 
@@ -39,22 +39,6 @@ The system SHALL generate RFC 4122 v4 UUIDs for entity IDs using `crypto.randomU
 - **Given** `isolation.ts` generates an isolation token
 - **When** it calls `randomUUID().replace(/-/g, "")`
 - **Then** the result is a 32-character lowercase hexadecimal string (no hyphens)
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Dependency on `uuid` npm package
-
-Reason for removal: `crypto.randomUUID()` is a drop-in replacement for `uuid.v4()` available in the Node 25.6.1 runtime. The package and its mismatched `@types/uuid` devDependency are no longer needed.
-
-## Traceability
-
-- Proposal element "Replace 5 uuid imports" → Requirement: MODIFIED UUID generation uses Node built-in
-- Proposal element "Remove uuid + @types/uuid from package.json" → Requirement: REMOVED Dependency on uuid npm package
-- Design decision 1 (named import from "crypto") → Requirement: MODIFIED UUID generation
-- Design decision 2 (preserve hyphen-strip pattern) → Scenario: E2E isolation token strips hyphens correctly
-- Requirement: MODIFIED UUID generation → Tasks: migrate-source-files, migrate-test-helpers, remove-package
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

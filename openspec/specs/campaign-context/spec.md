@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-context Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `fetchCampaignContext` returns all parties and merged members
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `fetchCampaignContext` returns all parties and merged members
 
 The system SHALL fetch all parties whose `campaignId` matches the given campaign ID, merge their `members` arrays, and return them in the `CampaignContext`.
 
@@ -24,7 +28,7 @@ The system SHALL fetch all parties whose `campaignId` matches the given campaign
 - **When** `fetchCampaignContext("camp-1")` is called
 - **Then** `context.parties` is `[]` and `context.allMembers` is `[]`
 
-### Requirement: ADDED `fetchCampaignContext` resolves current chapter
+### Requirement: `fetchCampaignContext` resolves current chapter
 
 The system SHALL resolve `campaign.currentChapterId` to the matching `CampaignChapter` object from `campaign.chapters`.
 
@@ -40,7 +44,7 @@ The system SHALL resolve `campaign.currentChapterId` to the matching `CampaignCh
 - **When** `fetchCampaignContext` resolves the campaign
 - **Then** `context.chapter === null`
 
-### Requirement: ADDED `fetchCampaignContext` resolves character objects for party members
+### Requirement: `fetchCampaignContext` resolves character objects for party members
 
 The system SHALL resolve each `PartyMember.characterId` in `allMembers` to a full `Character` object, excluding soft-deleted characters.
 
@@ -57,7 +61,7 @@ The system SHALL resolve each `PartyMember.characterId` in `allMembers` to a ful
 - **When** `fetchCampaignContext` resolves
 - **Then** `context.characters` does not include the soft-deleted character
 
-### Requirement: ADDED fetches execute in parallel
+### Requirement: fetches execute in parallel
 
 The system SHALL issue the campaign, parties, and characters fetch requests concurrently, not sequentially.
 
@@ -67,9 +71,7 @@ The system SHALL issue the campaign, parties, and characters fetch requests conc
 - **When** `fetchCampaignContext` is called
 - **Then** all three fetch calls are initiated before any awaited result is consumed (verified via `Promise.all` ordering in test)
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`
+### Requirement: `CampaignContext` and `BuiltPrompt` interfaces exported from `lib/types.ts`
 
 The system SHALL export `CampaignContext` and `BuiltPrompt` from `lib/types.ts` as the canonical type definitions.
 
@@ -78,21 +80,6 @@ The system SHALL export `CampaignContext` and `BuiltPrompt` from `lib/types.ts` 
 - **Given** `lib/types.ts` defines and exports `CampaignContext` and `BuiltPrompt`
 - **When** `app/campaigns/[id]/prompts/page.tsx` and `app/campaigns/[id]/sessions/page.tsx` import them
 - **Then** TypeScript compilation succeeds with no type errors
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: shared helper fixing #212 → Requirement: ADDED `fetchCampaignContext` returns all parties and merged members
-- Proposal element: character resolution → Requirement: ADDED `fetchCampaignContext` resolves character objects
-- Design decision: Decision 1 (pure function + hook) → Requirement: interfaces exported from `lib/types.ts`
-- Design decision: Decision 2 (parallel fetch) → Requirement: ADDED fetches execute in parallel
-- Design decision: Decision 3 (`CampaignContext` interface) → Requirement: MODIFIED interfaces in `lib/types.ts`
-- Requirements → Tasks: Task group A in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

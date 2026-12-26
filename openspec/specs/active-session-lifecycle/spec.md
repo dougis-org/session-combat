@@ -1,8 +1,12 @@
-## ADDED Requirements
+# active-session-lifecycle Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `Campaign.activeSessionId` field
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `Campaign.activeSessionId` field
 
 The system SHALL include `activeSessionId?: string | null` on the `Campaign` type and persist it atomically in MongoDB.
 
@@ -18,9 +22,7 @@ The system SHALL include `activeSessionId?: string | null` on the `Campaign` typ
 - **When** a DM calls `DELETE /api/campaigns/:id/sessions/active`
 - **Then** `GET /api/campaigns/:id` returns the Campaign with `activeSessionId: null`
 
----
-
-### Requirement: ADDED `POST /api/campaigns/:id/sessions/active` — open session
+### Requirement: `POST /api/campaigns/:id/sessions/active` — open session
 
 The system SHALL create a new `SessionLog` and set `campaign.activeSessionId` when a DM opens a session.
 
@@ -52,9 +54,7 @@ The system SHALL create a new `SessionLog` and set `campaign.activeSessionId` wh
 - **When** `POST /api/campaigns/:id/sessions/active` is called
 - **Then** the response status is 401
 
----
-
-### Requirement: ADDED `DELETE /api/campaigns/:id/sessions/active` — close session
+### Requirement: `DELETE /api/campaigns/:id/sessions/active` — close session
 
 The system SHALL clear `campaign.activeSessionId` when a DM closes the active session, and SHALL return the closed session's ID.
 
@@ -84,9 +84,7 @@ The system SHALL clear `campaign.activeSessionId` when a DM closes the active se
 - **When** `DELETE /api/campaigns/:id/sessions/active` is called
 - **Then** the response status is 401
 
----
-
-### Requirement: ADDED `DELETE ?force=true` — force-reset stale active session
+### Requirement: `DELETE ?force=true` — force-reset stale active session
 
 The system SHALL unconditionally clear `activeSessionId` when `?force=true` is passed to `DELETE`, bypassing the "no active session" 404 guard.
 
@@ -110,9 +108,7 @@ The system SHALL unconditionally clear `activeSessionId` when `?force=true` is p
 - **When** `POST /api/campaigns/:id/sessions/active` is called
 - **Then** the response status is 201 (not 409)
 
----
-
-### Requirement: ADDED `SessionLog` persisted independently of active session pointer
+### Requirement: `SessionLog` persisted independently of active session pointer
 
 The system SHALL NOT delete the `SessionLog` document when `activeSessionId` is cleared.
 
@@ -122,11 +118,7 @@ The system SHALL NOT delete the `SessionLog` document when `activeSessionId` is 
 - **When** `GET /api/campaigns/:id/sessions` is called
 - **Then** the closed `SessionLog` is present in the response
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `normalizeCampaign` passes through `activeSessionId`
+### Requirement: `normalizeCampaign` passes through `activeSessionId`
 
 The system SHALL continue to normalize campaign documents correctly when `activeSessionId` is absent or null.
 
@@ -141,33 +133,6 @@ The system SHALL continue to normalize campaign documents correctly when `active
 - **Given** a campaign document where `activeSessionId` is `null`
 - **When** `normalizeCampaign` processes it
 - **Then** the result preserves `activeSessionId: null`
-
----
-
-## REMOVED Requirements
-
-None.
-
----
-
-## Traceability
-
-- Proposal: `activeSessionId` field → Requirement: ADDED `Campaign.activeSessionId` field
-- Proposal: POST open → Requirement: ADDED `POST .../active`
-- Proposal: DELETE close → Requirement: ADDED `DELETE .../active`
-- Proposal: Force-reset escape hatch → Requirement: ADDED `DELETE ?force=true`
-- Proposal: SessionLog not deleted on close → Requirement: ADDED SessionLog persists independently
-- Proposal: normalizeCampaign pass-through → Requirement: MODIFIED normalizeCampaign
-- Design Decision 1 (null over $unset) → Scenarios: "Field is null after session closed", "Force-reset" scenarios
-- Design Decision 2 (atomic updateOne) → Testability notes in design.md
-- Design Decision 3 (force-reset) → Requirement: ADDED `DELETE ?force=true`
-- Design Decision 4 (datePlayed = now) → Scenario: "DM opens session successfully" (datePlayed ≈ Date.now())
-- Design Decision 5 (409 guard) → Scenario: "Conflict — session already active"
-- Requirements → Tasks: all in tasks.md
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

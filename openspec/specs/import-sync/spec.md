@@ -1,8 +1,12 @@
-## ADDED Requirements
+# import-sync Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-23-add-character-source-url-and-update/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Character sync block
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Character sync block
 
 The system SHALL save an `externalSync` block containing the provider and URL when a character is imported from an external source.
 
@@ -12,7 +16,7 @@ The system SHALL save an `externalSync` block containing the provider and URL wh
 - **When** the import is successful
 - **Then** the saved character document contains an `externalSync` object with `provider: "dndbeyond"` and `url` matching the provided URL
 
-### Requirement: ADDED Character update via sync
+### Requirement: Character update via sync
 
 The system SHALL allow updating an existing character by refetching from its `externalSync.url` using a full replace approach.
 
@@ -22,7 +26,7 @@ The system SHALL allow updating an existing character by refetching from its `ex
 - **When** the sync action is invoked
 - **Then** the character is re-imported from D&D Beyond, overwriting all stats but preserving its internal `id`
 
-### Requirement: ADDED Sync UI and warning
+### Requirement: Sync UI and warning
 
 The UI SHALL provide a sync action for characters with `externalSync` data and present a warning modal before executing the sync.
 
@@ -38,9 +42,7 @@ The UI SHALL provide a sync action for characters with `externalSync` data and p
 - **When** the user clicks "Confirm"
 - **Then** the sync action is invoked and upon success, the character data is updated in the UI
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Import Endpoint Payload Handling
+### Requirement: Import Endpoint Payload Handling
 
 The system SHALL accept the `overwrite` flag during import to process a full replacement without creating duplicate characters.
 
@@ -49,21 +51,6 @@ The system SHALL accept the `overwrite` flag during import to process a full rep
 - **Given** an existing character named "Bob" and the import endpoint receives a URL for "Bob" with `overwrite: true`
 - **When** the endpoint processes the request
 - **Then** the existing character record is updated, retaining its original `id` and `_id`
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element -> Requirement: Adding `externalSync` to the `Character` type -> ADDED Character sync block
-- Design decision -> Requirement: Decision 1 (Data Model Addition) -> ADDED Character sync block
-- Design decision -> Requirement: Decision 2 (Sync API Endpoint) -> ADDED Character update via sync / MODIFIED Import Endpoint Payload Handling
-- Design decision -> Requirement: Decision 3 (UI Warning) -> ADDED Sync UI and warning
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

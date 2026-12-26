@@ -1,4 +1,10 @@
-## ADDED Requirements
+# combat-damage-effects Specification
+
+## Purpose
+
+To be written (TOOLS-16 task 7).
+
+## Requirements
 
 ### Requirement: CombatantState supports combat-scoped active damage effects
 
@@ -15,8 +21,6 @@
 - **WHEN** a combat session ends
 - **THEN** `activeDamageEffects` are discarded with the `CombatantState`
 - **THEN** the source `Character` or `Monster` record is unchanged
-
----
 
 ### Requirement: Active effects merge with permanent resistances at damage resolution
 
@@ -39,8 +43,6 @@ When `applyDamageWithType()` is called, the caller SHALL merge permanent resista
 - **WHEN** a combatant has `damageResistances: ['fire']` and `activeDamageEffects: [{ type: 'fire', kind: 'resistance', label: 'Stoneskin' }]`
 - **WHEN** fire damage is applied
 - **THEN** damage is halved once (not further reduced)
-
----
 
 ### Requirement: DM can add a combat effect from a preset
 
@@ -66,8 +68,6 @@ The combatant card SHALL provide a UI action to add an active damage effect. Whe
 - **WHEN** DM selects "Custom" option, enters label "Paladin Aura", picks `radiant`, kind `resistance`
 - **THEN** one entry is added: `{ type: 'radiant', kind: 'resistance', label: 'Paladin Aura' }`
 
----
-
 ### Requirement: DM can remove active effects by label
 
 The combatant card SHALL display current `activeDamageEffects` grouped by label. Each group SHALL have a remove action that deletes all entries with that label from `activeDamageEffects`.
@@ -85,8 +85,6 @@ The combatant card SHALL display current `activeDamageEffects` grouped by label.
 - **THEN** an "Active Effects" section is visible on the combatant card showing each label group
 - **WHEN** a combatant has no active effects
 - **THEN** the section is hidden or collapsed by default
-
----
 
 ### Requirement: DAMAGE_EFFECT_PRESETS constant ships with initial preset set
 

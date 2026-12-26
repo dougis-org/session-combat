@@ -1,8 +1,11 @@
 # offline-persistence Specification
 
 ## Purpose
+
 TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: LocalStore stores data under versioned namespaced keys
 LocalStore SHALL store all values under keys prefixed with `sessionCombat:v1:` and wrap each value with a version envelope `{ v: 1, data: T, updatedAt: ISO }`.
 
@@ -50,4 +53,3 @@ LocalStore SHALL silently no-op all operations when `typeof window === 'undefine
 #### Scenario: Server-side get returns null
 - **WHEN** `LocalStore.get()` is called in an environment without `window`
 - **THEN** it returns `null`
-

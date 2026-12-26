@@ -1,8 +1,12 @@
-## ADDED Requirements
+# use-campaign-stream-hook Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-14-client-use-campaign-stream-hook/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED useCampaignStream hook
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: useCampaignStream hook
 
 The system SHALL provide a React hook `useCampaignStream(campaignId, onEvent)` that wraps `EventSource`, manages connection lifecycle, and dispatches typed `CampaignStreamEvent` objects.
 
@@ -30,7 +34,7 @@ The system SHALL provide a React hook `useCampaignStream(campaignId, onEvent)` t
 - **When** `campaignId` prop changes to `'b'`
 - **Then** the previous `EventSource` is closed, a new one opens for campaign `'b'`, and `status` resets to `'connecting'`
 
-### Requirement: ADDED typed event dispatch
+### Requirement: typed event dispatch
 
 The system SHALL parse SSE frames and invoke `onEvent` with a typed `CampaignStreamEvent` for `heartbeat` and `change` event types.
 
@@ -58,7 +62,7 @@ The system SHALL parse SSE frames and invoke `onEvent` with a typed `CampaignStr
 - **When** a subsequent event arrives
 - **Then** the updated `onEvent` is called, the old one is not, and no new `EventSource` is created
 
-### Requirement: ADDED auto-reconnect with exponential backoff
+### Requirement: auto-reconnect with exponential backoff
 
 The system SHALL automatically reconnect after HTTP-level failures, with backoff starting at 1 s, doubling per failure, capped at 30 s, and resetting to 1 s after a successful open.
 
@@ -92,7 +96,7 @@ The system SHALL automatically reconnect after HTTP-level failures, with backoff
 - **When** `onerror` fires
 - **Then** `status` becomes `'connecting'`, no explicit reconnect timer is scheduled, and no new `EventSource` is created
 
-### Requirement: ADDED clean teardown
+### Requirement: clean teardown
 
 The system SHALL close the `EventSource` and cancel any pending reconnect timer when the hook unmounts or `campaignId` changes.
 
@@ -113,31 +117,6 @@ The system SHALL close the `EventSource` and cancel any pending reconnect timer 
 - **Given** the hook has constructed an `EventSource` but `onopen` has not fired
 - **When** the component unmounts
 - **Then** `EventSource.close()` is called and no error is thrown
-
-## MODIFIED Requirements
-
-None — this is a new capability.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element: Auto-reconnect/backoff → Requirement: ADDED auto-reconnect with exponential backoff
-- Proposal element: Typed event dispatch → Requirement: ADDED typed event dispatch
-- Proposal element: Connection state → `status` state in hook (covered by connection lifecycle scenarios)
-- Proposal element: Clean teardown → Requirement: ADDED clean teardown
-- Design Decision 1 (onEvent ref) → Scenario: stale closure avoided
-- Design Decision 2 (globalThis.EventSource) → testability NFR
-- Design Decision 3 (CLOSED vs CONNECTING branch) → Scenarios: first reconnect after CLOSED, browser-managed reconnect
-- Design Decision 4 (URL encoding) → Scenario: campaignId URL-encoding
-- Requirement: ADDED useCampaignStream hook → Tasks: T-1 (types), T-2 (hook), T-3 (tests)
-- Requirement: ADDED typed event dispatch → Tasks: T-3 (T2 test suite)
-- Requirement: ADDED auto-reconnect → Tasks: T-3 (T3 test suite)
-- Requirement: ADDED clean teardown → Tasks: T-3 (T4 test suite)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

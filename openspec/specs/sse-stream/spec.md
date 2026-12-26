@@ -1,8 +1,12 @@
-## ADDED Requirements
+# sse-stream Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED GET /api/campaigns/[id]/stream endpoint
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: GET /api/campaigns/[id]/stream endpoint
 
 The system SHALL expose `GET /api/campaigns/[id]/stream` returning a `text/event-stream` response to authorized campaign members.
 
@@ -56,9 +60,7 @@ The system SHALL expose `GET /api/campaigns/[id]/stream` returning a `text/event
 - **When** the same client reconnects with `GET /api/campaigns/[id]/stream`
 - **Then** a new subscription is created and events flow normally
 
----
-
-### Requirement: ADDED withStreamAndParams middleware
+### Requirement: withStreamAndParams middleware
 
 The system SHALL provide `withStreamAndParams<P>` in `lib/middleware.ts` — a streaming-compatible auth wrapper whose handler returns `Response` (not `NextResponse`).
 
@@ -73,27 +75,6 @@ The system SHALL provide `withStreamAndParams<P>` in `lib/middleware.ts` — a s
 - **Given** a route at `app/api/campaigns/[id]/stream/route.ts`
 - **When** `withStreamAndParams<{ id: string }>` wraps the handler
 - **Then** the handler receives `params.id` as a string
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal: SSE endpoint gated by assertCampaignAccess → Requirement: ADDED GET /api/campaigns/[id]/stream; Scenarios: authorized member opens stream, unauthorized/forbidden rejected
-- Proposal: Heartbeat/keepalive → Scenario: heartbeat emitted at interval
-- Proposal: Clean teardown on disconnect → Scenario: connection closes cleanly on client disconnect
-- Proposal: withStreamAndParams shares checkAuth → Requirement: ADDED withStreamAndParams; Scenario: auth logic identical to withAuthAndParams
-- Design D5 → Requirement: ADDED withStreamAndParams
-- Design D1 + D2 → Scenario: connection closes cleanly (subscriber removed, stream closes if last)
-- Requirement: ADDED GET /api/campaigns/[id]/stream → Task: implement app/api/campaigns/[id]/stream/route.ts
-- Requirement: ADDED withStreamAndParams → Task: update lib/middleware.ts
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

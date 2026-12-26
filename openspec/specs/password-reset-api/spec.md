@@ -1,8 +1,12 @@
-## ADDED Requirements
+# password-reset-api Specification
 
-This document details changes to requirements and is additive to `openspec/changes/add-password-reset-ability/design.md`.
+## Purpose
 
-### Requirement: ADDED POST /api/auth/password/forgot endpoint
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: POST /api/auth/password/forgot endpoint
 
 The system SHALL accept a forgot-password request, return an identical response for known and unknown email addresses, and fire off a reset email asynchronously when the email is registered.
 
@@ -36,9 +40,7 @@ The system SHALL accept a forgot-password request, return an identical response 
 - **When** `POST /api/auth/password/forgot` is called and a 200 is returned
 - **Then** a reset token document is present in `password_reset_tokens` for that user's `userId`
 
----
-
-### Requirement: ADDED POST /api/auth/password/reset endpoint
+### Requirement: POST /api/auth/password/reset endpoint
 
 The system SHALL accept a reset-password request, validate the token and new password, atomically update the password and invalidate all existing sessions, then consume the token.
 
@@ -89,23 +91,6 @@ The system SHALL accept a reset-password request, validate the token and new pas
 - **Given** the caller has exceeded the reset-endpoint rate limit for their IP
 - **When** `POST /api/auth/password/reset` is called
 - **Then** the response is 429
-
-## MODIFIED Requirements
-
-None — this change is additive only.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Anti-enumeration (D4 + D7) → same-response scenarios for known/unknown email
-- Atomic reset (D5 + D6) → session invalidation + old-password-fails scenarios
-- Rate limiting (D4) → 429 scenarios
-- Input validation (D-A4) → 400 scenarios
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

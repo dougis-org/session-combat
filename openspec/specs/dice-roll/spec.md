@@ -1,8 +1,12 @@
-## ADDED Requirements
+# dice-roll Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-30-enhance-dice-roll-modal/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Show visual representation of dice results in modal
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Show visual representation of dice results in modal
 
 The system SHALL render static SVG representations of rolled dice inside the result modal, mapping over the individual dice rolled and superimposing their values.
 
@@ -38,9 +42,7 @@ _(Added 2026-08-30, `fix-dice-animation-predetermined-faces`.)_
 - **When** the user rolls a staged pool of `3d6` and the modal is shown immediately
 - **Then** the modal includes the per-die visual readout for all three dice
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Increase font size of roll formula
+### Requirement: Increase font size of roll formula
 
 The system SHALL display the roll formula in the result modal at a highly visible font size.
 
@@ -50,7 +52,7 @@ The system SHALL display the roll formula in the result modal at a highly visibl
 - **When** the result modal appears
 - **Then** the label indicating the formula (e.g., "1 d20") is displayed with a `text-xl` or `text-2xl` sizing, rather than `text-xs`.
 
-### Requirement: MODIFIED Reset dice pool on roll
+### Requirement: Reset dice pool on roll
 
 The system SHALL clear the dice pool selection immediately upon rolling.
 
@@ -59,24 +61,6 @@ The system SHALL clear the dice pool selection immediately upon rolling.
 - **Given** a user has staged a pool of "2 d6 + 2" in the global dice panel
 - **When** the user clicks "Roll"
 - **Then** the roll is dispatched AND the dice pool panel instantly resets to 0 selected dice and a 0 modifier.
-
-## REMOVED Requirements
-
-None
-
-## Traceability
-
-- Proposal element -> Requirement: Show visual representation of dice results -> ADDED Show visual representation of dice results in modal
-- Design decision -> Requirement: Decision 1 & 2 -> ADDED Show visual representation of dice results in modal
-- Proposal element -> Requirement: Increase font size of formula label -> MODIFIED Increase font size of roll formula
-- Design decision -> Requirement: Update Tailwind classes -> MODIFIED Increase font size of roll formula
-- Proposal element -> Requirement: Reset dice pool on roll -> MODIFIED Reset dice pool on roll
-- Design decision -> Requirement: Decision 3 -> MODIFIED Reset dice pool on roll
-- Requirement -> Task(s): (To be linked in tasks.md)
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

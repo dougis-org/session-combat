@@ -1,8 +1,12 @@
-## ADDED Requirements
+# removed-from-play-conditions Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-10-02-add-banished-condition/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Catalog exposes a Banished condition
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Catalog exposes a Banished condition
 
 The system SHALL include a **Banished** entry in the default condition catalog with an SRD-style description and `removedFromPlay: true`, served by `GET /api/conditions/catalog`.
 
@@ -18,7 +22,7 @@ The system SHALL include a **Banished** entry in the default condition catalog w
 - **When** the catalog is requested
 - **Then** every entry other than Banished has no `removedFromPlay` property and the catalog length is 19
 
-### Requirement: ADDED Applied conditions carry the flag
+### Requirement: Applied conditions carry the flag
 
 The system SHALL copy `removedFromPlay` from the selected catalog entry onto the `StatusCondition` created by `ConditionFormModal`, and SHALL NOT set it on custom (freeform) conditions.
 
@@ -34,7 +38,7 @@ The system SHALL copy `removedFromPlay` from the selected catalog entry onto the
 - **When** they type "Banished" and add it
 - **Then** the submitted condition has no `removedFromPlay` flag
 
-### Requirement: ADDED Removed-from-play state is derived from conditions
+### Requirement: Removed-from-play state is derived from conditions
 
 The system SHALL treat a combatant as removed from play if and only if at least one of its current conditions has `removedFromPlay === true`.
 
@@ -50,7 +54,7 @@ The system SHALL treat a combatant as removed from play if and only if at least 
 - **When** the condition is removed manually, or expires at round wrap via `processRoundEnd`
 - **Then** `isRemovedFromPlay` returns false
 
-### Requirement: ADDED Initiative skips removed-from-play combatants
+### Requirement: Initiative skips removed-from-play combatants
 
 The system SHALL skip any removed-from-play combatant, regardless of type, when advancing the turn, within a single bounded lap.
 
@@ -72,7 +76,7 @@ The system SHALL skip any removed-from-play combatant, regardless of type, when 
 - **When** the DM advances the turn
 - **Then** the alert "No combatants remain able to take a turn." is shown and combat state is unchanged
 
-### Requirement: ADDED Unrolled initiative handling excludes removed-from-play combatants
+### Requirement: Unrolled initiative handling excludes removed-from-play combatants
 
 The system SHALL NOT auto-open the initiative prompt for, count, or bulk-roll a removed-from-play combatant that has no `initiativeRoll`.
 
@@ -88,7 +92,7 @@ The system SHALL NOT auto-open the initiative prompt for, count, or bulk-roll a 
 - **When** the combat view recomputes
 - **Then** the monster is counted and prompts as an unrolled combatant
 
-### Requirement: ADDED Targeting excludes removed-from-play combatants
+### Requirement: Targeting excludes removed-from-play combatants
 
 The system SHALL omit removed-from-play combatants from the party and enemy target-selection lists and SHALL NOT render target chips for them, without mutating `targetIds`.
 
@@ -104,7 +108,7 @@ The system SHALL omit removed-from-play combatants from the party and enemy targ
 - **When** B becomes banished, and later the condition is removed
 - **Then** B's chip is hidden while banished, `A.targetIds` still contains B throughout, and the chip reappears after removal
 
-### Requirement: ADDED Target-add path uses the shared condition modal
+### Requirement: Target-add path uses the shared condition modal
 
 The system SHALL let a DM add a condition to a targeted combatant through the same catalog-backed `ConditionFormModal` used on a combatant's own card, so catalog flags and descriptions apply.
 
@@ -126,7 +130,7 @@ The system SHALL let a DM add a condition to a targeted combatant through the sa
 - **When** the DM submits an empty name or an out-of-range duration
 - **Then** no condition is added (same validation as the card path)
 
-### Requirement: ADDED Removed-from-play cards are greyed
+### Requirement: Removed-from-play cards are greyed
 
 The system SHALL render a removed-from-play combatant's card greyed with a "Banished" indicator.
 
@@ -136,7 +140,7 @@ The system SHALL render a removed-from-play combatant's card greyed with a "Bani
 - **When** its card renders
 - **Then** the card has the greyed (`opacity-50`) styling and shows the "Banished" badge; without the flag neither appears
 
-### Requirement: ADDED Default catalog ships 19 conditions
+### Requirement: Default catalog ships 19 conditions
 
 The system SHALL ship 19 default conditions (the previous 18 plus Banished); catalog entries MAY carry the optional `removedFromPlay` flag. This supersedes the "18 entries" counts in the live `condition-catalog` spec, which are updated by hand at archive (its headers are malformed, so a MODIFIED delta cannot match them).
 
@@ -145,14 +149,6 @@ The system SHALL ship 19 default conditions (the previous 18 plus Banished); cat
 - **Given** an empty `conditionCatalog` collection
 - **When** `seedConditionCatalog` runs twice
 - **Then** the collection holds 19 documents and the second run reports 0 inserted, 19 updated
-
-## Traceability
-
-- Proposal element -> Requirement: Banished entry + flag -> Catalog exposes / Applied conditions carry the flag; derived state -> Derived requirement; skip -> Initiative skips; unrolled -> Unrolled exclusion; targeting -> Targeting excludes; target-add path -> Target-add path uses the shared condition modal; greying -> Cards greyed; re-seed -> Default catalog ships 19 conditions.
-- Design decision -> Requirement: D1 -> catalog + carry-flag; D2 -> derived; D3 -> initiative skip; D4 -> unrolled; D5 -> targeting; D6 -> greyed; D7 -> catalog/19-entry requirement.
-- Requirement -> Task(s): see `tasks.md` Execution items 1-8 and `tests.md`.
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

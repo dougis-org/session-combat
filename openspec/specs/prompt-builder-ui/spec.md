@@ -1,8 +1,12 @@
-## ADDED Requirements
+# prompt-builder-ui Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Prompt Builder accessible at `/campaigns/[id]/prompts`
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Prompt Builder accessible at `/campaigns/[id]/prompts`
 
 The system SHALL render the Prompt Builder page when navigating to `/campaigns/[id]/prompts`, using the `campaignId` route param as the sole source of context.
 
@@ -19,7 +23,7 @@ The system SHALL render the Prompt Builder page when navigating to `/campaigns/[
 - **When** they click the "Prompt Builder" link
 - **Then** they are navigated to `/campaigns/camp-1/prompts`
 
-### Requirement: ADDED Template selector shows five tabs
+### Requirement: Template selector shows five tabs
 
 The system SHALL display a tab/button for each template: NPC, Location, Shop, Magic Item, Room.
 
@@ -35,7 +39,7 @@ The system SHALL display a tab/button for each template: NPC, Location, Shop, Ma
 - **When** the user clicks the "Room Description" tab
 - **Then** the Room Description template's fields are rendered and NPC fields are no longer visible
 
-### Requirement: ADDED "Generate Prompt" assembles and displays the prompt
+### Requirement: "Generate Prompt" assembles and displays the prompt
 
 The system SHALL assemble a `BuiltPrompt` from the current template, form fields, and campaign context, and display `fullText` in a read-only textarea.
 
@@ -53,7 +57,7 @@ The system SHALL assemble a `BuiltPrompt` from the current template, form fields
 - **Then** an inline validation message identifies the missing field
 - **And** no prompt textarea is shown
 
-### Requirement: ADDED "Copy to Clipboard" copies `fullText`
+### Requirement: "Copy to Clipboard" copies `fullText`
 
 The system SHALL call `navigator.clipboard.writeText(fullText)` when the user clicks "Copy to Clipboard".
 
@@ -64,7 +68,7 @@ The system SHALL call `navigator.clipboard.writeText(fullText)` when the user cl
 - **Then** `navigator.clipboard.writeText` is called with the full prompt text
 - **And** a brief visual confirmation ("Copied!") appears
 
-### Requirement: ADDED "Save to Library" button is present but disabled (stub)
+### Requirement: "Save to Library" button is present but disabled (stub)
 
 The system SHALL render a "Save to Library" button that is disabled with a tooltip indicating it requires the Content Library feature (#185).
 
@@ -74,7 +78,7 @@ The system SHALL render a "Save to Library" button that is disabled with a toolt
 - **When** the user views the action buttons
 - **Then** a "Save to Library" button is visible, disabled, and has a tooltip referencing the upcoming feature
 
-### Requirement: ADDED Loading and error states displayed
+### Requirement: Loading and error states displayed
 
 The system SHALL show a loading indicator while `useCampaignContext` is resolving, and an error message if loading fails.
 
@@ -89,25 +93,6 @@ The system SHALL show a loading indicator while `useCampaignContext` is resolvin
 - **Given** `useCampaignContext` returns a non-null `error`
 - **When** the component renders
 - **Then** an error message is displayed using the existing `ErrorBanner` component
-
-## MODIFIED Requirements
-
-No existing page requirements modified.
-
-## REMOVED Requirements
-
-No requirements removed.
-
-## Traceability
-
-- Proposal element: route at `app/campaigns/[id]/prompts/page.tsx` → Requirement: ADDED page accessible at `/campaigns/[id]/prompts`
-- Proposal element: template selector tabs → Requirement: ADDED template selector shows five tabs
-- Proposal element: Generate + Copy → Requirements: ADDED Generate and ADDED Copy
-- Proposal element: Save to Library stub → Requirement: ADDED Save to Library stub
-- Design decision: Decision 5 (child route) → Requirement: ADDED page accessible at `/campaigns/[id]/prompts`
-- Requirements → Tasks: Task group C in `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

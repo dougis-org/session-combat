@@ -1,8 +1,12 @@
-## ADDED Requirements
+# session-log-validation Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-09-20-validate-session-post-body/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Session log POST body size is bounded before parsing
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Session log POST body size is bounded before parsing
 
 The system SHALL reject `POST /api/campaigns/[id]/sessions` requests whose body exceeds `SESSION_BODY_MAX_BYTES` (64 KiB) with a 413 response, before attempting JSON parsing, using the same `readBoundedJson` mechanism as `POST /api/campaigns/[id]/rolls`.
 
@@ -18,9 +22,7 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests whose body 
 - **When** they POST a valid session-log body of typical size (well under 64 KiB) to `/api/campaigns/camp-1/sessions`
 - **Then** the request proceeds to field validation (not rejected for size)
 
----
-
-### Requirement: ADDED `datePlayed` must parse to a valid date
+### Requirement: `datePlayed` must parse to a valid date
 
 The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `datePlayed` is missing or does not parse to a valid `Date`, with a `400` response naming the `datePlayed` field.
 
@@ -42,9 +44,7 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `date
 - **When** they POST a session-log body with `datePlayed: "2026-09-19"`
 - **Then** the request proceeds and the created session log's `datePlayed` is the corresponding `Date`
 
----
-
-### Requirement: ADDED `title` and `summary` are length-bounded
+### Requirement: `title` and `summary` are length-bounded
 
 The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `title` exceeds 200 characters or `summary` exceeds 10,000 characters, with a `400` response naming the offending field.
 
@@ -72,9 +72,7 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `titl
 - **When** they POST a session-log body with no `title` or `summary` fields
 - **Then** the session log is created successfully with `201`, matching current behavior
 
----
-
-### Requirement: ADDED `events` array elements are validated against the SessionEvent shape
+### Requirement: `events` array elements are validated against the SessionEvent shape
 
 The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where any element of `events` does not match the `SessionEvent` shape (valid `type` enum value, non-empty `description` within bounds, and correctly-typed optional fields), with a `400` response identifying the offending element by index.
 
@@ -120,9 +118,7 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where any e
 - **When** they POST a session-log body with no `events` field
 - **Then** the session log is created successfully with `201` and `events` is `[]`, matching current behavior
 
----
-
-### Requirement: ADDED `events` array is bounded in size
+### Requirement: `events` array is bounded in size
 
 The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `events` contains more than 200 elements, with a `400` response.
 
@@ -138,9 +134,7 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `even
 - **When** they POST a session-log body with exactly 200 valid `events` elements
 - **Then** the session log is created successfully with `201`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Session log creation validates request structure before persisting
+### Requirement: Session log creation validates request structure before persisting
 
 The system SHALL validate `datePlayed`, `title`, `summary`, and `events` against `sessionLogSubmissionSchema` before constructing or persisting a `SessionLog`, in place of the prior ad-hoc `typeof`/`Array.isArray` checks. The `sessionNumber` resolution (including the `getNextSessionNumber` fallback and its `SESSION_NUMBER_UNAVAILABLE` 503 response), and the `milestone`/`newLevel` handling, are unchanged by this requirement.
 
@@ -155,19 +149,6 @@ The system SHALL validate `datePlayed`, `title`, `summary`, and `events` against
 - **Given** a DM authenticated against campaign `camp-1` with a valid otherwise-conforming session-log body and no explicit `sessionNumber`
 - **When** `storage.getNextSessionNumber` throws
 - **Then** the response is `503` with `code: "SESSION_NUMBER_UNAVAILABLE"`, exactly as before this change
-
-## Traceability
-
-- Proposal element: "New `lib/validation/sessionLog.ts` module ... covering `datePlayed`, `title`, `summary`, `events`" -> Requirement: "ADDED `datePlayed` must parse to a valid date", "ADDED `title` and `summary` are length-bounded", "ADDED `events` array elements are validated against the SessionEvent shape", "ADDED `events` array is bounded in size"
-- Proposal element: "Reuse `lib/server/readBoundedJson.ts` ... `SESSION_BODY_MAX_BYTES`" -> Requirement: "ADDED Session log POST body size is bounded before parsing"
-- Proposal element: "leaving the `getNextSessionNumber` fallback branch and everything after it untouched" -> Requirement: "MODIFIED Session log creation validates request structure before persisting"
-- Design decision: Decision 1 (schema scope) -> Requirement: "MODIFIED Session log creation validates request structure before persisting"
-- Design decision: Decision 2 (field bounds) -> Requirement: "ADDED `title` and `summary` are length-bounded", "ADDED `events` array is bounded in size"
-- Design decision: Decision 3 (event shape) -> Requirement: "ADDED `events` array elements are validated against the SessionEvent shape"
-- Design decision: Decision 4 (`zodErrorResponse`) -> Requirement: all `ADDED` requirements above (shared error-response shape)
-- Requirement -> Task(s): see `tasks.md`
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 

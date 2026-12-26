@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-message-type Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-20-gridfs-attachment-upload-serve/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED `MessageKind` type exported from `lib/types.ts`
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `MessageKind` type exported from `lib/types.ts`
 
 The system SHALL export a `MessageKind` union type `'chat' | 'scene'` for use in `CampaignMessage` and future message kinds.
 
@@ -12,9 +16,7 @@ The system SHALL export a `MessageKind` union type `'chat' | 'scene'` for use in
 - **When** a TypeScript file imports `MessageKind` from `@/lib/types`
 - **Then** it compiles without error and the type constrains values to `'chat'` or `'scene'`
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `CampaignMessage` interface — add optional `kind` and `attachmentId` fields
+### Requirement: `CampaignMessage` interface — add optional `kind` and `attachmentId` fields
 
 The system SHALL extend the `CampaignMessage` interface with `kind?: MessageKind` and `attachmentId?: string` as optional fields, preserving backward compatibility with all existing messages (where `kind` is undefined, implying `'chat'`).
 
@@ -35,19 +37,6 @@ The system SHALL extend the `CampaignMessage` interface with `kind?: MessageKind
 - **Given** the type extension is applied to `lib/types.ts`
 - **When** `npm run test:unit` is run
 - **Then** all tests pass (no regressions from the additive type change)
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element "returns an `attachmentId` usable as `CampaignMessage.attachmentId`" → Requirement: MODIFIED CampaignMessage
-- Proposal element "Extend CampaignMessage with kind and attachmentId" → both requirements above
-- Design decision (additive type change, no migration needed) → backward-compat scenarios
-- Requirement → Task: T0 (lib/types.ts changes)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

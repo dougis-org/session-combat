@@ -1,0 +1,109 @@
+capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
+session-controls,DM can start an active session from the campaign layout header,main,,,2,,2026-07-11-add-active-session-controls
+session-controls,DM can end an active session from the campaign layout header,main,,,2,,2026-07-11-add-active-session-controls
+session-controls,Non-DM members do not see the session control,main,,,1,,2026-07-11-add-active-session-controls
+session-controls,"Session control state stays reactive across tabs, devices, and server instances",main,,,2,,2026-07-11-add-active-session-controls
+session-controls,Concurrent session start/end races are reconciled without a user-facing error,main,,,2,,2026-07-11-add-active-session-controls
+session-controls,DM can recover from a stale/stuck active session,main,,,1,,2026-07-11-add-active-session-controls
+session-controls,Performance,main,replaced,,1,,2026-09-14-fix-chat-session-awareness
+session-controls,Security,main,replaced,,0,,2026-09-14-fix-chat-session-awareness
+session-controls,Reliability,main,replaced,,1,,2026-09-14-fix-chat-session-awareness
+session-controls,Start Session Button in Session Journal,main,,,2,,2026-08-31-surface-start-session-button
+session-controls,Real-time Sync of Session Controls,main,,,1,,2026-08-31-surface-start-session-button
+session-controls,SessionControl State Management,main,,,1,,2026-09-14-fix-chat-session-awareness
+session-controls,Shared active-session-tracking logic is the sole source of active-session state for both `SessionControl` and `CampaignChat`,main,,,6,,2026-09-14-fix-chat-session-awareness
+session-controls,SessionControl State Management (fix-chat-session-awareness — 2026-09-14),main,,,2,,
+session-controls,Performance,main,replaced,,1,,2026-09-14-fix-chat-session-awareness
+session-controls,Reliability,main,replaced,,0,,2026-09-14-fix-chat-session-awareness
+session-controls,Performance,main,,,1,,2026-09-14-fix-chat-session-awareness
+session-controls,Security,main,,,0,,2026-09-14-fix-chat-session-awareness
+session-controls,Reliability,main,,,1,,2026-09-14-fix-chat-session-awareness
+session-event,`session` event type in `CampaignStreamEvent`,main,,,2,,2026-09-14-fix-chat-session-awareness
+session-event,`session` event emitted on session start,main,,,2,,2026-06-28-fix-dice-roll-session-event
+session-event,`session` event emitted on session end,main,,,1,,2026-06-28-fix-dice-roll-session-event
+session-event,`CampaignChat` forwards `session` events via `onSessionChange` callback,main,,,3,,2026-09-14-fix-chat-session-awareness
+session-event,layout updates `activeSessionId` reactively from `session` events,main,,,3,,2026-09-14-fix-chat-session-awareness
+session-event,`CampaignChat` component props,main,,,1,,2026-06-28-fix-dice-roll-session-event
+session-event,`CampaignChat` forwards `session` events via `onSessionChange` callback,main,removed,,0,,2026-09-14-fix-chat-session-awareness
+session-event,layout updates `activeSessionId` reactively from `session` events,main,removed,,0,,2026-09-14-fix-chat-session-awareness
+session-event,`session` event type in `CampaignStreamEvent` (confirmed unchanged),main,,,1,,
+session-event,Reliability,main,replaced,,0,,2026-09-14-fix-chat-session-awareness
+session-event,Performance,main,,,1,,2026-06-28-fix-dice-roll-session-event
+session-event,Security,main,,,0,,2026-06-28-fix-dice-roll-session-event
+session-event,Reliability,main,,,1,,2026-09-14-fix-chat-session-awareness
+session-event,`CampaignChat` component props (`onSessionChange` addition),2026-09-14-fix-chat-session-awareness,removed,,0,,2026-09-14-fix-chat-session-awareness
+session-journal-integration,Session log create form pre-populates combat events,main,,,4,,2026-05-31-combat-event-auto-capture
+session-journal-integration,`since` defaults to campaign createdAt when no prior sessions exist,main,,,2,,2026-05-31-combat-event-auto-capture
+session-journal-integration,combat_completed event shape,main,,,2,,2026-05-31-combat-event-auto-capture
+session-journal-integration,Reliability,main,,,1,,2026-05-31-combat-event-auto-capture
+session-journal-integration,Security,main,,,1,,2026-05-31-combat-event-auto-capture
+session-log,Session log creation,main,,,3,,2026-08-27-fix-get-next-session-number-fallback
+session-log,Session number generation failure is surfaced explicitly,main,,,3,,2026-08-27-fix-get-next-session-number-fallback
+session-log,Session log listing,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session log update,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session log deletion,main,,,2,,2026-05-23-campaign-session-journal
+session-log,Session journal UI,main,,,10,,2026-09-14-hide-session-edit-controls-for-non-dm
+session-log,Session Log link on campaign cards,main,,,1,,2026-05-23-campaign-session-journal
+session-log,Security,main,,,2,,2026-09-14-session-log-inline-edit
+session-log,Reliability,main,,,1,,2026-09-14-session-log-inline-edit
+session-log,Inline session editing,2026-09-14-session-log-inline-edit,,,2,,2026-09-14-session-log-inline-edit
+session-log,Performance,2026-09-14-session-log-inline-edit,,,0,,2026-09-14-session-log-inline-edit
+session-log-validation,Session log POST body size is bounded before parsing,main,,,2,,2026-09-20-validate-session-post-body
+session-log-validation,`datePlayed` must parse to a valid date,main,,,3,,2026-09-20-validate-session-post-body
+session-log-validation,`title` and `summary` are length-bounded,main,,,4,,2026-09-20-validate-session-post-body
+session-log-validation,`events` array elements are validated against the SessionEvent shape,main,,,7,,2026-09-20-validate-session-post-body
+session-log-validation,`events` array is bounded in size,main,,,2,,2026-09-20-validate-session-post-body
+session-log-validation,Session log creation validates request structure before persisting,main,,,2,,2026-09-20-validate-session-post-body
+session-log-validation,Performance,main,,,0,,2026-09-20-validate-session-post-body
+session-log-validation,Security,main,,,0,,2026-09-20-validate-session-post-body
+session-log-validation,Reliability,main,,,1,,2026-09-20-validate-session-post-body
+session-logs-refactor,Session logs page uses all linked parties for NPC event suggestions,main,,,3,,2026-05-25-prompt-builder-campaign-child
+session-logs-refactor,Session logs page data fetching uses `useCampaignContext`,main,,,2,,2026-05-25-prompt-builder-campaign-child
+session-logs-refactor,Reliability,main,,,1,,2026-05-25-prompt-builder-campaign-child
+session-management,Active Session Claim Rollback,main,,,1,,2026-09-01-fix-active-session-claim
+session-management,Performance,main,,,0,,2026-09-01-fix-active-session-claim
+session-management,Security,main,,,0,,2026-09-01-fix-active-session-claim
+session-management,Reliability,main,,,1,,2026-09-01-fix-active-session-claim
+sessions-page,createRoot render pattern,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+sessions-page,IS_REACT_ACT_ENVIRONMENT global mutation,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+sessions-page,@jest-environment jsdom docblock,2026-06-04-rtl-migrate-page-tests,removed,,0,,2026-06-04-rtl-migrate-page-tests
+sessions-page,SessionsPage tests use RTL render and screen queries,2026-06-04-rtl-migrate-page-tests,,,5,,2026-06-04-rtl-migrate-page-tests
+sessions-page,Reliability,2026-06-04-rtl-migrate-page-tests,,,1,,2026-06-04-rtl-migrate-page-tests
+shared-server,Per-file server lifecycle via `startTestServer` / `setupTestServer`,2026-05-26-parallel-test-isolation,removed,,0,,2026-05-26-parallel-test-isolation
+shared-server,Single shared server per integration run,2026-05-26-parallel-test-isolation,,,2,,2026-05-26-parallel-test-isolation
+shared-server,Ephemeral database lifecycle,2026-05-26-parallel-test-isolation,,,3,,2026-05-26-parallel-test-isolation
+shared-server,Integration test files no longer manage their own server,2026-05-26-parallel-test-isolation,,,2,,2026-05-26-parallel-test-isolation
+shared-server,Performance,2026-05-26-parallel-test-isolation,,,1,,2026-05-26-parallel-test-isolation
+soft-delete-test-assertions,soft-delete 404 test asserts all intermediate HTTP responses,main,,,3,,2026-06-07-fix-soft-delete-flaky-test
+soft-delete-test-assertions,Reliability,main,,,0,,2026-06-07-fix-soft-delete-flaky-test
+specs,Direct Mocks of `requireAuth` in Unit Tests,2026-06-05-mock-withauth-in-unit-tests,removed,,0,,2026-06-05-mock-withauth-in-unit-tests
+specs,Mock Auth State Helper,2026-06-05-mock-withauth-in-unit-tests,,,2,,2026-06-05-mock-withauth-in-unit-tests
+specs,Shared Route Test Helper Assertions,2026-06-05-mock-withauth-in-unit-tests,,,1,,2026-06-05-mock-withauth-in-unit-tests
+specs,Operability / Maintenance,2026-06-05-mock-withauth-in-unit-tests,,,1,,2026-06-05-mock-withauth-in-unit-tests
+spell-crud-api,Spell CRUD API,main,,,7,,2026-05-01-spell-collection-with-admin-import
+spell-import-ui,Spell Import UI,main,,,5,,2026-05-01-spell-collection-with-admin-import
+spell-schema,SpellTemplate Schema,main,,,3,,2026-05-01-spell-collection-with-admin-import
+spell-schema,Security,main,,,2,,2026-05-01-spell-collection-with-admin-import
+srd-monster-library-integrity,SRD monster library is non-empty,main,,,2,,2026-03-28-restore-srd-monster-library
+srd-monster-library-integrity,Every monster conforms to MonsterTemplate shape,main,,,6,,2026-03-28-restore-srd-monster-library
+srd-monster-library-integrity,No forbidden extra fields on monster objects,main,,,3,,2026-03-28-restore-srd-monster-library
+srd-monster-library-integrity,Required MonsterTemplate fields are present on every monster,main,,,1,,2026-03-28-restore-srd-monster-library
+srd-monster-library-integrity,TypeScript compilation succeeds with monster library imported,main,,,1,,2026-03-28-restore-srd-monster-library
+srd-monster-library-integrity,SRD monster seeding via admin action imports monsters,main,,,1,,2026-03-28-restore-srd-monster-library
+sse-stream,GET /api/campaigns/[id]/stream endpoint,main,,,7,,2026-06-09-issue-311-sse-stream-transport
+sse-stream,withStreamAndParams middleware,main,,,2,,2026-06-09-issue-311-sse-stream-transport
+sse-stream,Security,main,,,0,,2026-06-09-issue-311-sse-stream-transport
+sse-stream,Reliability,main,,,1,,2026-06-09-issue-311-sse-stream-transport
+sse-stream,Performance,main,,,1,,2026-06-09-issue-311-sse-stream-transport
+storage,Storage God Object Callers for Campaign methods,2026-09-13-migrate-campaign-callers,,,2,,2026-09-13-migrate-campaign-callers
+storage,Performance,2026-09-13-migrate-campaign-callers,,,0,,2026-09-13-migrate-campaign-callers
+storage,Security,2026-09-13-migrate-campaign-callers,,,0,,2026-09-13-migrate-campaign-callers
+storage,Reliability,2026-09-13-migrate-campaign-callers,,,0,,2026-09-13-migrate-campaign-callers
+storage,Operability (Code Coupling),2026-09-13-migrate-campaign-callers,,,1,,2026-09-13-migrate-campaign-callers
+storage-callers-narrow-imports-minor-domains,"Share, Campaign Template and Preferences Caller Imports",main,,,2,,2026-10-02-issue-689-migrate-storage-callers-minor-domains
+storage-callers-narrow-imports-minor-domains,Operability,main,,,1,,2026-10-02-issue-689-migrate-storage-callers-minor-domains
+storage-callers-narrow-imports-minor-domains,Reliability,main,,,1,,2026-10-02-issue-689-migrate-storage-callers-minor-domains
+storage-callers-narrow-imports-minor-domains,Security,main,,,0,,2026-10-02-issue-689-migrate-storage-callers-minor-domains
+storage-callers-narrow-imports-session,God-Object Storage Dependency in Session/Roll Routes,2026-10-01-issue-687-migrate-storage-callers,removed,,0,,2026-10-01-issue-687-migrate-storage-callers
+storage-callers-narrow-imports-session,Session Log and Roll Repo Caller Imports,2026-10-01-issue-687-migrate-storage-callers,,,1,,2026-10-01-issue-687-migrate-storage-callers
+storage-callers-narrow-imports-session,Operability,2026-10-01-issue-687-migrate-storage-callers,,,1,,2026-10-01-issue-687-migrate-storage-callers

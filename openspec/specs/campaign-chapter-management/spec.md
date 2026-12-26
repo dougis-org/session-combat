@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-chapter-management Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Collapsible Chapter List Editor
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Collapsible Chapter List Editor
 
 The system SHALL provide a collapsible "Chapter List" section in `CampaignEditor.tsx` allowing DMs to dynamically manage chapter lists (add, remove, edit titles, and reorder).
 
@@ -21,9 +25,7 @@ The system SHALL provide a collapsible "Chapter List" section in `CampaignEditor
 - **When** the DM clicks the "▲" (Move Up) button on chapter "B"
 - **Then** chapter "B" is swapped to order 0, chapter "A" becomes order 1, and the DOM sequence updates to reflect this change.
 
----
-
-### Requirement: ADDED Current Chapter Selector
+### Requirement: Current Chapter Selector
 
 The system SHALL render a "Current Chapter" select element in the campaign editor when chapters are present, mapping `currentChapterId` to chapter titles.
 
@@ -42,9 +44,7 @@ The system SHALL render a "Current Chapter" select element in the campaign edito
 - **When** the DM clicks "Remove" on "Ch. 1: Arrival" and saves the campaign
 - **Then** `currentChapterId` is automatically cleared and saved as `undefined`.
 
----
-
-### Requirement: ADDED Active Chapter Dashboard Display
+### Requirement: Active Chapter Dashboard Display
 
 The campaigns landing page SHALL resolve and display the title of the active chapter for each campaign card.
 
@@ -58,9 +58,7 @@ The campaigns landing page SHALL resolve and display the title of the active cha
 - **When** the card is rendered
 - **Then** it does not display any active chapter text, displaying only the total chapter count.
 
----
-
-### Requirement: ADDED API Chapters and Active Chapter Integration
+### Requirement: API Chapters and Active Chapter Integration
 
 The campaigns REST API endpoints SHALL extract, sanitize, and validate the `chapters` and `currentChapterId` payload fields on creation and updates.
 
@@ -73,26 +71,6 @@ The campaigns REST API endpoints SHALL extract, sanitize, and validate the `chap
 - **Given** a campaign exists in the database
 - **When** an authenticated API request is sent to PATCH `/api/campaigns/[id]` containing new chapters and an updated `currentChapterId`
 - **Then** the updated campaign is returned and persisted with the new details.
-
----
-
-## Traceability
-
-- Proposal element "Collapsible Chapter List Editor" -> Requirement: ADDED Collapsible Chapter List Editor
-- Proposal element "Current Chapter Selector" -> Requirement: ADDED Current Chapter Selector
-- Proposal element "Active Chapter display on landing page" -> Requirement: ADDED Active Chapter Dashboard Display
-- Proposal element "API validation and persistence" -> Requirement: ADDED API Chapters and Active Chapter Integration
-- Design decision 1 -> Requirement: ADDED Collapsible Chapter List Editor, ADDED Current Chapter Selector
-- Design decision 2 -> Requirement: ADDED API Chapters and Active Chapter Integration
-- Design decision 3 -> Requirement: ADDED Active Chapter Dashboard Display
-- Requirement ADDED Collapsible Chapter List Editor -> Task: Implement chapters editor in CampaignEditor.tsx
-- Requirement ADDED Current Chapter Selector -> Task: Implement active chapter select in CampaignEditor.tsx
-- Requirement ADDED Active Chapter Dashboard Display -> Task: Update campaign card in app/campaigns/page.tsx
-- Requirement ADDED API Chapters and Active Chapter Integration -> Task: Update campaigns POST and PATCH API routes
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

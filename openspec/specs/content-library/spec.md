@@ -1,10 +1,12 @@
-## ADDED Requirements
+# content-library Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
----
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED SavedContent persistence
+## Requirements
+
+### Requirement: SavedContent persistence
 
 The system SHALL persist a generated prompt (all three fields: systemPrompt, userMessage, fullText) with a DM-supplied title, type, and campaign context to MongoDB when the DM saves from the Prompt Builder.
 
@@ -26,9 +28,7 @@ The system SHALL persist a generated prompt (all three fields: systemPrompt, use
 - **When** the page renders
 - **Then** the "Save to Library" button is disabled and not clickable
 
----
-
-### Requirement: ADDED Title pre-fill from template fields
+### Requirement: Title pre-fill from template fields
 
 The system SHALL pre-fill the Save panel title input with the first non-empty template field value when the Save panel opens.
 
@@ -44,9 +44,7 @@ The system SHALL pre-fill the Save panel title input with the first non-empty te
 - **When** the DM clears and types a custom title
 - **Then** the custom title is used when saving
 
----
-
-### Requirement: ADDED Campaign content library page
+### Requirement: Campaign content library page
 
 The system SHALL display saved content items for the active campaign at `/campaigns/[id]/library`, filterable by type.
 
@@ -68,9 +66,7 @@ The system SHALL display saved content items for the active campaign at `/campai
 - **When** the DM navigates to `/campaigns/[id]/library`
 - **Then** an empty state message is shown (not an error)
 
----
-
-### Requirement: ADDED Collapsed card summary
+### Requirement: Collapsed card summary
 
 The system SHALL display each saved item as a collapsed card showing: type badge, title, chapter (if set), created date, and a checkmark indicator if a result has been pasted in.
 
@@ -86,9 +82,7 @@ The system SHALL display each saved item as a collapsed card showing: type badge
 - **When** the library page renders
 - **Then** the card does not show a checkmark
 
----
-
-### Requirement: ADDED Expanded card with prompt display
+### Requirement: Expanded card with prompt display
 
 The system SHALL show the full prompt split into system and user sections when a card is expanded, with visual differentiation between sections.
 
@@ -104,9 +98,7 @@ The system SHALL show the full prompt split into system and user sections when a
 - **When** the DM clicks "Copy Full Prompt"
 - **Then** the clipboard contains the `prompt` (fullText) field — the complete combined prompt ready to paste into an AI agent
 
----
-
-### Requirement: ADDED Edit result and notes
+### Requirement: Edit result and notes
 
 The system SHALL allow the DM to paste an AI response into a "Response" textarea and add freeform notes in a "Notes" textarea on an expanded card, and persist both on save.
 
@@ -128,9 +120,7 @@ The system SHALL allow the DM to paste an AI response into a "Response" textarea
 - **When** the API returns a 500 error
 - **Then** an error banner is shown and the form values are not lost
 
----
-
-### Requirement: ADDED Delete saved content
+### Requirement: Delete saved content
 
 The system SHALL delete a saved item when the DM clicks "Delete" on an expanded card.
 
@@ -140,9 +130,7 @@ The system SHALL delete a saved item when the DM clicks "Delete" on an expanded 
 - **When** the DM clicks "Delete"
 - **Then** `DELETE /api/content/[id]` is called and the item is removed from the list
 
----
-
-### Requirement: ADDED Library nav link on campaign cards
+### Requirement: Library nav link on campaign cards
 
 The system SHALL show a "Library" navigation button on each campaign card in `app/campaigns/page.tsx`, linking to `/campaigns/[id]/library`.
 
@@ -152,11 +140,7 @@ The system SHALL show a "Library" navigation button on each campaign card in `ap
 - **When** a campaign has been selected
 - **Then** a "Library" button is visible alongside "Prompt Builder" linking to `/campaigns/[id]/library`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Save to Library button in Prompt Builder
+### Requirement: Save to Library button in Prompt Builder
 
 The "Save to Library" button in the Prompt Builder SHALL be enabled (not disabled) after a prompt is generated, and SHALL open an inline save panel rather than being a non-interactive stub.
 
@@ -177,32 +161,6 @@ The "Save to Library" button in the Prompt Builder SHALL be enabled (not disable
 - **Given** the Save panel is open with a valid title
 - **When** the DM clicks "Save" and the API responds with 201
 - **Then** a confirmation message is shown with a link to the campaign library
-
----
-
-## REMOVED Requirements
-
-No requirements removed. The disabled Save to Library stub is replaced, not removed — the button now functions.
-
----
-
-## Traceability
-
-- Proposal: persist prompts → Requirement: ADDED SavedContent persistence
-- Proposal: campaign-child route → Requirement: ADDED Campaign content library page
-- Proposal: type union matches template IDs → Requirement: ADDED SavedContent persistence (type field)
-- Proposal: all three prompt fields → Requirement: ADDED Expanded card with prompt display
-- Proposal: inline save panel → Requirement: MODIFIED Save to Library button
-- Design Decision 1 (storage pattern) → Requirement: ADDED SavedContent persistence
-- Design Decision 2 (three prompt fields) → Requirement: ADDED Expanded card with prompt display
-- Design Decision 3 (campaign-child route) → Requirement: ADDED Campaign content library page
-- Design Decision 4 (type union) → Requirement: ADDED SavedContent persistence
-- Design Decision 5 (DM-supplied title with suggestion) → Requirement: ADDED Title pre-fill from template fields
-- Design Decision 6 (inline save panel) → Requirement: MODIFIED Save to Library button
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

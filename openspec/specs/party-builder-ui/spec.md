@@ -1,8 +1,12 @@
-## MODIFIED Requirements
+# party-builder-ui Specification
 
-This document details *changes* to requirements and is additive to the `../../changes/archive/2026-06-08-party-builder-shared-characters/design.md` document, not a replacement.
+## Purpose
 
-### Requirement: MODIFIED `PartyEditor` — surfaces shared characters when campaign is selected
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: `PartyEditor` — surfaces shared characters when campaign is selected
 
 The system SHALL show a second character group ("Shared by Campaign Members") in the `PartyEditor` when a `campaignId` is selected. Shared characters SHALL be grouped by owner, exclude soft-deleted characters, and be selectable alongside DM-owned characters. When no `campaignId` is selected, only DM-owned characters SHALL be shown (existing behavior).
 
@@ -47,15 +51,6 @@ The system SHALL show a second character group ("Shared by Campaign Members") in
 - **Given** the DM opens `PartyEditor` for a campaign party
 - **When** the `GET /api/campaigns/[id]/characters` fetch is in progress
 - **Then** the shared characters section shows a loading indicator (or is absent until resolved)
-
-## Traceability
-
-- Proposal element "PartyEditor surfaces shared characters grouped by owner" → Requirement: MODIFIED PartyEditor
-- Design decision 1 (enriched DM GET) → used by PartyEditor to populate shared character list
-- Design decision 7 (`SharedCharacterEntry` type) → PartyEditor imports and uses this type
-- Requirement → Task: "Update PartyEditor to fetch and render shared characters"
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Security
 

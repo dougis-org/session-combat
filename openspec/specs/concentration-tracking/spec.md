@@ -1,8 +1,12 @@
-## ADDED Requirements
+# concentration-tracking Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-06-26-concentration-tracking/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Concentration badge renders when combatant is concentrating
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Concentration badge renders when combatant is concentrating
 
 The system SHALL display a visual badge showing the spell name on a combatant's card when `concentratingOn` is set.
 
@@ -18,9 +22,7 @@ The system SHALL display a visual badge showing the spell name on a combatant's 
 - **When** the card renders
 - **Then** no concentration badge is present in the DOM
 
----
-
-### Requirement: ADDED CON save DC is displayed on the card after the combatant takes damage while concentrating
+### Requirement: CON save DC is displayed on the card after the combatant takes damage while concentrating
 
 The system SHALL set `pendingConSaveDC` on the combatant and render a DC prompt on the card when a concentrating combatant takes effective damage greater than zero.
 
@@ -54,9 +56,7 @@ The system SHALL set `pendingConSaveDC` on the combatant and render a DC prompt 
 - **When** a second damage event is applied to the same combatant while concentrating
 - **Then** the DC prompt updates to the new DC value for the latest hit
 
----
-
-### Requirement: ADDED `calcConSaveDC` computes the correct DC
+### Requirement: `calcConSaveDC` computes the correct DC
 
 The system SHALL compute CON save DC as `max(10, floor(effectiveDamage / 2))`.
 
@@ -90,9 +90,7 @@ The system SHALL compute CON save DC as `max(10, floor(effectiveDamage / 2))`.
 - **When** `calcConSaveDC(19)` is called
 - **Then** the result is `10` (floor(19/2) = 9 → max(10, 9) = 10)
 
----
-
-### Requirement: ADDED CON save notification fires to DM and affected player
+### Requirement: CON save notification fires to DM and affected player
 
 The system SHALL invoke the `onConSaveRequired(dc)` callback on `CombatantCard` when `effectiveDamage > 0` and `concentratingOn` is set. `ActiveCombatView` SHALL implement this callback: for player-type combatants, resolve the player `userId` by extracting the character ID from the combatant ID (pattern `character-${character.id}`) and looking up the `Character` in `characters[]`, then POST a `CampaignMessage` with `visibility: { scope: "direct", toUserId: character.userId }` to the campaign message API. For monster-type combatants, no player message is sent.
 
@@ -114,9 +112,7 @@ The system SHALL invoke the `onConSaveRequired(dc)` callback on `CombatantCard` 
 - **When** damage is applied and `effectiveDamage = 0`
 - **Then** `onConSaveRequired` is not called and no campaign message is posted
 
----
-
-### Requirement: ADDED End Concentration clears state
+### Requirement: End Concentration clears state
 
 The system SHALL clear `concentratingOn` and `pendingConSaveDC` from the combatant when the DM clicks "End Concentration" in `CombatantDetailPanel`.
 
@@ -126,9 +122,7 @@ The system SHALL clear `concentratingOn` and `pendingConSaveDC` from the combata
 - **When** the DM clicks "End Concentration"
 - **Then** `onUpdate` is called with `concentratingOn: undefined` and `pendingConSaveDC: undefined`
 
----
-
-### Requirement: ADDED Setting a new spell replaces the previous concentration
+### Requirement: Setting a new spell replaces the previous concentration
 
 The system SHALL overwrite `concentratingOn` when the DM submits a new spell name, regardless of the current value.
 
@@ -138,9 +132,7 @@ The system SHALL overwrite `concentratingOn` when the DM submits a new spell nam
 - **When** the DM enters "Bless" in the spell name input and saves
 - **Then** `onUpdate` is called with `concentratingOn: "Bless"` and the previous value is gone
 
----
-
-### Requirement: ADDED Concentration auto-clears when combatant reaches 0 HP
+### Requirement: Concentration auto-clears when combatant reaches 0 HP
 
 The system SHALL clear `concentratingOn` and `pendingConSaveDC` when damage reduces the combatant's HP to 0.
 
@@ -156,11 +148,7 @@ The system SHALL clear `concentratingOn` and `pendingConSaveDC` when damage redu
 - **When** damage is applied
 - **Then** `hp = 5` and `concentratingOn` remains `"Entangle"`
 
----
-
-## MODIFIED Requirements
-
-### Requirement: MODIFIED `CombatantState` type carries optional concentration fields
+### Requirement: `CombatantState` type carries optional concentration fields
 
 The `CombatantState` interface SHALL include two new optional fields: `concentratingOn?: string` and `pendingConSaveDC?: number`. All existing code that constructs or spreads `CombatantState` is unaffected because both fields are optional.
 
@@ -169,33 +157,6 @@ The `CombatantState` interface SHALL include two new optional fields: `concentra
 - **Given** `buildCombatantFromSource` is called with a monster or character source
 - **When** the returned `CombatantState` is inspected
 - **Then** `concentratingOn` and `pendingConSaveDC` are both `undefined` (absent), and no existing tests break
-
----
-
-## REMOVED Requirements
-
-None.
-
----
-
-## Traceability
-
-- Proposal: "Mark a combatant as concentrating on a named spell" → Requirement: Set Concentration / End Concentration (detail panel, D5)
-- Proposal: "Auto-calculate and display CON save DC" → Requirement: `calcConSaveDC` + DC prompt (D2, D4)
-- Proposal: "Visual indicator in the combatant row" → Requirement: Concentration badge
-- Proposal: "End concentration button" → Requirement: End Concentration
-- Proposal: "Auto-clear at 0 HP" → Requirement: Auto-clear at 0 HP (D3)
-- Proposal: "Only one spell at a time" → Requirement: Single spell enforcement
-- Proposal: "CON save notice to DM and player" → Requirement: Player Notification (D4)
-- Design D1 → `CombatantState` MODIFIED Requirement
-- Design D2 → `calcConSaveDC` Requirement + DC prompt Requirement
-- Design D3 → Auto-clear at 0 HP Requirement
-- Design D4 → CON save notification Requirement + DC prompt Requirement
-- Design D5 → End Concentration Requirement + Set Concentration Requirement
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

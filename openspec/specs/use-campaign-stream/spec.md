@@ -1,10 +1,12 @@
-## ADDED Requirements
+# use-campaign-stream Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
----
+To be written (TOOLS-16 task 7).
 
-### Requirement: ADDED Connection lifecycle
+## Requirements
+
+### Requirement: Connection lifecycle
 
 The system SHALL open an `EventSource` connection to `/api/campaigns/[id]/stream` on mount and expose a `status` reflecting the current connection state.
 
@@ -32,9 +34,7 @@ The system SHALL open an `EventSource` connection to `/api/campaigns/[id]/stream
 - **When** the consumer re-renders with `campaignId = 'b'`
 - **Then** the previous `EventSource` is closed and a new one is created for `/api/campaigns/b/stream`, with `status` returning to `'connecting'`
 
----
-
-### Requirement: ADDED Event dispatch
+### Requirement: Event dispatch
 
 The system SHALL call the `onEvent` callback with a parsed `CampaignStreamEvent` when the server emits a named SSE event.
 
@@ -62,9 +62,7 @@ The system SHALL call the `onEvent` callback with a parsed `CampaignStreamEvent`
 - **When** the consumer re-renders with a new `onEvent` reference (same `campaignId`)
 - **Then** the next SSE event dispatches to the new callback, not the old one; no reconnect occurs
 
----
-
-### Requirement: ADDED Reconnect behaviour
+### Requirement: Reconnect behaviour
 
 The system SHALL attempt to reconnect with exponential backoff when the `EventSource` encounters an HTTP-level failure.
 
@@ -98,9 +96,7 @@ The system SHALL attempt to reconnect with exponential backoff when the `EventSo
 - **When** the mock `EventSource` fires `onerror` and `readyState` is `EventSource.CONNECTING` (transient drop; browser will retry)
 - **Then** no new `EventSource` is created; `status` remains `'open'` or transitions as the browser manages the retry
 
----
-
-### Requirement: ADDED Teardown
+### Requirement: Teardown
 
 The system SHALL close the `EventSource` and cancel any pending reconnect timer when the hook unmounts.
 
@@ -121,38 +117,6 @@ The system SHALL close the `EventSource` and cancel any pending reconnect timer 
 - **Given** `useCampaignStream` has mounted but `onopen` has not yet fired (`status = 'connecting'`)
 - **When** the consumer unmounts
 - **Then** `es.close()` is called; no error is thrown
-
----
-
-## MODIFIED Requirements
-
-None. This is a new capability with no existing requirements to modify.
-
----
-
-## REMOVED Requirements
-
-None.
-
----
-
-## Traceability
-
-- Proposal: "Open `EventSource` to `/api/campaigns/[id]/stream`" → Requirement: Connection lifecycle
-- Proposal: "Typed event dispatch via `onEvent` callback" → Requirement: Event dispatch
-- Proposal: "Auto-reconnect with exponential backoff" → Requirement: Reconnect behaviour
-- Proposal: "Teardown on unmount" → Requirement: Teardown
-- Design Decision 1 (native `EventSource`) → Connection lifecycle scenarios
-- Design Decision 2 (`addEventListener` per type) → Event dispatch scenarios
-- Design Decision 3 (ref for `onEvent`) → "Updated onEvent callback receives subsequent events"
-- Design Decision 4 (explicit backoff) → Reconnect behaviour scenarios
-- Design Decision 5 (`status` union) → Connection lifecycle + Reconnect scenarios
-- Design Decision 6 (`campaignId` change recreates) → "campaignId change recreates the connection"
-- All requirements → Task T1 (`lib/hooks/useCampaignStream.ts`) and T2 (tests)
-
----
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

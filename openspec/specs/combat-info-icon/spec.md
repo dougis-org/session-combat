@@ -1,8 +1,12 @@
-## ADDED Requirements
+# combat-info-icon Specification
 
-This document details *changes* to requirements and is additive to the base design document ([design.md](../../changes/archive/2026-05-28-standalone-components-coverage/design.md)), not a replacement.
+## Purpose
 
-### Requirement: ADDED CombatInfoIcon renders an icon button
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: CombatInfoIcon renders an icon button
 
 The system SHALL render a clickable icon element when given a combatants array.
 
@@ -12,7 +16,7 @@ The system SHALL render a clickable icon element when given a combatants array.
 - **When** the component renders
 - **Then** a button or interactive element is present in the DOM
 
-### Requirement: ADDED Tooltip is hidden by default
+### Requirement: Tooltip is hidden by default
 
 The system SHALL not show the info tooltip/panel on initial render.
 
@@ -22,7 +26,7 @@ The system SHALL not show the info tooltip/panel on initial render.
 - **When** no interaction has occurred
 - **Then** the combatant detail panel (tooltip) is not visible in the DOM
 
-### Requirement: ADDED Hovering the icon shows the tooltip
+### Requirement: Hovering the icon shows the tooltip
 
 The system SHALL show the combatant info panel when the mouse enters the icon area.
 
@@ -32,7 +36,7 @@ The system SHALL show the combatant info panel when the mouse enters the icon ar
 - **When** the user hovers over the icon
 - **Then** the combatant info panel becomes visible in the DOM
 
-### Requirement: ADDED Unhovering hides the tooltip
+### Requirement: Unhovering hides the tooltip
 
 The system SHALL hide the combatant info panel when the mouse leaves the icon area.
 
@@ -42,7 +46,7 @@ The system SHALL hide the combatant info panel when the mouse leaves the icon ar
 - **When** the user moves the mouse away from the icon
 - **Then** the combatant info panel is no longer visible in the DOM
 
-### Requirement: ADDED Combatant names appear in the expanded panel
+### Requirement: Combatant names appear in the expanded panel
 
 The system SHALL render combatant names from the provided array in the info panel when visible.
 
@@ -63,23 +67,6 @@ The system SHALL render combatant names from the provided array in the info pane
 - **Given** `CombatInfoIcon` receives a combatant with `hp: 0`
 - **When** the user hovers over the icon to show the panel
 - **Then** the combatant appears in the dead/fallen section of the panel
-
-## MODIFIED Requirements
-
-None.
-
-## REMOVED Requirements
-
-None.
-
-## Traceability
-
-- Proposal element (CombatInfoIcon tooltip toggle + rendered fixture output) → Requirements above
-- Design decision 5 (toggle + fixture render, role/text queries) → all scenarios
-- Design decision 3 (`userEvent.setup()`) → all interaction scenarios
-- Requirements → Task T4 (CombatInfoIcon tests)
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Reliability
 

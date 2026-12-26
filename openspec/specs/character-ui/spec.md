@@ -1,8 +1,12 @@
-## ADDED Requirements
+# character-ui Specification
 
-This document details *changes* to requirements and is additive to the [`design.md`](../../changes/archive/2026-08-22-character-ui-update/design.md) document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Character Card Expansion
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Character Card Expansion
 
 The system SHALL allow users to toggle the display of full character details inline within the character listing.
 
@@ -20,7 +24,7 @@ The system SHALL allow users to toggle the display of full character details inl
 - **Then** the card collapses to hide the `CreatureStatBlock`
 - **And** the "Collapse" button changes to "Expand"
 
-### Requirement: ADDED Dedicated Character Detail View
+### Requirement: Dedicated Character Detail View
 
 The system SHALL provide a dedicated route to view and edit a single character.
 
@@ -37,9 +41,7 @@ The system SHALL provide a dedicated route to view and edit a single character.
 - **When** the user clicks "Edit" and submits changes
 - **Then** the character is updated via the API and the view reflects the new data
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED Character Listing Display
+### Requirement: Character Listing Display
 
 The system SHALL display a compact summary of each character by default rather than the full stat block.
 
@@ -49,25 +51,6 @@ The system SHALL display a compact summary of each character by default rather t
 - **When** the page loads
 - **Then** each character card displays only the name, class/level, race, HP, and AC
 - **And** the full `CreatureStatBlock` is hidden by default
-
-## REMOVED Requirements
-
-### Requirement: REMOVED Inline editor component definition
-
-Reason for removal: The `CharacterEditor` component is being extracted to a shared module to allow reuse across multiple pages.
-
-## Traceability
-
-- Proposal element -> Requirement: Character listing shows summary by default -> MODIFIED Character Listing Display
-- Proposal element -> Requirement: Details expandable inline -> ADDED Character Card Expansion
-- Proposal element -> Requirement: Dedicated view for each character -> ADDED Dedicated Character Detail View
-- Proposal element -> Requirement: Editing allowed in both places -> ADDED Dedicated Character Detail View
-- Design decision -> Requirement: Extract `CharacterEditor` -> REMOVED Inline editor component definition
-- Requirement -> Task(s): Will map directly to implementation tasks (extract editor, create card component, modify list page, create detail page).
-
-## Non-Functional Acceptance Criteria
-
-> **Important:** NFAC scenarios MUST NOT duplicate scenarios already expressed in the functional requirements sections above (ADDED/MODIFIED/REMOVED). If a functional scenario already covers a given behavior (e.g., access-control rejection, error handling), cross-reference it here instead of repeating it. Only include NFAC scenarios that express genuinely new, non-functional behaviors (latency budgets, throughput limits, recovery SLOs, audit logging, etc.).
 
 ### Requirement: Performance
 

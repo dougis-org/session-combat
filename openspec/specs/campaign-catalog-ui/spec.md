@@ -1,8 +1,12 @@
-## ADDED Requirements
+# campaign-catalog-ui Specification
 
-This document details *changes* to requirements and is additive to the `design.md` document, not a replacement.
+## Purpose
 
-### Requirement: ADDED Campaign Catalog section on dashboard
+To be written (TOOLS-16 task 7).
+
+## Requirements
+
+### Requirement: Campaign Catalog section on dashboard
 
 The system SHALL render a "Campaign Catalog" section below the user's own campaigns on the campaign dashboard (`app/campaigns/page.tsx`) that displays all global campaign templates.
 
@@ -25,9 +29,7 @@ The system SHALL render a "Campaign Catalog" section below the user's own campai
 - **When** the campaign dashboard loads
 - **Then** the catalog section renders without error, showing a helpful empty-state message (e.g., "No campaign templates available yet.")
 
----
-
-### Requirement: ADDED Copy button triggers template copy
+### Requirement: Copy button triggers template copy
 
 The system SHALL render a Copy button on each catalog entry that, when clicked, calls `POST /api/campaigns/global/[id]/copy` and adds the resulting campaign to the user's campaign list.
 
@@ -52,9 +54,7 @@ The system SHALL render a Copy button on each catalog entry that, when clicked, 
 - **Then** an inline error message is displayed near the template entry
 - **And** the user can retry
 
----
-
-### Requirement: ADDED CampaignEditor handles chapters array
+### Requirement: CampaignEditor handles chapters array
 
 The system SHALL update `CampaignEditor` to display and edit the `chapters` array and `currentChapterId` instead of the removed `currentChapter` and `currentChapterOrder` fields.
 
@@ -70,9 +70,7 @@ The system SHALL update `CampaignEditor` to display and edit the `chapters` arra
 - **When** the editor renders
 - **Then** the chapters list is visible and the current chapter (if set) is indicated
 
-## MODIFIED Requirements
-
-### Requirement: MODIFIED CampaignEditor no longer uses currentChapter / currentChapterOrder
+### Requirement: CampaignEditor no longer uses currentChapter / currentChapterOrder
 
 The system SHALL remove the `currentChapter` text input and `currentChapterOrder` number input from `CampaignEditor`.
 
@@ -81,25 +79,6 @@ The system SHALL remove the `currentChapter` text input and `currentChapterOrder
 - **Given** the CampaignEditor renders
 - **When** a user inspects the form fields
 - **Then** no "Current Chapter" text input or "Chapter Order" number input is present
-
-## REMOVED Requirements
-
-### Requirement: REMOVED currentChapter and currentChapterOrder inputs from CampaignEditor
-
-Reason for removal: These inputs correspond to the removed Campaign model fields. The new chapter structure is handled by `chapters[]` and `currentChapterId`.
-
-## Traceability
-
-- Proposal element "Campaign Catalog UI section below user campaigns" -> Requirement: ADDED Campaign Catalog section
-- Proposal element "Copy button" -> Requirement: ADDED Copy button triggers template copy
-- Proposal element "CampaignEditor updated" -> Requirements: ADDED chapters in editor, MODIFIED removes legacy inputs
-- Design decision 1 (public GET feeds catalog) -> Requirement: ADDED Campaign Catalog section
-- Design decision 3 (copy route) -> Requirement: ADDED Copy button
-- Requirement ADDED Catalog section -> Task: Update app/campaigns/page.tsx
-- Requirement ADDED Copy button -> Task: Add copy handler and loading/error state
-- Requirement ADDED CampaignEditor chapters -> Task: Update CampaignEditor.tsx
-
-## Non-Functional Acceptance Criteria
 
 ### Requirement: Performance
 
