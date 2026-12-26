@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the combat state creation and update API contract, campaign combat route, completed combat event endpoint, and supporting MongoDB index.
 
 ## Requirements
 
@@ -96,15 +96,9 @@ The system SHALL insert a new `combatStates` document (previously upserted by us
 - **When** POST /api/combat is called
 - **Then** HTTP 201 is returned with the new document; `id` matches a UUID; the document exists in the DB
 
-### Requirement: Security
+### Requirement: Performance of combat event queries
 
-#### Scenario: Combat events only returned for authenticated user's campaigns
-
-- **Given** User A is authenticated and owns campaign `camp-1`; User B owns `camp-2`
-- **When** User A calls GET /api/campaigns/camp-2/combat-events
-- **Then** HTTP 200 is returned with `[]` (no events; User A has no combats for camp-2)
-
-### Requirement: Performance
+The `GET /api/campaigns/[id]/combat-events` query SHALL use the `{ userId, campaignId, completedAt }` compound index on `combatStates`.
 
 #### Scenario: Combat event query uses index
 

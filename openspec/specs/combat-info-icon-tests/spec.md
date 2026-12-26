@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the detailed display and unit-test coverage requirements for `CombatInfoIcon`, including two-column alive/defeated sections, same-name grouping, condition durations, and empty-state rendering.
 
 ## Requirements
 
@@ -118,7 +118,9 @@ The system SHALL render without errors and show "No combatants" text when the co
 - **When** the user hovers the info icon
 - **Then** the tooltip shows "No combatants" and does not throw
 
-### Requirement: Reliability
+### Requirement: Reliability of CombatInfoIcon hover tests
+
+`CombatInfoIcon` hover tests SHALL execute deterministically in jsdom without timing-dependent flakiness.
 
 #### Scenario: No test flake from async hover interactions
 

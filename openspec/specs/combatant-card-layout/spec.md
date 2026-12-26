@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the semantic layout grouping and responsive mobile wrapping of `CombatantCard` UI sections.
 
 ## Requirements
 
@@ -24,15 +24,3 @@ The system SHALL wrap combatant card elements instead of overflowing horizontall
 - **Given** a combat screen loaded on a mobile resolution (e.g. 400px width)
 - **When** viewing a CombatantCard
 - **Then** the semantic UI groups (identity, hp-controls, initiative) wrap onto subsequent lines, keeping all inputs and data visible without horizontal scrolling.
-
-### Requirement: Performance
-
-N/A - UI structural change only.
-
-### Requirement: Security
-
-N/A
-
-### Requirement: Reliability
-
-N/A

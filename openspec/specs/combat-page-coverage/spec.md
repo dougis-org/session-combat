@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the typed `makeUseCombat` test fixture and unit test coverage for `CombatPage`'s loading, setup, and active branches.
 
 ## Requirements
 
@@ -61,7 +61,9 @@ The system SHALL have a test that verifies `CombatContent` renders `ActiveCombat
 - **Then** the container text contains "ActiveCombatView"
 - **And** the container text does not contain "CombatSetupView"
 
-### Requirement: Reliability
+### Requirement: Reliability of useCombat mock factory typing
+
+`tests/unit/fixtures/useCombat.ts` SHALL remain strictly typed against `UseCombatReturn` so TypeScript fails compilation when required fields are added to the hook return type.
 
 #### Scenario: Interface drift is caught at compile time
 
@@ -69,7 +71,9 @@ The system SHALL have a test that verifies `CombatContent` renders `ActiveCombat
 - **When** TypeScript compiles the project
 - **Then** a compile error is raised in `tests/unit/fixtures/useCombat.ts`, not silently ignored
 
-### Requirement: Performance
+### Requirement: Performance of CombatPage unit tests
+
+The `CombatPage` unit test suite SHALL execute in under one second using mocked dependencies with no network or database access.
 
 #### Scenario: Test suite runs fast
 

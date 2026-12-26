@@ -141,6 +141,8 @@ vulnerability buttons continue to reflect the type chosen in the HP controls.
 
 ### Requirement: Performance
 
+The `useCombatantHp` hook SHALL NOT introduce additional `CombatantCard` subtree re-renders on HP-adjustment keystrokes compared to the pre-refactor implementation.
+
 #### Scenario: No extra re-render on HP input
 
 - **Given** a rendered `CombatantCard` in an active combat
@@ -149,9 +151,17 @@ vulnerability buttons continue to reflect the type chosen in the HP controls.
 
 ### Requirement: Security
 
-See functional scenarios: "Non-integer input is rejected", "Out-of-range input is rejected". HP values entered by the user remain validated before reaching persisted combat state; this change relocates the guard without weakening it.
+The `useCombatantHp` hook SHALL validate user-entered HP values before they reach persisted combat state.
+
+#### Scenario: Invalid HP values are blocked before persistence
+
+- **Given** `useCombatantHp` with an invalid free-text HP adjustment (non-integer or outside `[1, 1_000_000]`)
+- **When** `applyDamage()` or `applyHeal()` is invoked
+- **Then** `onUpdate` is not called and no invalid HP value reaches persisted combat state
 
 ### Requirement: Reliability
+
+The extracted HP orchestration SHALL keep all pre-existing combat HP, concentration, death-save, and effects-panel unit suites passing.
 
 #### Scenario: Existing combat suites unchanged and green
 

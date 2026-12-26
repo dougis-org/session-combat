@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the shared `CombatStatsRow` component for displaying AC and HP/maxHP and its internal use within `CreatureStatBlock`.
 
 ## Requirements
 

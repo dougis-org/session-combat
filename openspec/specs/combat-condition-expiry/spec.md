@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines automatic removal of timed combatant conditions when their duration reaches zero at round end and the user alert listing expired conditions.
 
 ## Requirements
 

@@ -58,7 +58,9 @@ The system SHALL prompt the user to end combat when every monster is at 0 HP or 
 - **When** the condition becomes true again
 - **Then** the prompt is shown again
 
-### Requirement: Operability
+### Requirement: Operability of end-combat prompt keyboard dismissal
+
+The end-combat prompt SHALL close when the user presses Escape and treat the dismissal as choosing No.
 
 #### Scenario: Keyboard dismissal
 

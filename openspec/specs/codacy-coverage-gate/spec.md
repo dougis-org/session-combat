@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the CI coverage upload consolidation and GitHub Checks polling gate for Codacy Diff Coverage and Codacy Coverage Variation on pull requests.
 
 ## Requirements
 
@@ -56,7 +56,9 @@ The system SHALL upload all three partial coverage reports (unit, integration, r
 - **When** the `upload-and-finalize-coverage` job runs
 - **Then** the job exits successfully with a logged message indicating the token is absent, and does not attempt to upload
 
-### Requirement: Performance
+### Requirement: Performance of Codacy coverage polling
+
+The `check-codacy-coverage` job SHALL poll at 30-second intervals so polling overhead does not exceed one interval beyond Codacy processing time.
 
 #### Scenario: Polling does not add latency beyond Codacy processing time
 
@@ -64,7 +66,9 @@ The system SHALL upload all three partial coverage reports (unit, integration, r
 - **When** the `check-codacy-coverage` job polls at 30-second intervals
 - **Then** the job completes within 30 seconds of Codacy posting results (i.e., polling overhead is at most one interval)
 
-### Requirement: Reliability
+### Requirement: Reliability of Codacy coverage timeout handling
+
+The `check-codacy-coverage` job SHALL exit with a non-zero status and a human-readable timeout message when Codacy checks do not complete within 10 minutes.
 
 #### Scenario: Hard fail on timeout — no silent pass
 
@@ -72,8 +76,12 @@ The system SHALL upload all three partial coverage reports (unit, integration, r
 - **When** the polling loop exhausts its budget
 - **Then** the `check-codacy-coverage` job exits with a non-zero code and a human-readable timeout message; `ci-gate` fails; the PR is blocked
 
-See functional scenario: "Codacy checks do not complete within timeout" above.
+### Requirement: Security of Codacy coverage polling permissions
 
-### Requirement: Security
+The `check-codacy-coverage` job SHALL request only read-only `checks: read` permissions and SHALL NOT write check results or modify pull request state.
 
-The polling job reads only GitHub Checks API (read-only `checks: read` permission). It does not write check results or modify PR state. No additional security scenario beyond functional coverage applies.
+#### Scenario: Polling job uses read-only checks permission
+
+- **Given** the `check-codacy-coverage` job definition in `.github/workflows/build-test.yml`
+- **When** the workflow executes on a pull request
+- **Then** the job runs with `checks: read` permission only and performs read-only `checks.listForRef` API calls

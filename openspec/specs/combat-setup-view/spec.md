@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines `CombatSetupView` setup combatant list rendering, start-combat dispatch, add-combatant modal trigger, and setup-removal callback behavior.
 
 ## Requirements
 
@@ -58,7 +58,9 @@ The system SHALL call `removeCombatantFromSetup()` with the correct ID when the 
 - **When** the user clicks the remove button for that combatant
 - **Then** `removeCombatantFromSetup` is called with the combatant's ID
 
-### Requirement: Reliability
+### Requirement: Reliability of CombatSetupView unit tests
+
+`CombatSetupView.test.tsx` SHALL pass consistently in jsdom without real network or timer dependencies.
 
 #### Scenario: Tests pass consistently in CI
 

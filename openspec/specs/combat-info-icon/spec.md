@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `CombatInfoIcon` component's icon button, hover-triggered combatant summary tooltip, and combatant name display behavior.
 
 ## Requirements
 
@@ -68,7 +68,9 @@ The system SHALL render combatant names from the provided array in the info pane
 - **When** the user hovers over the icon to show the panel
 - **Then** the combatant appears in the dead/fallen section of the panel
 
-### Requirement: Reliability
+### Requirement: Reliability of CombatInfoIcon DOM queries
+
+`CombatInfoIcon` tests SHALL locate the icon button and tooltip content using role or text queries without requiring `data-testid` attributes.
 
 #### Scenario: Tests pass without data-testid on tooltip container
 

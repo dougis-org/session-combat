@@ -71,7 +71,7 @@ combatant changing, including restarting the round or removing a combatant.
 - **When** the DM removes that combatant
 - **Then** no scroll is triggered
 
-### Requirement: Performance
+### Requirement: Performance of combat turn auto-scroll
 
 The scroll wrapper SHALL NOT add a measurable render-path cost, resolving its target
 and invoking `scrollIntoView` within the same render pass / next microtask, with no
@@ -85,13 +85,7 @@ additional network request.
 - **Then** the call happens within the same render pass / next microtask (no
   perceptible delay, no additional network request)
 
-### Requirement: Security
-
-This feature reads an existing authenticated user preference and manipulates
-client-side scroll position only — it introduces no new access-control surface. See the
-functional scenarios above for its complete behavior.
-
-### Requirement: Reliability
+### Requirement: Reliability of combat turn auto-scroll preference fallback
 
 The system SHALL behave as if `combat.autoScrollToNextCombatant` is `true` (the schema
 default) when the preferences API is unreachable or no stored value exists, without

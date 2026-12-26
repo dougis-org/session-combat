@@ -123,6 +123,8 @@ Re-introducing them is tracked separately in issue #695.
 
 ### Requirement: Performance
 
+The decomposed `CombatantCard` SHALL NOT degrade perceived render time for an active combat with 12 combatants compared to the pre-refactor baseline.
+
 #### Scenario: Card mount cost unchanged
 
 - **Given** an active combat with 12 combatants
@@ -131,9 +133,17 @@ Re-introducing them is tracked separately in issue #695.
 
 ### Requirement: Security
 
-See functional scenario: "Invalid condition input is rejected". Condition name and duration remain validated before reaching persisted state; the modal enforces the same limits the `window.prompt` flow did.
+`ConditionFormModal` SHALL validate condition name and duration before any condition update reaches persisted state.
+
+#### Scenario: Invalid condition values are blocked before persistence
+
+- **Given** `ConditionFormModal` is open
+- **When** the user submits an empty name, a name longer than 100 characters, or a duration outside `[1, 10_000]`
+- **Then** `onUpdate` is not called and no invalid condition reaches persisted combat state
 
 ### Requirement: Reliability
+
+The decomposed `CombatantCard` SHALL keep all pre-existing card callback, badge, and `ActiveCombatView` unit test suites passing.
 
 #### Scenario: Existing card suites unchanged and green
 
@@ -142,6 +152,8 @@ See functional scenario: "Invalid condition input is rejected". Condition name a
 - **Then** all of those suites pass
 
 ### Requirement: Operability
+
+The decomposed `lib/components/CombatantCard.tsx` SHALL produce no MEDIUM-or-higher Verity comprehensibility or modularity findings.
 
 #### Scenario: No new Verity comprehensibility or modularity finding on the card
 

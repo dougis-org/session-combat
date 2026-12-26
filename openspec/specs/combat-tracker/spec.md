@@ -32,7 +32,9 @@ The system SHALL prioritize sorting unrolled monsters above unrolled players whe
 - **When** the combatants list is rendered
 - **Then** all unrolled monsters appear at the top of the list, followed by all unrolled players
 
-### Requirement: Performance
+### Requirement: Performance of batch monster initiative rolling
+
+Batch rolling initiative for unrolled monsters SHALL update and re-sort the combatant list within 100ms for up to 20 unrolled monsters.
 
 #### Scenario: Latency budget
 

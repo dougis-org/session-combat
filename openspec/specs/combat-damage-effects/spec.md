@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines combat-scoped active damage effects on `CombatantState`, their combination with permanent damage modifiers during damage resolution, preset definitions, and DM controls to add and remove them.
 
 ## Requirements
 
@@ -88,17 +88,7 @@ The combatant card SHALL display current `activeDamageEffects` grouped by label.
 
 ### Requirement: DAMAGE_EFFECT_PRESETS constant ships with initial preset set
 
-`lib/constants.ts` SHALL export `DAMAGE_EFFECT_PRESETS` as a readonly array of `DamageEffectPreset`. The initial set SHALL include the following 7 presets. New presets MAY be added by appending to the array with no other code changes.
-
-| id | label | Effects |
-|----|-------|---------|
-| `rage` | Rage | resistance: bludgeoning, piercing, slashing |
-| `stoneskin` | Stoneskin | resistance: bludgeoning, piercing, slashing |
-| `protection-from-energy` | Protection from Energy | resistance: [user chooses from acid, cold, fire, lightning, thunder] |
-| `fire-shield-warm` | Fire Shield (Warm) | resistance: cold |
-| `fire-shield-chill` | Fire Shield (Chill) | resistance: fire |
-| `absorb-elements` | Absorb Elements | resistance: [user chooses any DamageType] |
-| `warding-bond` | Warding Bond | resistance: all 13 canonical types |
+`lib/constants.ts` SHALL export `DAMAGE_EFFECT_PRESETS` as a readonly array of `DamageEffectPreset` containing 7 initial presets: `rage` and `stoneskin` (B/P/S resistance), `protection-from-energy` (chosen elemental resistance), `fire-shield-warm` (cold resistance), `fire-shield-chill` (fire resistance), `absorb-elements` (any chosen type resistance), and `warding-bond` (all 13 canonical types). Appending a preset SHALL require no other code changes.
 
 #### Scenario: DAMAGE_EFFECT_PRESETS contains all 7 initial presets
 

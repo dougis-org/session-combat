@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines persistence of combat history documents, `completedAt` timestamps on combat end, server-confirmed client state clearing, and active-combat querying.
 
 ## Requirements
 
@@ -76,7 +76,9 @@ The system SHALL query `combatStates` with `{ userId, isActive: true }` when fet
 - **When** GET /api/combat/[id] is called with its id
 - **Then** the document is returned regardless of `isActive` value
 
-### Requirement: Reliability
+### Requirement: Reliability of endCombat failure handling
+
+The system SHALL keep active combat state in the client and display an error message when the `PUT /api/combat/[id]` request to end combat fails.
 
 #### Scenario: DB desync prevention on endCombat failure
 
@@ -84,7 +86,9 @@ The system SHALL query `combatStates` with `{ userId, isActive: true }` when fet
 - **When** endCombat() handles the error
 - **Then** the client still shows the active combat UI; no silent data loss occurs; the user sees an error message
 
-### Requirement: Security
+### Requirement: Security of combat document ownership
+
+The system SHALL reject attempts to update or end a combat document owned by another user with HTTP 404.
 
 #### Scenario: User cannot end another user's combat
 
