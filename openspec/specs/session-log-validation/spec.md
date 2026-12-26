@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines request-body size limits and Zod schema validation rules enforced by `POST /api/campaigns/[id]/sessions` before persisting a session log.
 
 ## Requirements
 
@@ -136,32 +136,16 @@ The system SHALL reject `POST /api/campaigns/[id]/sessions` requests where `even
 
 ### Requirement: Session log creation validates request structure before persisting
 
-The system SHALL validate `datePlayed`, `title`, `summary`, and `events` against `sessionLogSubmissionSchema` before constructing or persisting a `SessionLog`, in place of the prior ad-hoc `typeof`/`Array.isArray` checks. The `sessionNumber` resolution (including the `getNextSessionNumber` fallback and its `SESSION_NUMBER_UNAVAILABLE` 503 response), and the `milestone`/`newLevel` handling, are unchanged by this requirement.
+The system SHALL validate `datePlayed`, `title`, `summary`, and `events` against `sessionLogSubmissionSchema` before constructing or persisting a `SessionLog`, while preserving `sessionNumber` auto-numbering fallback (`SESSION_NUMBER_UNAVAILABLE` 503 on failure) and `milestone`/`newLevel` handling.
 
-#### Scenario: Invalid sessionNumber still falls back to auto-numbering (unchanged)
+#### Scenario: Invalid sessionNumber falls back to auto-numbering
 
 - **Given** a DM authenticated against campaign `camp-1` with a valid otherwise-conforming session-log body
 - **When** they POST with `sessionNumber: "not-a-number"` (or omitted)
-- **Then** the system resolves the session number via `getNextSessionNumber` exactly as before this change, and the request is not rejected for `sessionNumber`'s type
+- **Then** the system resolves the session number via `getNextSessionNumber`, and the request is not rejected for `sessionNumber`'s type
 
-#### Scenario: getNextSessionNumber failure still returns 503 (unchanged)
+#### Scenario: getNextSessionNumber failure returns 503
 
 - **Given** a DM authenticated against campaign `camp-1` with a valid otherwise-conforming session-log body and no explicit `sessionNumber`
-- **When** `storage.getNextSessionNumber` throws
-- **Then** the response is `503` with `code: "SESSION_NUMBER_UNAVAILABLE"`, exactly as before this change
-
-### Requirement: Performance
-
-Not affected by this change — validation adds a single in-memory zod parse per request, no additional I/O. No new latency budget is introduced beyond existing route performance.
-
-### Requirement: Security
-
-See functional scenarios: "Oversized request body is rejected", "Unparseable datePlayed is rejected", "Oversized title is rejected", "Oversized summary is rejected", "Event with invalid type is rejected", "Event missing description is rejected", "Event with oversized description is rejected", "Non-array events is rejected", "Oversized events array is rejected". These close the resource-exhaustion and data-integrity gaps identified in GitHub issue #562; no additional distinct security property (e.g. audit logging, token exposure) is introduced by this change.
-
-### Requirement: Reliability
-
-#### Scenario: Roll-submission route behavior is unchanged after zodErrorResponse extraction
-
-- **Given** the existing `POST`/`GET /api/campaigns/[id]/rolls` test suite
-- **When** `zodErrorResponse` is extracted and both routes are updated to call it
-- **Then** all existing `rolls.route.test.ts` assertions continue to pass unmodified, confirming byte-identical error-response behavior
+- **When** `getNextSessionNumber` throws
+- **Then** the response is `503` with `code: "SESSION_NUMBER_UNAVAILABLE"`

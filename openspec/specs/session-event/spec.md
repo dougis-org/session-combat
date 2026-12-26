@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `session` event discriminant in `CampaignStreamEvent` and its emission by the active-session API endpoints when a DM starts or ends a campaign session.
 
 ## Requirements
 
@@ -48,90 +48,12 @@ The system SHALL emit a `session` event to all connected subscribers after succe
 - **When** the DM calls `DELETE /api/campaigns/[id]/sessions/active` and it returns 200
 - **Then** all connected clients receive a `session` event with `data.activeSessionId === null`
 
-### Requirement: `CampaignChat` forwards `session` events via `onSessionChange` callback
+### Requirement: Session event handling preserves existing stream event types
 
-The system SHALL call `onSessionChange(activeSessionId)` when a `session` stream event is received, if the prop is provided.
-
-#### Scenario: `onSessionChange` called with new session ID on start event
-
-- **Given** `CampaignChat` is rendered with an `onSessionChange` callback
-- **When** the SSE stream delivers a `session` event with `data.activeSessionId = "abc"`
-- **Then** `onSessionChange` is called once with `"abc"`
-
-#### Scenario: `onSessionChange` called with null on end event
-
-- **Given** `CampaignChat` is rendered with an `onSessionChange` callback
-- **When** the SSE stream delivers a `session` event with `data.activeSessionId = null`
-- **Then** `onSessionChange` is called once with `null`
-
-#### Scenario: No error when `onSessionChange` is not provided
-
-- **Given** `CampaignChat` is rendered without an `onSessionChange` prop
-- **When** the SSE stream delivers a `session` event
-- **Then** no error is thrown and no other behavior changes
-
-### Requirement: layout updates `activeSessionId` reactively from `session` events
-
-The system SHALL update the layout's `activeSessionId` state when a `session` event is received, enabling or disabling the roll strip without a page reload.
-
-#### Scenario: Roll strip enables when session starts after page load
-
-- **Given** a user has loaded the campaign page with no active session (`activeSessionId = null`) and the roll strip is disabled
-- **When** the DM starts a session and the `session` event arrives via SSE
-- **Then** the layout's `activeSessionId` state updates to the new session ID and the roll strip becomes enabled
-
-#### Scenario: Roll strip disables when session ends
-
-- **Given** a user has the campaign page loaded with an active session and the roll strip is enabled
-- **When** the DM ends the session and the `session` event arrives via SSE
-- **Then** the layout's `activeSessionId` state updates to `null` and the roll strip becomes disabled
-
-#### Scenario: Roll strip renders correctly when session is already active on initial load
-
-- **Given** a campaign already has an active session when the page is loaded
-- **When** the layout's one-shot fetch returns `activeSessionId` from the campaign document
-- **Then** the roll strip is enabled immediately without waiting for a `session` event
-
-### Requirement: `CampaignChat` component props
-
-The component SHALL accept an optional `onSessionChange?: (activeSessionId: string | null) => void` prop in addition to its existing props.
-
-#### Scenario: Existing props unchanged
-
-- **Given** `CampaignChat` is rendered with only `campaignId` and `activeSessionId` (no `onSessionChange`)
-- **When** the component renders and the stream operates normally
-- **Then** all existing message, roll, and heartbeat behavior is unaffected
-
-### Requirement: `session` event type in `CampaignStreamEvent` (confirmed unchanged)
-
-The system SHALL continue to emit the `session` event with its existing shape (`{ type: "session"; campaignId: string; data: { activeSessionId: string | null } }`) on session start/end, unchanged by this client-side-only change. All scenarios under "ADDED `session` event type in `CampaignStreamEvent`", "ADDED `session` event emitted on session start", and "ADDED `session` event emitted on session end" remain in force unchanged.
-
-#### Scenario: Event shape and emission are unaffected by this change
-
-- **Given** the existing `session` event scenarios in this capability (session start, session end, shape validation)
-- **When** this change (centralizing client-side consumption into `useActiveSessionId`/`useActiveSessionIdCore`) is applied
-- **Then** none of those server-side scenarios' behavior changes; only how clients consume the event changes (see `session-controls` capability)
-
-### Requirement: Reliability
-
-See `session-controls` capability's "No new SSE connections or polling introduced" and "Hook state resets when campaignId changes" scenarios — this capability's own event-shape and emission reliability scenarios (unaffected by this change) remain those already documented under "ADDED `session` event emitted on session start"/"...end".
-
-### Requirement: Performance
-
-#### Scenario: No additional SSE connections from layout
-
-- **Given** the campaign layout mounts and `CampaignChat` is rendered
-- **When** the SSE stream is established
-- **Then** only one SSE connection is opened per campaign page (no second `subscribe` call from the layout)
-
-### Requirement: Security
-
-See functional scenarios: "No `session` event emitted when session start fails" — the API already enforces DM-only access for POST/DELETE on sessions/active; no additional access-control scenarios required for the event emission.
-
-### Requirement: Reliability
+The system SHALL handle `session` stream events without interfering with `message`, `roll`, or other existing `CampaignStreamEvent` types.
 
 #### Scenario: Existing event types are unaffected
 
 - **Given** clients are subscribed to the campaign SSE stream
 - **When** `message` and `roll` events are emitted
-- **Then** existing handling continues to work correctly; the new `session` branch in handlers does not interfere
+- **Then** existing handling continues to work correctly; the `session` branch in stream handlers does not interfere

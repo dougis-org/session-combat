@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the admin-only `/spells/import` interface for triggering and monitoring incremental spell imports from the open5e API.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `GET /api/campaigns/[id]/stream` Server-Sent Events endpoint, its `withStreamAndParams` authentication middleware, heartbeat and header flushing behavior, and subscriber cleanup on disconnect or timeout.
 
 ## Requirements
 
@@ -76,11 +76,9 @@ The system SHALL provide `withStreamAndParams<P>` in `lib/middleware.ts` — a s
 - **When** `withStreamAndParams<{ id: string }>` wraps the handler
 - **Then** the handler receives `params.id` as a string
 
-### Requirement: Security
+### Requirement: SSE subscriber cleanup on server timeout
 
-See functional scenarios above: "Unauthorized request rejected before stream opens", "Expired / invalidated session rejected", "Forbidden request rejected for non-member". No additional security scenarios are needed — these functional scenarios fully cover access control.
-
-### Requirement: Reliability
+The system SHALL tear down the transport subscription and remove the subscriber from the registry when the server terminates a long-lived SSE connection via the request abort signal.
 
 #### Scenario: Fly.io request timeout does not leave dangling subscribers
 
@@ -89,7 +87,9 @@ See functional scenarios above: "Unauthorized request rejected before stream ope
 - **Then** the teardown path (same as client disconnect) runs
 - **And** no subscriber entry remains in the registry after termination
 
-### Requirement: Performance
+### Requirement: SSE stream initial header flush
+
+The system SHALL flush initial SSE response headers immediately upon connection establishment without blocking on the first domain event.
 
 #### Scenario: Stream response begins before first event
 

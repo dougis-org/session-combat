@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the RESTful `/api/spells` and `/api/spells/[id]` endpoints for listing, filtering, retrieving, creating, updating, and deleting global spell templates.
 
 ## Requirements
 

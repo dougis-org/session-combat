@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines active-session claim rollback behavior so a failed session log write does not leave a dangling `activeSessionId` on the campaign.
 
 ## Requirements
 
@@ -16,15 +16,9 @@ The system SHALL roll back the `activeSessionId` claim on a campaign if the corr
 - **When** the DM attempts to start a session, but the session log save operation fails
 - **Then** the `activeSessionId` on the campaign is reverted to `null` and a 500 Server Error is returned.
 
-### Requirement: Performance
+### Requirement: Active session claim rollback recovery
 
-*(None)*
-
-### Requirement: Security
-
-*(None)*
-
-### Requirement: Reliability
+The system SHALL allow a subsequent session-start request to succeed after a transient database write failure because the prior failed attempt rolled back the `activeSessionId` claim.
 
 #### Scenario: Recovery behavior
 

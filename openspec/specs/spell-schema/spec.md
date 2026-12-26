@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the `SpellTemplate` MongoDB document schema stored in the `spellTemplates` collection and its global-only admin write access control.
 
 ## Requirements
 
@@ -28,7 +28,9 @@ The system SHALL store spell data in a `spellTemplates` MongoDB collection with 
 - **When** stored as SpellTemplate
 - **Then** the `level` field SHALL be `0`
 
-### Requirement: Security
+### Requirement: Global-only spell access control
+
+The system SHALL restrict `spellTemplates` creation, modification, and deletion to admin users and SHALL store all created spell templates as global records owned by `GLOBAL_USER_ID`.
 
 #### Scenario: Global-only spells
 

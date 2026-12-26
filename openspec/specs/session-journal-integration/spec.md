@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how completed combat encounters are queried via `/api/campaigns/[id]/combat-events`, shaped into `combat_completed` `SessionEvent` objects, and pre-populated into the new session log form alongside NPC events.
 
 ## Requirements
 
@@ -78,7 +78,9 @@ The system SHALL produce `SessionEvent` objects with the following shape for com
 - **When** the event is constructed
 - **Then** `description` is `"Combat: Unnamed encounter (2 rounds)"`
 
-### Requirement: Reliability
+### Requirement: Combat events fetch failure degrades gracefully
+
+The system SHALL allow the "New Session Log" form to open and be submitted manually without throwing an unhandled exception if fetching combat events fails.
 
 #### Scenario: Form loads even if combat-events fetch fails
 
@@ -86,7 +88,9 @@ The system SHALL produce `SessionEvent` objects with the following shape for com
 - **When** the DM opens the "New Session Log" form
 - **Then** the form still opens; combat events are empty (not pre-populated); the DM can still create the session log manually; no unhandled exception is thrown
 
-### Requirement: Security
+### Requirement: Combat events query scoping
+
+The system SHALL enforce server-side authentication and `userId` + `campaignId` scoping when returning completed combat events.
 
 #### Scenario: Combat events are scoped to the authenticated user's campaign
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the intermediate HTTP status assertion invariant required in the character soft-delete 404 integration test so setup failures are reported immediately at the failing step.
 
 ## Requirements
 
@@ -27,7 +27,3 @@ The test "should return 404 when accessing deleted character detail" SHALL asser
 - **Given** the character is created successfully (POST returns 201) but the DELETE returns a non-200 status
 - **When** the test executes
 - **Then** `expect(deleteRes.status).toBe(200)` fails immediately, clearly identifying the delete step as the source of the problem rather than producing a confusing 200 on the final GET
-
-### Requirement: Reliability
-
-See functional scenario: [All steps pass — test verifies 404 on deleted character]

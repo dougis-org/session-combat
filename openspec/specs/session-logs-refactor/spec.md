@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how the session logs page loads campaign and linked-party context via `useCampaignContext` and aggregates members across all linked parties for NPC event suggestions.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ The system SHALL use all parties linked to the campaign (not just the first) whe
 
 - **Given** one `Party` linked to campaign "camp-1" with two active members
 - **When** the user opens the session log editor for a new session
-- **Then** NPC join events are suggested for both members (behaviour identical to before refactor)
+- **Then** NPC join events are suggested for both members
 
 #### Scenario: Campaign with multiple parties — all members included
 
@@ -26,28 +26,20 @@ The system SHALL use all parties linked to the campaign (not just the first) whe
 
 - **Given** no party linked to campaign "camp-1"
 - **When** the session log editor is opened
-- **Then** the "No linked party found for this campaign" message is displayed (behaviour unchanged)
+- **Then** the "No linked party found for this campaign" message is displayed
 
 ### Requirement: Session logs page data fetching uses `useCampaignContext`
 
-The system SHALL replace the manual `fetch('/api/parties')` + `Array.find()` logic in `app/campaigns/[id]/sessions/page.tsx` with `useCampaignContext(campaignId)`.
+The system SHALL fetch campaign and linked party data in `app/campaigns/[id]/sessions/page.tsx` via `useCampaignContext(campaignId)`.
 
-#### Scenario: Refactored page renders identically to original for single-party campaign
+#### Scenario: Page renders session list and editor for single-party campaign
 
 - **Given** a campaign with one linked party
-- **When** the sessions page renders after refactor
-- **Then** all existing session log UI elements (session list, editor, delete, edit) behave identically to before the refactor
+- **When** the sessions page renders
+- **Then** all session log UI elements (session list, editor, delete, edit) operate using the `useCampaignContext` data
 
 #### Scenario: `buildNpcEventsFromMemberChanges` called with merged members
 
 - **Given** two parties linked to the campaign, each with two members
 - **When** the session log editor initialises for a new session
 - **Then** `buildNpcEventsFromMemberChanges` is called with `context.allMembers` (4 members total), not a single party's members
-
-### Requirement: Reliability
-
-#### Scenario: All pre-existing session logs integration tests pass after refactor
-
-- **Given** the session logs regression test suite exists and is green before the refactor task begins
-- **When** the `useCampaignContext` refactor is applied to `app/campaigns/[id]/sessions/page.tsx`
-- **Then** all pre-existing session logs tests continue to pass without modification
