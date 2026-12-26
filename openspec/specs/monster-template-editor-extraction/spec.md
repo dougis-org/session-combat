@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the standalone `MonsterTemplateEditor` and `MonsterTemplateCard` components imported by `app/monsters/page.tsx` and the `formatSpeedValue` speed formatting helper.
 
 ## Requirements
 
@@ -58,10 +58,7 @@ The system SHALL export `MonsterTemplateCard` from `app/monsters/MonsterTemplate
 
 ### Requirement: formatSpeedValue correctly formats stored speed values
 
-The system SHALL have a `formatSpeedValue` helper inside `MonsterTemplateEditor.tsx` that:
-- Returns a string as-is if the speed value is already a string
-- Converts a key/value object into a comma-separated string (e.g., `{ walk: "30 ft.", fly: "60 ft." }` → `"walk 30 ft., fly 60 ft."`)
-- Returns `"30 ft."` for null/undefined/unrecognized input
+The system SHALL provide a `formatSpeedValue` helper (exported from `lib/components/MonsterStatEditor.tsx` and used by `MonsterTemplateEditor.tsx`) that returns string values as-is, converts key/value objects into comma-separated strings, and returns `"30 ft."` for null, undefined, or unrecognized inputs.
 
 #### Scenario: formatSpeedValue with string input
 
@@ -96,15 +93,3 @@ The system SHALL import `MonsterTemplateEditor` and `MonsterTemplateCard` from t
 - **Given** the extraction is complete and the test file has been moved to `tests/unit/components/MonstersPage.test.tsx`
 - **When** the existing monsters page test suite is run
 - **Then** all previously-passing scenarios continue to pass with the same count
-
-### Requirement: Performance
-
-No latency or throughput impact. This is a static refactor with no runtime changes — no NFAC performance scenario required.
-
-### Requirement: Security
-
-No new network calls, auth paths, or data exposure introduced. See functional scenario: "page.tsx compiles without errors after extraction".
-
-### Requirement: Reliability
-
-No test regressions after extraction. See functional scenario: "MonstersPage renders without regressions".

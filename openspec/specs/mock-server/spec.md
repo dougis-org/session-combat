@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the reusable D&D Beyond HTTP mock server helper used by integration tests to simulate the external character service without duplicating server lifecycle code.
 
 ## Requirements
 
@@ -21,21 +21,3 @@ The system SHALL provide a reusable D&D Beyond HTTP mock server at `tests/mocks/
 - **Given** a mock server was started via `setup()`
 - **When** `teardown()` is called in `afterAll`
 - **Then** the server is closed and no port remains open
-
-### Requirement: characterImport integration test uses shared mock server helper
-
-The system SHALL use `createDndBeyondMockServer` from `tests/mocks/dndBeyond/server.ts` instead of an inline `createServer` block.
-
-#### Scenario: Character import integration test runs identically after refactor
-
-- **Given** the inline server block is replaced with the helper
-- **When** the integration test suite runs
-- **Then** all existing assertions pass without modification
-
-### Requirement: Operability
-
-#### Scenario: No new package dependencies
-
-- **Given** the refactor is complete
-- **When** `package.json` is inspected
-- **Then** no new entries appear in `dependencies` or `devDependencies`

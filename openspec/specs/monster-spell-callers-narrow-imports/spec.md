@@ -2,13 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines direct repository imports (`monsterTemplateRepo` and `spellRepo`) for monster and spell API routes and `dedupeEngine.ts` instead of routing through the `storage` facade.
 
 ## Requirements
 
 ### Requirement: Callers use monsterTemplateRepo for Monster Template operations
 
-The system SHALL route every call to a Monster Template operation (`saveMonsterTemplate`, `loadMonsterTemplates`, `loadAllMonsterTemplates`, `loadGlobalMonsterTemplates`, `deleteMonsterTemplate`, `saveManyMonsterTemplates`, `deleteMonsterTemplatesByIds`, `findExistingMonsterKeys`, `findMonsterByNameAndSource`) from the identified caller files (`lib/import/dedupeEngine.ts`, `app/api/monsters/route.ts`, `app/api/monsters/[id]/route.ts`, `app/api/monsters/[id]/duplicate/route.ts`, `app/api/monsters/global/route.ts`, `app/api/monsters/global/[id]/route.ts`, `app/api/monsters/upload/route.ts`) through a direct `monsterTemplateRepo` import (`import * as monsterTemplateRepo from '@/lib/storage/monsterTemplateRepo'`) rather than through the `storage` facade.
+The system SHALL route every Monster Template operation from monster API routes (`app/api/monsters/**`) and `lib/import/dedupeEngine.ts` through a direct `monsterTemplateRepo` import (`@/lib/storage/monsterTemplateRepo`) rather than through the `storage` facade.
 
 #### Scenario: Creating a monster template calls monsterTemplateRepo directly
 
@@ -30,7 +30,7 @@ The system SHALL route every call to a Monster Template operation (`saveMonsterT
 
 ### Requirement: Callers use spellRepo for Spell Template operations
 
-The system SHALL route every call to a Spell Template operation (`loadSpells`, `loadSpellById`, `saveSpellTemplate`, `deleteSpellTemplate`, `spellExistsByNameAndSource`) from the identified caller files (`lib/import/dedupeEngine.ts`, `app/api/spells/route.ts`, `app/api/spells/[id]/route.ts`) through a direct `spellRepo` import (`import * as spellRepo from '@/lib/storage/spellRepo'`) rather than through the `storage` facade.
+The system SHALL route every Spell Template operation from spell API routes (`app/api/spells/**`) and `lib/import/dedupeEngine.ts` through a direct `spellRepo` import (`@/lib/storage/spellRepo`) rather than through the `storage` facade.
 
 #### Scenario: Loading a spell by id calls spellRepo directly
 
@@ -53,35 +53,3 @@ The system SHALL have `lib/import/dedupeEngine.ts` import both `monsterTemplateR
 - **Given** `shouldImport(collection, name, source)` is called with `collection === "spells"`
 - **When** the function executes
 - **Then** it calls `spellRepo.spellExistsByNameAndSource(name, source)` and does not reference `monsterTemplateRepo` in that branch
-
-### Requirement: No other storage.ts domain or file is touched by this migration
-
-The system SHALL leave `lib/storage.ts`'s Monster/Spell Template delegation methods (lines 81-222) intact and unmodified, and SHALL leave `lib/storage/campaignTemplateRepo.ts` untouched, since it does not import the `storage` facade.
-
-#### Scenario: storage.ts continues to expose the same public methods
-
-- **Given** external code (or an existing test) calls `storage.saveMonsterTemplate(template)` directly
-- **When** the call executes
-- **Then** `lib/storage.ts`'s `saveMonsterTemplate` method still delegates to `monsterTemplateRepo.saveMonsterTemplate(template)` and behaves identically to before this change
-
-#### Scenario: campaignTemplateRepo.ts is unaffected
-
-- **Given** `lib/storage/campaignTemplateRepo.ts` implements its own MongoDB access via `runStorageOp` and never imports `@/lib/storage`
-- **When** this migration is applied
-- **Then** `lib/storage/campaignTemplateRepo.ts` has zero diff
-
-### Requirement: Performance
-
-Not applicable — this change makes no functional or runtime changes; the underlying implementation invoked is identical before and after migration.
-
-### Requirement: Security
-
-No new security-relevant surface is introduced (no new I/O, no new external calls, no new user-input handling). See functional scenarios: "storage.ts continues to expose the same public methods", "campaignTemplateRepo.ts is unaffected" — access-control and validation behavior in the migrated routes is unchanged because the underlying repo implementations are unchanged.
-
-### Requirement: Reliability
-
-#### Scenario: Full test suite passes unmodified except for facade-coupled tests
-
-- **Given** the 9 production files are migrated to narrow repo imports
-- **When** the full test suite is run
-- **Then** all tests pass, with the only test file changes being to `tests/unit/lib/storage.test.ts`, `tests/unit/lib/storage.characterization.test.ts`, `tests/unit/import/dedupeEngine.test.ts`, and `tests/unit/api/monsters/upload.route.test.ts` (per design.md Decision 3), and no other test file requires modification

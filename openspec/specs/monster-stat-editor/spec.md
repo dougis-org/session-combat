@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the shared `MonsterStatEditor` form component and `MonsterEditableFields` type used by both `MonsterEditor` and `MonsterTemplateEditor` to render and edit full monster stat blocks.
 
 ## Requirements
 
@@ -111,25 +111,3 @@ The system SHALL delegate all header field and stat block rendering to `MonsterS
 - **Given** `MonsterTemplateEditor` is rendered with `isNew={false}`
 - **When** the component mounts
 - **Then** the save button label reads "Save"
-
-### Requirement: Reliability
-
-#### Scenario: TypeScript build passes with no new errors
-
-- **Given** the implementation is complete
-- **When** `tsc --noEmit` (or `npm run build`) is run
-- **Then** zero TypeScript errors are reported related to `MonsterEditableFields`, `MonsterStatEditor`, `MonsterEditor`, or `MonsterTemplateEditor`
-
-#### Scenario: Test suite passes with no regressions
-
-- **Given** the implementation is complete
-- **When** `npm run test:unit` is run
-- **Then** all tests pass with zero failures in `MonsterEditor.test.tsx`, `MonsterTemplateEditor.test.tsx`, and any new `MonsterStatEditor.test.tsx`
-
-### Requirement: Security
-
-See functional scenarios above — no new security surface is introduced by this change. All save paths are unchanged.
-
-### Requirement: Performance
-
-No performance-sensitive paths are modified. Form rendering is synchronous and client-side only.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change monster-filter-name-type. Update Purpose after archive.
+Defines client-side name and type filtering on the monster library screen across both personal and global monster template sections without disrupting add or edit flows.
 
 ## Requirements
 

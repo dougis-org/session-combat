@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the shared `Modal` dialog component, including open/closed rendering, title display, close interactions, opt-in focus trapping, non-tabbable close button support, and stacked Escape handling.
 
 ## Requirements
 
@@ -89,6 +89,8 @@ With several modals open, the Escape key SHALL call `onClose` only for the topmo
 - **Then** only the later-opened modal's `onClose` is called
 
 ### Requirement: Reliability
+
+The `Modal` component SHALL operate reliably in the jsdom unit test environment.
 
 #### Scenario: Tests pass in jsdom CI environment
 

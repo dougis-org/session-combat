@@ -5,7 +5,7 @@ Defines the manual, on-demand check that verifies the live Open5E API still sati
 
 ## Requirements
 
-### Requirement: ADDED Manual Open5E API shape verification script
+### Requirement: Manual Open5E API shape verification script
 
 The system SHALL provide a standalone, manually-invoked script at `lib/scripts/checkOpen5eApiShape.ts` that fetches one page of creatures and one page of spells from the live Open5E API through `Open5EClient` (from `lib/import/open5eAdapter.ts`) and reports whether the response data satisfies the `Open5ECreature`/`Open5ESpell` shape the rest of the codebase depends on.
 
@@ -33,7 +33,7 @@ The system SHALL provide a standalone, manually-invoked script at `lib/scripts/c
 - **When** the script is run
 - **Then** it exits with a non-zero status code and reports which field/assertion failed
 
-### Requirement: ADDED `npm run` entry for the manual shape-check script
+### Requirement: `npm run` entry for the manual shape-check script
 
 The system SHALL expose the manual Open5E API shape-check script through a documented `npm run` command in `package.json`, following the same `npx tsx lib/scripts/<name>.ts` pattern used by other adhoc scripts in `lib/scripts/`.
 
@@ -42,3 +42,13 @@ The system SHALL expose the manual Open5E API shape-check script through a docum
 - **Given** `package.json` `scripts` includes a `check:open5e-api-shape` entry
 - **When** a developer runs `npm run check:open5e-api-shape`
 - **Then** `lib/scripts/checkOpen5eApiShape.ts` executes via `tsx` without requiring any manual `npx tsx <path>` invocation
+
+### Requirement: Operability
+
+The manual Open5E API shape verification script SHALL NOT be invoked by Jest unit or integration test suites or CI runs, so a live Open5E API outage never fails automated tests.
+
+#### Scenario: No CI or scheduled dependency on script success
+
+- **Given** the script exists at `lib/scripts/checkOpen5eApiShape.ts` and is not matched by any Jest `testMatch` pattern
+- **When** `npm run test:unit`, `npm run test:integration`, or `npm run test:ci` are executed
+- **Then** none of them invoke or depend on the script's outcome, so a live Open5E API outage never fails CI

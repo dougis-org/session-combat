@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines automatic pre-population of `npc_joined` and `npc_left` party membership events in the campaign session journal creation form based on changes since the previous session.
 
 ## Requirements
 
@@ -58,6 +58,8 @@ The system SHALL pre-populate `npc_joined` and `npc_left` events in the session 
 - **Then** the saved session log includes the custom event alongside any auto-populated events
 
 ### Requirement: Reliability
+
+The system SHALL accurately distinguish newly joined, newly departed, and unchanged active party members when auto-populating session events.
 
 #### Scenario: Auto-populate handles party with both active and departed members
 

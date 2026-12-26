@@ -8,9 +8,7 @@ Defines the dismissible, non-blocking `OnboardingChecklist` component and its ro
 
 ### Requirement: OnboardingChecklist renders as a collapsed, dismissible pill
 
-The system SHALL provide `OnboardingChecklist` in `lib/components/help/OnboardingChecklist.tsx` rendering an inline pill, collapsed by default, showing the title, a completed/total step count, and a Dismiss button that persists `checklistId` via `preferences.help.dismissedTips`.
-
-`OnboardingChecklist` SHALL reveal the subtitle, step completion badges, actionable step links, and optional help drawer trigger only while expanded, via a toggle button exposing `aria-expanded`. Expansion is local state and is not persisted.
+The system SHALL provide `OnboardingChecklist` in `lib/components/help/OnboardingChecklist.tsx` rendering an inline collapsed pill with the title, completed/total step count, and a Dismiss button that persists `checklistId` in `preferences.help.dismissedTips`. Expanding via an `aria-expanded` toggle (unpersisted local state) SHALL reveal the subtitle, step badges, step links, and optional help drawer trigger.
 
 #### Scenario: Render collapsed inline checklist
 

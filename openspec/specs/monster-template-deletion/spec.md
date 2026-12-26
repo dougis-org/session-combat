@@ -2,15 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines user-owned monster template deletion, UUID-based ID normalization in monster template loaders, and ownership enforcement preventing cross-user template deletion.
 
 ## Requirements
 
 ### Requirement: User monster template deletion removes the record from the database
 
 The system SHALL delete a user-owned monster template document from MongoDB when a valid delete request is received, such that the template does not reappear after the UI refreshes.
-
-Previously the deletion silently failed because `loadMonsterTemplates` returned entities with `id` set to the MongoDB ObjectId string instead of the stored UUID. The corrected loader returns the UUID, making `deleteOne({ id, userId })` match correctly.
 
 #### Scenario: Confirmed deletion removes user monster template
 
@@ -30,8 +28,6 @@ Previously the deletion silently failed because `loadMonsterTemplates` returned 
 
 The system SHALL return the UUID `id` field (not the ObjectId string) from `loadGlobalMonsterTemplates`, consistent with the fix applied to all other loaders.
 
-Note: Full validation of admin global template deletion is tracked in #126 (the route passes `auth.userId` instead of `GLOBAL_USER_ID` to `deleteMonsterTemplate`, a separate bug). This requirement covers only the loader id-ordering fix.
-
 #### Scenario: loadGlobalMonsterTemplates returns UUID ids
 
 - **Given** global monster templates exist in the database with a UUID `id` field
@@ -41,18 +37,11 @@ Note: Full validation of admin global template deletion is tracked in #126 (the 
 
 ### Requirement: Security
 
+The system SHALL prevent an authenticated user from deleting another user's monster template.
+
 #### Scenario: User cannot delete another user's monster template
 
 - **Given** User A and User B each have a custom monster template
 - **When** User A sends a DELETE request for User B's template ID
 - **Then** the API returns HTTP 404
 - **And** User B's template is not deleted
-
-### Requirement: Reliability
-
-#### Scenario: Existing create/read/edit flows for monster templates are unaffected
-
-- **Given** the loader fix returns UUID ids instead of ObjectId strings
-- **When** the monster library UI fetches and displays templates
-- **Then** all templates render correctly with no visible change to the user
-- **And** editing a template continues to work

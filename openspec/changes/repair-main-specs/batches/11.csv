@@ -1,108 +1,108 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-mock-server,D&D Beyond HTTP mock server helper,main,,,2,,2026-05-19-refactor-import-tests-165
-mock-server,characterImport integration test uses shared mock server helper,main,,,1,,2026-05-19-refactor-import-tests-165
-mock-server,Inline `createServer` in characterImport.integration.test.ts,main,removed,,0,,2026-05-19-refactor-import-tests-165
-mock-server,Operability,main,,,1,,2026-05-19-refactor-import-tests-165
-mock-withauth-in-unit-tests,Mock Auth State Helper,main,,,2,,
-mock-withauth-in-unit-tests,Shared Route Test Helper Assertions,main,,,1,,
-mock-withauth-in-unit-tests,Direct Mocks of `requireAuth` in Unit Tests,main,removed,,0,,
-mock-withauth-in-unit-tests,Operability / Maintenance,main,,,1,,
-modal,Modal renders children when open,main,,,1,,2026-05-28-standalone-components-coverage
-modal,Modal renders title when provided,main,,,2,,2026-05-28-standalone-components-coverage
-modal,Close button calls onClose,main,,,1,,2026-05-28-standalone-components-coverage
-modal,Modal hides content when isOpen is false,main,,,1,,2026-05-28-standalone-components-coverage
-modal,Optional non-tabbable close button,main,,,2,,2026-10-05-confirm-dialog-hook-and-focus-order
-modal,Opt-in focus trap,main,,,1,,
-modal,Escape closes only the topmost modal,main,,,1,,
-modal,Reliability,main,,,1,,2026-10-05-confirm-dialog-hook-and-focus-order
+mock-server,D&D Beyond HTTP mock server helper,main,kept,D&D Beyond HTTP mock server helper,2,2,tests/mocks/dndBeyond/server.ts (createDndBeyondMockServer setup/teardown still present)
+mock-server,characterImport integration test uses shared mock server helper,main,replaced,,1,,2026-05-26-parallel-test-isolation; tests/integration/global.setup.ts (mock server lifecycle moved to globalSetup via startDndBeyondMockServer)
+mock-server,Inline `createServer` in characterImport.integration.test.ts,main,removed,,0,,2026-05-19-refactor-import-tests-165; tests/integration/import/characterImport.integration.test.ts
+mock-server,Operability,main,not-current,,1,,2026-05-19-refactor-import-tests-165 (one-time refactor constraint: no new package dependencies)
+mock-withauth-in-unit-tests,Mock Auth State Helper,main,kept,Mock Auth State Helper,2,2,tests/unit/helpers/route.test.helpers.ts; tests/unit/helpers/route.test.helpers.test.ts
+mock-withauth-in-unit-tests,Shared Route Test Helper Assertions,main,kept,Shared Route Test Helper Assertions,1,1,tests/unit/helpers/route.test.helpers.ts; tests/unit/helpers/route.test.helpers.test.ts
+mock-withauth-in-unit-tests,Direct Mocks of `requireAuth` in Unit Tests,main,removed,,0,,2026-06-05-mock-withauth-in-unit-tests
+mock-withauth-in-unit-tests,Operability / Maintenance,main,mismatch,Operability / Maintenance,1,1,tests/unit/api/me/invitations.test.ts; tests/unit/api/campaigns/[id]/members/me.test.ts (both import requireAuth from @/lib/middleware despite spec forbidding it outside middleware.test.ts)
+modal,Modal renders children when open,main,kept,Modal renders children when open,1,1,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Modal renders title when provided,main,kept,Modal renders title when provided,2,2,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Close button calls onClose,main,kept,Close button calls onClose,1,1,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Modal hides content when isOpen is false,main,kept,Modal hides content when isOpen is false,1,1,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Optional non-tabbable close button,main,kept,Optional non-tabbable close button,2,2,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Opt-in focus trap,main,kept,Opt-in focus trap,1,1,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Escape closes only the topmost modal,main,kept,Escape closes only the topmost modal,1,1,lib/components/Modal.tsx; tests/unit/components/Modal.test.tsx
+modal,Reliability,main,reworded,Reliability,1,1,tests/unit/components/Modal.test.tsx (added SHALL statement for jsdom test reliability)
 modal-initiative-entry,Separate zeroInitiative block,2026-09-16-modal-initiative-entry,removed,,0,,2026-09-16-modal-initiative-entry
-modal-initiative-entry,Security,2026-10-01-centered-dimmed-initiative-modal,,,0,,2026-10-01-centered-dimmed-initiative-modal
+modal-initiative-entry,Security,2026-10-01-centered-dimmed-initiative-modal,not-current,,0,,2026-10-01-centered-dimmed-initiative-modal (explicitly states no security properties are affected)
 modal-initiative-entry,Modal is re-clamped after entry mode changes,2026-10-01-centered-dimmed-initiative-modal,removed,,0,,2026-10-01-centered-dimmed-initiative-modal
-modal-initiative-entry,Accessibility,2026-10-01-centered-dimmed-initiative-modal,,,1,,2026-10-01-centered-dimmed-initiative-modal
-mongodb-driver-upgrade,Application behavior unchanged across the mongodb driver v6→v7 upgrade,main,,,2,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,Standalone MongoDB detection continues to correctly select the polling transport under driver v7,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,Change-stream invalidation recovery continues to function under driver v7,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,GridFS attachment round-trip continues to work correctly under driver v7,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,Performance,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,Security,main,,,0,,2026-09-21-upgrade-mongodb-driver-v7
-mongodb-driver-upgrade,Reliability,main,,,1,,2026-09-21-upgrade-mongodb-driver-v7
-monster-filter,Filter monsters by name,main,,,4,,2026-04-01-monster-filter-name-type
-monster-filter,Filter monsters by type,main,,,4,,2026-04-01-monster-filter-name-type
-monster-filter,Name and type filters compose,main,,,2,,2026-04-01-monster-filter-name-type
-monster-filter,Filter controls do not affect edit and add flows,main,,,1,,2026-04-01-monster-filter-name-type
+modal-initiative-entry,Accessibility,2026-10-01-centered-dimmed-initiative-modal,restored,Accessibility,1,1,2026-10-01-centered-dimmed-initiative-modal; tests/e2e/combat-initiative-modal.spec.ts (keyboard-only Roll d20 and Escape verified)
+mongodb-driver-upgrade,Application behavior unchanged across the mongodb driver v6→v7 upgrade,main,not-current,,2,,2026-09-21-upgrade-mongodb-driver-v7; package.json (one-time v6 to v7 upgrade verification criterion)
+mongodb-driver-upgrade,Standalone MongoDB detection continues to correctly select the polling transport under driver v7,main,kept,Standalone MongoDB detection continues to correctly select the polling transport under driver v7,1,1,lib/server/transport.ts (detectReplicaSet probes watch + tryNext and matches standalone error signatures)
+mongodb-driver-upgrade,Change-stream invalidation recovery continues to function under driver v7,main,mismatch,Change-stream invalidation recovery continues to function under driver v7,1,1,lib/server/transport.ts (spec requires ChangeStreamInvalidatedError which driver v7 removed; code detects operationType === 'invalidate' document instead)
+mongodb-driver-upgrade,The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation,main,kept,The campaign event stream's `$changeStream` pipeline continues to open cleanly under driver v7's server-side stage-option validation,1,1,lib/server/transport.ts (openStream opens Db.watch pipeline with fullDocument updateLookup)
+mongodb-driver-upgrade,GridFS attachment round-trip continues to work correctly under driver v7,main,kept,GridFS attachment round-trip continues to work correctly under driver v7,1,1,lib/gridfs.ts (uploadAttachment, openDownloadStream, verifyAttachmentCampaign, deleteOrphanedAttachments)
+mongodb-driver-upgrade,Performance,main,not-current,,1,,2026-09-21-upgrade-mongodb-driver-v7 (explicitly marked Not applicable — no new latency-sensitive path)
+mongodb-driver-upgrade,Security,main,not-current,,0,,2026-09-21-upgrade-mongodb-driver-v7 (explicitly states access-control behavior is unaffected)
+mongodb-driver-upgrade,Reliability,main,not-current,,1,,2026-09-21-upgrade-mongodb-driver-v7 (one-time upgrade test coverage note referencing the functional requirements above)
+monster-filter,Filter monsters by name,main,kept,Filter monsters by name,4,4,app/monsters/page.tsx; app/monsters/filterUtils.ts
+monster-filter,Filter monsters by type,main,kept,Filter monsters by type,4,4,app/monsters/page.tsx; app/monsters/filterUtils.ts
+monster-filter,Name and type filters compose,main,kept,Name and type filters compose,2,2,app/monsters/page.tsx; app/monsters/filterUtils.ts
+monster-filter,Filter controls do not affect edit and add flows,main,kept,Filter controls do not affect edit and add flows,1,1,app/monsters/page.tsx
 monster-import,Partial-success monster upload,2026-09-04-monster-json-import-modal,removed,,0,,2026-09-04-monster-json-import-modal
-monster-import,Monster import page scope,2026-09-04-monster-json-import-modal,,,1,,2026-09-04-monster-json-import-modal
-monster-library-grid-layout,Monster cards display in a responsive multi-column grid,main,,,4,,
-monster-library-grid-layout,Monster editor opens as a modal overlay,main,,,6,,
-monster-open5e-sync,Monster open5e Sync,main,,,2,,2026-05-01-spell-collection-with-admin-import
-monster-open5e-sync,Monster import page scope,main,,,1,,
-monster-quick-roll,Monster combat cards expose a quick d20 roll button,main,,,2,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,"Quick roll produces an immediate, unmodified d20 result",main,,,2,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,Quick roll is local and ephemeral,main,,,1,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,Repeated quick rolls show only the latest result,main,,,1,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,Performance,main,,,1,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,Security,main,,,0,,2026-09-16-add-monster-quick-d20-roll
-monster-quick-roll,Reliability,main,,,1,,2026-09-16-add-monster-quick-d20-roll
-monster-spell-callers-narrow-imports,Callers use monsterTemplateRepo for Monster Template operations,main,,,3,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,Callers use spellRepo for Spell Template operations,main,,,2,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,dedupeEngine.ts imports both repos without a shared abstraction,main,,,1,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,No other storage.ts domain or file is touched by this migration,main,,,2,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,Performance,main,,,0,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,Security,main,,,0,,2026-09-30-migrate-monster-spell-repo-callers
-monster-spell-callers-narrow-imports,Reliability,main,,,1,,2026-09-30-migrate-monster-spell-repo-callers
-monster-stat-editor,MonsterStatEditor shared form component,main,,,4,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,MonsterEditableFields type,main,,,2,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,MonsterEditor renders full stat block,main,,,3,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,MonsterTemplateEditor delegates form rendering to MonsterStatEditor,main,,,6,,2026-06-15-extract-monster-stat-editor
+monster-import,Monster import page scope,2026-09-04-monster-json-import-modal,merged,monster-open5e-sync#Monster import page scope,1,1,openspec/specs/monster-open5e-sync/spec.md; app/monsters/import/page.tsx (already lives in monster-open5e-sync)
+monster-library-grid-layout,Monster cards display in a responsive multi-column grid,main,kept,Monster cards display in a responsive multi-column grid,4,4,app/monsters/page.tsx; app/monsters/MonsterTemplateCard.tsx
+monster-library-grid-layout,Monster editor opens as a modal overlay,main,kept,Monster editor opens as a modal overlay,6,6,app/monsters/page.tsx; app/monsters/useMonsterTemplates.ts
+monster-open5e-sync,Monster open5e Sync,main,kept,Monster open5e Sync,2,2,app/monsters/import/page.tsx; lib/import/dedupeEngine.ts
+monster-open5e-sync,Monster import page scope,main,kept,Monster import page scope,1,1,app/monsters/import/page.tsx
+monster-quick-roll,Monster combat cards expose a quick d20 roll button,main,kept,Monster combat cards expose a quick d20 roll button,2,2,tests/unit/components/CombatantCard.quickRoll.test.tsx
+monster-quick-roll,"Quick roll produces an immediate, unmodified d20 result",main,kept,"Quick roll produces an immediate, unmodified d20 result",2,2,tests/unit/components/CombatantCard.quickRoll.test.tsx
+monster-quick-roll,Quick roll is local and ephemeral,main,kept,Quick roll is local and ephemeral,1,1,tests/unit/components/CombatantCard.quickRoll.test.tsx
+monster-quick-roll,Repeated quick rolls show only the latest result,main,kept,Repeated quick rolls show only the latest result,1,1,tests/unit/components/CombatantCard.quickRoll.test.tsx
+monster-quick-roll,Performance,main,reworded,Performance,1,1,tests/unit/components/CombatantCard.quickRoll.test.tsx (added SHALL statement for no animation load)
+monster-quick-roll,Security,main,not-current,,0,,2026-09-16-add-monster-quick-d20-roll (cross-reference only — states no new network surface or write path is introduced)
+monster-quick-roll,Reliability,main,reworded,Reliability,1,1,tests/unit/components/CombatantCard.quickRoll.test.tsx (added SHALL statement for per-card roll state isolation)
+monster-spell-callers-narrow-imports,Callers use monsterTemplateRepo for Monster Template operations,main,reworded,Callers use monsterTemplateRepo for Monster Template operations,3,3,app/api/monsters/route.ts; lib/import/dedupeEngine.ts (tightened requirement wording without changing scope)
+monster-spell-callers-narrow-imports,Callers use spellRepo for Spell Template operations,main,reworded,Callers use spellRepo for Spell Template operations,2,2,app/api/spells/route.ts; lib/import/dedupeEngine.ts (tightened requirement wording without changing scope)
+monster-spell-callers-narrow-imports,dedupeEngine.ts imports both repos without a shared abstraction,main,kept,dedupeEngine.ts imports both repos without a shared abstraction,1,1,lib/import/dedupeEngine.ts
+monster-spell-callers-narrow-imports,No other storage.ts domain or file is touched by this migration,main,not-current,,2,,2026-09-30-migrate-monster-spell-repo-callers (one-time migration scope constraint)
+monster-spell-callers-narrow-imports,Performance,main,not-current,,0,,2026-09-30-migrate-monster-spell-repo-callers (explicitly marked Not applicable)
+monster-spell-callers-narrow-imports,Security,main,not-current,,0,,2026-09-30-migrate-monster-spell-repo-callers (explicitly states no new security-relevant surface)
+monster-spell-callers-narrow-imports,Reliability,main,not-current,,1,,2026-09-30-migrate-monster-spell-repo-callers (one-time migration test diff constraint)
+monster-stat-editor,MonsterStatEditor shared form component,main,kept,MonsterStatEditor shared form component,4,4,lib/components/MonsterStatEditor.tsx
+monster-stat-editor,MonsterEditableFields type,main,kept,MonsterEditableFields type,2,2,lib/types.ts
+monster-stat-editor,MonsterEditor renders full stat block,main,kept,MonsterEditor renders full stat block,3,3,app/encounters/MonsterEditor.tsx
+monster-stat-editor,MonsterTemplateEditor delegates form rendering to MonsterStatEditor,main,kept,MonsterTemplateEditor delegates form rendering to MonsterStatEditor,6,6,app/monsters/MonsterTemplateEditor.tsx
 monster-stat-editor,MonsterEditor 5-field-only editing surface,main,removed,,0,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,Reliability,main,,,2,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,Security,main,,,0,,2026-06-15-extract-monster-stat-editor
-monster-stat-editor,Performance,main,,,0,,2026-06-15-extract-monster-stat-editor
-monster-template-deletion,User monster template deletion removes the record from the database,main,,,2,,2026-04-07-fix-entity-id-mapping-deletion-bug
-monster-template-deletion,Global monster template loader returns correct id,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
-monster-template-deletion,Security,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
-monster-template-deletion,Reliability,main,,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug
-monster-template-editor-extraction,MonsterTemplateEditor is a standalone exported component,main,,,5,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,MonsterTemplateCard is a standalone exported component,main,,,2,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,formatSpeedValue correctly formats stored speed values,main,,,3,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,app/monsters/page.tsx imports extracted components,main,,,2,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,Performance,main,,,0,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,Security,main,,,0,,2026-06-10-extract-monster-template-components
-monster-template-editor-extraction,Reliability,main,,,0,,2026-06-10-extract-monster-template-components
+monster-stat-editor,Reliability,main,not-current,,2,,2026-06-15-extract-monster-stat-editor (one-time completion build and unit-test check)
+monster-stat-editor,Security,main,not-current,,0,,2026-06-15-extract-monster-stat-editor (states no new security surface introduced)
+monster-stat-editor,Performance,main,not-current,,0,,2026-06-15-extract-monster-stat-editor (states no performance-sensitive paths modified)
+monster-template-deletion,User monster template deletion removes the record from the database,main,reworded,User monster template deletion removes the record from the database,2,2,app/api/monsters/[id]/route.ts; lib/storage/monsterTemplateRepo.ts (dropped historical 'Previously...' prose)
+monster-template-deletion,Global monster template loader returns correct id,main,reworded,Global monster template loader returns correct id,1,1,lib/storage/monsterTemplateRepo.ts (dropped historical issue note prose)
+monster-template-deletion,Security,main,reworded,Security,1,1,app/api/monsters/[id]/route.ts (added SHALL statement for cross-user deletion prevention)
+monster-template-deletion,Reliability,main,not-current,,1,,2026-04-07-fix-entity-id-mapping-deletion-bug (one-time fix regression check)
+monster-template-editor-extraction,MonsterTemplateEditor is a standalone exported component,main,kept,MonsterTemplateEditor is a standalone exported component,5,5,app/monsters/MonsterTemplateEditor.tsx
+monster-template-editor-extraction,MonsterTemplateCard is a standalone exported component,main,kept,MonsterTemplateCard is a standalone exported component,2,2,app/monsters/MonsterTemplateCard.tsx
+monster-template-editor-extraction,formatSpeedValue correctly formats stored speed values,main,reworded,formatSpeedValue correctly formats stored speed values,3,3,2026-06-15-extract-monster-stat-editor; lib/components/MonsterStatEditor.tsx (moved helper to MonsterStatEditor.tsx and imported in MonsterTemplateEditor.tsx)
+monster-template-editor-extraction,app/monsters/page.tsx imports extracted components,main,kept,app/monsters/page.tsx imports extracted components,2,2,app/monsters/page.tsx
+monster-template-editor-extraction,Performance,main,not-current,,0,,2026-06-10-extract-monster-template-components (states no performance scenario required)
+monster-template-editor-extraction,Security,main,not-current,,0,,2026-06-10-extract-monster-template-components (states no new security surface)
+monster-template-editor-extraction,Reliability,main,not-current,,0,,2026-06-10-extract-monster-template-components (one-time post-extraction regression note)
 monster-upload-refactor,private helper definitions in `monsterUpload.ts`,2026-05-19-refactor-validation-core-156,removed,,0,,2026-05-19-refactor-validation-core-156
 monster-upload-refactor,`validateStringNumberRecord`,2026-05-19-refactor-validation-core-156,removed,,0,,2026-05-19-refactor-validation-core-156
-monster-upload-refactor,`monsterUpload.ts` imports from `core.ts` and `dnd.ts`,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-monster-upload-refactor,`validateMonsterData` uses helpers for scalar checks,2026-05-19-refactor-validation-core-156,,,3,,2026-05-19-refactor-validation-core-156
-monster-upload-refactor,`ValidationError` and `ValidationResult` re-exported from `monsterUpload.ts`,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-monster-upload-refactor,Reliability,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-network-detector,NetworkDetector reports current online status,main,,,3,,2026-03-11-restore-offline-persistence
-network-detector,NetworkDetector notifies listeners on status change,main,,,3,,2026-03-11-restore-offline-persistence
-network-detector,useNetworkStatus hook reflects live online status,main,,,3,,2026-03-11-restore-offline-persistence
-nextjs-upgrade,Security Vulnerabilities Resolved,2026-05-25-upgrade-nextjs-to-16-2-6,,,2,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Package Versions Updated,2026-05-25-upgrade-nextjs-to-16-2-6,,,2,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Build Validation,2026-05-25-upgrade-nextjs-to-16-2-6,,,2,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Unit Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,,,2,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Integration Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,,,1,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,E2E Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,,,1,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Security (Vulnerability Elimination),2026-05-25-upgrade-nextjs-to-16-2-6,,,1,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Reliability (No Regressions),2026-05-25-upgrade-nextjs-to-16-2-6,,,2,,2026-05-25-upgrade-nextjs-to-16-2-6
-nextjs-upgrade,Operability (CI/CD Success),2026-05-25-upgrade-nextjs-to-16-2-6,,,1,,2026-05-25-upgrade-nextjs-to-16-2-6
-npc-auto-capture,NPC join/departure events auto-populated in session create form,main,,,7,,2026-05-23-campaign-session-journal
-npc-auto-capture,Reliability,main,,,1,,2026-05-23-campaign-session-journal
-offline-persistence,LocalStore stores data under versioned namespaced keys,main,,,3,,2026-03-11-restore-offline-persistence
-offline-persistence,LocalStore.clear() removes all sessionCombat:v1: keys,main,,,3,,2026-03-11-restore-offline-persistence
-offline-persistence,LocalStore handles storage quota exceeded,main,,,1,,2026-03-11-restore-offline-persistence
-offline-persistence,LocalStore is a no-op in non-browser environments,main,,,2,,2026-03-11-restore-offline-persistence
-onboarding-checklists,"OnboardingChecklist renders as a collapsed, dismissible pill",main,,,5,,
-onboarding-checklists,DM First-Session Checklist renders on /campaigns with live auto-check,main,,,2,,2026-12-13-help-onboarding-checklists
-onboarding-checklists,Player Join & Play Checklist renders on /campaigns and /invitations,main,,,3,,2026-12-13-help-onboarding-checklists
-onboarding-checklists,Non-blocking accessible checklist layout,main,,,2,,2026-12-13-help-onboarding-checklists
-onboarding-checklists,Checklists add zero extra network fetches,main,,,1,,2026-12-13-help-onboarding-checklists
-onboarding-checklists,OnboardingChecklist renders a compact dismissible card,2026-12-13-help-onboarding-checklists,,,4,,2026-12-13-help-onboarding-checklists
-open5e-adapter,open5e Adapter,main,,,12,,2026-05-01-spell-collection-with-admin-import
-open5e-adapter,Transform monster data,2026-09-17-fix-open5e-challenge-rating-type,,,6,,2026-09-17-fix-open5e-challenge-rating-type
-open5e-adapter,Reliability,2026-09-17-fix-open5e-challenge-rating-type,,,1,,2026-09-17-fix-open5e-challenge-rating-type
+monster-upload-refactor,`monsterUpload.ts` imports from `core.ts` and `dnd.ts`,2026-05-19-refactor-validation-core-156,replaced,,1,,2026-09-04-monster-json-import-modal; lib/validation/monsterUpload.ts (replaced by Zod schema facade in monsterUploadSchema.ts)
+monster-upload-refactor,`validateMonsterData` uses helpers for scalar checks,2026-05-19-refactor-validation-core-156,replaced,,3,,2026-09-04-monster-json-import-modal; lib/validation/monsterUploadSchema.ts (replaced by Zod rawMonsterSchema)
+monster-upload-refactor,`ValidationError` and `ValidationResult` re-exported from `monsterUpload.ts`,2026-05-19-refactor-validation-core-156,restored,`ValidationError` and `ValidationResult` re-exported from `monsterUpload.ts`,1,1,lib/validation/monsterUpload.ts (re-exports ValidationError and ValidationResult from ./core)
+monster-upload-refactor,Reliability,2026-05-19-refactor-validation-core-156,not-current,,1,,2026-05-19-refactor-validation-core-156 (one-time refactor constraint: existing test suite passes unchanged)
+network-detector,NetworkDetector reports current online status,main,kept,NetworkDetector reports current online status,3,3,lib/offline/NetworkDetector.ts
+network-detector,NetworkDetector notifies listeners on status change,main,kept,NetworkDetector notifies listeners on status change,3,3,lib/offline/NetworkDetector.ts
+network-detector,useNetworkStatus hook reflects live online status,main,kept,useNetworkStatus hook reflects live online status,3,3,lib/hooks/useNetworkStatus.ts
+nextjs-upgrade,Security Vulnerabilities Resolved,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,2,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 patch upgrade; repo is now on next ^16.5.1)
+nextjs-upgrade,Package Versions Updated,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,2,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 patch upgrade; repo is now on next ^16.5.1)
+nextjs-upgrade,Build Validation,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,2,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 upgrade validation)
+nextjs-upgrade,Unit Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,2,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 upgrade validation)
+nextjs-upgrade,Integration Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,1,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 upgrade validation)
+nextjs-upgrade,E2E Test Suite Validation,2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,1,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 upgrade validation)
+nextjs-upgrade,Security (Vulnerability Elimination),2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,1,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 CVE check)
+nextjs-upgrade,Reliability (No Regressions),2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,2,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 upgrade regression check)
+nextjs-upgrade,Operability (CI/CD Success),2026-05-25-upgrade-nextjs-to-16-2-6,not-current,,1,,2026-05-25-upgrade-nextjs-to-16-2-6; package.json (one-time Next.js 16.2.6 PR CI check)
+npc-auto-capture,NPC join/departure events auto-populated in session create form,main,kept,NPC join/departure events auto-populated in session create form,7,7,lib/utils/sessionEvents.ts; app/campaigns/[id]/sessions/page.tsx
+npc-auto-capture,Reliability,main,reworded,Reliability,1,1,lib/utils/sessionEvents.ts (added SHALL statement for active/joined/departed event filtering)
+offline-persistence,LocalStore stores data under versioned namespaced keys,main,kept,LocalStore stores data under versioned namespaced keys,3,3,lib/offline/LocalStore.ts
+offline-persistence,LocalStore.clear() removes all sessionCombat:v1: keys,main,kept,LocalStore.clear() removes all sessionCombat:v1: keys,3,3,lib/offline/LocalStore.ts
+offline-persistence,LocalStore handles storage quota exceeded,main,kept,LocalStore handles storage quota exceeded,1,1,lib/offline/LocalStore.ts
+offline-persistence,LocalStore is a no-op in non-browser environments,main,kept,LocalStore is a no-op in non-browser environments,2,2,lib/offline/LocalStore.ts
+onboarding-checklists,"OnboardingChecklist renders as a collapsed, dismissible pill",main,reworded,"OnboardingChecklist renders as a collapsed, dismissible pill",5,5,lib/components/help/OnboardingChecklist.tsx (shortened requirement prose below 500 chars without changing meaning)
+onboarding-checklists,DM First-Session Checklist renders on /campaigns with live auto-check,main,kept,DM First-Session Checklist renders on /campaigns with live auto-check,2,2,lib/components/help/OnboardingChecklist.tsx
+onboarding-checklists,Player Join & Play Checklist renders on /campaigns and /invitations,main,kept,Player Join & Play Checklist renders on /campaigns and /invitations,3,3,lib/components/help/OnboardingChecklist.tsx
+onboarding-checklists,Non-blocking accessible checklist layout,main,kept,Non-blocking accessible checklist layout,2,2,lib/components/help/OnboardingChecklist.tsx
+onboarding-checklists,Checklists add zero extra network fetches,main,kept,Checklists add zero extra network fetches,1,1,lib/components/help/OnboardingChecklist.tsx
+onboarding-checklists,OnboardingChecklist renders a compact dismissible card,2026-12-13-help-onboarding-checklists,replaced,,4,,openspec/specs/onboarding-checklists/spec.md; lib/components/help/OnboardingChecklist.tsx (replaced by collapsed dismissible pill in PR #964)
+open5e-adapter,open5e Adapter,main,kept,open5e Adapter,12,12,lib/import/open5eAdapter.ts; lib/import/transformMonster.ts
+open5e-adapter,Transform monster data,2026-09-17-fix-open5e-challenge-rating-type,merged,open5e Adapter,6,12,openspec/specs/open5e-adapter/spec.md; lib/import/transformMonster.ts (all 6 challenge_rating scenarios are already in open5e Adapter)
+open5e-adapter,Reliability,2026-09-17-fix-open5e-challenge-rating-type,merged,open5e Adapter,1,12,2026-09-17-fix-open5e-challenge-rating-type; lib/import/transformMonster.ts (covered by challenge_rating scenarios in open5e Adapter)
 open5e-api-shape-verification,Live-network Open5E API shape/connectivity Jest tests,2026-09-19-mock-open5e-api-shape-test,removed,,0,,2026-09-19-mock-open5e-api-shape-test
-open5e-api-shape-verification,Reliability,2026-09-19-mock-open5e-api-shape-test,,,1,,2026-09-19-mock-open5e-api-shape-test
-open5e-api-shape-verification,Operability,2026-09-19-mock-open5e-api-shape-test,,,1,,2026-09-19-mock-open5e-api-shape-test
+open5e-api-shape-verification,Reliability,2026-09-19-mock-open5e-api-shape-test,merged,Manual Open5E API shape verification script,1,4,2026-09-19-mock-open5e-api-shape-test; lib/scripts/checkOpen5eApiShape.ts (same no-retry failure path as Manual Open5E API shape verification script)
+open5e-api-shape-verification,Operability,2026-09-19-mock-open5e-api-shape-test,restored,Operability,1,1,2026-09-19-mock-open5e-api-shape-test; lib/scripts/checkOpen5eApiShape.ts (script excluded from Jest/CI runs)

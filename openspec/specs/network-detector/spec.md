@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+Defines the `NetworkDetector` utility and `useNetworkStatus` React hook for reading browser online status and subscribing to live online/offline transitions with SSR safety.
 
 ## Requirements
 

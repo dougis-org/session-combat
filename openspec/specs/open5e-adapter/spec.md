@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the reusable Open5E API adapter for paginated monster and spell fetching with rate-limit backoff and error handling, plus transformation into `MonsterTemplate` and `SpellTemplate` schemas.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the responsive multi-column grid layout for monster cards and the modal overlay behavior for adding or editing monsters on `/monsters`.
 
 ## Requirements
 

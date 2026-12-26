@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change restore-offline-persistence. Update Purpose after archive.
+Defines the `LocalStore` client-side persistence wrapper that stores values under versioned `sessionCombat:v1:` keys, handles quota errors with `StorageQuotaError`, and no-ops safely in non-browser environments.
 
 ## Requirements
 

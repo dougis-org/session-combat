@@ -225,6 +225,8 @@ The system SHALL parse a monster's challenge rating from an Open5E import payloa
 
 ### Requirement: Performance
 
+The monster import ingestion pipeline SHALL use bounded database round trips for large batches and SHALL reject files exceeding the 5 MB cap without uploading or buffering the full body.
+
 #### Scenario: Bounded database round trips for a large batch
 
 - **Given** a validated import of several hundred non-duplicate monsters (within the 5 MB file cap)
@@ -241,7 +243,7 @@ The system SHALL parse a monster's challenge rating from an Open5E import payloa
 
 ### Requirement: Security
 
-Global-scope access control is fully specified by the functional scenarios "Admin imports to the Global library" and "Forged Global request from a non-admin is denied" under *Import scope selection*.
+The monster import pipeline SHALL enforce global-scope access control (see *Import scope selection*) and SHALL NOT leak database connection strings, credentials, or driver stack internals in client-facing error responses.
 
 #### Scenario: Ingestion errors do not leak infrastructure detail
 
@@ -252,6 +254,8 @@ Global-scope access control is fully specified by the functional scenarios "Admi
 - **And** full diagnostics are written to the server log
 
 ### Requirement: Reliability
+
+The monster import pipeline SHALL perform idempotent compensating deletes that log orphaned IDs, document the crash-window limitation, and ensure `challengeRating` parsing never produces `NaN`.
 
 #### Scenario: Compensating delete is idempotent and logs orphans
 

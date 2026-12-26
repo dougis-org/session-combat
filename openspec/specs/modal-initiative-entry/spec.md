@@ -249,3 +249,13 @@ The system SHALL expose the initiative modal as an accessible modal dialog and S
 - **Given** the modal is open for combatant A and combatant B is also unrolled
 - **When** the DM saves A's initiative and the modal advances to B
 - **Then** focus is inside the dialog on its first tabbable control (it does not drop to `<body>` and is not restored to the page behind).
+
+### Requirement: Accessibility
+
+The initiative modal SHALL be fully operable using only the keyboard, without pointer interaction and without focus escaping to the page behind.
+
+#### Scenario: Keyboard-only operation
+
+- **Given** the modal is open and the DM uses only the keyboard
+- **When** the DM tabs to the "Roll d20" button and presses Enter, or presses Escape
+- **Then** the roll is saved (and the modal advances or closes), or the modal dismisses, with no pointer interaction and with focus never landing on the page behind.

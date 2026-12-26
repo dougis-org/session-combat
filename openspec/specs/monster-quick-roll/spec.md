@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the local, ephemeral quick d20 roll button on monster combatant cards that immediately displays an unmodified roll result without animation or persistence.
 
 ## Requirements
 
@@ -60,17 +60,17 @@ The system SHALL replace, rather than stack, the displayed roll result WHEN the 
 
 ### Requirement: Performance
 
+Quick rolls SHALL display immediately without importing, initializing, or mounting any dice animation engine or canvas.
+
 #### Scenario: No animation load is incurred
 
 - **Given** a monster combat card
 - **When** the quick-roll button is activated
 - **Then** no dice animation engine, canvas, or related asset is imported, initialized, or mounted as part of showing the result
 
-### Requirement: Security
-
-See functional scenario: "Quick roll is never submitted or persisted" (covers the only access/trust-boundary concern for this change — no new network surface or write path is introduced).
-
 ### Requirement: Reliability
+
+Quick-roll state SHALL be isolated per combatant card so activating a quick roll on one card does not affect any other card.
 
 #### Scenario: Independent per-card roll state
 

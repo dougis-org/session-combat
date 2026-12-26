@@ -2,25 +2,9 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the MongoDB driver v7 compatibility behaviors for standalone replica-set detection, change-stream invalidation recovery, change-stream pipeline opening, and GridFS attachment round-trips.
 
 ## Requirements
-
-### Requirement: Application behavior unchanged across the mongodb driver v6→v7 upgrade
-
-The system SHALL exhibit no observable functional change to any existing capability (campaign real-time event stream, GridFS attachments, permissions, auth) after the `mongodb` driver is upgraded from `^6.3.0` to `^7.x`.
-
-#### Scenario: Application behavior unchanged post-upgrade
-
-- **Given** the `mongodb` dependency has been bumped to `^7.x` and the app is running against it
-- **When** the full existing test suite (`test:unit`, `test:integration`, `test:e2e`) is run
-- **Then** all tests pass without modification to their assertions (only test-setup/infrastructure changes, if any, are permitted — not assertion changes)
-
-#### Scenario: No infrastructure changes required
-
-- **Given** the project's `engines.node` field already requires `>=24.0.0`
-- **When** the `mongodb` v7 driver's minimum Node requirement (`>=20.19.0`) is compared against it
-- **Then** no change to `engines`, `.nvmrc`, or any Node-version-pinning file is required
 
 ### Requirement: Standalone MongoDB detection continues to correctly select the polling transport under driver v7
 
@@ -66,21 +50,3 @@ The system SHALL continue to correctly upload, locate, download, and delete Grid
 - **Then** the downloaded byte content exactly matches the uploaded content
 - **And** the file's `metadata` (`campaignId`, `status`, `uploadedAt`, `contentType`) round-trips correctly through `attachments.files`
 - **And** after deletion, `verifyAttachmentCampaign()` returns `false` for the deleted attachment id
-
-### Requirement: Performance
-
-#### Scenario: Latency budget
-
-- Not applicable — this change introduces no new latency-sensitive path. The existing polling interval (2000ms) and change-stream delivery timing are unchanged; driver internals are not expected to alter observable latency, and no performance regression testing beyond the existing `test:e2e` suite is in scope.
-
-### Requirement: Security
-
-> Access-control behavior is unaffected by this change — no new access paths are introduced, and existing access control is already covered by each affected capability's own spec (e.g. `session-event`, `sse-stream`, `gridfs-upload`, `gridfs-serve`). See those capabilities' existing functional scenarios; this change adds no new security-relevant scenario.
-
-### Requirement: Reliability
-
-#### Scenario: Recovery behavior
-
-- **Given** a driver-version-sensitive fault condition (standalone-mode misdetection, or a stream invalidation whose error shape changed under v7)
-- **When** the corresponding integration test (see "ADDED Standalone MongoDB detection..." and "ADDED Change-stream invalidation recovery..." above) is run against the real v7 driver
-- **Then** the recovery/fallback path is exercised and asserted directly, rather than inferred from the absence of a crash — this is the distinguishing reliability property this change adds test coverage for, beyond what the pre-existing suite already covers

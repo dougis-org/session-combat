@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the shared `mockAuthState` helper and route authentication assertion helpers used in API route unit tests to mock `withAuth` and `withAuthAndParams` at the middleware boundary.
 
 ## Requirements
 
@@ -33,6 +33,8 @@ The system SHALL assert route authentication behaviors by mutating `mockAuthStat
 - **Then** `mockAuthState.payload` is set to `null` during the invocation, the status code is checked for `401`, and `mockAuthState.payload` is safely restored to its previous value afterwards.
 
 ### Requirement: Operability / Maintenance
+
+Unit test files other than `middleware.test.ts` SHALL NOT import `requireAuth` from `@/lib/middleware`.
 
 #### Scenario: Clean imports and compilation
 

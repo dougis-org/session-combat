@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the administrative open5e monster sync on `/monsters/import` and scopes that page exclusively to open5e syncing rather than user JSON uploads.
 
 ## Requirements
 
