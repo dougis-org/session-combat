@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines initiative turn advancement in active combat, including skipping downed monsters while preserving player and lair turns, single-pass round-end processing, legendary-action pool resets, and bounded no-op handling when no combatant can act.
 
 ## Requirements
 
@@ -128,6 +128,8 @@ its ability to act.
 
 ### Requirement: Reliability
 
+Turn advancement SHALL complete synchronously in at most `combatants.length` iterations without hanging or recursing unboundedly.
+
 #### Scenario: Turn advancement never loops unboundedly
 
 - **Given** an active combat where every combatant is a downed monster (or
@@ -136,9 +138,3 @@ its ability to act.
 - **Then** the operation completes synchronously within a single bounded
   pass over the combatants list (at most `combatants.length` iterations)
   and does not hang or recurse unboundedly
-
-(No additional Performance or Security NFAC scenarios apply: this change
-touches no network, persistence, or access-control boundary, and involves
-no distinguishable latency budget beyond the existing synchronous
-in-memory `nextTurn()` call already covered by the functional scenarios
-above.)

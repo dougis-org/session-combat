@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines how `ActiveCombatView`, `QuickCombatantModal`, and `useCombat` render and trigger notifications through the shared `Toast` component and `useToast` hook.
 
 ## Requirements
 
@@ -72,18 +72,10 @@ The system SHALL accept `enableToast?: boolean` (default `true`) to control whet
 
 ### Requirement: Reliability
 
+The shared `useToast` hook SHALL cancel any active dismiss timer before starting a new one so rapid consecutive notifications do not stack timers.
+
 #### Scenario: Rapid consecutive adds do not stack timers
 
 - **Given** `useToast()` is used in `QuickCombatantModal`
 - **When** the user clicks "Add" twice in quick succession
 - **Then** only one toast is visible at a time and the previous dismiss timer is cancelled before the new one starts
-
-> Implementation note: This is guaranteed by `useToast()`'s `useRef`-based timer cancellation (see `lib/components/Toast.tsx`). The `useToast` hook itself is the appropriate unit under test for this behaviour — integration-level tests for `QuickCombatantModal` need not duplicate it. A regression test should be added to `Toast.tsx`'s own test suite if one does not already exist.
-
-### Requirement: Performance
-
-> No latency budget applies — toast rendering is synchronous and trivial.
-
-### Requirement: Security
-
-> No access-control or auth concerns. See functional scenarios above for all behavioral coverage.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the server-side real-time campaign event transport in `lib/server/transport.ts`, including subscription lifecycle, replica-set change streams, standalone polling fallback, cross-instance event delivery, visibility filtering, and the `CampaignStreamEvent` contract.
 
 ## Requirements
 
@@ -272,20 +272,17 @@ The system SHALL export `checkAuth` from `lib/middleware.ts` so it can be reused
 
 ### Requirement: Performance
 
+The transport SHALL bound MongoDB change-stream cursors to at most one shared `MongoClient.db().watch()` cursor per server process regardless of active SSE connection or campaign count.
+
 #### Scenario: Cursor count bounded to one per process
 
 - **Given** N SSE connections are open (N ≥ 2) across M campaigns (M ≥ 1) on Atlas
 - **When** the transport is running
 - **Then** exactly one `MongoClient.db().watch()` cursor exists in the process (bound holds after the db-level watch broadened scope to `campaigns`, `campaignMessages`, and `campaignRolls`)
 
-### Requirement: Security
-
-See functional scenarios in `openspec/specs/sse-stream/spec.md`: "Unauthorized
-request rejected before stream opens", "Forbidden request rejected for non-member".
-See also this document's "DM-only roll withheld from a non-DM subscriber via the
-change-stream path", "Visibility enforcement applies identically in the polling path".
-
 ### Requirement: Reliability
+
+The transport SHALL recover from change-stream invalidation, isolate database polling errors without crashing the process or dropping subscribers, and maintain consistent delivery outcomes across change-stream and polling modes.
 
 #### Scenario: Change stream reconnect after invalidation
 

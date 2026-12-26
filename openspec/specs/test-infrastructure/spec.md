@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the test dependency baseline, unit test path-filtering script, vulnerability audit gate, and coverage output format for the Jest and Testcontainers toolchain.
 
 ## Requirements
 
@@ -46,6 +46,8 @@ The `test:unit` npm script SHALL select the `tests/unit` path scope using the CL
 
 ### Requirement: Security
 
+The test dependency tree SHALL pass `npm audit --audit-level=high` with zero HIGH or CRITICAL vulnerabilities.
+
 #### Scenario: Security audit scan
 
 - **Given** the project with upgraded test dependencies
@@ -54,16 +56,10 @@ The `test:unit` npm script SHALL select the `tests/unit` path scope using the CL
 
 ### Requirement: Reliability
 
+The unit and integration test suites SHALL continue to emit `coverage/lcov.info` in lcov format for Codacy ingestion.
+
 #### Scenario: Coverage output remains ingestible by Codacy
 
 - **Given** CI uploads `coverage/lcov.info` produced by `npm run test:unit` and `npm run test:integration -- --coverage` to Codacy
 - **When** the Jest 30 upgrade is applied
 - **Then** `coverage/lcov.info` continues to be produced in the same location and lcov format, with no changes to `collectCoverageFrom` needed in either Jest config.
-
-### Requirement: Operability
-
-#### Scenario: No application code changes introduced
-
-- **Given** this change's scope is limited to test tooling
-- **When** the change is complete
-- **Then** a diff against the base branch shows no modified files under `app/` or `lib/` — only `package.json`, `package-lock.json`, and, if strictly required by a Jest 30 breaking change, `jest.config.js` and/or `jest.integration.config.js`.

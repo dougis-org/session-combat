@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the authenticated user account trigger and accessible dropdown menu in the global navigation bar, including username/initials display, menu items, logout recovery, and composable submenu support.
 
 ## Requirements
 
@@ -162,26 +162,9 @@ The help (`?`) button and the invitations link are unchanged by this requirement
 - **And** the `?` help button is still present
 - **And** logout remains reachable via the account menu
 
-### Requirement: Performance
-
-#### Scenario: Shared-layout first-load JS budget
-
-- **Given** a production build (`next build`) before and after this change
-- **When** the First Load JS for a representative route is compared
-- **Then** the increase attributable to the menu primitive is at most ~15 kB
-  gzipped
-- **And** the measured delta is recorded in the pull request description
-
-### Requirement: Security
-
-#### Scenario: Access control
-
-- No new access-control surface is introduced. Authentication and logout
-  semantics are unchanged. See functional scenarios: "Account trigger visibility
-  is gated on auth state" (hidden when unauthenticated) and "Username is
-  rendered as inert text".
-
 ### Requirement: Reliability
+
+Logout activated from the account menu SHALL clear client-side session state and redirect to `/login` even if the `POST /api/auth/logout` network request fails.
 
 #### Scenario: Recovery behavior
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Defines the client-side `useCampaignStream` React hook in `lib/hooks/useCampaignStream.ts` for connecting to the campaign SSE endpoint, dispatching typed `CampaignStreamEvent` payloads, reconnecting with exponential backoff, and tearing down cleanly.
 
 ## Requirements
 
@@ -117,17 +117,3 @@ The system SHALL close the `EventSource` and cancel any pending reconnect timer 
 - **Given** the hook has constructed an `EventSource` but `onopen` has not fired
 - **When** the component unmounts
 - **Then** `EventSource.close()` is called and no error is thrown
-
-### Requirement: Reliability
-
-*See functional scenario: "Scenario: backoff is capped at 30 s" — reconnect storm prevention is fully specified there.*
-
-### Requirement: Testability
-
-- All hook behaviour is exercised without a real browser via `MockEventSource` substituted on `globalThis.EventSource`.
-- See functional scenarios above for coverage of all branches (T1–T4).
-
-### Requirement: Security
-
-- The hook passes only `campaignId` (URL-encoded) in the `EventSource` URL; no credentials or tokens are embedded in the URL.
-- Authentication is enforced server-side by the SSE endpoint (assertCampaignAccess — see issue #311); the hook is not responsible for access control.
