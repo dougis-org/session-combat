@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the Prompt Builder page at `/campaigns/[id]/prompts`, where a campaign's DM picks a template, fills in its fields, and generates and copies a prompt built from the campaign context. Saving a prompt is defined in `content-library`, the notes toggle in `dm-notes-toggle`, and the DM-only gate in `campaign-role-visibility`.
 
 ## Requirements
 
@@ -13,8 +13,8 @@ The system SHALL render the Prompt Builder page when navigating to `/campaigns/[
 #### Scenario: Page renders with campaign context loaded
 
 - **Given** a campaign with id "camp-1", a linked party, and resolved characters
-- **When** the user navigates to `/campaigns/camp-1/prompts`
-- **Then** the page displays the campaign name in the heading
+- **When** the campaign's DM navigates to `/campaigns/camp-1/prompts`
+- **Then** the page displays the campaign name in the page header
 - **And** the template selector is visible
 
 #### Scenario: Page accessible via nav link from campaign detail view
@@ -25,7 +25,7 @@ The system SHALL render the Prompt Builder page when navigating to `/campaigns/[
 
 ### Requirement: Template selector shows five tabs
 
-The system SHALL display a tab/button for each template: NPC, Location, Shop, Magic Item, Room.
+The system SHALL display a tab/button for each template: NPC, Location Description, Shop / Establishment, Magic Item, and Room Description.
 
 #### Scenario: First template selected by default
 
@@ -68,16 +68,6 @@ The system SHALL call `navigator.clipboard.writeText(fullText)` when the user cl
 - **Then** `navigator.clipboard.writeText` is called with the full prompt text
 - **And** a brief visual confirmation ("Copied!") appears
 
-### Requirement: "Save to Library" button is present but disabled (stub)
-
-The system SHALL render a "Save to Library" button that is disabled with a tooltip indicating it requires the Content Library feature (#185).
-
-#### Scenario: Save to Library stub visible
-
-- **Given** a prompt has been generated
-- **When** the user views the action buttons
-- **Then** a "Save to Library" button is visible, disabled, and has a tooltip referencing the upcoming feature
-
 ### Requirement: Loading and error states displayed
 
 The system SHALL show a loading indicator while `useCampaignContext` is resolving, and an error message if loading fails.
@@ -94,7 +84,9 @@ The system SHALL show a loading indicator while `useCampaignContext` is resolvin
 - **When** the component renders
 - **Then** an error message is displayed using the existing `ErrorBanner` component
 
-### Requirement: Performance
+### Requirement: Template switching needs no extra fetch
+
+The system SHALL switch templates without a new network request once the campaign context has loaded.
 
 #### Scenario: Context loads without blocking form interaction
 
@@ -102,7 +94,9 @@ The system SHALL show a loading indicator while `useCampaignContext` is resolvin
 - **When** the user immediately clicks a template tab
 - **Then** the tab switch is instant (no additional fetch required)
 
-### Requirement: Security
+### Requirement: Prompt Builder requires authentication
+
+The system SHALL render the Prompt Builder only to authenticated users and SHALL redirect others to the login page.
 
 #### Scenario: Unauthenticated access redirected
 
@@ -110,10 +104,12 @@ The system SHALL show a loading indicator while `useCampaignContext` is resolvin
 - **When** they navigate to `/campaigns/[id]/prompts`
 - **Then** `ProtectedRoute` redirects them to the login page
 
-### Requirement: Reliability
+### Requirement: Prompt Builder works without a linked party
+
+The system SHALL keep the template form usable when no party is linked to the campaign.
 
 #### Scenario: No party linked to campaign — graceful message
 
 - **Given** a campaign with no linked parties
 - **When** the Prompt Builder page loads
-- **Then** the template form is still accessible and an informational message notes that no party is linked; party context is omitted from generated prompts
+- **Then** the template form is still accessible and an informational message notes that no party is linked; generated prompts contain no party members and state that none are linked

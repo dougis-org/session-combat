@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define conditions such as Banished that take a combatant out of play: how the catalog flags them, how the flag reaches an applied condition, and how it affects initiative, targeting, and the combatant's card.
 
 ## Requirements
 
@@ -76,6 +76,12 @@ The system SHALL skip any removed-from-play combatant, regardless of type, when 
 - **When** the DM advances the turn
 - **Then** the alert "No combatants remain able to take a turn." is shown and combat state is unchanged
 
+#### Scenario: Bounded advancement
+
+- **Given** a combat where every combatant is removed from play
+- **When** the turn is advanced
+- **Then** the loop examines at most one lap of the combatant list and terminates (see also: "Nobody can act")
+
 ### Requirement: Unrolled initiative handling excludes removed-from-play combatants
 
 The system SHALL NOT auto-open the initiative prompt for, count, or bulk-roll a removed-from-play combatant that has no `initiativeRoll`.
@@ -142,7 +148,7 @@ The system SHALL render a removed-from-play combatant's card greyed with a "Bani
 
 ### Requirement: Default catalog ships 19 conditions
 
-The system SHALL ship 19 default conditions (the previous 18 plus Banished); catalog entries MAY carry the optional `removedFromPlay` flag. This supersedes the "18 entries" counts in the live `condition-catalog` spec, which are updated by hand at archive (its headers are malformed, so a MODIFIED delta cannot match them).
+The system SHALL ship 19 default conditions, including Banished; catalog entries MAY carry the optional `removedFromPlay` flag.
 
 #### Scenario: Seed is idempotent at 19
 
@@ -150,15 +156,9 @@ The system SHALL ship 19 default conditions (the previous 18 plus Banished); cat
 - **When** `seedConditionCatalog` runs twice
 - **Then** the collection holds 19 documents and the second run reports 0 inserted, 19 updated
 
-### Requirement: Performance
+### Requirement: Catalog returns only known fields
 
-#### Scenario: Bounded advancement
-
-- **Given** a combat where every combatant is removed from play
-- **When** the turn is advanced
-- **Then** the loop examines at most one lap of the combatant list and terminates (see also: "Nobody can act")
-
-### Requirement: Security
+The system SHALL return only the known condition fields when it loads the catalog, whatever else the stored documents contain.
 
 #### Scenario: Catalog projection
 
@@ -166,10 +166,12 @@ The system SHALL ship 19 default conditions (the previous 18 plus Banished); cat
 - **When** the catalog is loaded
 - **Then** only `name`, `description`, and (when true) `removedFromPlay` are returned
 
-### Requirement: Reliability
+### Requirement: Data without the flag stays in play
+
+The system SHALL treat combatants and catalog entries that have no `removedFromPlay` flag as in play.
 
 #### Scenario: Backward compatibility
 
 - **Given** saved combatants and catalog documents that predate the flag
 - **When** turn advance, unrolled detection, targeting, and card rendering run
-- **Then** behavior is identical to before this change
+- **Then** no error is raised and those combatants take turns, are prompted for initiative, can be targeted, and are not greyed as removed from play

@@ -148,3 +148,10 @@ The system SHALL wire every G5 `CAMPAIGN_CATALOG` entry to its per-campaign enco
 - **Then** each G5 catalog entry's `encounters` array is non-empty and contains the per-campaign encounter helper output
 - **Then** every encounter's `monsters` array contains full `Monster` stat blocks built via `requireCustomMonsterById` + `toEncounterMonster(s)`
 
+### Requirement: G5 missing monster reference fails fast
+The G5 encounter helpers SHALL throw when they reference a `cm-` monster id that is not in `CUSTOM_MONSTERS`, instead of shipping an encounter without that monster.
+
+#### Scenario: Missing monster reference fails fast
+- **Given** a G5 helper references a `cm-` monster id that doesn't exist in `CUSTOM_MONSTERS`
+- **When** `CAMPAIGN_CATALOG` is constructed (when the seed module is loaded by the seed script or `npm run test:unit`)
+- **Then** `requireCustomMonsterById` throws immediately with an error message naming the missing id, so CI catches it before merge

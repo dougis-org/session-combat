@@ -2,18 +2,7 @@
 
 ## Purpose
 
-Give authenticated users a single page (`/profile`, reached from the User Menu) to view
-and edit their persisted preferences, and host the dice preference domain's `color`,
-`surface`, and `material` controls — `/profile` is the sole UI surface for dice appearance.
-The page binds directly to the offline-first `usePreferences` context, so
-edits apply optimistically and sync to the server through the existing debounce/retry
-path. Implementation: `app/profile/page.tsx`, `lib/components/UserMenu.tsx`,
-`lib/preferences/schema.ts`, `lib/preferences/usePreferences.tsx`,
-`app/api/me/preferences/route.ts`. Design rationale:
-`openspec/changes/archive/2026-09-03-profile-settings/design.md` (original page/dice.color/
-dice.surface addition),
-`openspec/changes/archive/2026-09-26-consume-dice-preferences/design.md` (current
-`dice.color`/`.surface`/`.material` shapes and engine wiring).
+Define the `/profile` page, where a signed-in user views and edits dice, chat, combat, and help preferences, and the User Menu entry that opens it. It also defines the valid dice color, surface, and material values and how edits are applied and synced.
 
 ## Requirements
 
@@ -59,19 +48,9 @@ The system SHALL display a "Profile & Settings" option in the User Menu, above "
 - **When** the dropdown opens
 - **Then** they see "Profile & Settings" above the "Logout" option.
 
-### Requirement: Dice color and surface preferences
+### Requirement: Dice color preference
 
-The system SHALL support `color`, `surface`, and `material` settings for the dice preference
-domain. `dice.color` is `{ foreground: string; background: string } | null`, where each field
-is a short hex string (`#rgb` / `#rrggbb`) and `null` means no custom color is set, with no
-extra keys accepted on the object. `dice.surface` is a closed enum matching the dice engine's
-real `theme_surface` keys (`DICE_SURFACE_VALUES` in `lib/preferences/schema.ts`: `default`,
-`blue-felt`, `red-felt`, `green-felt`, `taverntable`, `mahogany`, `stainless`, `cyberpunk`,
-`cagetown`), or `null` for the default surface. `dice.material` is
-`'glass' | 'none' | 'metal' | 'wood' | null`, where `null` is the default material. This
-supersedes the original `dice.surface: string | null` (unconstrained) and
-`dice.color: string | null` (single hex) shapes — the original `wood`/`metal`/`stone`/`felt`
-surface guess did not match the engine and is no longer valid.
+The system SHALL accept `dice.color` only as `null` (no custom color) or as an object with exactly the keys `foreground` and `background`, each a hex string in `#rgb` or `#rrggbb` form.
 
 #### Scenario: Save valid color preference
 
@@ -89,6 +68,19 @@ surface guess did not match the engine and is no longer valid.
 - **Then** `validatePreferencePatch` rejects the entire body with an error and no write occurs;
   no partial repair of just the invalid field is attempted.
 
+#### Scenario: Invalid dice colour input gives feedback and is not saved
+
+- **Given** an authenticated user editing the foreground or background hex field on `/profile`
+- **When** the current text is not a valid `#rgb` / `#rrggbb` hex string and is non-empty, or
+  exactly one of the two fields is filled while the other is empty
+- **Then** the affected field(s) show an invalid state (`aria-invalid` + a `role="alert"`
+  helper) and `setPreference('dice.color', …)` is not called until both fields are valid and
+  non-empty, or both are cleared.
+
+### Requirement: Dice surface preference
+
+The system SHALL accept `dice.surface` only as `null` (the default surface) or as one of the dice engine's `theme_surface` keys listed in `DICE_SURFACE_VALUES`: `default`, `blue-felt`, `red-felt`, `green-felt`, `taverntable`, `mahogany`, `stainless`, `cyberpunk`, `cagetown`.
+
 #### Scenario: Save valid surface preference
 
 - **Given** a PATCH request to `/api/me/preferences` containing `dice.surface` set to one of
@@ -104,13 +96,9 @@ surface guess did not match the engine and is no longer valid.
 - **When** the server processes the request
 - **Then** `validatePreferencePatch` rejects the body and no write occurs.
 
-#### Scenario: Malformed stored dice preference degrades to default
+### Requirement: Dice material preference
 
-- **Given** a stored preferences document whose `dice.color`, `dice.surface`, or `dice.material`
-  value is malformed, of the wrong shape, or (for `surface`/`material`) not in the current enum
-- **When** `resolvePreferences` merges the stored document onto defaults
-- **Then** the affected key resolves to its default (`null`) rather than throwing, independently
-  of any other valid keys in the same document.
+The system SHALL accept `dice.material` only as `null` (the default material) or as `glass`, `none`, `metal`, or `wood`.
 
 #### Scenario: Save valid material preference
 
@@ -126,14 +114,17 @@ surface guess did not match the engine and is no longer valid.
 - **When** the server processes the request
 - **Then** `validatePreferencePatch` rejects the body and no write occurs.
 
-#### Scenario: Invalid dice colour input gives feedback and is not saved
+### Requirement: Malformed dice preferences fall back to defaults
 
-- **Given** an authenticated user editing the foreground or background hex field on `/profile`
-- **When** the current text is not a valid `#rgb` / `#rrggbb` hex string and is non-empty, or
-  exactly one of the two fields is filled while the other is empty
-- **Then** the affected field(s) show an invalid state (`aria-invalid` + a `role="alert"`
-  helper) and `setPreference('dice.color', …)` is not called until both fields are valid and
-  non-empty, or both are cleared.
+The system SHALL resolve a malformed stored dice preference to its default without affecting the other stored preferences.
+
+#### Scenario: Malformed stored dice preference degrades to default
+
+- **Given** a stored preferences document whose `dice.color`, `dice.surface`, or `dice.material`
+  value is malformed, of the wrong shape, or (for `surface`/`material`) not in the current enum
+- **When** `resolvePreferences` merges the stored document onto defaults
+- **Then** the affected key resolves to its default (`null`) rather than throwing, independently
+  of any other valid keys in the same document.
 
 ### Requirement: Optimistic update latency
 
@@ -148,14 +139,14 @@ Preference edits on `/profile` SHALL apply to the UI without perceivable latency
 
 ### Requirement: Sync failure recovery
 
-A failed preference sync SHALL NOT lose the user's edit.
+A preference sync that fails because of a network or server (5xx) error SHALL NOT lose the user's edit.
 
 #### Scenario: Recovery behavior
 
 - **Given** a network failure
 - **When** the user changes a preference and the debounce fires
 - **Then** `usePreferences` catches the error, retains the delta in its pending queue, and
-  retries on the next render or sync attempt.
+  retries on the next preference change or hydration.
 
 ### Requirement: Help & Onboarding settings section
 

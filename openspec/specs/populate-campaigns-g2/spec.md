@@ -2,12 +2,12 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the encounter and custom monster content that the seeded templates of the G2 (Sword Coast & Savage Frontier) campaigns ship with, so a copied campaign has playable encounters with complete stat blocks.
 
 ## Requirements
 
 ### Requirement: G2 Encounter Population
-The system MUST populate every G2 (Sword Coast & Savage Frontier) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `findCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.
+The system MUST populate every G2 (Sword Coast & Savage Frontier) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `requireCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.
 
 #### Scenario: Waterdeep: Dragon Heist encounters populated
 - **WHEN** the seed script is executed
@@ -50,7 +50,7 @@ The system MUST populate every G2 (Sword Coast & Savage Frontier) campaign's `CA
 
 ### Requirement: G2 Custom Monster Constraints
 Every new `cm-` monster added for the G2 group SHALL satisfy the invariants
-already established by [`openspec/specs/campaign-monsters/spec.md`](../../../specs/campaign-monsters/spec.md):
+already established by [`openspec/specs/campaign-monsters/spec.md`](../campaign-monsters/spec.md):
 canonical `DamageType` values only, string `passive Perception`, no `as any`
 casts, no `eslint-disable` comments.
 

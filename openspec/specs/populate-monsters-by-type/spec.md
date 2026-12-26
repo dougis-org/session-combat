@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define how `lib/scripts/populateMonstersByType.js` turns D&D 5e API monsters into per-type TypeScript data files, and how its functions can be imported without running the script.
 
 ## Requirements
 
@@ -116,10 +116,12 @@ The system SHALL write a `.ts` file to the specified output directory containing
 - **When** `generateTypeFile` is called with type `"beast"` and a monster array
 - **Then** the file `beasts.ts` exists in that directory
 
-### Requirement: Reliability
+### Requirement: Direct CLI execution of the population script
 
-#### Scenario: CLI direct execution still works after exports are added
+The script SHALL fetch the monsters and write the type files when it is run directly with `node lib/scripts/populateMonstersByType.js`.
 
-- **Given** `module.exports` additions at the bottom of `populateMonstersByType.js`
+#### Scenario: CLI direct execution runs the population
+
+- **Given** `populateMonstersByType.js` also exports its functions through `module.exports`
 - **When** the script is run directly via `node lib/scripts/populateMonstersByType.js`
-- **Then** execution proceeds as before (`require.main === module` is `true`)
+- **Then** `require.main === module` is `true` and `main()` runs

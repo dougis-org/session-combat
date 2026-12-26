@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define how the campaign chat dock renders rolls: an interleaved feed that shows roll history and streamed rolls alongside chat messages, roll-feed-item rendering (including percentile rolls), and rollerId-based feed auto-scroll on a streamed roll. The staging pool of dice controls, the standalone percentile (d%) control, and the explicit commit that submits one combined roll through `/api/campaigns/[id]/rolls` are no longer part of the chat dock — they live only in `GlobalDiceFab` (see `global-dice-fab` and `dice-pool-shared-state` capabilities). Removed by `remove-chat-docked-dice` (2026-08-30).
+Define how the campaign chat dock shows rolls: a single feed of messages and rolls, roll history on expand, roll item rendering, auto-scroll for new rolls, and how the active session controls them. The dock has no dice controls; `global-dice-fab` owns rolling.
 
 ## Requirements
 
@@ -28,6 +28,12 @@ The system SHALL display messages and rolls in a single unified feed sorted by `
 - **When** an SSE event of type "roll" arrives with the same id "roll-abc"
 - **Then** the feed length does not increase and "roll-abc" appears only once
 
+#### Scenario: Feed append does not re-sort on SSE roll event
+
+- **Given** a feed with 50+ existing items
+- **When** a single SSE roll event arrives
+- **Then** the roll item is appended without sorting the whole feed
+
 ### Requirement: Roll history loaded on dock expand
 
 The system SHALL fetch roll history for the active session when the chat dock is expanded, in parallel with message history.
@@ -50,25 +56,15 @@ The system SHALL fetch roll history for the active session when the chat dock is
 - **When** both fetches resolve
 - **Then** the feed displays items sorted T1, T2, T3
 
-**Note (removed 2026-08-29, `decouple-dice-roll-capability`):** The requirement formerly
-here — "ADDED CampaignChat submits externally-requested rolls through its existing commit
-path" — was removed. `GlobalDiceFab` (and any future roll-triggering surface) now submits
-directly via the shared `lib/dice/useRollSubmission.ts` capability (see
-`dice-pool-shared-state` capability); there is no longer an "externally-requested roll"
-concept for `CampaignChat` to receive, scope-check, or forward. Chat consumes every roll —
-its own and everyone else's — purely via the SSE `'roll'` stream event. See this
-capability's "MODIFIED Feed auto-scrolls on a new dice roll, consumed solely via the SSE
-stream" requirement below for the current behavior.
+### Requirement: CampaignChat derives the active session internally
 
-### Requirement: CampaignChat accepts activeSessionId prop
-
-_(Modified 2026-09-14, `fix-chat-session-awareness` — issue #721.)_ `CampaignChat` SHALL NOT accept `activeSessionId` or `onSessionChange` as props. It SHALL derive `activeSessionId` internally via the non-subscribing `useActiveSessionIdCore(campaignId)` (see `session-controls` capability) — fed `session`-typed events from the single `useCampaignStream` subscription its message/roll feed already holds, NOT via a second, independent subscription — and use that value to gate roll-history fetching and dice-session presence announcement (see `dice-session-bridge` capability), exactly as it previously did with the externally-supplied value. It SHALL NOT gate any dice-rolling control, because the chat dock does not render one; all dice rolling is provided by `GlobalDiceFab` (see `global-dice-fab` capability).
+`CampaignChat` SHALL NOT accept `activeSessionId` or `onSessionChange` as props. It SHALL derive `activeSessionId` from the non-subscribing `useActiveSessionIdCore(campaignId)` hook, fed with `session` events from the `useCampaignStream` subscription that its feed already holds. It SHALL use that value to gate roll-history fetching and dice-session presence (see `session-controls` and `dice-session-bridge`).
 
 #### Scenario: An already-active session is reflected without an external prop
 
 - **Given** a campaign's `activeSessionId` is already "session-abc" when `CampaignChat` mounts (no `session` stream event has occurred during this page visit)
 - **When** the dock is expanded
-- **Then** roll history is fetched for "session-abc" and dice-session presence is announced, exactly as if `activeSessionId="session-abc"` had been passed as a prop under the prior contract
+- **Then** roll history is fetched for "session-abc" and dice-session presence is announced
 
 #### Scenario: activeSessionId null disables roll history and presence, feed still loads
 
@@ -77,7 +73,7 @@ _(Modified 2026-09-14, `fix-chat-session-awareness` — issue #721.)_ `CampaignC
 - **Then** no roll-history fetch to `/api/campaigns/[id]/rolls` is attempted
 - **And** no dice-session presence is announced
 - **And** the message feed loads normally
-- **And** the "No active session" footer is shown (see "ADDED Chat dock shows a no-active-session footer instead of a dice bar")
+- **And** the "No active session" footer is shown (see "Chat dock shows a no-active-session footer instead of a dice bar")
 
 #### Scenario: activeSessionId non-null enables roll history and presence
 
@@ -93,11 +89,11 @@ The chat dock's drawer SHALL render a footer strip **only when** `activeSessionI
 `null`, containing exactly the text "No active session" and no interactive controls. When
 `activeSessionId` is a non-null string the drawer SHALL render no footer strip at all (the
 chat feed and composer fill the drawer). No dice pop-out trigger, dice panel, or dice-pool
-control SHALL be rendered in the drawer under any condition (see "Historical removals").
+control SHALL be rendered in the drawer under any condition; all dice rolling is provided by `GlobalDiceFab` (see `global-dice-fab`).
 
 #### Scenario: Footer message shown when no session is active
 
-- **Given** `CampaignChat` is rendered expanded with `activeSessionId={null}`
+- **Given** `CampaignChat` is rendered expanded and its derived `activeSessionId` is `null`
 - **When** the drawer content renders
 - **Then** the visible text "No active session" is present in the drawer
 - **And** no button with an accessible name matching `/roll|dice/i` is present in the drawer
@@ -105,7 +101,7 @@ control SHALL be rendered in the drawer under any condition (see "Historical rem
 
 #### Scenario: No footer strip when a session is active
 
-- **Given** `CampaignChat` is rendered expanded with `activeSessionId="session-abc"`
+- **Given** `CampaignChat` is rendered expanded and its derived `activeSessionId` is "session-abc"
 - **When** the drawer content renders
 - **Then** the text "No active session" is not present
 - **And** no dice trigger, dice panel, or dice-pool control is present in the drawer
@@ -113,10 +109,10 @@ control SHALL be rendered in the drawer under any condition (see "Historical rem
 
 #### Scenario: Footer appears and disappears as the active session changes while open
 
-- **Given** the drawer is expanded with `activeSessionId="session-abc"` and no footer strip
-- **When** the same `CampaignChat` instance re-renders with `activeSessionId={null}`
+- **Given** the drawer is expanded with a derived `activeSessionId` of "session-abc" and no footer strip
+- **When** the derived `activeSessionId` of the same `CampaignChat` instance becomes `null`
 - **Then** the "No active session" footer strip becomes present
-- **And when** it re-renders again with `activeSessionId="session-xyz"`
+- **And when** it then becomes "session-xyz"
 - **Then** the footer strip is removed and no error is raised
 
 ### Requirement: Roll feed renders a percentile roll through the existing formula path
@@ -134,73 +130,6 @@ The system SHALL render a persisted percentile `CampaignRoll` (`formula: "d%"`, 
 - **Given** a `CampaignRoll` with `formula: "d%"`, `rolls: [100]`, `total: 100`
 - **When** the roll is rendered in the feed
 - **Then** the item displays `d%`, the breakdown `[100]`, and `100`
-
-**Note (removed 2026-08-30, `remove-chat-docked-dice`):** The requirement formerly here —
-"MODIFIED Dice panel renders as an in-flow flex sibling to the left of the chat dock" — was
-removed. There is no dice panel in the chat dock to position; `GlobalDiceFab`'s modal owns
-its own anchoring per the `global-dice-fab` capability. The `CampaignChat` flex-row wrapper
-is retained but now has the drawer as its only child. See "Historical removals".
-
-### Requirement: Feed auto-scrolls on a new dice roll, consumed solely via the SSE stream
-
-_(Modified 2026-08-29, `decouple-dice-roll-capability`; 2026-08-30, `remove-chat-docked-dice` — rolls now originate entirely from `GlobalDiceFab`.)_ The system SHALL scroll the chat feed so the current user's own committed roll is always visible immediately after it is appended, and shall append every roll to the feed solely via the SSE `'roll'` stream event — there is no longer a separate local POST-response callback path that appends a roll to the feed ahead of, or independent from, the stream. For a roll committed by a different user, the system SHALL only auto-scroll if the feed was already within approximately 100px of the bottom immediately before the roll was appended — a user who has scrolled up to read history (or is at the top triggering an older-page load) is NOT auto-scrolled by another player's roll. Auto-scroll SHALL fire at most once per roll, determined by checking the ingested roll's `rollerId` against the current user, not by which code path appended it (since there is now only one). The feed's item order is unaffected. Auto-scroll does NOT apply to plain chat messages (unchanged from today: messages never auto-scroll).
-
-#### Scenario: Committing a roll scrolls the feed to show it once ingested via the stream
-
-- **Given** the feed is scrolled such that the bottom is not visible, and the current user
-  has just committed a roll via `GlobalDiceFab`'s "send to session chat"
-- **When** the SSE `'roll'` event for that roll is received and appended to the feed
-- **Then** the feed container's scroll position moves so the newly-appended roll item is
-  visible, without requiring the user to scroll manually, and without any earlier
-  optimistic append having already placed the item in the feed
-
-#### Scenario: The roller is scrolled to their own roll even if they had scrolled away from the bottom
-
-- **Given** the feed is scrolled such that the bottom is not visible, and the current user
-  has just committed a roll via `GlobalDiceFab`'s "send to session chat"
-- **When** the SSE `'roll'` event for that roll arrives, identified as the current user's
-  own roll via `rollerId === user.userId`
-- **Then** the feed container's scroll position moves so the roll is visible, regardless of
-  how far from the bottom the user had scrolled
-
-#### Scenario: A roll from another player triggers auto-scroll when the user is already near the bottom
-
-- **Given** the feed's scroll position is within 100px of the bottom
-- **When** an SSE `roll` event for a roll posted by a different user arrives and is
-  appended to the feed
-- **Then** the feed container's scroll position moves so the newly-appended roll item is
-  visible
-
-#### Scenario: A roll from another player does not yank the feed when the user has scrolled away to read history
-
-- **Given** the feed's scroll position is more than 100px from the bottom (e.g. the user
-  scrolled up to read earlier messages, or is at the top to trigger the older-page load)
-- **When** an SSE `roll` event for a roll posted by a different user arrives and is
-  appended to the feed
-- **Then** the feed container's scroll position does NOT change
-
-#### Scenario: A roll submitted while chat was unmounted still scrolls the feed once ingested after chat mounts
-
-- **Given** a roll was submitted via `GlobalDiceFab` while no `CampaignChat` instance was
-  mounted, and the user subsequently opens/mounts chat
-- **When** the feed loads that roll via history (on expand) or, if chat was already open
-  when the roll landed, via the SSE stream
-- **Then** the roll appears in the feed exactly as any other roll does, with the same
-  rollerId-based auto-scroll rule applied if it arrives live via the stream
-
-#### Scenario: Auto-scroll does not reorder the feed
-
-- **Given** the feed contains items in chronological order
-- **When** a roll is appended and the auto-scroll occurs
-- **Then** the feed's item order is unchanged (the new roll remains the last item, appended
-  in place; it is not moved to the top or re-sorted)
-
-#### Scenario: A new chat message does not trigger auto-scroll
-
-- **Given** the feed is scrolled such that the bottom is not visible
-- **When** a new `message`-kind item (from either the composer's optimistic append or an
-  SSE `message` event) is appended to the feed
-- **Then** the feed's scroll position does not change
 
 ### Requirement: Roll feed item rendering
 
@@ -229,3 +158,78 @@ The system SHALL render roll events in the chat feed as a distinct visual item s
 - **Given** a `CampaignRoll` is rendered in the feed
 - **When** the item's glyph is inspected
 - **Then** it renders the vendored d20 icon component and does not render the 🎲 emoji character
+
+### Requirement: New rolls enter the feed solely via the SSE stream
+
+The system SHALL append a newly submitted roll to the feed solely on the SSE `'roll'` stream event, including the current user's own rolls. It SHALL NOT append a roll from the submission's POST response.
+
+#### Scenario: Committing a roll scrolls the feed to show it once ingested via the stream
+
+- **Given** the feed is scrolled such that the bottom is not visible, and the current user
+  has just committed a roll via `GlobalDiceFab`'s "send to session chat"
+- **When** the SSE `'roll'` event for that roll is received and appended to the feed
+- **Then** the feed container's scroll position moves so the newly-appended roll item is
+  visible, without requiring the user to scroll manually, and without any earlier
+  optimistic append having already placed the item in the feed
+
+#### Scenario: A roll submitted while chat was unmounted still scrolls the feed once ingested after chat mounts
+
+- **Given** a roll was submitted via `GlobalDiceFab` while no `CampaignChat` instance was
+  mounted, and the user subsequently opens/mounts chat
+- **When** the feed loads that roll via history (on expand) or, if chat was already open
+  when the roll landed, via the SSE stream
+- **Then** the roll appears in the feed exactly as any other roll does, with the same
+  rollerId-based auto-scroll rule applied if it arrives live via the stream
+
+### Requirement: Feed auto-scrolls on a new dice roll
+
+The system SHALL scroll the feed to a newly appended roll when its `rollerId` is the current user, wherever the feed was scrolled. For another user's roll it SHALL scroll only if the feed was within approximately 100px of the bottom just before the roll was appended. It SHALL scroll at most once per roll, SHALL NOT change the item order, and SHALL NOT scroll for chat messages.
+
+#### Scenario: The roller is scrolled to their own roll even if they had scrolled away from the bottom
+
+- **Given** the feed is scrolled such that the bottom is not visible, and the current user
+  has just committed a roll via `GlobalDiceFab`'s "send to session chat"
+- **When** the SSE `'roll'` event for that roll arrives, identified as the current user's
+  own roll via `rollerId === user.userId`
+- **Then** the feed container's scroll position moves so the roll is visible, regardless of
+  how far from the bottom the user had scrolled
+
+#### Scenario: A roll from another player triggers auto-scroll when the user is already near the bottom
+
+- **Given** the feed's scroll position is within 100px of the bottom
+- **When** an SSE `roll` event for a roll posted by a different user arrives and is
+  appended to the feed
+- **Then** the feed container's scroll position moves so the newly-appended roll item is
+  visible
+
+#### Scenario: A roll from another player does not yank the feed when the user has scrolled away to read history
+
+- **Given** the feed's scroll position is more than 100px from the bottom (e.g. the user
+  scrolled up to read earlier messages, or is at the top to trigger the older-page load)
+- **When** an SSE `roll` event for a roll posted by a different user arrives and is
+  appended to the feed
+- **Then** the feed container's scroll position does NOT change
+
+#### Scenario: Auto-scroll does not reorder the feed
+
+- **Given** the feed contains items in chronological order
+- **When** a roll is appended and the auto-scroll occurs
+- **Then** the feed's item order is unchanged (the new roll remains the last item, appended
+  in place; it is not moved to the top or re-sorted)
+
+#### Scenario: A new chat message does not trigger auto-scroll
+
+- **Given** the feed is scrolled such that the bottom is not visible
+- **When** a new `message`-kind item (from either the composer's optimistic append or an
+  SSE `message` event) is appended to the feed
+- **Then** the feed's scroll position does not change
+
+### Requirement: Chat dock server-renders without document access
+
+`CampaignChat` SHALL render on the server without using `document`.
+
+#### Scenario: Chat dock server-renders without document or portal access
+
+- **Given** `CampaignChat` is rendered in a Node.js (non-browser) environment
+- **When** the module is imported and the component tree is server-rendered
+- **Then** no error is thrown and no `document` access, portal-root creation, or overlay-root creation is attempted

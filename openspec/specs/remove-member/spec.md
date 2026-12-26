@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define how a campaign's DM removes an active or invited member through the API and the campaign home page, who may do it, and that the membership record is kept.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ The system SHALL expose `DELETE /api/campaigns/[id]/members/[userId]` which sets
 
 - **Given** the current user has `role: "player"`
 - **When** they call `DELETE /api/campaigns/[id]/members/[userId]`
-- **Then** the response is `403 Forbidden`
+- **Then** the response is `403 Forbidden` and the target member's status is unchanged
 
 #### Scenario: DM cannot remove themselves
 
@@ -46,7 +46,9 @@ The system SHALL expose `DELETE /api/campaigns/[id]/members/[userId]` which sets
 - **When** the member list is displayed
 - **Then** the DM's own row has no Remove button; all other active/invited member rows do
 
-### Requirement: Reliability
+### Requirement: Member removal keeps the membership record
+
+The system SHALL remove a member by changing the status of the `CampaignMember` document and SHALL NOT delete the document.
 
 #### Scenario: Soft-delete does not destroy data
 

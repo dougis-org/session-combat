@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the five Prompt Builder templates, the prompt each one builds from its form fields and the campaign context, and the shared system prompt they use.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ The system SHALL return a `BuiltPrompt` whose `systemPrompt`, `userMessage`, and
 
 ### Requirement: `buildSystemPrompt` utility shared across templates
 
-The system SHALL export a `buildSystemPrompt(context: CampaignContext): string` function that assembles the campaign/party context block used by all templates.
+The system SHALL export a `buildSystemPrompt(context: CampaignContext, opts?: { includeNotes?: boolean }): string` function that assembles the campaign/party context block used by all templates.
 
 #### Scenario: System prompt contains all context fields
 
@@ -67,7 +67,9 @@ The system SHALL define a `fields: PromptField[]` array on each template, with a
 - **When** the UI iterates over `fields` to render form inputs
 - **Then** each field has `key`, `label`, and at least a `placeholder`; required fields have `optional: false` or `optional` absent
 
-### Requirement: Reliability
+### Requirement: Templates tolerate missing optional fields
+
+A template's `build()` SHALL NOT throw when optional fields are absent.
 
 #### Scenario: Template build never throws for missing optional fields
 
@@ -75,7 +77,9 @@ The system SHALL define a `fields: PromptField[]` array on each template, with a
 - **When** `build()` is called with those optional fields absent from `fields` record
 - **Then** no runtime error; optional content is omitted from the prompt gracefully
 
-### Requirement: Extensibility
+### Requirement: New templates need no page changes
+
+The Prompt Builder page SHALL render its template tabs from the `TEMPLATES` array, so adding a template needs no change to the page.
 
 #### Scenario: Adding a sixth template requires no structural changes
 

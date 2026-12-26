@@ -2,13 +2,13 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define how `QuickCombatantModal` opens, closes, and switches between its Monsters, Party Members, and Create New tabs.
 
 ## Requirements
 
-### Requirement: Unit tests for modal render and navigation
+### Requirement: Quick combatant modal render and navigation
 
-The system SHALL have automated tests verifying that `QuickCombatantModal` renders correctly and responds to navigation interactions.
+`QuickCombatantModal` SHALL open on the Monsters tab, SHALL call `onClose` when the user clicks the close button or the backdrop, and SHALL show the tab the user selects. These behaviors SHALL be covered by automated tests.
 
 #### Scenario: Modal renders with monsters tab active by default
 
@@ -51,11 +51,3 @@ The system SHALL have automated tests verifying that `QuickCombatantModal` rende
 - **Given** the user has typed "Goblin" in the search box and set creator filter to "My"
 - **When** the user switches to the Party Members tab
 - **Then** the search query is cleared and the creator filter resets to "All"
-
-### Requirement: Reliability
-
-#### Scenario: Tests pass consistently
-
-- **Given** the test suite runs in jsdom via Jest
-- **When** `npm run test:unit -- tests/unit/components/QuickCombatantModal.test.tsx` is executed three times in succession
-- **Then** all tests pass each time with no intermittent failures

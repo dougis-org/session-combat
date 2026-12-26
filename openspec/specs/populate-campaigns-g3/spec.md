@@ -2,12 +2,12 @@
 
 ## Purpose
 
-TBD - created by archiving change populate-campaigns-g3. Update Purpose after archive.
+Define the encounter and custom monster content that the seeded templates of the G3 (Planar & non-Realms) campaigns ship with, so a copied campaign has playable encounters with complete stat blocks, and require a wrong monster reference to fail instead of thinning an encounter.
 
 ## Requirements
 
 ### Requirement: G3 Encounter Population
-The system MUST populate every G3 (Planar & non-Realms) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `findCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.
+The system MUST populate every G3 (Planar & non-Realms) campaign's `CAMPAIGN_CATALOG` entry with full `EncounterTemplate` definitions containing complete `Monster` stat blocks (non-empty `monsters` arrays), and each encounter SHALL be assembled from `requireCustomMonsterById` + `toEncounterMonster(s)` so every monster instance has a unique `id`.
 
 #### Scenario: Icewind Dale: Rime of the Frostmaiden encounters populated
 - **WHEN** the seed script is executed
@@ -55,3 +55,11 @@ Every new `cm-` monster added for the G3 group SHALL satisfy the invariants alre
 #### Scenario: Passive perception is a string
 - **WHEN** a new `cm-` monster is authored for G3
 - **THEN** the `senses["passive Perception"]` value is a string (e.g. `"12"`), not a number
+
+### Requirement: G3 missing monster reference fails fast
+The G3 encounter helpers SHALL throw when they reference a `cm-` monster id that is not in `CUSTOM_MONSTERS`, instead of shipping an encounter without that monster.
+
+#### Scenario: Missing monster reference fails fast
+- **Given** a G3 helper references a `cm-` monster id that doesn't exist in `CUSTOM_MONSTERS`
+- **When** `CAMPAIGN_CATALOG` is constructed (when the seed module is loaded by the seed script or `npm run test:unit`)
+- **Then** `requireCustomMonsterById` throws immediately with an error message naming the missing id, so CI catches it before merge

@@ -2,19 +2,23 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the shared bounds and schema for a dice-roll submission, how `POST /api/campaigns/[id]/rolls` enforces them together with a body-size cap, and how the client applies the same check before sending.
 
 ## Requirements
 
 ### Requirement: Shared roll-submission validator with dice-derived bounds
 
-The system SHALL provide a single shared validator module (`lib/validation/rollSubmission.ts`) that defines a well-formed roll-submission payload and exports the named bounds constants `MAX_FORMULA_LENGTH`, `MAX_DICE_IN_ROLL`, `MAX_DIE_VALUE`, `MAX_TOTAL_MAGNITUDE`, and `MAX_LABEL_LENGTH`. Each bound SHALL be greater than or equal to the corresponding maximum legitimate value computed from `lib/utils/dice.ts`, and `MAX_LABEL_LENGTH` SHALL equal 128. The module SHALL import only `zod` and `lib/utils/dice.ts` (no `next/*`, no storage) so it can also run in the browser.
+The system SHALL provide a single shared validator module (`lib/validation/rollSubmission.ts`) that defines a well-formed roll-submission payload and exports the named bounds constants `MAX_FORMULA_LENGTH`, `MAX_DICE_IN_ROLL`, `MAX_DIE_VALUE`, `MAX_TOTAL_MAGNITUDE`, and `MAX_LABEL_LENGTH`. Each bound SHALL be greater than or equal to the corresponding maximum legitimate value computed from `lib/utils/dice.ts`, and `MAX_LABEL_LENGTH` SHALL equal 128.
 
 #### Scenario: Bounds are derived from dice constants
 
 - **Given** the constants `MAX_PER_DIE`, `DIE_SIDES`, `SUPPORTED_SIDES`, and `MAX_MODIFIER` in `lib/utils/dice.ts`
 - **When** the exported bounds in `lib/validation/rollSubmission.ts` are compared against the computed legitimate maxima (`MAX_DICE_IN_ROLL` ≥ `MAX_PER_DIE * DIE_SIDES.length`; `MAX_DIE_VALUE` ≥ `max(SUPPORTED_SIDES)`; `MAX_TOTAL_MAGNITUDE` ≥ `MAX_DICE_IN_ROLL * MAX_DIE_VALUE + MAX_MODIFIER`)
 - **Then** every exported bound is greater than or equal to its computed legitimate maximum, and `MAX_LABEL_LENGTH` equals 128
+
+### Requirement: Roll-submission validator can run in the browser
+
+The module `lib/validation/rollSubmission.ts` SHALL import only `zod` and `lib/utils/dice.ts` (no `next/*`, no storage) so it can also run in the browser.
 
 #### Scenario: Validator module is browser-safe
 
@@ -24,13 +28,13 @@ The system SHALL provide a single shared validator module (`lib/validation/rollS
 
 ### Requirement: Rolls API rejects out-of-bounds roll payloads
 
-The system SHALL validate the parsed request body of `POST /api/campaigns/[id]/rolls` with the shared roll-submission schema before persisting or broadcasting, and SHALL respond `400` with a concise error and perform no `storage.saveCampaignRoll` and no `emitFiltered` when the payload violates any bound or shape rule.
+The system SHALL validate the parsed request body of `POST /api/campaigns/[id]/rolls` with the shared roll-submission schema before persisting or broadcasting, and SHALL respond `400` with a concise error and perform no `saveCampaignRoll` and no `emitFiltered` when the payload violates any bound or shape rule.
 
 #### Scenario: Oversized formula is rejected
 
 - **Given** an authenticated active campaign member during an active session
 - **When** they `POST` a roll whose `formula` string length exceeds `MAX_FORMULA_LENGTH`
-- **Then** the response status is `400`, `storage.saveCampaignRoll` is not called, and `emitFiltered` is not called
+- **Then** the response status is `400`, `saveCampaignRoll` is not called, and `emitFiltered` is not called
 
 #### Scenario: Oversized rolls array is rejected
 
@@ -70,13 +74,13 @@ The system SHALL validate the parsed request body of `POST /api/campaigns/[id]/r
 
 ### Requirement: Rolls API caps the request body size
 
-The system SHALL read the `POST /api/campaigns/[id]/rolls` request body under a fixed byte cap (`ROLL_BODY_MAX_BYTES`, default 16 KiB), aborting the read once the cap is exceeded rather than buffering the whole body, and SHALL respond `413` with no `storage.saveCampaignRoll` and no `emitFiltered` when the body exceeds the cap. A request declaring a `Content-Length` above the cap SHALL be rejected `413` without reading the stream.
+The system SHALL read the `POST /api/campaigns/[id]/rolls` request body under a fixed byte cap (`ROLL_BODY_MAX_BYTES`, default 16 KiB), aborting the read once the cap is exceeded rather than buffering the whole body, and SHALL respond `413` with no `saveCampaignRoll` and no `emitFiltered` when the body exceeds the cap. A request declaring a `Content-Length` above the cap SHALL be rejected `413` without reading the stream.
 
 #### Scenario: Body over the cap is rejected with 413
 
 - **Given** an authenticated active campaign member
 - **When** they `POST` a request body larger than `ROLL_BODY_MAX_BYTES`
-- **Then** the response status is `413`, the body stream read is aborted before completion, `storage.saveCampaignRoll` is not called, and `emitFiltered` is not called
+- **Then** the response status is `413`, the body stream read is aborted before completion, `saveCampaignRoll` is not called, and `emitFiltered` is not called
 
 #### Scenario: Oversized Content-Length is rejected without reading the body
 
@@ -90,6 +94,12 @@ The system SHALL read the `POST /api/campaigns/[id]/rolls` request body under a 
 - **When** they `POST` a well-formed roll whose serialized body is at or below `ROLL_BODY_MAX_BYTES`
 - **Then** the request is not rejected for size and proceeds to schema validation
 
+#### Scenario: Oversized body is not fully buffered
+
+- **Given** a `POST /api/campaigns/[id]/rolls` request with a body far larger than `ROLL_BODY_MAX_BYTES`
+- **When** the route reads the body
+- **Then** the stream reader is cancelled once cumulative bytes exceed `ROLL_BODY_MAX_BYTES`, so peak memory for the body is bounded by the cap regardless of the sender's payload size
+
 ### Requirement: Rolls API accepts well-formed rolls unchanged
 
 The system SHALL accept every roll submission that is valid under today's rules and within the derived bounds, persisting and broadcasting it and returning `201` with the stored roll, without parsing the `formula` string or recomputing `total`.
@@ -98,7 +108,7 @@ The system SHALL accept every roll submission that is valid under today's rules 
 
 - **Given** an authenticated active campaign member during an active session
 - **When** they `POST` a standard dice-pool roll (e.g. `formula` `"3d6 + 2"`, `rolls` `[4,2,5]`, `total` `13`, `visibility.scope` `"group"`)
-- **Then** the response status is `201`, the stored `CampaignRoll` is returned, `storage.saveCampaignRoll` is called once, and `emitFiltered` is called once
+- **Then** the response status is `201`, the stored `CampaignRoll` is returned, `saveCampaignRoll` is called once, and `emitFiltered` is called once
 
 #### Scenario: Percentile (d%) roll still succeeds
 
@@ -122,7 +132,7 @@ The system SHALL accept every roll submission that is valid under today's rules 
 
 - **Given** an authenticated active campaign member during an active session
 - **When** they `POST` an otherwise valid roll whose `rolls` array is empty
-- **Then** the response status is `201` (behavior unchanged from before this change)
+- **Then** the response status is `201`
 
 ### Requirement: Rolls API preserves existing auth and session errors
 
@@ -192,19 +202,15 @@ The system SHALL validate the outgoing roll payload in `useRollSubmission`'s `su
 - **When** `submitRoll` is invoked
 - **Then** local validation passes and `fetch` is called with the unmodified payload
 
-### Requirement: Performance
+#### Scenario: Local rejection avoids a network round trip
 
-#### Scenario: Oversized body is not fully buffered
+- **Given** a payload that fails `rollSubmissionSchema.safeParse` in `submitRoll`
+- **When** `submitRoll` is invoked
+- **Then** no `fetch` call is made, so no network latency or server processing is incurred for that submission attempt
 
-- **Given** a `POST /api/campaigns/[id]/rolls` request with a body far larger than `ROLL_BODY_MAX_BYTES`
-- **When** the route reads the body
-- **Then** the stream reader is cancelled once cumulative bytes exceed `ROLL_BODY_MAX_BYTES`, so peak memory for the body is bounded by the cap regardless of the sender's payload size
+### Requirement: Rejected rolls leave no partial state
 
-### Requirement: Security
-
-See functional scenarios: "Oversized formula is rejected", "Oversized rolls array is rejected", "Out-of-range die value is rejected", "Out-of-range total is rejected", "Oversized label is rejected", "Body over the cap is rejected with 413", and "Schema error body does not leak internal detail". Together these enforce the server-side trust boundary required by project decision n050 for any dice-submission path, and confirm the `400` body does not leak validator internals. No additional distinct security scenario is required.
-
-### Requirement: Reliability
+The system SHALL NOT store or broadcast any part of a rejected roll submission.
 
 #### Scenario: Validation failure leaves no partial state
 
@@ -212,16 +218,12 @@ See functional scenarios: "Oversized formula is rejected", "Oversized rolls arra
 - **When** the request is rejected
 - **Then** no `CampaignRoll` is written to storage and no `roll` event is emitted, so a retried valid submission behaves identically to a first-attempt valid submission
 
+### Requirement: Local roll validation never throws
+
+`submitRoll` SHALL NOT throw or reject because of local validation.
+
 #### Scenario: Client-side `safeParse` never throws
 
 - **Given** any input to `submitRoll`, valid or invalid
 - **When** the local validation gate runs
 - **Then** it never throws synchronously (using `safeParse`, not `parse`), so `submitRoll`'s returned promise always resolves to one of `'success' | 'conflict' | 'error'` and never rejects due to validation
-
-### Requirement: Client-side defense-in-depth performance
-
-#### Scenario: Local rejection avoids a network round trip
-
-- **Given** a payload that fails `rollSubmissionSchema.safeParse` in `submitRoll`
-- **When** `submitRoll` is invoked
-- **Then** no `fetch` call is made, so no network latency or server processing is incurred for that submission attempt
