@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Allow Dungeon Masters to save generated prompts from the Prompt Builder to a campaign-scoped Content Library, browse and filter saved items at `/campaigns/[id]/library`, edit pasted AI responses and notes, and delete saved items.
 
 ## Requirements
 
@@ -164,6 +164,8 @@ The "Save to Library" button in the Prompt Builder SHALL be enabled (not disable
 
 ### Requirement: Security
 
+The content library API SHALL require authentication and SHALL scope all queries and mutations to the authenticated user's `userId`.
+
 #### Scenario: Unauthenticated access is rejected
 
 - **Given** a request to `GET /api/content?campaignId=…` with no session cookie
@@ -178,6 +180,8 @@ The "Save to Library" button in the Prompt Builder SHALL be enabled (not disable
 
 ### Requirement: Reliability
 
+The Prompt Builder Save panel SHALL preserve the generated prompt and open panel state when a save request fails.
+
 #### Scenario: Save API failure does not lose prompt
 
 - **Given** the DM has generated a prompt and opened the Save panel
@@ -185,6 +189,8 @@ The "Save to Library" button in the Prompt Builder SHALL be enabled (not disable
 - **Then** an error banner is shown, the Save panel remains open, and the generated prompt is still visible on the page
 
 ### Requirement: Performance
+
+The campaign content library page SHALL fetch all saved items for a campaign in a single `GET /api/content?campaignId=…` request without N+1 queries.
 
 #### Scenario: Library page loads content for a campaign
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Ensure `importMonsterSingle` delegates duplicate-monster existence checks to `shouldImport("monsters", name, source)` before transforming or saving Open5e creatures.
 
 ## Requirements
 

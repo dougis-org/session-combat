@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Maintain unit tests for the QuickCombatantModal "Create New" custom combatant form, verifying field rendering, Dexterity modifier display, validation errors, and `onAddMonster` payload submission.
 
 ## Requirements
 
@@ -89,6 +89,8 @@ The system SHALL have automated tests verifying that the Create New tab form val
 - **Then** `onClose` is called once
 
 ### Requirement: Reliability
+
+The custom combatant form SHALL block submission and display a validation error whenever any field value is invalid, preventing partial or invalid `onAddMonster` calls.
 
 #### Scenario: Validation prevents invalid submissions
 

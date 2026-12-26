@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Persist and seed the default D&D 5e condition catalog in MongoDB, expose it in the Add Condition modal dropdown with auto-populated descriptions and custom fallback, and display condition descriptions inline on combatant cards.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ The system SHALL persist a catalog of standard D&D 5e conditions plus commonly-n
 
 ### Requirement: Slowed, Confused, and Turned in the default condition catalog
 
-The system SHALL include Slowed, Confused, and Turned as default catalog conditions, each with a non-empty SRD-style `name` and `description`, sourced from `CONDITION_CATALOG` alongside the existing 15 standard conditions. See [`design.md`](../../changes/archive/2026-09-16-expand-default-conditions/design.md) and [`tasks.md`](../../changes/archive/2026-09-16-expand-default-conditions/tasks.md) for the change that introduced these three entries.
+The system SHALL include Slowed, Confused, and Turned as default catalog conditions, each with a non-empty SRD-style `name` and `description`, sourced from `CONDITION_CATALOG` alongside the existing 15 standard conditions.
 
 #### Scenario: New conditions present after seeding
 
@@ -84,11 +84,17 @@ The system SHALL show each applied condition's description inline in the combata
 
 ### Requirement: Performance
 
+The Add Condition modal SHALL keep the custom condition entry path immediately interactive while the catalog fetch is in flight.
+
 #### Scenario: Modal is usable while catalog is loading
 
-See functional scenario: "Modal is usable while catalog is loading" (Condition dropdown with catalog descriptions) — the catalog fetch (~15 small rows) never blocks the modal's free-text/Custom path from being usable immediately on open.
+- **Given** the Add Condition modal has just opened and the catalog request has not yet resolved
+- **When** the user types a custom condition name and submits
+- **Then** the custom condition is added immediately without waiting for the catalog fetch to complete
 
 ### Requirement: Security
+
+The system SHALL project catalog entries to only their typed fields and render descriptions as plain text without HTML injection.
 
 #### Scenario: Catalog entry fields are rendered as plain text
 
@@ -98,6 +104,10 @@ See functional scenario: "Modal is usable while catalog is loading" (Condition d
 
 ### Requirement: Reliability
 
+The Add Condition modal SHALL gracefully degrade to custom-only entry when the catalog request fails or returns empty.
+
 #### Scenario: Recovery behavior
 
-See functional scenario: "Catalog fetch failure falls back to custom entry" (Condition dropdown with catalog descriptions) — a failed or empty catalog read degrades to the Custom-only path rather than surfacing an unhandled error or blocking condition entry.
+- **Given** the catalog fetch fails or returns an empty array
+- **When** the Add Condition modal finishes loading
+- **Then** no unhandled error is thrown and the user can still enter and submit a custom condition

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Apply normal, resisted, immune, and vulnerable damage calculations on `CombatantCard` via an accessible damage type selector and pass updated HP values to `onUpdate`.
 
 ## Requirements
 
@@ -59,6 +59,8 @@ The system SHALL call `onUpdate` with `hp` reduced by `damage * 2` when the comb
 - **Then** `onUpdate` is called with `{ hp: 0 }` (would be -15, clamped to 0)
 
 ### Requirement: Reliability
+
+The damage type `<select>` control on `CombatantCard` SHALL expose an accessible `aria-label` so users and React Testing Library tests can locate and change the damage type reliably.
 
 #### Scenario: Damage type select is accessible
 

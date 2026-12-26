@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Track spell concentration on combatants during active combat, compute and display Constitution saving throw DCs when concentrating combatants take damage, notify affected players, and clear concentration automatically at 0 HP or on demand.
 
 ## Requirements
 
@@ -92,7 +92,7 @@ The system SHALL compute CON save DC as `max(10, floor(effectiveDamage / 2))`.
 
 ### Requirement: CON save notification fires to DM and affected player
 
-The system SHALL invoke the `onConSaveRequired(dc)` callback on `CombatantCard` when `effectiveDamage > 0` and `concentratingOn` is set. `ActiveCombatView` SHALL implement this callback: for player-type combatants, resolve the player `userId` by extracting the character ID from the combatant ID (pattern `character-${character.id}`) and looking up the `Character` in `characters[]`, then POST a `CampaignMessage` with `visibility: { scope: "direct", toUserId: character.userId }` to the campaign message API. For monster-type combatants, no player message is sent.
+The system SHALL invoke `onConSaveRequired(dc)` on `CombatantCard` when a concentrating combatant takes `effectiveDamage > 0`. For player combatants, `ActiveCombatView` SHALL resolve the owning player from the combatant's character ID and POST a direct `CampaignMessage` with the CON save DC; no player message SHALL be sent for monster combatants.
 
 #### Scenario: Notification fires for player combatant
 
@@ -160,9 +160,13 @@ The `CombatantState` interface SHALL include two new optional fields: `concentra
 
 ### Requirement: Reliability
 
+Concentration state changes SHALL remain in-memory only without triggering storage writes, and zero effective damage SHALL NOT trigger a CON save.
+
 #### Scenario: Immunity produces no CON save
 
-- See functional scenario: "DC prompt absent when damage is fully absorbed by immunity (effectiveDamage = 0)"
+- **Given** a concentrating combatant with immunity to the incoming damage type
+- **When** damage is applied and `effectiveDamage` is `0`
+- **Then** no `pendingConSaveDC` is set and `onConSaveRequired` is not invoked
 
 #### Scenario: No DB write occurs during concentration state changes
 
@@ -172,10 +176,20 @@ The `CombatantState` interface SHALL include two new optional fields: `concentra
 
 ### Requirement: Performance
 
+The system SHALL compute concentration save DCs synchronously in constant time without I/O.
+
 #### Scenario: Concentration check adds no latency
 
-- `calcConSaveDC` is O(1) integer math with no I/O. No dedicated latency scenario is required; complexity is trivially negligible.
+- **Given** a concentrating combatant taking damage
+- **When** `calcConSaveDC` computes the save DC
+- **Then** the DC is returned synchronously using O(1) arithmetic with no network or database I/O
 
 ### Requirement: Security
 
-- The inline DC prompt UI is rendered only in the DM-facing combatant card view (no separate access-control scenario required — it renders within the existing DM-only card UI). The DC value is also sent to the affected player via direct-message campaign notification; this is intentional and covered by the CON save notification requirement above.
+The system SHALL display the inline CON save DC prompt only within the DM-facing combatant card and SHALL direct player notifications solely to the affected player's `userId`.
+
+#### Scenario: DC notification scoped to affected player
+
+- **Given** a concentrating player combatant whose owning character has `userId: "user-xyz"`
+- **When** a CON save notification is posted to the campaign message API
+- **Then** the message uses `visibility: { scope: "direct", toUserId: "user-xyz" }` so other players cannot view it

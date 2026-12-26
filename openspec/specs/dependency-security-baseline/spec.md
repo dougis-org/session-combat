@@ -54,6 +54,10 @@ The application SHALL pass typecheck, unit, integration and e2e suites after the
 
 ### Requirement: Security
 
+The production dependency tree SHALL pass `npm audit --omit=dev` with zero critical and zero high severity vulnerabilities.
+
 #### Scenario: Audit gate
 
-- See functional scenario: Audit clean of critical/high
+- **Given** the installed dependencies from `package-lock.json`
+- **When** `npm audit --omit=dev` is executed
+- **Then** the audit reports 0 critical and 0 high vulnerabilities

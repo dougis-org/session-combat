@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Prevent duplicate spells and monsters during Open5e synchronization by deduplicating on name and source while preserving user-created entries and supporting restartable sync runs.
 
 ## Requirements
 
@@ -43,6 +43,8 @@ The system SHALL prevent duplicate entries when syncing from open5e.
 - **And** remaining spells SHALL be imported
 
 ### Requirement: Reliability
+
+Open5e synchronization SHALL be safely restartable after an interruption, importing remaining entries without creating duplicates.
 
 #### Scenario: Restartable sync
 

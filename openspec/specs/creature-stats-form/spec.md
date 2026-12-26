@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Ensure `CreatureStatsForm.test.tsx` tests the resistances, vulnerabilities, and immunities checkbox groups using React Testing Library, `userEvent`, and documented `within()` scoping without legacy DOM-walking or `createRoot` helpers.
 
 ## Requirements
 
@@ -64,6 +64,8 @@ The system SHALL test `CreatureStatsForm`'s resistances section using `@testing-
 - **Then** the argument's `damageVulnerabilities` is `undefined`
 
 ### Requirement: Operability
+
+`CreatureStatsForm.test.tsx` SHALL contain no legacy `createRoot`/`parentElement`/`querySelectorAll` calls and SHALL document its `within()` section-scoping helper with an inline comment.
 
 #### Scenario: No banned legacy imports remain
 

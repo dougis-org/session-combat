@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Ensure `deleteCharacter` throws an explicit error when no character document matches the requested `id` and `userId`, preventing silent no-op deletions.
 
 ## Requirements
 
@@ -30,4 +30,10 @@ The system SHALL throw an `Error` when `deleteCharacter` is called with an `id`/
 
 ### Requirement: Reliability
 
-See functional scenario: [Delete throws when character is not found]
+`deleteCharacter` SHALL fail explicitly with an `Error` rather than succeeding silently whenever no character document matches the given `id` and `userId`.
+
+#### Scenario: Missing character fails visibly
+
+- **Given** no character document matches `(id, userId)` in the `characters` collection
+- **When** `deleteCharacter(id, userId)` is called
+- **Then** the promise rejects with `Error("Character <id> not found")` rather than resolving silently

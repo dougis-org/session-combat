@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Ensure `connectToDatabase` deduplicates concurrent MongoDB connection and initialization attempts per process while clearing failed connection promises so subsequent calls can retry.
 
 ## Requirements
 
@@ -30,4 +30,10 @@ The system SHALL ensure that `initializeDatabase` is called at most once per pro
 
 ### Requirement: Reliability
 
-See functional scenario: [Failed connection allows retry]
+`connectToDatabase` SHALL clear the in-flight `connectionPromise` when a connection or initialization attempt fails so subsequent callers can retry cleanly.
+
+#### Scenario: Failed connection clears promise for retry
+
+- **Given** an initial `connectToDatabase` call rejects because MongoDB is unavailable
+- **When** `connectToDatabase` is called again after MongoDB becomes available
+- **Then** the cleared promise allows a fresh connection attempt to succeed without reusing the rejected promise

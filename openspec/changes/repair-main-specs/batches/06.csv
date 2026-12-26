@@ -1,108 +1,108 @@
 capability,requirement,source,outcome,target,scenarios_before,scenarios_after,evidence
-concentration-tracking,Concentration badge renders when combatant is concentrating,main,,,2,,2026-06-26-concentration-tracking
-concentration-tracking,CON save DC is displayed on the card after the combatant takes damage while concentrating,main,,,5,,2026-06-26-concentration-tracking
-concentration-tracking,`calcConSaveDC` computes the correct DC,main,,,5,,2026-06-26-concentration-tracking
-concentration-tracking,CON save notification fires to DM and affected player,main,,,3,,2026-06-26-concentration-tracking
-concentration-tracking,End Concentration clears state,main,,,1,,2026-06-26-concentration-tracking
-concentration-tracking,Setting a new spell replaces the previous concentration,main,,,1,,2026-06-26-concentration-tracking
-concentration-tracking,Concentration auto-clears when combatant reaches 0 HP,main,,,2,,2026-06-26-concentration-tracking
-concentration-tracking,`CombatantState` type carries optional concentration fields,main,,,1,,2026-06-26-concentration-tracking
-concentration-tracking,Reliability,main,,,2,,2026-06-26-concentration-tracking
-concentration-tracking,Performance,main,,,1,,2026-06-26-concentration-tracking
-concentration-tracking,Security,main,,,0,,2026-06-26-concentration-tracking
-condition-catalog,Default condition catalog storage,main,,,2,,2026-09-16-expand-default-conditions
-condition-catalog,"Slowed, Confused, and Turned in the default condition catalog",main,,,2,,2026-09-16-expand-default-conditions
-condition-catalog,Condition dropdown with catalog descriptions,main,,,4,,2026-09-16-default-condition-catalog
-condition-catalog,Inline condition descriptions in the combatant card's expanded list,main,,,2,,2026-09-16-default-condition-catalog
-condition-catalog,Performance,main,,,1,,2026-09-16-default-condition-catalog
-condition-catalog,Security,main,,,1,,2026-09-16-expand-default-conditions
-condition-catalog,Reliability,main,,,1,,2026-09-16-default-condition-catalog
-conditions,Active conditions display with count,main,,,2,,2026-05-27-combatant-card-hp-coverage
-conditions,Condition list expands on click,main,,,1,,2026-05-27-combatant-card-hp-coverage
-conditions,Removing a condition calls onUpdate with filtered array,main,,,2,,2026-05-27-combatant-card-hp-coverage
-conditions,Reliability,main,,,1,,2026-05-27-combatant-card-hp-coverage
-confirm-dialog,ConfirmDialog component,main,,,4,,2026-10-05-confirm-dialog-hook-and-focus-order
-confirm-dialog,Positive action is first and focused,main,,,3,,2026-10-05-confirm-dialog-hook-and-focus-order
-confirm-dialog,Dialog variant,main,,,2,,2026-10-05-confirm-dialog-hook-and-focus-order
-confirm-dialog,useConfirmDialog hook,main,,,4,,2026-10-05-confirm-dialog-hook-and-focus-order
-confirm-dialog,Caller-supplied title id,main,,,1,,2026-10-01-shared-confirm-dialog-end-combat
-confirm-dialog,End Combat uses ConfirmDialog,main,,,3,,2026-10-05-confirm-dialog-hook-and-focus-order
-confirm-dialog,Modal title id,main,,,2,,2026-10-01-shared-confirm-dialog-end-combat
-confirm-dialog,endCombat no longer prompts,main,,,2,,2026-10-01-shared-confirm-dialog-end-combat
-confirm-dialog,Accessibility,main,,,1,,2026-10-01-shared-confirm-dialog-end-combat
-confirm-dialog,Destructive actions use ConfirmDialog,main,,,4,,2026-12-08-migrate-native-confirm-sites
-confirm-dialog,No native confirm in app code,main,,,1,,2026-12-08-migrate-native-confirm-sites
-confirm-dialog,Reliability,main,,,1,,2026-12-08-migrate-native-confirm-sites
-content-library,SavedContent persistence,main,,,3,,2026-05-25-content-library
-content-library,Title pre-fill from template fields,main,,,2,,2026-05-25-content-library
-content-library,Campaign content library page,main,,,3,,2026-05-25-content-library
-content-library,Collapsed card summary,main,,,2,,2026-05-25-content-library
-content-library,Expanded card with prompt display,main,,,2,,2026-05-25-content-library
-content-library,Edit result and notes,main,,,3,,2026-05-25-content-library
-content-library,Delete saved content,main,,,1,,2026-05-25-content-library
-content-library,Library nav link on campaign cards,main,,,1,,2026-05-25-content-library
-content-library,Save to Library button in Prompt Builder,main,,,3,,2026-05-25-content-library
-content-library,Security,main,,,2,,2026-05-25-content-library
-content-library,Reliability,main,,,1,,2026-05-25-content-library
-content-library,Performance,main,,,1,,2026-05-25-content-library
-core-validators,`validateStringNumberRecord`,2026-05-19-refactor-validation-core-156,removed,,0,,2026-05-19-refactor-validation-core-156
-core-validators,`lib/validation/core.ts` module,2026-05-19-refactor-validation-core-156,,,12,,2026-05-19-refactor-validation-core-156
-core-validators,`validateString` trim behaviour,2026-05-19-refactor-validation-core-156,,,3,,2026-05-19-refactor-validation-core-156
-core-validators,`ValidationError` and `ValidationResult` source of truth,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-core-validators,Reliability,2026-05-19-refactor-validation-core-156,,,1,,2026-05-19-refactor-validation-core-156
-createparty-helper,Positional checkbox selection via `memberCount`,2026-06-01-fix-createparty-member-selection,removed,,0,,2026-06-01-fix-createparty-member-selection
-createparty-helper,"`createParty()` selects members by label, not position",2026-06-01-fix-createparty-member-selection,,,3,,2026-06-01-fix-createparty-member-selection
-createparty-helper,Reliability,2026-06-01-fix-createparty-member-selection,,,1,,2026-06-01-fix-createparty-member-selection
-creature-stats-form,CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping,main,,,8,,2026-05-29-rtl-migrate-modal-form-ui-tests
-creature-stats-form,legacy `createRoot`/`Root`/`act` pattern in CreatureStatsForm.test.tsx,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
-creature-stats-form,DOM-walking label traversal for checkbox discovery,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests
-creature-stats-form,Operability,main,,,2,,2026-05-29-rtl-migrate-modal-form-ui-tests
-custom-form,Unit tests for custom combatant form,main,,,13,,2026-05-28-quick-combatant-modal-unit-tests
-custom-form,Reliability,main,,,1,,2026-05-28-quick-combatant-modal-unit-tests
-damage-application,Normal damage reduces HP by full amount,main,,,1,,2026-05-27-combatant-card-hp-coverage
-damage-application,Resistance halves damage (rounded down),main,,,2,,2026-05-27-combatant-card-hp-coverage
-damage-application,Immunity prevents all damage,main,,,1,,2026-05-27-combatant-card-hp-coverage
-damage-application,Vulnerability doubles damage,main,,,2,,2026-05-27-combatant-card-hp-coverage
-damage-application,Reliability,main,,,1,,2026-05-27-combatant-card-hp-coverage
-damage-resistance-application,`applyDamageWithType()` computes effective damage with resistance modifiers,main,,,8,,
-damage-resistance-application,Resistance math applied before temp HP absorption,main,,,2,,
-damage-resistance-application,Damage type selector on HP adjustment widget,main,,,2,,
-damage-resistance-application,Visual feedback when damage modifier is applied,main,,,4,,
-damage-resistance-application,`applyDamageWithType()` operates on merged permanent + active effect arrays,main,,,2,,
-damage-resistance-application,`CreatureStatsForm` resistance fields use constrained tag picker,main,,,2,,
-damage-types,Canonical damage type constant and union type,main,,,2,,
-damage-types,`CreatureStats` resistance fields use `DamageType[]`,main,,,2,,
-damage-types,SRD monster data uses only canonical type strings,main,,,1,,
-damage-types,Resistance fields propagate through combatant builders,main,,,3,,
-dashboard,Active Campaigns dashboard section,2026-05-24-active-campaign-dashboard,,,3,,2026-05-24-active-campaign-dashboard
-dashboard,Campaign card content,2026-05-24-active-campaign-dashboard,,,2,,2026-05-24-active-campaign-dashboard
-dashboard,Party sub-cards with member grouping,2026-05-24-active-campaign-dashboard,,,3,,2026-05-24-active-campaign-dashboard
-dashboard,campaigns page data fetching,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
-dashboard,Performance,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
-dashboard,Reliability,2026-05-24-active-campaign-dashboard,,,1,,2026-05-24-active-campaign-dashboard
-db-init-concurrency,connectToDatabase initialises the database exactly once per process,main,,,3,,2026-06-07-fix-soft-delete-flaky-test
-db-init-concurrency,Reliability,main,,,0,,2026-06-07-fix-soft-delete-flaky-test
-death-saving-throws,Player character enters the dying state at 0 HP,main,,,2,,2026-09-02-add-death-saving-throws
-death-saving-throws,Rolling a death save applies the correct outcome,main,,,4,,2026-09-02-add-death-saving-throws
-death-saving-throws,Death-save slots are individually toggleable,main,,,2,,2026-09-02-add-death-saving-throws
-death-saving-throws,"Three successes stabilize, three failures kill",main,,,2,,2026-09-02-add-death-saving-throws
-death-saving-throws,Damage to a downed character adds failures; critical or massive damage is instant death,main,,,3,,2026-09-02-add-death-saving-throws
-death-saving-throws,Healing a downed character above 0 HP clears death-save state,main,,,2,,2026-09-02-add-death-saving-throws
-death-saving-throws,Non-player combatants do not make death saves,main,,,1,,2026-09-02-add-death-saving-throws
-death-saving-throws,Initiative list reflects life state,main,,,1,,2026-09-02-add-death-saving-throws
-death-saving-throws,Combatant zero-HP indicator is driven by life state,main,,,2,,2026-09-02-add-death-saving-throws
-death-saving-throws,Performance,main,,,1,,2026-09-02-add-death-saving-throws
-death-saving-throws,Security,main,,,1,,2026-09-02-add-death-saving-throws
-death-saving-throws,Reliability,main,,,1,,2026-09-02-add-death-saving-throws
-dedupe-engine,importMonsterSingle uses shouldImport for existence check,main,,,4,,2026-05-19-refactor-import-tests-165
-dedupe-engine,Direct `storage.findMonsterByNameAndSource` call in `importMonsterSingle`,main,removed,,0,,2026-05-19-refactor-import-tests-165
-dedupe-logic,Deduplication Engine,main,,,5,,2026-05-01-spell-collection-with-admin-import
-dedupe-logic,Reliability,main,,,1,,2026-05-01-spell-collection-with-admin-import
-delete-character-not-found,deleteCharacter throws when no document is matched,main,,,3,,2026-06-07-fix-soft-delete-flaky-test
-delete-character-not-found,Reliability,main,,,0,,2026-06-07-fix-soft-delete-flaky-test
-dependency-security,Next.js version is patched to latest stable,main,,,4,,2026-03-10-update-nextjs-security
-dependency-security-baseline,Direct dependencies at patched versions,main,,,1,,2026-12-09-deps-security-audit-fixes
-dependency-security-baseline,No critical or high production findings,main,,,2,,2026-12-09-deps-security-audit-fixes
-dependency-security-baseline,Application behavior unchanged,main,,,1,,2026-12-09-deps-security-audit-fixes
-dependency-security-baseline,Lockfile consistent,main,,,1,,2026-12-09-deps-security-audit-fixes
-dependency-security-baseline,Security,main,,,1,,2026-12-09-deps-security-audit-fixes
+concentration-tracking,Concentration badge renders when combatant is concentrating,main,kept,Concentration badge renders when combatant is concentrating,2,2,lib/components/CombatantCard.tsx; 2026-06-26-concentration-tracking; confirmed badge renders when concentratingOn is set
+concentration-tracking,CON save DC is displayed on the card after the combatant takes damage while concentrating,main,kept,CON save DC is displayed on the card after the combatant takes damage while concentrating,5,5,lib/combat/applyHpChange.ts; lib/components/CombatantCard.tsx; 2026-06-26-concentration-tracking; confirmed pendingConSaveDC set and rendered
+concentration-tracking,`calcConSaveDC` computes the correct DC,main,kept,`calcConSaveDC` computes the correct DC,5,5,lib/utils/combat.ts; 2026-06-26-concentration-tracking; confirmed max(10 floor(effectiveDamage/2))
+concentration-tracking,CON save notification fires to DM and affected player,main,reworded,CON save notification fires to DM and affected player,3,3,lib/hooks/useCombatantHp.ts; lib/hooks/useCombatantPopups.tsx; 2026-06-26-concentration-tracking; trimmed requirement length under 500 chars without changing meaning
+concentration-tracking,End Concentration clears state,main,kept,End Concentration clears state,1,1,lib/components/CombatantDetailPanel.tsx; 2026-06-26-concentration-tracking; confirmed End Concentration button clears fields
+concentration-tracking,Setting a new spell replaces the previous concentration,main,kept,Setting a new spell replaces the previous concentration,1,1,lib/components/CombatantDetailPanel.tsx; 2026-06-26-concentration-tracking; confirmed input blur overwrites concentratingOn
+concentration-tracking,Concentration auto-clears when combatant reaches 0 HP,main,kept,Concentration auto-clears when combatant reaches 0 HP,2,2,lib/combat/applyHpChange.ts; 2026-06-26-concentration-tracking; confirmed resolveConcentration clears at 0 HP
+concentration-tracking,`CombatantState` type carries optional concentration fields,main,kept,`CombatantState` type carries optional concentration fields,1,1,lib/types.ts; 2026-06-26-concentration-tracking; confirmed optional concentratingOn and pendingConSaveDC fields
+concentration-tracking,Reliability,main,reworded,Reliability,2,2,lib/combat/applyHpChange.ts; 2026-06-26-concentration-tracking; added SHALL statement and complete Given/When/Then steps for immunity scenario
+concentration-tracking,Performance,main,reworded,Performance,1,1,lib/utils/combat.ts; 2026-06-26-concentration-tracking; added SHALL statement and complete Given/When/Then steps
+concentration-tracking,Security,main,reworded,Security,0,1,lib/hooks/useCombatantPopups.tsx; 2026-06-26-concentration-tracking; added SHALL statement and direct-visibility scenario
+condition-catalog,Default condition catalog storage,main,kept,Default condition catalog storage,2,2,lib/data/conditionCatalog.ts; lib/storage/conditionCatalogRepo.ts; lib/scripts/seedConditionCatalog.ts; 2026-09-16-expand-default-conditions; confirmed 19 seeded conditions
+condition-catalog,"Slowed, Confused, and Turned in the default condition catalog",main,reworded,"Slowed, Confused, and Turned in the default condition catalog",2,2,lib/data/conditionCatalog.ts; 2026-09-16-expand-default-conditions; removed archive change links from main spec requirement text
+condition-catalog,Condition dropdown with catalog descriptions,main,kept,Condition dropdown with catalog descriptions,4,4,lib/components/combatant-card/ConditionFormModal.tsx; 2026-09-16-default-condition-catalog; confirmed dropdown custom fallback and non-blocking load
+condition-catalog,Inline condition descriptions in the combatant card's expanded list,main,kept,Inline condition descriptions in the combatant card's expanded list,2,2,lib/components/combatant-card/ConditionControls.tsx; 2026-09-16-default-condition-catalog; confirmed inline description rendering
+condition-catalog,Performance,main,reworded,Performance,1,1,lib/components/combatant-card/ConditionFormModal.tsx; 2026-09-16-default-condition-catalog; added SHALL statement and complete Given/When/Then steps
+condition-catalog,Security,main,reworded,Security,1,1,lib/storage/conditionCatalogRepo.ts; app/api/conditions/catalog/route.ts; 2026-09-16-expand-default-conditions; added SHALL statement
+condition-catalog,Reliability,main,reworded,Reliability,1,1,lib/components/combatant-card/ConditionFormModal.tsx; 2026-09-16-default-condition-catalog; added SHALL statement and complete Given/When/Then steps
+conditions,Active conditions display with count,main,kept,Active conditions display with count,2,2,lib/components/combatant-card/ConditionControls.tsx; 2026-05-27-combatant-card-hp-coverage; confirmed Conditions (N) button
+conditions,Condition list expands on click,main,kept,Condition list expands on click,1,1,lib/components/combatant-card/ConditionControls.tsx; 2026-05-27-combatant-card-hp-coverage; confirmed toggle expands condition list
+conditions,Removing a condition calls onUpdate with filtered array,main,kept,Removing a condition calls onUpdate with filtered array,2,2,lib/components/combatant-card/ConditionControls.tsx; 2026-05-27-combatant-card-hp-coverage; confirmed removeCondition filters array
+conditions,Reliability,main,reworded,Reliability,1,1,lib/components/combatant-card/ConditionControls.tsx; 2026-05-27-combatant-card-hp-coverage; added SHALL statement
+confirm-dialog,ConfirmDialog component,main,kept,ConfirmDialog component,4,4,lib/components/ConfirmDialog.tsx; 2026-10-05-confirm-dialog-hook-and-focus-order; confirmed shared ConfirmDialog component
+confirm-dialog,Positive action is first and focused,main,kept,Positive action is first and focused,3,3,lib/components/ConfirmDialog.tsx; 2026-10-05-confirm-dialog-hook-and-focus-order; confirmed confirm button first and focused
+confirm-dialog,Dialog variant,main,kept,Dialog variant,2,2,lib/components/ConfirmDialog.tsx; 2026-10-05-confirm-dialog-hook-and-focus-order; confirmed default and danger variants
+confirm-dialog,useConfirmDialog hook,main,kept,useConfirmDialog hook,4,4,lib/hooks/useConfirmDialog.tsx; 2026-10-05-confirm-dialog-hook-and-focus-order; confirmed hook API and unique titleId
+confirm-dialog,Caller-supplied title id,main,kept,Caller-supplied title id,1,1,lib/components/ConfirmDialog.tsx; 2026-10-01-shared-confirm-dialog-end-combat; confirmed required titleId prop
+confirm-dialog,End Combat uses ConfirmDialog,main,kept,End Combat uses ConfirmDialog,3,3,lib/components/ActiveCombatView.tsx; 2026-10-05-confirm-dialog-hook-and-focus-order; confirmed End Combat uses useConfirmDialog
+confirm-dialog,Modal title id,main,kept,Modal title id,2,2,lib/components/Modal.tsx; 2026-10-01-shared-confirm-dialog-end-combat; confirmed optional titleId defaulting to modal-title
+confirm-dialog,endCombat no longer prompts,main,kept,endCombat no longer prompts,2,2,lib/hooks/useCombat.ts; 2026-10-01-shared-confirm-dialog-end-combat; confirmed no window.confirm in useCombat
+confirm-dialog,Accessibility,main,kept,Accessibility,1,1,lib/components/ConfirmDialog.tsx; 2026-10-01-shared-confirm-dialog-end-combat; confirmed dialog role and aria-modal
+confirm-dialog,Destructive actions use ConfirmDialog,main,kept,Destructive actions use ConfirmDialog,4,4,app/characters/page.tsx; app/campaigns/page.tsx; app/parties/page.tsx; app/encounters/page.tsx; 2026-12-08-migrate-native-confirm-sites; confirmed all destructive sites migrated
+confirm-dialog,No native confirm in app code,main,kept,No native confirm in app code,1,1,app/campaigns/page.tsx; lib/hooks/useConfirmDialog.tsx; 2026-12-08-migrate-native-confirm-sites; verified zero window.confirm calls in app/ and lib/
+confirm-dialog,Reliability,main,reworded,Reliability,1,1,lib/hooks/useConfirmDialog.tsx; 2026-12-08-migrate-native-confirm-sites; replaced cross-reference with complete Given/When/Then steps
+content-library,SavedContent persistence,main,kept,SavedContent persistence,3,3,app/api/content/route.ts; lib/storage/savedContentRepo.ts; 2026-05-25-content-library; confirmed SavedContent persistence
+content-library,Title pre-fill from template fields,main,kept,Title pre-fill from template fields,2,2,app/campaigns/[id]/prompts/page.tsx; 2026-05-25-content-library; confirmed title pre-fill from first non-empty field
+content-library,Campaign content library page,main,kept,Campaign content library page,3,3,app/campaigns/[id]/library/page.tsx; 2026-05-25-content-library; confirmed library page and type filter tabs
+content-library,Collapsed card summary,main,kept,Collapsed card summary,2,2,app/campaigns/[id]/library/page.tsx; 2026-05-25-content-library; confirmed collapsed summary fields
+content-library,Expanded card with prompt display,main,kept,Expanded card with prompt display,2,2,app/campaigns/[id]/library/page.tsx; 2026-05-25-content-library; confirmed system/user sections and Copy Full Prompt
+content-library,Edit result and notes,main,kept,Edit result and notes,3,3,app/campaigns/[id]/library/page.tsx; app/api/content/[id]/route.ts; 2026-05-25-content-library; confirmed PUT update for result and notes
+content-library,Delete saved content,main,kept,Delete saved content,1,1,app/campaigns/[id]/library/page.tsx; app/api/content/[id]/route.ts; 2026-05-25-content-library; confirmed DELETE endpoint and UI removal
+content-library,Library nav link on campaign cards,main,kept,Library nav link on campaign cards,1,1,app/campaigns/page.tsx; 2026-05-25-content-library; confirmed Library link on active campaign cards
+content-library,Save to Library button in Prompt Builder,main,kept,Save to Library button in Prompt Builder,3,3,app/campaigns/[id]/prompts/page.tsx; 2026-05-25-content-library; confirmed Save to Library panel and confirmation
+content-library,Security,main,reworded,Security,2,2,app/api/content/route.ts; app/api/content/[id]/route.ts; 2026-05-25-content-library; added SHALL statement
+content-library,Reliability,main,reworded,Reliability,1,1,app/campaigns/[id]/prompts/page.tsx; 2026-05-25-content-library; added SHALL statement
+content-library,Performance,main,reworded,Performance,1,1,app/campaigns/[id]/library/page.tsx; 2026-05-25-content-library; added SHALL statement
+core-validators,`validateStringNumberRecord`,2026-05-19-refactor-validation-core-156,removed,,0,,2026-05-19-refactor-validation-core-156; lib/validation/core.ts; removed unused validator
+core-validators,`lib/validation/core.ts` module,2026-05-19-refactor-validation-core-156,restored,`lib/validation/core.ts` module,12,12,lib/validation/core.ts; 2026-05-19-refactor-validation-core-156; restored into new core-validators spec as all eight exports are current
+core-validators,`validateString` trim behaviour,2026-05-19-refactor-validation-core-156,restored,`validateString` trim behaviour,3,3,lib/validation/core.ts; 2026-05-19-refactor-validation-core-156; confirmed trim before minLength check in validateString
+core-validators,`ValidationError` and `ValidationResult` source of truth,2026-05-19-refactor-validation-core-156,restored,`ValidationError` and `ValidationResult` source of truth,1,1,lib/validation/core.ts; lib/validation/monsterUpload.ts; 2026-05-19-refactor-validation-core-156; confirmed types defined in core.ts and re-exported in monsterUpload.ts
+core-validators,Reliability,2026-05-19-refactor-validation-core-156,restored,Reliability,1,1,lib/validation/core.ts; 2026-05-19-refactor-validation-core-156; restored with SHALL statement
+createparty-helper,Positional checkbox selection via `memberCount`,2026-06-01-fix-createparty-member-selection,removed,,0,,2026-06-01-fix-createparty-member-selection; tests/e2e/helpers/actions.ts; removed positional selection
+createparty-helper,"`createParty()` selects members by label, not position",2026-06-01-fix-createparty-member-selection,restored,"`createParty()` selects members by label, not position",3,3,tests/e2e/helpers/actions.ts; 2026-06-01-fix-createparty-member-selection; restored into new createparty-helper spec as createParty uses getByLabel(name)
+createparty-helper,Reliability,2026-06-01-fix-createparty-member-selection,restored,Reliability,1,2,tests/e2e/helpers/actions.ts; 2026-06-01-fix-createparty-member-selection; restored with SHALL statement and both isolation/clean-DB scenarios
+creature-stats-form,CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping,main,kept,CreatureStatsForm.test.tsx uses RTL APIs with `within()` scoping,8,8,tests/unit/components/CreatureStatsForm.test.tsx; 2026-05-29-rtl-migrate-modal-form-ui-tests; confirmed RTL and within() tests
+creature-stats-form,legacy `createRoot`/`Root`/`act` pattern in CreatureStatsForm.test.tsx,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests; tests/unit/components/CreatureStatsForm.test.tsx; confirmed removed
+creature-stats-form,DOM-walking label traversal for checkbox discovery,main,removed,,0,,2026-05-29-rtl-migrate-modal-form-ui-tests; tests/unit/components/CreatureStatsForm.test.tsx; confirmed removed
+creature-stats-form,Operability,main,reworded,Operability,2,2,tests/unit/components/CreatureStatsForm.test.tsx; 2026-05-29-rtl-migrate-modal-form-ui-tests; added SHALL statement
+custom-form,Unit tests for custom combatant form,main,kept,Unit tests for custom combatant form,13,13,tests/unit/components/QuickCombatantModal.test.tsx; 2026-05-28-quick-combatant-modal-unit-tests; confirmed all 13 custom form tests present
+custom-form,Reliability,main,reworded,Reliability,1,1,tests/unit/components/QuickCombatantModal.test.tsx; 2026-05-28-quick-combatant-modal-unit-tests; added SHALL statement
+damage-application,Normal damage reduces HP by full amount,main,kept,Normal damage reduces HP by full amount,1,1,lib/combat/applyTypedDamage.ts; 2026-05-27-combatant-card-hp-coverage; confirmed normal damage calculation
+damage-application,Resistance halves damage (rounded down),main,kept,Resistance halves damage (rounded down),2,2,lib/utils/combat.ts; 2026-05-27-combatant-card-hp-coverage; confirmed floor(damage/2) for resistance
+damage-application,Immunity prevents all damage,main,kept,Immunity prevents all damage,1,1,lib/utils/combat.ts; 2026-05-27-combatant-card-hp-coverage; confirmed 0 damage for immunity
+damage-application,Vulnerability doubles damage,main,kept,Vulnerability doubles damage,2,2,lib/utils/combat.ts; 2026-05-27-combatant-card-hp-coverage; confirmed 2x damage for vulnerability
+damage-application,Reliability,main,reworded,Reliability,1,1,lib/components/combatant-card/HpControls.tsx; 2026-05-27-combatant-card-hp-coverage; added SHALL statement
+damage-resistance-application,`applyDamageWithType()` computes effective damage with resistance modifiers,main,mismatch,`applyDamageWithType()` computes effective damage with resistance modifiers,8,8,lib/utils/combat.ts; code requires damageType and sources object and returns no modifier label
+damage-resistance-application,Resistance math applied before temp HP absorption,main,kept,Resistance math applied before temp HP absorption,2,2,lib/utils/combat.ts; confirmed effectiveDamage computed before applyDamage temp HP absorption
+damage-resistance-application,Damage type selector on HP adjustment widget,main,mismatch,Damage type selector on HP adjustment widget,2,2,lib/components/combatant-card/HpControls.tsx; lib/hooks/useCombatantHp.ts; selector exists but scenario expects unimplemented Immune feedback message
+damage-resistance-application,Visual feedback when damage modifier is applied,main,mismatch,Visual feedback when damage modifier is applied,4,4,lib/components/combatant-card/HpControls.tsx; lib/hooks/useCombatantHp.ts; no 3-second modifier feedback message rendered after typed damage
+damage-resistance-application,`applyDamageWithType()` operates on merged permanent + active effect arrays,main,mismatch,`applyDamageWithType()` operates on merged permanent + active effect arrays,2,2,lib/utils/combat.ts; lib/combat/applyTypedDamage.ts; caller passes unmerged sources object and function merges internally
+damage-resistance-application,`CreatureStatsForm` resistance fields use constrained tag picker,main,kept,`CreatureStatsForm` resistance fields use constrained tag picker,2,2,lib/components/CreatureStatsForm.tsx; tests/unit/components/CreatureStatsForm.test.tsx; confirmed 13 canonical DAMAGE_TYPES checkboxes
+damage-types,Canonical damage type constant and union type,main,kept,Canonical damage type constant and union type,2,2,lib/constants.ts; confirmed 13 canonical DAMAGE_TYPES and DamageType union
+damage-types,`CreatureStats` resistance fields use `DamageType[]`,main,kept,`CreatureStats` resistance fields use `DamageType[]`,2,2,lib/types.ts; confirmed DamageType[] on CreatureStats resistance fields
+damage-types,SRD monster data uses only canonical type strings,main,not-current,,1,,2026-05-01-spell-collection-with-admin-import; lib/data/srd-monsters.ts was deleted when static SRD monsters were replaced by open5e import
+damage-types,Resistance fields propagate through combatant builders,main,kept,Resistance fields propagate through combatant builders,3,3,lib/utils/combat.ts; confirmed resistance fields copied in combatant builder
+dashboard,Active Campaigns dashboard section,2026-05-24-active-campaign-dashboard,restored,Active Campaigns dashboard section,3,3,app/campaigns/page.tsx; 2026-05-24-active-campaign-dashboard; restored into new dashboard spec as Active Campaigns section is current
+dashboard,Campaign card content,2026-05-24-active-campaign-dashboard,replaced,,2,,openspec/specs/campaign-dashboard-sessions/spec.md; app/campaigns/page.tsx; replaced by campaign-scoped links and always-rendered session section
+dashboard,Party sub-cards with member grouping,2026-05-24-active-campaign-dashboard,restored,Party sub-cards with member grouping,3,3,app/campaigns/page.tsx; 2026-05-24-active-campaign-dashboard; confirmed linked party sub-cards split PCs and NPCs and exclude departed members
+dashboard,campaigns page data fetching,2026-05-24-active-campaign-dashboard,restored,campaigns page data fetching,1,1,app/campaigns/page.tsx; 2026-05-24-active-campaign-dashboard; confirmed parallel Promise.all fetch for campaigns parties characters and global templates
+dashboard,Performance,2026-05-24-active-campaign-dashboard,replaced,,1,,openspec/specs/campaign-dashboard-sessions/spec.md; app/campaigns/page.tsx; superseded by campaign-dashboard-sessions Performance and always-rendered session section
+dashboard,Reliability,2026-05-24-active-campaign-dashboard,replaced,,1,,openspec/specs/campaign-dashboard-sessions/spec.md; app/campaigns/page.tsx; superseded by campaign-dashboard-sessions Reliability
+db-init-concurrency,connectToDatabase initialises the database exactly once per process,main,kept,connectToDatabase initialises the database exactly once per process,3,3,lib/db.ts; 2026-06-07-fix-soft-delete-flaky-test; confirmed connectionPromise singleton and retry on failure
+db-init-concurrency,Reliability,main,reworded,Reliability,0,1,lib/db.ts; 2026-06-07-fix-soft-delete-flaky-test; added SHALL statement and concrete retry scenario
+death-saving-throws,Player character enters the dying state at 0 HP,main,kept,Player character enters the dying state at 0 HP,2,2,lib/combat/deathSaves.ts; lib/combat/applyHpChange.ts; 2026-09-02-add-death-saving-throws; confirmed enterDying at 0 HP
+death-saving-throws,Rolling a death save applies the correct outcome,main,kept,Rolling a death save applies the correct outcome,4,4,lib/combat/deathSaves.ts; lib/components/CombatantCard.tsx; 2026-09-02-add-death-saving-throws; confirmed rollDie(20) and applyDeathSaveRoll outcomes
+death-saving-throws,Death-save slots are individually toggleable,main,kept,Death-save slots are individually toggleable,2,2,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; confirmed toggleDeathSaveSlot re-resolves state
+death-saving-throws,"Three successes stabilize, three failures kill",main,kept,"Three successes stabilize, three failures kill",2,2,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; confirmed settle resolves stable and dead
+death-saving-throws,Damage to a downed character adds failures; critical or massive damage is instant death,main,kept,Damage to a downed character adds failures; critical or massive damage is instant death,3,3,lib/combat/deathSaves.ts; lib/combat/applyHpChange.ts; 2026-09-02-add-death-saving-throws; confirmed applyDamageWhileDowned rules
+death-saving-throws,Healing a downed character above 0 HP clears death-save state,main,kept,Healing a downed character above 0 HP clears death-save state,2,2,lib/combat/deathSaves.ts; lib/combat/applyHpChange.ts; 2026-09-02-add-death-saving-throws; confirmed clearDeathState on heal >= 1 HP
+death-saving-throws,Non-player combatants do not make death saves,main,kept,Non-player combatants do not make death saves,1,1,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; confirmed usesDeathSaves restricts to type player
+death-saving-throws,Initiative list reflects life state,main,kept,Initiative list reflects life state,1,1,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; confirmed lifeStateDisplay badges and greying
+death-saving-throws,Combatant zero-HP indicator is driven by life state,main,kept,Combatant zero-HP indicator is driven by life state,2,2,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; confirmed lifeStateDisplay fallback for non-players
+death-saving-throws,Performance,main,reworded,Performance,1,1,lib/components/CombatantCard.tsx; 2026-09-02-add-death-saving-throws; added SHALL statement
+death-saving-throws,Security,main,reworded,Security,1,1,lib/components/CombatantCard.tsx; 2026-09-02-add-death-saving-throws; added SHALL statement
+death-saving-throws,Reliability,main,reworded,Reliability,1,1,lib/combat/deathSaves.ts; 2026-09-02-add-death-saving-throws; added SHALL statement
+dedupe-engine,importMonsterSingle uses shouldImport for existence check,main,kept,importMonsterSingle uses shouldImport for existence check,4,4,lib/import/dedupeEngine.ts; 2026-05-19-refactor-import-tests-165; confirmed importMonsterSingle calls shouldImport
+dedupe-engine,Direct `storage.findMonsterByNameAndSource` call in `importMonsterSingle`,main,removed,,0,,2026-05-19-refactor-import-tests-165; lib/import/dedupeEngine.ts; confirmed direct call removed
+dedupe-logic,Deduplication Engine,main,kept,Deduplication Engine,5,5,lib/import/dedupeEngine.ts; 2026-05-01-spell-collection-with-admin-import; confirmed open5e name+source deduplication
+dedupe-logic,Reliability,main,reworded,Reliability,1,1,lib/import/dedupeEngine.ts; 2026-05-01-spell-collection-with-admin-import; added SHALL statement
+delete-character-not-found,deleteCharacter throws when no document is matched,main,kept,deleteCharacter throws when no document is matched,3,3,lib/storage/characterRepo.ts; 2026-06-07-fix-soft-delete-flaky-test; confirmed matchedCount === 0 throws Error
+delete-character-not-found,Reliability,main,reworded,Reliability,0,1,lib/storage/characterRepo.ts; 2026-06-07-fix-soft-delete-flaky-test; added SHALL statement and concrete error scenario
+dependency-security,Next.js version is patched to latest stable,main,replaced,,4,,2026-12-09-deps-security-audit-fixes; openspec/specs/dependency-security-baseline/spec.md; package.json; superseded by dependency-security-baseline requiring next >= 16.5.1
+dependency-security-baseline,Direct dependencies at patched versions,main,kept,Direct dependencies at patched versions,1,1,package.json; 2026-12-09-deps-security-audit-fixes; confirmed next ^16.5.1 @next/eslint-plugin-next 16.5.1 zod ^4.6.7
+dependency-security-baseline,No critical or high production findings,main,kept,No critical or high production findings,2,2,package.json; 2026-12-09-deps-security-audit-fixes; ongoing production audit baseline
+dependency-security-baseline,Application behavior unchanged,main,kept,Application behavior unchanged,1,1,package.json; 2026-12-09-deps-security-audit-fixes; ongoing upgrade regression suite requirement
+dependency-security-baseline,Lockfile consistent,main,kept,Lockfile consistent,1,1,package-lock.json; 2026-12-09-deps-security-audit-fixes; ongoing lockfile hygiene requirement
+dependency-security-baseline,Security,main,reworded,Security,1,1,package.json; 2026-12-09-deps-security-audit-fixes; added SHALL statement and complete Given/When/Then steps

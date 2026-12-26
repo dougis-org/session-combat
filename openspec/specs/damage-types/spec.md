@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Define the canonical 13 D&D 5e `DAMAGE_TYPES` and `DamageType` union type, type `CreatureStats` resistance fields as `DamageType[]`, and propagate resistance fields through combatant builders.
 
 ## Requirements
 
@@ -34,16 +34,6 @@ The `damageResistances`, `damageImmunities`, and `damageVulnerabilities` fields 
 
 - **WHEN** a `CreatureStats` object is constructed with `damageResistances: ['from nonmagical attacks']`
 - **THEN** TypeScript compilation fails
-
-### Requirement: SRD monster data uses only canonical type strings
-
-All entries in `lib/data/srd-monsters.ts` `damageResistances`, `damageImmunities`, and `damageVulnerabilities` arrays SHALL contain only values from `DAMAGE_TYPES`. Freeform qualifier strings (`'from nonmagical attacks'`, `'nonmagical bludgeoning'`, `"that aren't adamantine"`) SHALL be removed.
-
-#### Scenario: All SRD resistance arrays contain valid types only
-
-- **WHEN** all `damageResistances`, `damageImmunities`, `damageVulnerabilities` values in `srd-monsters.ts` are checked against `DAMAGE_TYPES`
-- **THEN** every value is a member of `DAMAGE_TYPES`
-- **THEN** no sentinel strings (`'from nonmagical attacks'`, `'nonmagical bludgeoning'`, `"that aren't adamantine"`) remain
 
 ### Requirement: Resistance fields propagate through combatant builders
 

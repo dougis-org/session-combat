@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Track D&D 5e death saving throws and life states (`dying`, `stable`, `dead`) for player combatants at 0 HP, supporting d20 rolls, manual slot toggling, downed damage rules, healing recovery, and life-state indicators in combat views.
 
 ## Requirements
 
@@ -170,6 +170,8 @@ The system SHALL derive the downed/dead visual indicator on a combatant card and
 
 ### Requirement: Performance
 
+Rendering the death-save tracker SHALL NOT import or initialize the 3D dice engine, and d20 death-save rolls SHALL be computed on demand via `rollDie(20)`.
+
 #### Scenario: Death-save tracker does not load the dice rendering engine
 
 - **Given** the combat view with a dying player combatant
@@ -179,7 +181,7 @@ The system SHALL derive the downed/dead visual indicator on a combatant card and
 
 ### Requirement: Security
 
-Death saves are a DM-only local combat action with no new authentication or authorization surface. Fairness of the underlying randomness is covered by the existing `rollDie` guarantees.
+Death-save rolls SHALL obtain randomness exclusively from the crypto-secure `rollDie(20)` utility rather than `Math.random`.
 
 #### Scenario: Death-save rolls use the unbiased secure generator
 
@@ -188,6 +190,8 @@ Death saves are a DM-only local combat action with no new authentication or auth
 - **Then** the value is obtained from `rollDie(20)` (crypto-secure, rejection-sampled) and never from `Math.random`
 
 ### Requirement: Reliability
+
+Combatants loaded without `lifeState` or `deathSaves` fields SHALL be treated as active and SHALL transition normally into `dying` when reduced to 0 HP.
 
 #### Scenario: Combat state without death-save fields behaves as active
 

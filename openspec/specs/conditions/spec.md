@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Display a combatant's active status conditions with a collapsible count toggle on `CombatantCard` and allow removing individual conditions.
 
 ## Requirements
 
@@ -49,6 +49,8 @@ The system SHALL call `onUpdate` with a `conditions` array that excludes the rem
 - **Then** `onUpdate` is called with `{ conditions: [{ id: 'c2', name: 'Blinded', ... }] }`
 
 ### Requirement: Reliability
+
+Condition count, expand toggle, and remove controls SHALL be queryable by accessible role and text content without requiring `data-testid` attributes.
 
 #### Scenario: Condition queries work without data-testid
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-To be written (TOOLS-16 task 7).
+Compute effective damage using D&D 5e resistance, immunity, and vulnerability modifiers before temporary HP absorption, expose a damage type selector and modifier feedback on HP controls, and constrain resistance selection in `CreatureStatsForm`.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the shared `ConfirmDialog` component (built on `Modal`, with a caller-supplied `titleId`), its use for End Combat in the active combat view, and the removal of the native `confirm()` prompt from `useCombat.endCombat`. Introduced by `shared-confirm-dialog-end-combat` (#811, 2026-10-01); design rationale in [`design.md`](../../changes/archive/2026-10-01-shared-confirm-dialog-end-combat/design.md). Extended by `confirm-dialog-hook-and-focus-order` (#821 part 1, 2026-10-05): confirm-first order and focus, `variant`, and the `useConfirmDialog()` hook (`const { confirm, dialog } = useConfirmDialog()` — render `dialog` once, call `confirm({ title, message, confirmLabel, cancelLabel, variant?, onConfirm })` to open it); rationale in [`design.md`](../../changes/archive/2026-10-05-confirm-dialog-hook-and-focus-order/design.md). Extended by `migrate-native-confirm-sites` (#821 part 2, 2026-12-08): all remaining native `confirm()` call sites migrated to the hook; rationale in [`design.md`](../../changes/archive/2026-12-08-migrate-native-confirm-sites/design.md).
+Provide the shared `ConfirmDialog` component, `Modal` `titleId` support, and `useConfirmDialog()` hook so destructive actions and End Combat use an accessible, confirm-first modal dialog instead of native browser `confirm()` prompts.
 
 ## Requirements
 
@@ -218,12 +218,6 @@ Confirming End Combat SHALL call `endCombat` at most once per dialog open.
 
 #### Scenario: Single submission
 
-- See functional scenario: "Confirm ends combat once".
-
-**Traceability**
-
-- Replaced behavior: the native browser `confirm()` previously used by End Combat (#811) is superseded by `ConfirmDialog`; no existing spec requirement is modified or removed.
-
-- Proposal element -> Requirement: Shared ConfirmDialog -> "ConfirmDialog component"; required titleId -> "Caller-supplied title id"; End Combat adoption -> "End Combat uses ConfirmDialog"; hook change -> "endCombat no longer prompts"; Modal id -> "Modal title id".
-- Design decision -> Requirement: D1/D3/D4 -> "ConfirmDialog component"; D2 -> "Caller-supplied title id", "Modal title id"; D5 -> "End Combat uses ConfirmDialog", "endCombat no longer prompts".
-- Requirement -> Task(s): see [`tasks.md`](../../changes/archive/2026-10-01-shared-confirm-dialog-end-combat/tasks.md) (Modal, ConfirmDialog, ActiveCombatView, useCombat, tests).
+- **Given** the End Combat confirmation dialog is open
+- **When** the user clicks "End Combat" rapidly more than once
+- **Then** the dialog closes on the first click and `endCombat` is called exactly once
