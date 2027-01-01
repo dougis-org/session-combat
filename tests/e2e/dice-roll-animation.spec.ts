@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { registerUser, STRONG_PASSWORD } from "./helpers/actions";
 import { createTestIdentity } from "./helpers/isolation";
@@ -22,6 +23,11 @@ function collectMismatchWarnings(page: import("@playwright/test").Page): string[
     }
   });
   return warnings;
+}
+
+async function readDieFaceTexts(resultModal: Locator): Promise<string[]> {
+  const faces = await resultModal.getByTestId("die-face").all();
+  return Promise.all(faces.map(async (face) => (await face.textContent()) ?? ""));
 }
 
 test.describe("GlobalDiceFab — roll animation smoke", () => {
@@ -70,9 +76,7 @@ test.describe("GlobalDiceFab — roll animation smoke", () => {
     await expect(resultModal.getByTestId("die-face")).toHaveCount(
       inlineFaces.length,
     );
-    const modalFaces = (
-      await resultModal.getByTestId("die-face").allTextContents()
-    )
+    const modalFaces = (await readDieFaceTexts(resultModal))
       .map((s) => Number(s.trim()))
       .sort((a, b) => a - b);
     expect(modalFaces).toEqual(inlineFaces);
@@ -126,9 +130,7 @@ test.describe("GlobalDiceFab — roll animation smoke", () => {
       expect(f).toBeLessThanOrEqual(4);
     });
     await expect(resultModal.getByTestId("die-face")).toHaveCount(3);
-    const modalFaces = (
-      await resultModal.getByTestId("die-face").allTextContents()
-    )
+    const modalFaces = (await readDieFaceTexts(resultModal))
       .map((s) => Number(s.trim()))
       .sort((a, b) => a - b);
     expect(modalFaces).toEqual(inlineFaces);
@@ -177,9 +179,7 @@ test.describe("GlobalDiceFab — roll animation smoke", () => {
       .map((s) => Number(s.trim()))
       .sort((a, b) => a - b);
     await expect(resultModal.getByTestId("die-face")).toHaveCount(5);
-    const modalFaces = (
-      await resultModal.getByTestId("die-face").allTextContents()
-    )
+    const modalFaces = (await readDieFaceTexts(resultModal))
       .map((s) => Number(s.trim()))
       .sort((a, b) => a - b);
     expect(modalFaces).toEqual(allInlineFaces);
@@ -208,9 +208,7 @@ test.describe("GlobalDiceFab — roll animation smoke", () => {
 
     // The two d10 faces shown decode to the modal total.
     await expect(resultModal.getByTestId("die-face")).toHaveCount(2);
-    const [tensText, onesText] = await resultModal
-      .getByTestId("die-face")
-      .allTextContents();
+    const [tensText, onesText] = await readDieFaceTexts(resultModal);
     const tens = tensText.trim() === "00" ? 0 : Number(tensText.trim()) / 10;
     const ones = onesText.trim() === "0" ? 0 : Number(onesText.trim());
     const decoded = tens * 10 + ones || 100;

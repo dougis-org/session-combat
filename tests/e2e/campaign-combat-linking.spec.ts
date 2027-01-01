@@ -68,7 +68,7 @@ test.describe("Campaign Encounters tab — link/unlink reflected in combat-setup
     await page.getByRole("button", { name: "Link Existing Encounter" }).click();
     const linkRow = page.getByText(encounterName).locator("..");
     await linkRow.getByRole("button", { name: "Link" }).click();
-    await expect(page.getByText(encounterName)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: encounterName })).toBeVisible({ timeout: 15000 });
 
     // Confirm it appears in the combat-setup "From Library" picker
     await page.goto(`/campaigns/${campaignId}/combat`);
@@ -113,7 +113,7 @@ test.describe("Ad hoc combat — unaffected by campaign scoping", () => {
     await page.getByRole("button", { name: "Link Existing Encounter" }).click();
     const linkRow = page.getByText(encounterName).locator("..");
     await linkRow.getByRole("button", { name: "Link" }).click();
-    await expect(page.getByText(encounterName)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: encounterName })).toBeVisible({ timeout: 15000 });
 
     await page.goto("/combat");
     await expect(page.getByRole("heading", { name: "From Library" })).toBeVisible({ timeout: 15000 });
